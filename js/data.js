@@ -1,4 +1,4 @@
-/* TINY ME — static content: habit archetypes, reasons, evening checklists, i18n */
+/* 습관나무 — static content: habit archetypes, reasons, evening checklists, i18n */
 window.TM_DATA = (function () {
   var TYPES = {
     english: {
@@ -183,7 +183,7 @@ window.TM_DATA = (function () {
   };
 
   return {
-    APP: { name: '습관정원', slogan: '작은 행동이 만드는 새로운 나.', version: '20261216-01' },
+    APP: { name: '습관나무', slogan: '작은 행동이 만드는 새로운 나.', version: '20261216-02' },
     TYPES: TYPES,
     CHIPS: CHIPS,
     REASONS: REASONS,

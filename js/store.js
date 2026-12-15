@@ -1,4 +1,4 @@
-/* TINY ME — state, habit design engine, metrics, rule-based coach */
+/* 습관나무 — state, habit design engine, metrics, rule-based coach */
 window.TM = (function () {
   var D = window.TM_DATA;
   var KEY = 'tinyme.v1';

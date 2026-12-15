@@ -1,4 +1,4 @@
-/* 습관정원 — UI */
+/* 습관나무 — UI */
 (function () {
   'use strict';
   var D = TM.D;
@@ -1045,7 +1045,7 @@
                 toast('백업을 복원했어요.');
               } catch (err) { toast('복원하지 못했어요. 파일을 확인해 주세요.'); }
             });
-          } catch (err) { toast('이 파일은 습관정원 백업이 아니에요.'); }
+          } catch (err) { toast('이 파일은 습관나무 백업이 아니에요.'); }
         };
         reader.readAsText(file);
         t.value = '';

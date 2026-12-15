@@ -1,4 +1,4 @@
-"""습관정원 라이브 QA — 모바일 390x844, Playwright Chromium.
+"""습관나무 라이브 QA — 모바일 390x844, Playwright Chromium.
 
 사용: python3 qa/verify.py --base http://127.0.0.1:8765 [--out qa/shots]
 콘솔 에러 0건과 핵심 플로우를 실제 클릭으로 확인한다.
@@ -20,7 +20,7 @@ def main():
 
     out = (ROOT / args.out)
     out.mkdir(parents=True, exist_ok=True)
-    base = args.base.rstrip("/") + "/?v=20261216-01"
+    base = args.base.rstrip("/") + "/?v=20261216-02"
     errors, pageerrors, failed = [], [], []
     checks = []
 
@@ -214,7 +214,7 @@ def main():
           return {manifestStatus: m.status, name: man.name, short: man.short_name, icons: man.icons.length,
                   swStatus: sw.status, swActive: !!(reg && (reg.active || reg.installing || reg.waiting))};
         }""")
-        check("PWA manifest (이름/아이콘)", pwa["manifestStatus"] == 200 and pwa["name"] == "습관정원" and pwa["short"] == "습관정원" and pwa["icons"] >= 3, str(pwa))
+        check("PWA manifest (이름/아이콘)", pwa["manifestStatus"] == 200 and pwa["name"] == "습관나무" and pwa["short"] == "습관나무" and pwa["icons"] >= 3, str(pwa))
         check("service worker 등록", pwa["swStatus"] == 200 and pwa["swActive"], str(pwa))
 
         # 30일 기록 주입 → 난이도 제안/정원/코치/달력
