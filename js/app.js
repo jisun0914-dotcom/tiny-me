@@ -3,6 +3,7 @@
   'use strict';
   var D = TM.D;
   var S = TM;
+  var AI = window.TM_AI || null;
   var DOW = ['일', '월', '화', '수', '목', '금', '토'];
   var CHECK = '<svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3L13 5"/></svg>';
   var LEAF = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M12 20v-6"/><path d="M12 14c0-3 2-5 5-5 0 3-2 5-5 5Z"/><path d="M12 16c0-2.4-1.6-4-4-4 0 2.4 1.6 4 4 4Z"/></svg>';
@@ -13,6 +14,8 @@
     settings: false,
     cal: null,
     confirm: null,
+    coachAI: { key: null, loading: false, data: null, error: null },
+    donate: null,
     closeTimer: null,
     notifTimer: null
   };
@@ -47,7 +50,7 @@
   }
 
   /* ---------------- theme ---------------- */
-  var themeVars = ['--sage', '--sage-deep', '--sage-soft', '--sage-line', '--butter', '--butter-soft', '--ivory', '--paper', '--glow', '--line', '--line-soft', '--page-bg', '--tabbar'];
+  var themeVars = ['--sage', '--sage-deep', '--sage-soft', '--sage-line', '--butter', '--butter-soft', '--ivory', '--paper', '--glow', '--halo', '--line', '--line-soft', '--page-bg', '--tabbar'];
   function applyTheme(key) {
     var th = S.themeOf(key);
     var root = document.documentElement.style;
@@ -143,8 +146,12 @@
   function chipsHtml(activeId) {
     var out = S.habits().map(function (h) {
       var th = S.themeOf(h.theme);
-      var dot = h.id === activeId ? 'rgba(255,255,255,.85)' : th.vars['--sage'];
-      return '<button type="button" class="chip' + (h.id === activeId ? ' is-active' : '') + '" data-action="pickHabit" data-id="' + h.id + '"><span class="dot" style="background:' + dot + '"></span>' + esc(h.title) + '</button>';
+      var active = h.id === activeId;
+      var dot = active ? 'rgba(255,255,255,.85)' : th.vars['--sage'];
+      return '<button type="button" class="chip' + (active ? ' is-active' : '') + '" data-action="pickHabit" data-id="' + h.id + '">' +
+        '<span class="dot" style="background:' + dot + '"></span>' + esc(h.title) +
+        '<span class="chip-x" data-action="deleteHabit" data-id="' + h.id + '" role="button" aria-label="' + esc(h.title) + ' 삭제">✕</span>' +
+        '</button>';
     }).join('');
     out += '<button type="button" class="chip chip-add" data-action="addHabit">+ ' + S.t('addHabit') + '</button>';
     return '<div class="chip-row">' + out + '</div>';
@@ -274,6 +281,42 @@
     return html;
   }
 
+  /* ---------------- 열매 기부 (성장 정원) ---------------- */
+  function donationSummaryHtml() {
+    var total = S.totalDonated();
+    var ready = 0;
+    S.habits().forEach(function (x) { ready += S.fruitInfo(x).available; });
+    if (!total && !ready) return '';
+    var items = S.donationItems().slice().sort(function (a, b) { return (b.at || 0) - (a.at || 0); });
+    var list = items.length ? '<div class="donate-records">' + items.slice(0, 4).map(function (d) {
+      return '<div class="donate-rec"><span class="dt">' + esc(d.themeLabel) + '</span><span class="dd num">' + esc(d.date) + '</span></div>';
+    }).join('') + '</div>' : '';
+    return '<div class="card donate-card">' +
+      '<div class="card-head"><h2>열매 기부</h2>' + (ready ? '<span class="pill-note">수확 가능 ' + ready + '개</span>' : '') + '</div>' +
+      '<div class="donate-total"><b class="num">' + total + '</b><span>개 기부했어요</span></div>' +
+      list +
+      '<p class="donate-note">기부해도 나무는 그대로 자라요. 실제 단체 후원 연결은 제휴 뒤에 열려요.</p>' +
+      '</div>';
+  }
+  function donateSheetHtml(h) {
+    return '<div class="sheet-grip"></div><button type="button" class="icon-btn sheet-close" data-action="closeSheet" aria-label="닫기">✕</button>' +
+      '<p class="sheet-kicker">열매 기부</p><h3>열매 1개를 어디에 기부할까요?</h3>' +
+      '<p class="sheet-desc">「' + esc(h.title) + '」 나무에서 맺은 열매예요. 기부해도 나무는 그대로예요.</p>' +
+      '<div class="choice-list">' + S.donationThemes().map(function (t) {
+        return '<button type="button" class="choice" data-action="donateTo" data-id="' + h.id + '" data-theme="' + t.key + '"><span>' + esc(t.label) + '<span class="desc">' + esc(t.line) + '</span></span><span class="arrow">›</span></button>';
+      }).join('') + '</div>' +
+      '<p class="donate-note">지금은 앱 안에 남기는 기부 약속이에요. 실제 단체 후원금 전달은 제휴 뒤에 열려요.</p>' +
+      '<button type="button" class="sheet-link" data-action="closeSheet">닫기</button>';
+  }
+  function donateDoneSheetHtml(res) {
+    return '<div class="sheet-grip"></div><button type="button" class="icon-btn sheet-close" data-action="closeSheet" aria-label="닫기">✕</button>' +
+      '<p class="sheet-kicker">기부 완료</p><h3>열매 1개를 기부했어요</h3>' +
+      '<p class="sheet-desc">' + esc(res.record.themeLabel) + ' · ' + esc(res.record.habitTitle) + '</p>' +
+      '<div class="quote-box">지금까지 기부한 열매 ' + res.total + '개</div>' +
+      '<p class="donate-note">나무는 시들지 않고 다음 열매를 향해 계속 자라요.</p>' +
+      '<div class="sheet-foot"><button type="button" class="btn btn-primary" data-action="closeSheet">확인</button></div>';
+  }
+
   /* ---------------- growth ---------------- */
   function calBounds(h) {
     var st = S.parseKey(h.createdAt);
@@ -345,22 +388,37 @@
       '<div class="stat"><div class="k">이번 주 실행률</div><div class="v">' + m.weekRate + '<small>%</small></div></div>' +
       '<div class="stat"><div class="k">현재 레벨</div><div class="v">' + h.currentLevel + '<small>/ 5</small></div></div>' +
       '</div>';
+    html += donationSummaryHtml();
     html += '<div class="card"><div class="card-head"><h2>' + S.t('garden') + '</h2></div>' +
       '<div class="garden-grid' + (S.habits().length === 1 ? ' single' : '') + '">' + S.habits().map(function (x) {
         var st = S.stage(x);
+        var fi = S.fruitInfo(x);
         return '<button type="button" class="tree-tile" data-action="openHabitSheet" data-id="' + x.id + '">' +
-          '<span class="t-stage">' + st.name + '</span>' + treeSvg(x, st.index) +
+          '<span class="t-stage">' + st.name + '</span>' +
+          (fi.available > 0 ? '<span class="t-fruit">열매 ' + fi.available + '</span>' : '') + treeSvg(x, st.index) +
           '<span class="t-body"><span class="t-name">' + esc(x.title) + '</span>' +
           '<span class="t-meta">' + st.successDays + '일 실천 · ' + S.metrics(x).totalMinutes.toLocaleString('ko-KR') + '분</span></span>' +
           '</button>';
       }).join('') + '</div>' +
-      '<p class="garden-note">씨앗 → 새싹 → 어린나무 → 큰 나무 → 꽃과 열매</p></div>';
+      '<p class="garden-note">씨앗 → 새싹 → 어린나무 → 큰 나무 → 꽃과 열매 · 꽃과 열매 나무는 열매를 기부할 수 있어요</p></div>';
     html += '<div class="card"><div class="card-head"><h2>' + S.t('records') + '</h2><span class="sub" style="margin:0">' + esc(h.title) + '</span></div>' +
       calendarHtml(h) + recordTableHtml(h) + '</div>';
     return html;
   }
 
   /* ---------------- coach ---------------- */
+  function aiCoachCardHtml() {
+    var st = ui.coachAI;
+    var head = '<div class="card-head"><h2>AI 코치 한마디</h2>' +
+      (st.loading ? '<span class="tag">생성 중</span>' : '<button type="button" class="link-btn" data-action="refreshCoachAI">새로 받기</button>') + '</div>';
+    var body;
+    if (st.loading) body = '<p class="empty">기록을 읽고 있어요.</p>';
+    else if (st.error) body = '<p class="empty">지금은 AI에 연결하지 못했어요. 아래 기기 분석은 그대로 보여요.</p>';
+    else if (st.data) body = '<p class="ai-line">' + esc(st.data.line) + '</p>' +
+      (st.data.nextAction ? '<div class="ai-next"><span class="k">다음 액션</span><p>' + esc(st.data.nextAction) + '</p></div>' : '');
+    else body = '<p class="empty">기록을 읽고 코칭을 준비하고 있어요.</p>';
+    return '<div class="card ai-card">' + head + body + '</div>';
+  }
   function viewCoachHtml() {
     var h = S.active();
     if (!h) return '';
@@ -383,12 +441,13 @@
     var insights = r.insights.length ? r.insights.map(function (t, i) {
       return '<div class="insight"><span class="n">' + (i + 1) + '</span><span>' + t + '</span></div>';
     }).join('') : '<p class="empty">기록이 쌓이면 제안이 나와요.</p>';
-    var html = '<div class="page-head"><h1>' + S.t('coach') + '</h1><p>기록을 규칙으로 분석해요. 외부 AI 없이.</p></div>';
+    var html = '<div class="page-head"><h1>' + S.t('coach') + '</h1><p>Gemini AI가 기록을 읽고 코칭해요.</p></div>';
     html += S.habits().length > 1 ? '<div class="mini-select">' + S.habits().map(function (x) {
       return '<button type="button" class="mini-chip' + (x.id === h.id ? ' is-active' : '') + '" data-action="pickHabit" data-id="' + x.id + '">' + esc(x.title) + '</button>';
     }).join('') + '</div>' : '';
+    html += aiCoachCardHtml();
     html += '<div class="card">' +
-      '<div class="card-head"><h2>' + S.t('report') + '</h2><span class="tag">로컬 분석</span></div>' +
+      '<div class="card-head"><h2>' + S.t('report') + '</h2><span class="tag">기기 분석</span></div>' +
       '<p class="report-lead">' + esc(r.lead) + '</p>' +
       '<p class="sec-title">요일별 실행률</p>' +
       '<div class="bars">' + bars + '</div>' +
@@ -407,25 +466,89 @@
       '<p class="sec-title">이번 주 제안</p>' +
       '<div class="insight-list">' + insights + '</div>' +
       '</div>';
-    html += '<div class="card honesty"><p><b>지금은</b> 외부 AI·서버 동기화·백그라운드 푸시 없이, 이 기기 기록만으로 동작해요.</p></div>';
+    html += '<div class="card honesty"><p><b>기록은 이 기기에만</b> 저장되고, AI 코칭은 Gemini(외부 AI)로 받아요. 서버 동기화·백그라운드 푸시는 아직 없어요.</p></div>';
     return html;
+  }
+
+  /* ---------------- AI 코치 호출 ---------------- */
+  function coachContext(h) {
+    var m = S.metrics(h);
+    var keys = Object.keys(h.logs || {}).sort().slice(-10);
+    var recent = keys.map(function (k) {
+      var l = h.logs[k] || {};
+      return {
+        date: k,
+        status: l.status || 'none',
+        met: !!l.met,
+        minutes: parseInt(l.minutes, 10) || 0,
+        difficulty: l.difficulty || '',
+        reason: l.reason || ''
+      };
+    });
+    return {
+      habit: {
+        title: h.title,
+        type: h.type,
+        identity: h.identity,
+        goal: h.goal,
+        currentLevel: h.currentLevel,
+        maintain: !!h.maintain,
+        levels: h.levels.map(function (l) { return { label: l.label, action: l.action }; }),
+        signal: h.signal,
+        minSuccess: h.minSuccess
+      },
+      metrics: {
+        successDays: m.successDays, doneDays: m.doneDays, minDays: m.minDays,
+        missedDays: m.missedDays, restDays: m.restDays,
+        weekRate: m.weekRate, monthRate: m.monthRate, restarts: m.restarts,
+        difficulties: m.difficulties, reasons: m.reasons
+      },
+      recent: recent
+    };
+  }
+  function coachAIKey(h) {
+    return h.id + ':' + Object.keys(h.logs || {}).length + ':' + todayKey();
+  }
+  function ensureCoachAI(h, force) {
+    var st = ui.coachAI;
+    var key = coachAIKey(h);
+    if (st.loading) return;
+    if (!force && st.key === key && (st.data || st.error)) return;
+    st.key = key;
+    st.loading = true;
+    st.data = null;
+    st.error = null;
+    render();
+    if (!AI) { st.loading = false; st.error = 'fail'; render(); return; }
+    AI.coach(coachContext(h)).then(function (res) {
+      st.loading = false;
+      st.data = res;
+      st.error = null;
+      if (ui.view === 'coach') render();
+    }).catch(function () {
+      st.loading = false;
+      st.data = null;
+      st.error = 'fail';
+      if (ui.view === 'coach') render();
+    });
   }
 
   /* ---------------- onboarding / editor ---------------- */
   function obStep1Html() {
     var ob = ui.ob;
     var canClose = S.habits().length > 0;
+    var busy = !!ob.busy;
     return '<div class="page-overlay" role="dialog" aria-label="습관 설계">' +
-      '<div class="ov-head"><div class="ov-brand">' + D.APP.name + '</div>' + (canClose ? '<button type="button" class="ov-close" data-action="closeOb" aria-label="닫기">✕</button>' : '') + '</div>' +
+      '<div class="ov-head"><div class="ov-brand">' + D.APP.name + '</div>' + (canClose && !busy ? '<button type="button" class="ov-close" data-action="closeOb" aria-label="닫기">✕</button>' : '') + '</div>' +
       '<div class="ob">' +
       '<h1>어떤 사람이 되고 싶나요?</h1>' +
       '<p class="lead">이루고 싶은 걸 적으면 2분짜리 첫 행동부터 설계해 드려요.</p>' +
-      '<textarea id="obGoal" class="ob-input" rows="2" placeholder="예: 매일 아침 6시 영어 공부 1시간">' + esc(ob.goalText || '') + '</textarea>' +
+      '<textarea id="obGoal" class="ob-input" rows="2" placeholder="예: 매일 아침 6시 영어 공부 1시간"' + (busy ? ' readonly' : '') + '>' + esc(ob.goalText || '') + '</textarea>' +
       '<div class="chip-wrap">' + D.CHIPS.map(function (c) {
-        return '<button type="button" class="chip" data-action="obChip" data-text="' + esc(c) + '">' + esc(c) + '</button>';
+        return '<button type="button" class="chip" data-action="obChip" data-text="' + esc(c) + '"' + (busy ? ' disabled' : '') + '>' + esc(c) + '</button>';
       }).join('') + '</div>' +
-      '<div class="ob-actions"><button type="button" class="btn btn-primary" data-action="obDesign">내 습관 설계하기</button></div>' +
-      '<p class="fine">다음 화면에서 모두 고칠 수 있어요.</p>' +
+      '<div class="ob-actions"><button type="button" class="btn btn-primary' + (busy ? ' is-busy' : '') + '" data-action="obDesign"' + (busy ? ' disabled' : '') + '>' + (busy ? 'AI가 설계하는 중…' : '내 습관 설계하기') + '</button></div>' +
+      '<p class="fine">' + (busy ? '보통 5초 안에 끝나요. 연결이 안 되면 기존 방식으로 설계해요.' : '다음 화면에서 모두 고칠 수 있어요.') + '</p>' +
       '</div></div>';
   }
   function block(label, hint, id, value) {
@@ -450,6 +573,7 @@
       '<div class="ob">' +
       '<h1>' + (editing ? '이렇게 조정할까요?' : '이렇게 시작할까요?') + '</h1>' +
       '<p class="lead">작게 시작할수록 오래가요.</p>' +
+      '<span class="design-src">' + (d.designBy === 'ai' ? 'Gemini AI 설계' : (editing ? '직접 수정' : '기본 설계')) + '</span>' +
       '<div class="form-block"><div class="flabel">색</div>' + themeRowHtml(d.theme || S.nextTheme(S.habits(), d.id)) + '</div>' +
       block('정체성', '', 'fIdentity', d.identity) +
       block('최종 목표', '', 'fGoal', d.goal) +
@@ -470,6 +594,12 @@
   }
 
   /* ---------------- settings ---------------- */
+  function aiStatusText() {
+    var st = AI ? AI.status() : { ok: null };
+    if (st.ok === true) return '마지막 요청 성공 · 목표 설계와 코칭을 Gemini가 맡아요.';
+    if (st.ok === false) return '지금은 연결이 안 돼 기기 안 규칙으로 설계·분석해요.';
+    return '목표를 설계할 때 Gemini로 연결해요.';
+  }
   function settingsHtml() {
     var st = S.get();
     var habitRows = S.habits().map(function (h) {
@@ -493,19 +623,13 @@
       '</div></div>' +
 
       '<div class="set-section"><div class="set-title">전날 밤 준비</div><div class="set-card">' +
-      '<div class="set-row"><span class="rk">준비 체크리스트</span>' +
-      '<span class="rv"><span class="switch"><input type="checkbox" id="evEnabled"' + (st.evening.enabled ? ' checked' : '') + ' aria-label="전날 밤 준비 사용"><span class="track"></span><span class="knob"></span></span></span></div>' +
+      '<label class="set-row row-toggle" for="evEnabled"><span class="rk">준비 체크리스트</span>' +
+      '<span class="rv"><span class="switch"><input type="checkbox" id="evEnabled"' + (st.evening.enabled ? ' checked' : '') + ' aria-label="전날 밤 준비 사용"><span class="track"></span><span class="knob"></span></span></span></label>' +
       '<div class="set-row"><span class="rk">알림 시간<small>앱이 열려 있을 때만</small></span>' +
       '<span class="rv"><input type="time" class="time-input" id="evTime" value="' + esc(st.evening.time || '21:00') + '"></span></div>' +
       '<div class="set-row"><span class="rk">알림 권한</span>' +
       '<span class="rv">' + permText + (perm === 'default' ? ' <button type="button" class="link-btn" data-action="reqNotif">요청</button>' : '') + '</span></div>' +
       '<button type="button" class="set-btn" data-action="openPrepNow">지금 체크리스트 열기 <span class="arrow">›</span></button>' +
-      '</div></div>' +
-
-      '<div class="set-section"><div class="set-title">화면 언어</div><div class="set-card">' +
-      '<div class="set-row"><span class="rk">언어</span>' +
-      '<span class="rv"><span class="lang-toggle"><button type="button" class="' + (st.lang === 'ko' ? 'on' : '') + '" data-action="setLang" data-lang="ko">한국어</button>' +
-      '<button type="button" class="' + (st.lang === 'en' ? 'on' : '') + '" data-action="setLang" data-lang="en">English</button></span></span></div>' +
       '</div></div>' +
 
       '<div class="set-section"><div class="set-title">데이터</div><div class="set-card">' +
@@ -517,7 +641,7 @@
 
       '<div class="set-section"><div class="set-title">지원 현황</div><div class="set-card">' +
       '<div class="unsupported"><span class="badge">미지원</span><span class="x"><b>서버 동기화 · 로그인</b><span class="d">JSON 백업으로만 옮길 수 있어요.</span></span></div>' +
-      '<div class="unsupported"><span class="badge">미연결</span><span class="x"><b>외부 AI(Gemini) 코칭</b><span class="d">코칭은 기기 안 규칙으로만 동작해요.</span></span></div>' +
+      '<div class="supported"><span class="badge">연결</span><span class="x"><b>Gemini AI 목표 설계 · 코칭</b><span class="d">' + esc(aiStatusText()) + '</span></span></div>' +
       '<div class="unsupported"><span class="badge">미지원</span><span class="x"><b>백그라운드 푸시 알림</b><span class="d">알림은 앱이 열려 있을 때만 울려요.</span></span></div>' +
       '</div></div>' +
 
@@ -622,7 +746,11 @@
   function habitSheetHtml(h) {
     var m = S.metrics(h);
     var st = S.stage(h);
+    var fi = S.fruitInfo(h);
     var lv = h.levels[h.currentLevel - 1];
+    var fruitLine = fi.stage >= 4
+      ? '기부 ' + fi.donated + '개 · 수확 가능 ' + fi.available + '개'
+      : '실천 ' + fi.nextIn + '일 더 하면 맺혀요';
     return '<div class="sheet-grip"></div><button type="button" class="icon-btn sheet-close" data-action="closeSheet" aria-label="닫기">✕</button>' +
       '<p class="sheet-kicker">' + (D.TYPES[h.type] || D.TYPES.growth).tree + '</p><h3>' + esc(h.title) + '</h3>' +
       '<p class="sheet-desc">' + esc(h.identity) + '</p>' +
@@ -632,9 +760,10 @@
       '<div class="record-row"><span class="rk">이번 주 실행률</span><span class="rv">' + m.weekRate + '%</span></div>' +
       '<div class="record-row"><span class="rk">현재 레벨</span><span class="rv">LEVEL ' + h.currentLevel + ' · ' + esc(lv.label) + '</span></div>' +
       '<div class="record-row"><span class="rk">최소 달성</span><span class="rv">' + m.minDays + '일</span></div>' +
-      '<div class="record-row"><span class="rk">다시 시작</span><span class="rv">' + m.restarts + '번</span></div>' +
+      '<div class="record-row"><span class="rk">열매</span><span class="rv">' + fruitLine + '</span></div>' +
       '</div>' +
       '<div class="sheet-foot">' +
+      (fi.available > 0 ? '<button type="button" class="btn btn-butter" data-action="openDonate" data-id="' + h.id + '">열매 수확하고 기부하기</button>' : '') +
       '<button type="button" class="btn btn-primary" data-action="openHabitRecords" data-id="' + h.id + '">성장 기록 보기</button>' +
       '<button type="button" class="btn btn-ghost" data-action="editHabit" data-id="' + h.id + '">습관 수정</button>' +
       '</div>';
@@ -704,10 +833,33 @@
     obDesign: function () {
       var g = val('obGoal');
       if (!g) { toast('이루고 싶은 습관을 적어 주세요.'); var ta = document.getElementById('obGoal'); if (ta) ta.focus(); return; }
+      if (!ui.ob || ui.ob.busy) return;
       ui.ob.goalText = g;
-      ui.ob.draft = S.design(g);
-      ui.ob.step = 2;
+      ui.ob.busy = true;
       render();
+      var startedAt = Date.now();
+      function settle(draft, source) {
+        if (!ui.ob) return;
+        if (!draft) { draft = S.design(g); source = 'local'; }
+        draft.designBy = source;
+        ui.ob.draft = draft;
+        ui.ob.busy = false;
+        ui.ob.step = 2;
+        render();
+      }
+      /* 로딩이 너무 빨리 사라지면 깜박이므로 최소 500ms 는 보여 줍니다. */
+      function fallback() {
+        var wait = Math.max(0, 500 - (Date.now() - startedAt));
+        setTimeout(function () { settle(S.design(g), 'local'); }, wait);
+      }
+      if (!AI) { fallback(); return; }
+      AI.design(g).then(function (ai) {
+        var draft = null;
+        try { draft = S.designFromAI(g, ai); } catch (e) { draft = null; }
+        if (draft) settle(draft, 'ai'); else fallback();
+      }).catch(function () {
+        fallback();
+      });
     },
     obBack: function () { if (ui.ob) { ui.ob.step = 1; render(); } },
     closeOb: function () {
@@ -856,6 +1008,26 @@
       closeSheet();
       render();
     },
+    openDonate: function (el) {
+      var h = S.habit(el.dataset.id) || S.active();
+      if (!h) return;
+      var fi = S.fruitInfo(h);
+      if (fi.available < 1) { toast('지금은 기부할 열매가 없어요.'); return; }
+      openSheet(donateSheetHtml(h));
+    },
+    donateTo: function (el) {
+      var h = S.habit(el.dataset.id);
+      if (!h) return;
+      var res = S.donate(h.id, el.dataset.theme);
+      if (!res) { toast('지금은 기부할 열매가 없어요.'); closeSheet(); render(); return; }
+      ui.view = 'growth';
+      render();
+      openSheet(donateDoneSheetHtml(res));
+    },
+    refreshCoachAI: function () {
+      var h = S.active();
+      if (h) ensureCoachAI(h, true);
+    },
     setLang: function (el) {
       S.setLang(el.dataset.lang);
       document.documentElement.lang = S.get().lang;
@@ -972,6 +1144,10 @@
     if (!todaySec.hidden) todaySec.innerHTML = viewTodayHtml();
     if (!growthSec.hidden) growthSec.innerHTML = viewGrowthHtml();
     if (!coachSec.hidden) coachSec.innerHTML = viewCoachHtml();
+    if (!coachSec.hidden) {
+      var ch = S.active();
+      if (ch) ensureCoachAI(ch, false);
+    }
 
     var tabs = document.querySelectorAll('.tab');
     for (var i = 0; i < tabs.length; i++) {

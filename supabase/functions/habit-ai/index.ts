@@ -1,0 +1,486 @@
+/**
+ * 습관나무 🌿 — Gemini AI 목표 설계 · 코칭
+ * ============================================================================
+ * Edge Function 이름: habit-ai   (--no-verify-jwt, CORS 허용)
+ *
+ * 앱(습관나무 PWA)이 두 가지 모드로 부릅니다.
+ *
+ *  1) design  { mode: "design", goal: "살을 이번달 5kg 빼고 싶어" }
+ *     → 정체성 / 최종 목표 / LEVEL 1~5 행동 / 시작 신호 / 환경 / 최소 성공 기준 /
+ *       전날 밤 준비 / 나무 종류를 JSON 으로 돌려줍니다.
+ *
+ *  2) coach   { mode: "coach", habit: {...}, recent: [...], metrics: {...} }
+ *     → 기록에 근거한 코칭 한 마디 + 다음 액션 제안.
+ *
+ * 원칙
+ *  - 서버가 실패하면 앱은 기존 로컬 템플릿으로 설계합니다. 여기서는 성공/실패만 정확히 알립니다.
+ *  - 기록에 없는 숫자·사실을 만들지 않습니다(코치 모드).
+ *  - 사용자 목표 문장은 프롬프트 안에서 '자료'로만 다룹니다.
+ *
+ * 준비물: supabase secrets set GEMINI_API_KEY=...
+ *        supabase functions deploy habit-ai --no-verify-jwt --project-ref ppiidimdbncxfkdbivzc
+ * ============================================================================
+ */
+
+const MODELS = ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-3.5-flash-lite"];
+/** 이 인스턴스에서 실제로 응답한 모델을 기억해 두고 다음 요청부터 먼저 씁니다. */
+let workingModel: string | null = null;
+
+const MAX_GOAL_CHARS = 300;
+const MAX_ACTION_CHARS = 26;
+const MIN_ACTION_CHARS = 4;
+
+const TREE_TYPES = [
+  "diet", "saving", "english", "reading", "exercise",
+  "meditation", "wake", "water", "writing", "tidy", "growth",
+];
+const UNITS = ["분", "페이지", "잔", "원", "회"];
+
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+};
+
+const DESIGN_SYSTEM = [
+  "너는 한국어 습관 코칭 앱 '습관나무'의 습관 설계자다.",
+  "제임스 클리어의 《아주 작은 습관의 힘》 원리(정체성 → 아주 작은 행동 → 시작 신호 → 환경)를 따른다.",
+  "사용자가 이루고 싶은 목표 한 문장을 주면, '오늘 하루 바로 실천할 수 있는' 5단계 습관으로 설계한다.",
+  "",
+  "규칙:",
+  "- identity: 목표가 아니라 정체성 한 문장. '나는 ~하는 사람이다.' (24자~34자)",
+  "- goal: 최종 목표를 담백한 한 문장으로. 사용자가 적은 수치(kg, 금액, 분, 페이지 등)는 그대로 살린다. (30자 이내)",
+  "- unit: 이 습관의 숫자 단위 하나('분'|'페이지'|'잔'|'원'|'회'). 다섯 단계가 모두 이 단위로 커진다.",
+  "- levels: 정확히 5개. 한 가지 행동을 조금씩 키우는 계단이다. 종류가 다른 행동을 섞지 않는다.",
+  "  LEVEL1은 1~2분(또는 최소 1단위)짜리, LEVEL5는 최종 목표 크기. 위로 갈수록 amount가 커진다.",
+  "  예(unit 분): 1분 호흡 → 3분 호흡 → 5분 명상 → 10분 명상 → 15분 명상",
+  "  예(unit 원): 1,000원 모으기 → 3,000원 → 10,000원 → 30,000원 → 67,000원",
+  "- levels[].action: 한국어 8~18자(빈칸 포함). 매일 반복 가능한 구체적 행동. '매일'·'하기'는 쓰지 않는다. 문장 부호·이모지 금지.",
+  "  좋은 예: '영어 1문장 소리 내 읽기', '물 1잔 마시고 체중 재기', '한 페이지 읽고 1줄 적기'",
+  "  나쁜 예: '피아노 의자에 앉아 2분간 건반 누르기'(길다) → '피아노 건반 2분 누르기'",
+  "- 다섯 행동 문구는 서로 달라야 한다. 같은 문장을 반복하지 않는다.",
+  "  예(unit 원): '지출 1줄 적고 1,000원 모으기' → '커피 참은 5,000원 통장에 넣기' → '예산 보고 15,000원 저축' → '무지출 데이 35,000원 이체' → '하루 67,000원 자동이체 확인'",
+  "- levels[].amount: 1 이상의 정수(unit 기준). levels[].minutes: 그 단계에 드는 예상 시간(분, 정수). LEVEL1은 1~2.",
+  "- 저축·금액 목표는 월/연 목표라도 '오늘 하루' 금액으로 바꾼다. (예: 한 달 200만원 → 하루 67,000원)",
+  "- signal: 이미 하던 행동 뒤에 붙이는 시작 신호. '~하면'으로 끝나는 한 문장.",
+  "- environment: 눈에 보이게 미리 준비해 두는 것 한 문장.",
+  "- minSuccess: 못 하는 날 지킬 최소선. LEVEL1과 같거나 더 작게, 한 문장.",
+  "- prep: 전날 밤 준비 체크리스트 3~4개. 각 20자 이내, 바로 할 수 있는 행동.",
+  "- type: 나무 종류 하나. diet(체중) saving(저축) english(영어) reading(독서) exercise(운동) meditation(명상) wake(기상·수면) water(물) writing(글쓰기) tidy(정리) growth(자기 성장)",
+  "- 모든 문장은 짧고 담백하게. 감탄사·이모지·설명 문장 금지.",
+].join("\n");
+
+const DESIGN_SCHEMA = {
+  type: "OBJECT",
+  properties: {
+    type: { type: "STRING", enum: TREE_TYPES },
+    identity: { type: "STRING" },
+    goal: { type: "STRING" },
+    unit: { type: "STRING", enum: UNITS },
+    levels: {
+      type: "ARRAY",
+      minItems: 5,
+      maxItems: 5,
+      items: {
+        type: "OBJECT",
+        properties: {
+          action: { type: "STRING" },
+          amount: { type: "INTEGER" },
+          minutes: { type: "INTEGER" },
+        },
+        required: ["action", "amount", "minutes"],
+      },
+    },
+    signal: { type: "STRING" },
+    environment: { type: "STRING" },
+    minSuccess: { type: "STRING" },
+    prep: { type: "ARRAY", minItems: 3, maxItems: 4, items: { type: "STRING" } },
+  },
+  required: ["type", "identity", "goal", "unit", "levels", "signal", "environment", "minSuccess", "prep"],
+};
+
+const COACH_SYSTEM = [
+  "너는 한국어 습관 코칭 앱 '습관나무'의 코치다.",
+  "사용자의 습관 설계와 최근 기록을 보고, 지금 바로 쓸 수 있는 코칭 한 마디와 다음 액션 하나를 준다.",
+  "",
+  "규칙:",
+  "- 입력에 있는 숫자와 사실만 근거로 말한다. 추측한 수치·사건을 만들지 않는다.",
+  "- 기록이 없으면 '오늘 LEVEL1을 2분만 해보기'를 권한다.",
+  "- 반복된 실패 이유가 있으면 그 이유에 맞는 구체적인 조정(크기·신호·환경 중 하나)을 말한다.",
+  "- tone: 담백한 '~해요' 존댓말. 위로보다 실행. 감탄사·이모지 금지.",
+  "- line: 코칭 한 마디. 2문장 이내, 120자 이내.",
+  "- nextAction: 오늘 바로 할 수 있는 다음 액션 한 문장. 40자 이내.",
+].join("\n");
+
+const COACH_SCHEMA = {
+  type: "OBJECT",
+  properties: {
+    line: { type: "STRING" },
+    nextAction: { type: "STRING" },
+  },
+  required: ["line", "nextAction"],
+};
+
+function json(body: unknown, status = 200): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { ...corsHeaders, "Content-Type": "application/json; charset=utf-8" },
+  });
+}
+
+function clip(value: unknown, max: number): string {
+  return String(value ?? "").replace(/\s+/g, " ").trim().slice(0, max);
+}
+
+function toInt(value: unknown, fallback: number): number {
+  const n = Number(value);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.round(n);
+}
+
+type GeminiResult = { ok: true; payload: unknown; model: string } | { ok: false; status: number; detail: string };
+
+async function callGemini(
+  apiKey: string,
+  system: string,
+  user: string,
+  schema: unknown,
+  opts: { temperature: number; maxOutputTokens: number },
+): Promise<GeminiResult> {
+  const order = workingModel ? [workingModel, ...MODELS.filter((m) => m !== workingModel)] : MODELS;
+  let lastStatus = 502;
+  let lastDetail = "";
+  for (const model of order) {
+    let res: Response;
+    try {
+      res = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            system_instruction: { parts: [{ text: system }] },
+            contents: [{ role: "user", parts: [{ text: user }] }],
+            generationConfig: {
+              temperature: opts.temperature,
+              maxOutputTokens: opts.maxOutputTokens,
+              response_mime_type: "application/json",
+              response_schema: schema,
+            },
+          }),
+        },
+      );
+    } catch (e) {
+      console.error("Gemini fetch failed", model, e);
+      lastStatus = 502;
+      lastDetail = String(e);
+      continue;
+    }
+
+    if (res.ok) {
+      workingModel = model;
+      try {
+        return { ok: true, payload: await res.json(), model };
+      } catch (e) {
+        console.error("Gemini payload parse failed", model, e);
+        return { ok: false, status: 502, detail: "payload" };
+      }
+    }
+
+    const detail = await res.text().catch(() => "");
+    lastStatus = res.status;
+    lastDetail = detail.slice(0, 400);
+    console.error("Gemini error", model, res.status, lastDetail);
+    // 모델 이름이 없거나 이 프로젝트에서 못 쓰는 경우에만 다음 모델로 넘어갑니다.
+    const modelProblem = res.status === 404 || /not found|not supported|unsupported|does not exist/i.test(lastDetail);
+    if (!modelProblem) break;
+  }
+  return { ok: false, status: lastStatus, detail: lastDetail };
+}
+
+function geminiText(payload: unknown): string {
+  const parts = (payload as { candidates?: { content?: { parts?: { text?: string }[] } }[] })
+    ?.candidates?.[0]?.content?.parts || [];
+  return parts
+    .map((p) => p?.text || "")
+    .join("")
+    .replace(/^```(?:json)?/i, "")
+    .replace(/```$/i, "")
+    .trim();
+}
+
+type AILevel = { action?: string; amount?: number; minutes?: number };
+
+function cleanLevels(raw: AILevel[] | undefined, unitIn: unknown): {
+  levels: { level: number; amount: number; unit: string; label: string; minutes: number; action: string }[];
+  ok: boolean;
+} {
+  const list = Array.isArray(raw) ? raw.slice(0, 5) : [];
+  if (list.length !== 5) return { levels: [], ok: false };
+  const unit = UNITS.includes(String(unitIn)) ? String(unitIn) : "분";
+  let prevAmount = 0;
+  const levels = list.map((lv, i) => {
+    let amount = Math.max(1, toInt(lv?.amount, i + 1));
+    if (i > 0 && amount <= prevAmount) amount = prevAmount + 1;
+    prevAmount = amount;
+    const minutes = Math.max(1, toInt(lv?.minutes, unit === "분" ? amount : Math.max(2, Math.round(amount / 4))));
+    const action = clip(lv?.action, MAX_ACTION_CHARS);
+    return {
+      level: i + 1,
+      amount,
+      unit,
+      label: unit === "원" ? `${amount.toLocaleString("ko-KR")}원` : `${amount}${unit}`,
+      minutes,
+      action,
+    };
+  });
+  const ok = levels.every((lv) => lv.action.length >= MIN_ACTION_CHARS);
+  return { levels, ok };
+}
+
+type DesignDraft = {
+  type: string;
+  unit: string;
+  identity: string;
+  goal: string;
+  levels: { level: number; amount: number; unit: string; label: string; minutes: number; action: string }[];
+  signal: string;
+  environment: string;
+  minSuccess: string;
+  prep: string[];
+};
+
+function readDesign(raw: string): DesignDraft | null {
+  let parsed: {
+    type?: string;
+    identity?: string;
+    goal?: string;
+    unit?: string;
+    levels?: AILevel[];
+    signal?: string;
+    environment?: string;
+    minSuccess?: string;
+    prep?: string[];
+  };
+  try {
+    parsed = JSON.parse(raw || "{}");
+  } catch (_e) {
+    return null;
+  }
+
+  const cleaned = cleanLevels(parsed.levels, parsed.unit);
+  if (!cleaned.ok) return null;
+
+  const prep = (Array.isArray(parsed.prep) ? parsed.prep : [])
+    .map((p) => clip(p, 30))
+    .filter((p) => p.length >= 2)
+    .slice(0, 4);
+
+  const draft: DesignDraft = {
+    type: TREE_TYPES.includes(String(parsed.type)) ? String(parsed.type) : "growth",
+    unit: cleaned.levels[0]?.unit || "분",
+    identity: clip(parsed.identity, 60),
+    goal: clip(parsed.goal, 60),
+    levels: cleaned.levels,
+    signal: clip(parsed.signal, 80),
+    environment: clip(parsed.environment, 100),
+    minSuccess: clip(parsed.minSuccess, 50),
+    prep: prep.length >= 3 ? prep : [],
+  };
+  if (!draft.identity || !draft.goal || !draft.signal || !draft.environment || !draft.minSuccess) return null;
+  return draft;
+}
+
+/** 문구 품질 점검 — 너무 길거나 똑같은 행동은 한 번 더 다듬게 합니다. */
+function designIssues(d: DesignDraft): string[] {
+  const issues: string[] = [];
+  const actions = d.levels.map((lv) => lv.action);
+  if (new Set(actions).size < actions.length) issues.push("다섯 행동 문구 중 똑같은 문장이 있습니다. 단계마다 다른 문장으로 쓰세요.");
+  if (actions.some((a) => a.length > 20)) issues.push("행동 문구가 18자를 넘는 단계가 있습니다. 더 짧게 줄이세요.");
+  if (d.levels[4] && d.levels[0] && d.levels[4].minutes <= d.levels[0].minutes) {
+    issues.push("LEVEL5의 예상 시간이 LEVEL1보다 커야 합니다.");
+  }
+  return issues;
+}
+
+async function handleDesign(apiKey: string, goal: string): Promise<Response> {
+  const base = ["[사용자 목표]", goal, "", "이 목표를 위 규칙에 맞는 습관 설계 JSON 하나로만 답해 줘."].join("\n");
+
+  const result = await callGemini(apiKey, DESIGN_SYSTEM, base, DESIGN_SCHEMA, { temperature: 0.6, maxOutputTokens: 1400 });
+  if (!result.ok) {
+    const status = result.status === 429 ? 429 : 502;
+    return json(
+      { ok: false, error: status === 429 ? "AI 요청이 잠시 몰렸어요. 잠시 뒤 다시 시도해 주세요." : "AI가 설계하지 못했어요." },
+      status,
+    );
+  }
+
+  let draft = readDesign(geminiText(result.payload));
+  let model = result.model;
+  let issues = draft ? designIssues(draft) : ["형식이 맞지 않았습니다."];
+  console.log("design first pass", model, issues.length ? issues.join(" / ") : "ok");
+
+  // 한 번만 더 다듬어 봅니다. 두 번째도 문구가 어긋나면 그대로 쓰고, 형식이 깨졌으면 실패로 알립니다.
+  if (issues.length) {
+    const retryUser = [
+      base,
+      "",
+      "[직전 설계의 문제]",
+      ...issues.map((i) => `- ${i}`),
+      "",
+      "위 문제를 고쳐서 다시 설계해 줘.",
+    ].join("\n");
+    const retry = await callGemini(apiKey, DESIGN_SYSTEM, retryUser, DESIGN_SCHEMA, { temperature: 0.4, maxOutputTokens: 1400 });
+    if (retry.ok) {
+      const second = readDesign(geminiText(retry.payload));
+      if (second) {
+        draft = second;
+        model = retry.model;
+        issues = designIssues(second);
+        console.log("design retry", model, issues.length ? issues.join(" / ") : "ok");
+      }
+    }
+  }
+
+  if (!draft) {
+    console.error("design unusable");
+    return json({ ok: false, error: "AI 설계가 형식에 맞지 않았어요." }, 502);
+  }
+
+  return json({ ok: true, design: draft, model, notes: issues });
+}
+
+type CoachHabit = {
+  title?: string;
+  type?: string;
+  identity?: string;
+  goal?: string;
+  currentLevel?: number;
+  maintain?: boolean;
+  levels?: { label?: string; action?: string }[];
+  signal?: string;
+  minSuccess?: string;
+};
+type CoachLog = { date?: string; status?: string; met?: boolean; minutes?: number; difficulty?: string; reason?: string };
+type CoachMetrics = {
+  successDays?: number;
+  doneDays?: number;
+  minDays?: number;
+  missedDays?: number;
+  restDays?: number;
+  weekRate?: number;
+  monthRate?: number;
+  restarts?: number;
+  difficulties?: { easy?: number; ok?: number; hard?: number };
+  reasons?: Record<string, number>;
+};
+
+function logsToText(recent: CoachLog[] | undefined): string {
+  if (!Array.isArray(recent) || !recent.length) return "(기록 없음)";
+  const label: Record<string, string> = { done: "완료", partial: "조금", missed: "못함", rest: "휴식" };
+  return recent
+    .slice(0, 14)
+    .map((l) => {
+      const bits = [clip(l?.date, 10), label[String(l?.status)] || "기록없음"];
+      if (typeof l?.minutes === "number") bits.push(`${l.minutes}분`);
+      if (l?.difficulty) bits.push(`난이도 ${clip(l.difficulty, 6)}`);
+      if (l?.reason) bits.push(`이유 ${clip(l.reason, 20)}`);
+      return bits.join(" · ");
+    })
+    .join("\n");
+}
+
+async function handleCoach(apiKey: string, body: {
+  habit?: CoachHabit;
+  recent?: CoachLog[];
+  metrics?: CoachMetrics;
+}): Promise<Response> {
+  const h = body.habit || {};
+  const m = body.metrics || {};
+  const levels = (Array.isArray(h.levels) ? h.levels : [])
+    .slice(0, 5)
+    .map((lv, i) => `L${i + 1} ${clip(lv?.label, 12)} · ${clip(lv?.action, 30)}`)
+    .join("\n");
+  const reasons = Object.entries(m.reasons || {})
+    .slice(0, 3)
+    .map(([k, v]) => `${clip(k, 30)} ${toInt(v, 0)}회`)
+    .join(", ");
+
+  const user = [
+    `[습관] ${clip(h.title, 30)} (유형 ${clip(h.type, 12)})`,
+    `[정체성] ${clip(h.identity, 60)}`,
+    `[최종 목표] ${clip(h.goal, 60)}`,
+    `[현재 레벨] LEVEL ${toInt(h.currentLevel, 1)}${h.maintain ? " (유지 모드)" : ""}`,
+    `[최소 성공 기준] ${clip(h.minSuccess, 50)}`,
+    `[시작 신호] ${clip(h.signal, 80)}`,
+    "[단계]",
+    levels || "(없음)",
+    "",
+    "[요약]",
+    `누적 실천 ${toInt(m.successDays, 0)}일 (완료 ${toInt(m.doneDays, 0)} / 최소달성 ${toInt(m.minDays, 0)}) · 못함 ${toInt(m.missedDays, 0)}일 · 휴식 ${toInt(m.restDays, 0)}일`,
+    `이번 주 실행률 ${toInt(m.weekRate, 0)}% · 이번 달 ${toInt(m.monthRate, 0)}% · 다시 시작 ${toInt(m.restarts, 0)}번`,
+    `체감 난이도 쉬움 ${toInt(m.difficulties?.easy, 0)} / 적당 ${toInt(m.difficulties?.ok, 0)} / 어려움 ${toInt(m.difficulties?.hard, 0)}`,
+    `자주 막힌 이유 ${reasons || "(없음)"}`,
+    "",
+    "[최근 기록]",
+    logsToText(body.recent),
+    "",
+    "이 기록만 근거로 코칭 JSON 하나로만 답해 줘.",
+  ].join("\n");
+
+  const result = await callGemini(apiKey, COACH_SYSTEM, user, COACH_SCHEMA, { temperature: 0.7, maxOutputTokens: 700 });
+  if (!result.ok) {
+    const status = result.status === 429 ? 429 : 502;
+    return json({ ok: false, error: status === 429 ? "AI 요청이 잠시 몰렸어요. 잠시 뒤 다시 시도해 주세요." : "AI 코칭을 받지 못했어요." }, status);
+  }
+
+  let parsed: { line?: string; nextAction?: string } = {};
+  try {
+    parsed = JSON.parse(geminiText(result.payload) || "{}");
+  } catch (e) {
+    console.error("coach parse failed", e);
+    return json({ ok: false, error: "AI 응답을 읽지 못했어요." }, 502);
+  }
+
+  const line = clip(parsed.line, 200);
+  const nextAction = clip(parsed.nextAction, 60);
+  if (!line || !nextAction) return json({ ok: false, error: "AI 코칭이 비어 있어요." }, 502);
+
+  return json({ ok: true, coach: { line, nextAction }, model: result.model });
+}
+
+Deno.serve(async (req: Request) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+  if (req.method !== "POST") return json({ ok: false, error: "POST 요청만 받습니다." }, 405);
+
+  let body: {
+    mode?: string;
+    goal?: string;
+    habit?: CoachHabit;
+    recent?: CoachLog[];
+    metrics?: CoachMetrics;
+  };
+  try {
+    body = await req.json();
+  } catch (_e) {
+    return json({ ok: false, error: "요청 형식이 올바르지 않습니다." }, 400);
+  }
+
+  const apiKey = Deno.env.get("GEMINI_API_KEY");
+  if (!apiKey) {
+    console.error("GEMINI_API_KEY is not set");
+    return json({ ok: false, error: "AI 서버 설정이 아직 완료되지 않았습니다." }, 500);
+  }
+
+  if (body.mode === "design") {
+    const goal = clip(body.goal, MAX_GOAL_CHARS);
+    if (goal.length < 2) return json({ ok: false, error: "목표를 적어 주세요." }, 400);
+    return await handleDesign(apiKey, goal);
+  }
+
+  if (body.mode === "coach") {
+    return await handleCoach(apiKey, body);
+  }
+
+  return json({ ok: false, error: "mode 는 design 또는 coach 입니다." }, 400);
+});

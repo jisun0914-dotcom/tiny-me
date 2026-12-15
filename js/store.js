@@ -33,6 +33,7 @@ window.TM = (function () {
       habits: [],
       activeId: null,
       evening: { enabled: true, time: '21:00', plans: {}, notified: {} },
+      donations: { items: [] },
       lang: 'ko',
       dismissed: {},
       createdAt: dkey(today())
@@ -86,6 +87,9 @@ window.TM = (function () {
     h.logs = (h.logs && typeof h.logs === 'object') ? h.logs : {};
     h.levelHistory = Array.isArray(h.levelHistory) ? h.levelHistory : [];
     h.signalHistory = Array.isArray(h.signalHistory) ? h.signalHistory : [{ date: h.createdAt || dkey(today()), signal: h.signal }];
+    /* AI가 만든 전날 밤 준비 목록. 없으면 유형 기본 목록을 씁니다. */
+    h.prep = (Array.isArray(h.prep) && h.prep.length) ? h.prep.map(function (x) { return String(x).slice(0, 40); }).slice(0, 4) : null;
+    h.designBy = h.designBy === 'ai' ? 'ai' : 'local';
     h.maintain = !!h.maintain;
     h.createdAt = h.createdAt || dkey(today());
     return h;
@@ -102,6 +106,7 @@ window.TM = (function () {
       s.evening.plans = (s.evening.plans && typeof s.evening.plans === 'object') ? s.evening.plans : {};
       s.evening.notified = (s.evening.notified && typeof s.evening.notified === 'object') ? s.evening.notified : {};
       s.dismissed = (s.dismissed && typeof s.dismissed === 'object') ? s.dismissed : {};
+      s.donations = (s.donations && Array.isArray(s.donations.items)) ? s.donations : { items: [] };
       s.lang = s.lang === 'en' ? 'en' : 'ko';
       s.activeId = s.activeId || (s.habits[0] ? s.habits[0].id : null);
       if (s.activeId && !s.habits.some(function (h) { return h.id === s.activeId; })) s.activeId = s.habits[0] ? s.habits[0].id : null;
@@ -332,6 +337,58 @@ window.TM = (function () {
       logs: {},
       levelHistory: [],
       signalHistory: [{ date: dkey(today()), signal: cfg.signal }],
+      designBy: 'local',
+      maintain: false
+    };
+  }
+
+  /* Gemini(habit-ai Edge Function)가 돌려준 설계를 앱 형식으로 바꿉니다.
+     형식이 어긋나면 null 을 돌려주고, 부르는 쪽이 기기 안 설계로 대체합니다. */
+  function designFromAI(goalText, ai) {
+    if (!ai || !Array.isArray(ai.levels) || ai.levels.length !== 5) return null;
+    var text = String(goalText || ai.goal || '').trim();
+    var type = D.TYPES[ai.type] ? ai.type : detectType(text);
+    var cfg = D.TYPES[type];
+    var levels = ai.levels.map(function (lv, i) {
+      var unit = String(lv && lv.unit || '분');
+      var amount = Math.max(1, parseInt(lv && lv.amount, 10) || (i + 1));
+      var minutes = Math.max(1, parseInt(lv && lv.minutes, 10) || (unit === '분' ? amount : 2));
+      var action = String(lv && lv.action || '').replace(/\s+/g, ' ').trim().slice(0, 26);
+      return {
+        level: i + 1, amount: amount, unit: unit,
+        label: unit === '원' ? amount.toLocaleString('ko-KR') + '원' : amount + unit,
+        minutes: minutes, action: action
+      };
+    });
+    if (levels.some(function (l) { return !l.action; })) return null;
+    var goalText2 = String(ai.goal || text).trim() || text;
+    var title = goalTitle(goalText2, type);
+    var identity = String(ai.identity || cfg.identity).trim();
+    var signal = String(ai.signal || cfg.signal).trim();
+    var environment = String(ai.environment || cfg.environment).trim();
+    var minSuccess = String(ai.minSuccess || cfg.minSuccess).trim();
+    var prep = (Array.isArray(ai.prep) ? ai.prep : [])
+      .map(function (x) { return String(x || '').replace(/\s+/g, ' ').trim().slice(0, 40); })
+      .filter(function (x) { return x.length >= 2; })
+      .slice(0, 4);
+    return {
+      id: null,
+      type: type,
+      theme: nextTheme(state.habits || []),
+      title: title || cfg.label,
+      identity: identity,
+      goal: goalText2,
+      levels: levels,
+      currentLevel: 1,
+      signal: signal,
+      environment: environment,
+      minSuccess: minSuccess,
+      prep: prep.length >= 3 ? prep : null,
+      createdAt: dkey(today()),
+      logs: {},
+      levelHistory: [],
+      signalHistory: [{ date: dkey(today()), signal: signal }],
+      designBy: 'ai',
       maintain: false
     };
   }
@@ -554,7 +611,8 @@ window.TM = (function () {
   }
   function prepItems(h, dateKey) {
     var cfg = D.TYPES[h.type] || D.TYPES.growth;
-    var auto = (cfg.prep || []).map(function (text, i) { return { id: 'a' + i, text: text, auto: true }; });
+    var base = (Array.isArray(h.prep) && h.prep.length) ? h.prep : (cfg.prep || []);
+    var auto = base.map(function (text, i) { return { id: 'a' + i, text: text, auto: true }; });
     var plan = prepPlan(h, dateKey);
     var extra = plan.extra.map(function (it) { return { id: it.id, text: it.text, auto: false }; });
     return { items: auto.concat(extra), plan: plan, dateKey: dateKey };
@@ -690,6 +748,52 @@ window.TM = (function () {
     return out;
   }
 
+  /* ---------------- 열매 기부 (성장 정원) ----------------
+     나무가 '꽃과 열매' 단계(누적 30일 실천)에 오르면 열매가 1개 맺히고,
+     이후 10일 실천마다 1개씩 더 맺힙니다. 기부해도 실천 기록과 나무 단계는 그대로입니다. */
+  var FRUIT_BASE = 30;
+  var FRUIT_STEP = 10;
+  function donationThemes() { return D.DONATION_THEMES; }
+  function donationItems() { return state.donations.items; }
+  function totalDonated() { return state.donations.items.length; }
+  function donatedOf(habitId) {
+    return state.donations.items.filter(function (d) { return d.habitId === habitId; }).length;
+  }
+  function fruitInfo(h, ref) {
+    var m = metrics(h, ref);
+    var days = m.successDays;
+    var earned = days < FRUIT_BASE ? 0 : 1 + Math.floor((days - FRUIT_BASE) / FRUIT_STEP);
+    var donated = donatedOf(h.id);
+    var available = Math.max(0, earned - donated);
+    var nextIn = 0;
+    if (days < FRUIT_BASE) nextIn = FRUIT_BASE - days;
+    else nextIn = FRUIT_STEP - ((days - FRUIT_BASE) % FRUIT_STEP);
+    return {
+      earned: earned, donated: donated, available: available, nextIn: nextIn,
+      stage: stageIndex(days), successDays: days
+    };
+  }
+  function donate(habitId, themeKey) {
+    var h = habit(habitId);
+    if (!h) return null;
+    var info = fruitInfo(h);
+    if (info.available < 1) return null;
+    var theme = donationThemes().filter(function (t) { return t.key === themeKey; })[0] || donationThemes()[0];
+    var rec = {
+      id: 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+      habitId: h.id,
+      habitTitle: h.title,
+      type: h.type,
+      theme: theme.key,
+      themeLabel: theme.label,
+      date: dkey(today()),
+      at: Date.now()
+    };
+    state.donations.items.push(rec);
+    save();
+    return { record: rec, total: totalDonated(), info: fruitInfo(h) };
+  }
+
   /* ---------------- import / export ---------------- */
   function exportJSON() { return JSON.stringify(state, null, 2); }
   function importJSON(text) {
@@ -701,6 +805,7 @@ window.TM = (function () {
     parsed.evening = Object.assign(b.evening, parsed.evening || {});
     parsed.evening.plans = parsed.evening.plans || {};
     parsed.dismissed = parsed.dismissed || {};
+    parsed.donations = (parsed.donations && Array.isArray(parsed.donations.items)) ? parsed.donations : { items: [] };
     parsed.lang = parsed.lang === 'en' ? 'en' : 'ko';
     parsed.activeId = parsed.activeId || (parsed.habits[0] ? parsed.habits[0].id : null);
     state = parsed;
@@ -735,6 +840,7 @@ window.TM = (function () {
     updateHabit: updateHabit,
     removeHabit: removeHabit,
     design: design,
+    designFromAI: designFromAI,
     designLevels: designLevels,
     goalTitle: goalTitle,
     themeOf: themeOf,
@@ -752,6 +858,11 @@ window.TM = (function () {
     calendar: calendar,
     coach: coach,
     signalStats: signalStats,
+    fruitInfo: fruitInfo,
+    donationThemes: donationThemes,
+    donationItems: donationItems,
+    totalDonated: totalDonated,
+    donate: donate,
     prepItems: prepItems,
     togglePrep: togglePrep,
     addPrepItem: addPrepItem,

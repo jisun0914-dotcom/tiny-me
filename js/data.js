@@ -237,32 +237,32 @@ window.TM_DATA = (function () {
     }
   };
 
-  /* 6 muted, adult palettes — one per habit. Applied as CSS variables so
-     background, accent and active chip all follow the selected habit. */
+  /* 6 palettes — 습관을 바꾸면 화면 전체(배경 틴트·상단·활성 칩·카드 글로우·버튼·진행 바)가
+     한눈에 달라지도록, 배경은 연한 틴트 + 포인트는 진하게 짝을 맞췄습니다. */
   var THEMES = [
     {
       key: 'sage', name: '세이지 그린',
-      vars: { '--sage': '#5E7A61', '--sage-deep': '#41573F', '--sage-soft': '#ECEFE6', '--sage-line': '#DDE3D6', '--butter': '#F2D27A', '--butter-soft': '#FBF1D6', '--ivory': '#FAF8F3', '--paper': '#FFFDF9', '--glow': '#FFFDF7', '--line': '#E8E3D7', '--line-soft': '#F0ECE2', '--page-bg': '#F1EEE5', '--tabbar': 'rgba(250,248,243,.92)' }
+      vars: { '--sage': '#3E6B45', '--sage-deep': '#28482D', '--sage-soft': '#E1EEDC', '--sage-line': '#C8DCC2', '--butter': '#E4CE8E', '--butter-soft': '#F6EDD5', '--ivory': '#F2F7EE', '--paper': '#FCFEFA', '--glow': '#FBFDF6', '--halo': 'rgba(62,107,69,.16)', '--line': '#D7E4CF', '--line-soft': '#E8F0E2', '--page-bg': '#E5EEDF', '--tabbar': 'rgba(242,247,238,.95)' }
     },
     {
-      key: 'sand', name: '웜 샌드',
-      vars: { '--sage': '#9A7B54', '--sage-deep': '#6E5539', '--sage-soft': '#F4EDE0', '--sage-line': '#E6DBC9', '--butter': '#E8C486', '--butter-soft': '#FAF0DC', '--ivory': '#FBF7EF', '--paper': '#FFFCF6', '--glow': '#FFFDF6', '--line': '#EAE2D3', '--line-soft': '#F3EDE2', '--page-bg': '#F2EDE3', '--tabbar': 'rgba(251,247,239,.92)' }
+      key: 'sand', name: '더스티 로즈',
+      vars: { '--sage': '#A8566A', '--sage-deep': '#7B3A4B', '--sage-soft': '#FADDE3', '--sage-line': '#F0C3CD', '--butter': '#E3C79A', '--butter-soft': '#F9EEDB', '--ivory': '#FDF0F2', '--paper': '#FFFBFB', '--glow': '#FFF8F9', '--halo': 'rgba(168,86,106,.15)', '--line': '#F0D6DC', '--line-soft': '#F9E7EB', '--page-bg': '#F6DFE3', '--tabbar': 'rgba(253,240,242,.95)' }
     },
     {
-      key: 'clay', name: '테라코타',
-      vars: { '--sage': '#A9614B', '--sage-deep': '#7C4335', '--sage-soft': '#F8EAE3', '--sage-line': '#ECD7CC', '--butter': '#E6B98C', '--butter-soft': '#FAEDE0', '--ivory': '#FCF7F3', '--paper': '#FFFBF8', '--glow': '#FFFCF9', '--line': '#EDE1D8', '--line-soft': '#F5ECE6', '--page-bg': '#F3EBE6', '--tabbar': 'rgba(252,247,243,.92)' }
+      key: 'clay', name: '테라코타 코랄',
+      vars: { '--sage': '#B4512F', '--sage-deep': '#873A1E', '--sage-soft': '#FBE3D7', '--sage-line': '#F0C6B4', '--butter': '#E9B87F', '--butter-soft': '#FAEBD9', '--ivory': '#FDF1E9', '--paper': '#FFFAF6', '--glow': '#FFF8F2', '--halo': 'rgba(180,81,47,.16)', '--line': '#F0D8CB', '--line-soft': '#F8E9DF', '--page-bg': '#F6E3D7', '--tabbar': 'rgba(253,241,233,.95)' }
     },
     {
-      key: 'mist', name: '더스티 블루',
-      vars: { '--sage': '#5C7488', '--sage-deep': '#3F5263', '--sage-soft': '#E9EFF3', '--sage-line': '#D8E1E8', '--butter': '#D9C489', '--butter-soft': '#F6F0DC', '--ivory': '#F8FAFB', '--paper': '#FDFEFF', '--glow': '#FBFDFF', '--line': '#E3E9EE', '--line-soft': '#EFF3F6', '--page-bg': '#EAEFF2', '--tabbar': 'rgba(248,250,251,.92)' }
+      key: 'mist', name: '오션 블루',
+      vars: { '--sage': '#2F6488', '--sage-deep': '#1E4763', '--sage-soft': '#DCEAF5', '--sage-line': '#BDD7EA', '--butter': '#E0C87F', '--butter-soft': '#F6EFD8', '--ivory': '#EDF4FA', '--paper': '#FAFDFF', '--glow': '#F7FBFE', '--halo': 'rgba(47,100,136,.17)', '--line': '#D1E1EE', '--line-soft': '#E5EFF7', '--page-bg': '#DDE9F4', '--tabbar': 'rgba(237,244,250,.95)' }
     },
     {
-      key: 'lavender', name: '라벤더 미스트',
-      vars: { '--sage': '#7A7392', '--sage-deep': '#554F6C', '--sage-soft': '#EFEDF5', '--sage-line': '#DED9E8', '--butter': '#DDC98F', '--butter-soft': '#F7F1DE', '--ivory': '#FAF9FC', '--paper': '#FEFDFF', '--glow': '#FDFCFF', '--line': '#E7E3EE', '--line-soft': '#F2F0F7', '--page-bg': '#EEEBF3', '--tabbar': 'rgba(250,249,252,.92)' }
+      key: 'lavender', name: '라벤더 모브',
+      vars: { '--sage': '#6E4E9B', '--sage-deep': '#4C3472', '--sage-soft': '#EBE2F7', '--sage-line': '#D6C7EB', '--butter': '#E7C3A6', '--butter-soft': '#F9EBDD', '--ivory': '#F4F0FB', '--paper': '#FDFBFF', '--glow': '#FBF8FF', '--halo': 'rgba(110,78,155,.17)', '--line': '#DED3EE', '--line-soft': '#EDE7F7', '--page-bg': '#E8E1F4', '--tabbar': 'rgba(244,240,251,.95)' }
     },
     {
-      key: 'olive', name: '올리브 버터',
-      vars: { '--sage': '#7C7B45', '--sage-deep': '#565632', '--sage-soft': '#F2F0DC', '--sage-line': '#E3E0C6', '--butter': '#E6D48A', '--butter-soft': '#F8F3DC', '--ivory': '#FBFAF1', '--paper': '#FFFEF8', '--glow': '#FEFDF4', '--line': '#EAE6D4', '--line-soft': '#F4F1E3', '--page-bg': '#F1EFE2', '--tabbar': 'rgba(251,250,241,.92)' }
+      key: 'olive', name: '웜 앰버',
+      vars: { '--sage': '#8A6B16', '--sage-deep': '#614A0C', '--sage-soft': '#F6ECCB', '--sage-line': '#E7D6A4', '--butter': '#C98A2E', '--butter-soft': '#F8E7C3', '--ivory': '#FBF6E4', '--paper': '#FFFDF4', '--glow': '#FEFBF0', '--halo': 'rgba(154,123,34,.17)', '--line': '#EAE0BF', '--line-soft': '#F5EDD6', '--page-bg': '#F2EACF', '--tabbar': 'rgba(251,246,228,.95)' }
     }
   ];
 
@@ -297,6 +297,13 @@ window.TM_DATA = (function () {
 
   var STAGE_NAMES = ['씨앗', '새싹', '어린나무', '큰 나무', '꽃과 열매'];
 
+  /* 열매 기부 테마 — 실제 송금이 아니라 앱 안에서 남기는 기부 약속입니다. */
+  var DONATION_THEMES = [
+    { key: 'tree', label: '나무 심기', line: '숲에 나무 한 그루' },
+    { key: 'learn', label: '아이들 배움', line: '아이 책 한 권' },
+    { key: 'meal', label: '따뜻한 한 끼', line: '따뜻한 식사 한 끼' }
+  ];
+
   var I18N = {
     ko: {
       today: '오늘', growth: '성장', coach: 'AI 코치',
@@ -323,10 +330,11 @@ window.TM_DATA = (function () {
   };
 
   return {
-    APP: { name: '습관나무', slogan: '작은 행동이 만드는 새로운 나.', version: '20261216-03' },
+    APP: { name: '습관나무', slogan: '작은 행동이 만드는 새로운 나.', version: '20261216-04' },
     TYPES: TYPES,
     THEMES: THEMES,
     CHIPS: CHIPS,
+    DONATION_THEMES: DONATION_THEMES,
     REASONS: REASONS,
     REASON_SOLUTION_ETC: REASON_SOLUTION_ETC,
     DIFFICULTY: DIFFICULTY,

@@ -20,7 +20,7 @@ def main():
 
     out = (ROOT / args.out)
     out.mkdir(parents=True, exist_ok=True)
-    base = args.base.rstrip("/") + "/?v=20261216-03"
+    base = args.base.rstrip("/") + "/?v=20261216-04"
     errors, pageerrors, failed = [], [], []
     checks = []
 
@@ -42,6 +42,17 @@ def main():
         page.on("console", lambda m: errors.append({"type": m.type, "text": m.text}) if m.type == "error" else None)
         page.on("pageerror", lambda e: pageerrors.append(str(e)))
         page.on("requestfailed", lambda r: failed.append({"url": r.url, "err": r.failure}))
+
+        # 이 실행은 'AI 연결 실패 → 기기 안 설계로 대체' 경로의 회귀 점검입니다.
+        # (실제 Gemini 경로는 qa/verify_ai.py 에서 확인)
+        page.route(
+            "**/functions/v1/habit-ai",
+            lambda route: route.fulfill(
+                status=503,
+                content_type="application/json",
+                body=json.dumps({"ok": False, "error": "테스트: AI 연결 차단"}),
+            ),
+        )
 
         def shot(name):
             page.screenshot(path=str(out / f"{args.tag}-{name}.png"), full_page=False)
@@ -149,7 +160,9 @@ def main():
         shot("11-coach")
         c = page.inner_text("#view-coach")
         check("AI 코치 리포트 생성", "요일별 실행률" in c and "이번 주 제안" in c)
-        check("로컬 분석 고지", "외부 AI" in c and "규칙" in c)
+        check("AI 코치 카드 자리", page.locator(".ai-card").count() == 1)
+        check("AI 코칭 고지", "외부 AI" in c and "기기 분석" in c)
+        check("AI 연결 실패 시 대체 안내", "AI에 연결하지 못했어요" in c)
         check("코치 분석이 실제 기록 반영", "실천했어요" in c)
 
         # 설정
@@ -158,13 +171,23 @@ def main():
         page.wait_for_timeout(300)
         s = page.inner_text(".page-overlay")
         shot("12-settings")
-        check("설정: 전날 밤 준비/언어/백업", all(x in s for x in ["전날 밤 준비", "화면 언어", "JSON으로 백업", "백업 복원"]))
+        check("설정: 전날 밤 준비/백업", all(x in s for x in ["전날 밤 준비", "JSON으로 백업", "백업 복원"]))
+        check("설정: 화면 언어 토글 제거", "화면 언어" not in s and "English" not in s)
         check("설정: 미지원 기능 명시", all(x in s for x in ["서버 동기화", "Gemini", "백그라운드 푸시", "미지원"]))
-        page.click('[data-action="setLang"][data-lang="en"]')
-        page.wait_for_timeout(300)
-        check("한/영 UI 전환", "Today" in page.inner_text("#tabbar"))
-        page.click('[data-action="setLang"][data-lang="ko"]')
-        page.wait_for_timeout(200)
+        check("설정: Gemini AI 연결 상태 표시", "Gemini AI" in s and "연결" in s)
+
+        # 준비 체크리스트 토글 — 히트 영역과 행 전체 탭
+        sw_box = page.locator(".switch").first.bounding_box()
+        check("토글 히트 영역 48px 이상", bool(sw_box) and sw_box["height"] >= 48 and sw_box["width"] >= 48, str(sw_box))
+        check("토글 초기 ON", page.is_checked("#evEnabled"))
+        page.locator(".set-row.row-toggle .rk").first.click()
+        page.wait_for_timeout(250)
+        check("라벨(행 전체) 탭 → OFF", not page.is_checked("#evEnabled"))
+        page.locator(".switch").first.tap()
+        page.wait_for_timeout(250)
+        check("스위치 탭 → 다시 ON", page.is_checked("#evEnabled"))
+        check("토글 상태 저장", page.evaluate("() => window.TM.get().evening.enabled") is True)
+        shot("12b-toggle")
 
         # 두 번째 습관 추가
         page.locator('.page-overlay [data-action="addHabit"]').click()
@@ -290,15 +313,19 @@ def main():
         saved_theme = page.evaluate("() => window.TM.active().theme")
         check("바꾼 색이 습관에 저장됨", saved_theme == "lavender", saved_theme)
 
-        # 습관 바로 삭제 (확인 1번)
+        # 습관 바로 삭제 — 상단 칩 오른쪽 × (확인 1번)
         diet_id = page.evaluate("() => (window.TM.habits().find(h => h.type === 'diet') || {}).id")
-        page.locator('.chip-row .chip', has_text="kg").first.click()
+        page.locator('.chip-row .chip', has_text="영어").first.click()
         page.wait_for_timeout(300)
+        active_before = page.evaluate("() => window.TM.active().id")
         before = page.evaluate("() => window.TM.habits().length")
-        page.click(f'[data-action="deleteHabit"][data-id="{diet_id}"]')
+        check("칩 오른쪽 × 삭제 버튼", page.locator(f'.chip-row .chip[data-id="{diet_id}"] .chip-x').count() == 1)
+        page.click(f'.chip-row .chip[data-id="{diet_id}"] .chip-x')
         page.wait_for_selector('[data-action="confirmOk"]')
         shot("26-delete-confirm")
-        check("오늘 화면에서 바로 삭제 확인창", "삭제할까요" in page.inner_text(".sheet"))
+        check("칩 × → 삭제 확인창(칩 선택 안 됨)",
+              "삭제할까요" in page.inner_text(".sheet") and page.evaluate("() => window.TM.active().id") == active_before,
+              f'{page.evaluate("() => window.TM.active().id")} vs {active_before}')
         page.click('[data-action="confirmOk"]')
         page.wait_for_timeout(450)
         after = page.evaluate("() => window.TM.habits().length")
@@ -373,7 +400,8 @@ def main():
         check("코치 인사이트 생성", page.locator(".insight").count() >= 2)
 
         # 콘솔
-        bad = [e for e in errors if "favicon" not in e["text"].lower()]
+        bad = [e for e in errors if "favicon" not in e["text"].lower() and "habit-ai" not in e["text"]]
+        bad = [e for e in bad if "503" not in e["text"]]
         print("\nconsole errors:", len(bad), "page errors:", len(pageerrors), "failed requests:", len(failed))
         for e in bad[:10]:
             print("  console:", e["text"][:200])

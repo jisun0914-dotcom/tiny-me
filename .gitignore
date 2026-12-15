@@ -3,3 +3,5 @@ qa/*.png
 qa/*-report.json
 qa/*-backup.json
 .DS_Store
+
+supabase/.temp/
