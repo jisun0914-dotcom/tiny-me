@@ -38,11 +38,43 @@ window.TM = (function () {
       createdAt: dkey(today())
     };
   }
+  /* ---------------- themes ---------------- */
+  function themeOf(key) {
+    for (var i = 0; i < D.THEMES.length; i++) if (D.THEMES[i].key === key) return D.THEMES[i];
+    return D.THEMES[0];
+  }
+  function usedThemes(list, exceptId) {
+    var used = {};
+    (list || []).forEach(function (h) {
+      if (exceptId && h.id === exceptId) return;
+      if (h.theme) used[h.theme] = true;
+    });
+    return used;
+  }
+  /* 새로운 습관에는 아직 안 쓴 색을 준다. 다 쓰였으면 순서대로 다시. */
+  function nextTheme(list, exceptId) {
+    var used = usedThemes(list, exceptId);
+    for (var i = 0; i < D.THEMES.length; i++) if (!used[D.THEMES[i].key]) return D.THEMES[i].key;
+    return D.THEMES[(list || []).length % D.THEMES.length].key;
+  }
+  function ensureThemes(list) {
+    var used = {};
+    list.forEach(function (h) {
+      if (h.theme && !used[h.theme] && themeOf(h.theme).key === h.theme) { used[h.theme] = true; return; }
+      h.theme = nextTheme(list, null);
+      if (used[h.theme]) {
+        for (var i = 0; i < D.THEMES.length; i++) if (!used[D.THEMES[i].key]) { h.theme = D.THEMES[i].key; break; }
+      }
+      used[h.theme] = true;
+    });
+    return list;
+  }
   function normalize(h) {
     if (!h || typeof h !== 'object') return null;
     var type = D.TYPES[h.type] ? h.type : 'growth';
     h.type = type;
     h.id = h.id || ('h' + Math.random().toString(36).slice(2, 9));
+    h.theme = (h.theme && themeOf(h.theme).key === h.theme) ? h.theme : null;
     h.title = h.title || D.TYPES[type].label;
     h.identity = h.identity || D.TYPES[type].identity;
     h.goal = h.goal || h.title;
@@ -65,6 +97,7 @@ window.TM = (function () {
       var s = JSON.parse(raw);
       var b = blank();
       s.habits = Array.isArray(s.habits) ? s.habits.map(normalize).filter(Boolean) : [];
+      ensureThemes(s.habits);
       s.evening = Object.assign(b.evening, s.evening || {});
       s.evening.plans = (s.evening.plans && typeof s.evening.plans === 'object') ? s.evening.plans : {};
       s.evening.notified = (s.evening.notified && typeof s.evening.notified === 'object') ? s.evening.notified : {};
@@ -86,9 +119,14 @@ window.TM = (function () {
     var t = String(text || '').toLowerCase();
     if (/영어|english|토익|토플|오픽|회화|단어|문장|스피킹/.test(t)) return 'english';
     if (/책|독서|페이지|읽|독파/.test(t)) return 'reading';
-    if (/운동|헬스|러닝|조깅|걷|요가|수영|근력|스트레칭|필라테스|자전거/.test(t)) return 'exercise';
-    if (/저축|적금|돈|재테크|투자|모으|만원|원/.test(t)) return 'saving';
-    if (/명상|호흡|마음|冥想|冥想|사색/.test(t)) return 'meditation';
+    if (/다이어트|체중|체지방|몸무게|감량|뱃살|군살|허리살|살\s*빼|빼기|빼고|뺄|식단|야식|간식|칼로리|단식|공복|kg|킬로그램/.test(t)) return 'diet';
+    if (/운동|헬스|러닝|조깅|걷|산책|요가|수영|근력|스트레칭|필라테스|자전거|홈트|계단|플랭크/.test(t)) return 'exercise';
+    if (/기상|미라클모닝|일어나|수면|숙면|잠들|잠자|일찍\s*자|모닝\s*루틴|아침\s*루틴|알람/.test(t)) return 'wake';
+    if (/물\s*(을|를)?\s*(마시|마실|한\s*잔|두\s*잔|\d+\s*(잔|리터|ml))|수분\s*(섭취|보충)|물병/.test(t)) return 'water';
+    if (/저축|적금|재테크|투자|모으|가계부|지출|용돈|예산|소비|만원|만\s*원|\d\s*원/.test(t)) return 'saving';
+    if (/일기|글쓰|글\s*쓰|필사|메모|기록|노트|저널|회고/.test(t)) return 'writing';
+    if (/정리|청소|정돈|치우|버리|미니멀|설거지|빨래/.test(t)) return 'tidy';
+    if (/명상|호흡|마음\s*챙|사색|冥想/.test(t)) return 'meditation';
     return 'growth';
   }
   function niceMinutes(v) {
@@ -97,26 +135,61 @@ window.TM = (function () {
     if (v < 30) return Math.round(v / 5) * 5;
     return Math.round(v / 10) * 10;
   }
+  function timeTarget(t) {
+    var m = t.match(/(\d+(?:\.\d+)?)\s*시간/);
+    if (m) return { value: Math.max(1, Math.round(parseFloat(m[1]) * 60)), unit: '분' };
+    m = t.match(/(\d+)\s*분/);
+    if (m) return { value: Math.max(1, parseInt(m[1], 10)), unit: '분' };
+    return null;
+  }
+  function parseKg(text) {
+    var m = String(text || '').replace(/,/g, '').match(/(\d+(?:\.\d+)?)\s*(kg|킬로그램|키로)/i);
+    return m ? parseFloat(m[1]) : null;
+  }
+  /* 저축은 언제나 '오늘 하루' 기준 금액으로 설계한다. 월간 목표는 30일로 나눔. */
+  function savingDaily(text) {
+    var t = String(text || '').replace(/,/g, '');
+    var m, amt = null;
+    m = t.match(/(\d+(?:\.\d+)?)\s*만\s*원/);
+    if (m) amt = Math.round(parseFloat(m[1]) * 10000);
+    if (amt == null) { m = t.match(/(\d+(?:\.\d+)?)\s*천\s*원/); if (m) amt = Math.round(parseFloat(m[1]) * 1000); }
+    if (amt == null) { m = t.match(/(\d+)\s*원/); if (m) amt = parseInt(m[1], 10); }
+    if (amt == null || !(amt > 0)) amt = 5000;
+    var dailyHint = /매일|하루|하루에|일일|1일/.test(t);
+    var monthlyHint = /한\s*달|한달|매달|매월|이번\s*달|월간|달마다|1\s*개월|30일/.test(t);
+    var monthly = monthlyHint || (!dailyHint && amt >= 200000);
+    if (monthly) return Math.max(1000, Math.round(amt / 30 / 1000) * 1000);
+    return Math.max(100, Math.round(amt / 100) * 100);
+  }
   function targetValue(type, text) {
     var t = String(text || '').replace(/,/g, '');
-    var m;
+    var m, tt;
     if (type === 'reading') {
       m = t.match(/(\d+)\s*(페이지|쪽|p\b|page)/i);
       if (m) return { value: Math.max(1, parseInt(m[1], 10)), unit: '페이지' };
       return { value: 30, unit: '페이지' };
     }
-    if (type === 'saving') {
-      m = t.match(/(\d+(?:\.\d+)?)\s*만\s*원/);
-      if (m) return { value: Math.round(parseFloat(m[1]) * 10000), unit: '원' };
-      m = t.match(/(\d+)\s*원/);
-      if (m) return { value: parseInt(m[1], 10), unit: '원' };
-      return { value: 5000, unit: '원' };
+    if (type === 'saving') return { value: savingDaily(t), unit: '원' };
+    if (type === 'diet') {
+      tt = timeTarget(t);
+      if (tt) return tt;
+      var kg = parseKg(t);
+      if (kg != null) return { value: kg >= 8 ? 60 : 45, unit: '분' };
+      return { value: 45, unit: '분' };
     }
-    m = t.match(/(\d+(?:\.\d+)?)\s*시간/);
-    if (m) return { value: Math.max(1, Math.round(parseFloat(m[1]) * 60)), unit: '분' };
-    m = t.match(/(\d+)\s*분/);
-    if (m) return { value: Math.max(1, parseInt(m[1], 10)), unit: '분' };
+    if (type === 'water') {
+      m = t.match(/(\d+(?:\.\d+)?)\s*잔/);
+      if (m) return { value: Math.min(20, Math.max(1, Math.round(parseFloat(m[1])))), unit: '잔' };
+      m = t.match(/(\d+(?:\.\d+)?)\s*(리터|ℓ|liter|l\b)/i);
+      if (m) return { value: Math.min(20, Math.max(1, Math.round(parseFloat(m[1]) * 4))), unit: '잔' };
+      m = t.match(/(\d+)\s*ml/i);
+      if (m) return { value: Math.min(20, Math.max(1, Math.round(parseInt(m[1], 10) / 250))), unit: '잔' };
+      return { value: 8, unit: '잔' };
+    }
+    tt = timeTarget(t);
+    if (tt) return tt;
     if (type === 'meditation') return { value: 10, unit: '분' };
+    if (type === 'wake' || type === 'writing' || type === 'tidy') return { value: 30, unit: '분' };
     if (type === 'exercise') return { value: 30, unit: '분' };
     if (type === 'growth') return { value: 10, unit: '분' };
     return { value: 30, unit: '분' };
@@ -148,61 +221,103 @@ window.TM = (function () {
   }
   function actionFor(type, amount, unit) {
     var a = amount;
-    var money = type === 'saving' ? a.toLocaleString('ko-KR') + '원' : a + unit;
+    var money = a.toLocaleString('ko-KR') + '원';
     switch (type) {
       case 'english':
-        return ['영어 문장 1개 소리 내어 읽기', '영어 문장 3개 따라 말하기', a + '분 동안 영어 음성 1개 듣고 따라 말하기', a + '분 동안 교재 1페이지 공부하기', a + '분 집중해서 영어 공부하기'];
+        return ['영어 1문장 소리 내 읽기', '영어 3문장 따라 말하기', '영어 음성 듣고 따라 말하기', '교재 1페이지 집중 공부', '영어 ' + a + '분 집중 공부'];
       case 'reading':
-        return ['한 페이지 소리 내어 읽기', '두 페이지 읽고 한 문장 적기', a + '페이지 읽기', a + '페이지 읽고 한 줄 메모하기', a + '페이지 읽고 생각 한 단락 쓰기'];
+        return ['한 페이지 소리 내 읽기', '두 페이지 읽고 1줄 적기', a + '페이지 읽기', a + '페이지 읽고 1줄 메모', a + '페이지 읽고 3줄 쓰기'];
       case 'exercise':
-        return ['가볍게 스트레칭 ' + a + '분', '빠르게 걷기 ' + a + '분', '운동 ' + a + '분', a + '분 운동하고 마무리 스트레칭', a + '분 운동하기'];
+        return ['스트레칭 ' + a + '분', '빠르게 걷기 ' + a + '분', '운동 ' + a + '분', '운동 ' + a + '분 + 정리 운동', '운동 ' + a + '분'];
       case 'saving':
-        return [money + ' 저축 계좌로 옮기기', money + ' 옮기기', money + ' 옮기고 지출 확인하기', money + ' 옮기고 가계부 정리하기', money + ' 옮기고 다음 달 계획 세우기'];
+        return ['지출 1줄 적고 ' + money + ' 모으기', '커피 참은 ' + money + ' 통장에 넣기', '예산 확인하고 ' + money + ' 저축', '무지출 데이, 아낀 ' + money + ' 이체', '하루 ' + money + ' 자동이체 확인'];
+      case 'diet':
+        return ['물 1잔 마시고 체중 재기', '식사 전 채소 먼저 3입', '식후 ' + a + '분 걷고 야식 안 먹기', a + '분 걷기·홈트 후 식단 1줄', '규칙 식단 + ' + a + '분 운동'];
+      case 'wake':
+        return ['알람 끄고 물 1잔 마시기', '세수 후 ' + a + '분 스트레칭', a + '분 안에 아침 루틴 끝내기', a + '분 아침 독서·영어', a + '분 미라클모닝 루틴'];
+      case 'water':
+        return ['물 ' + a + '잔 마시기', '물 ' + a + '잔 나눠 마시기', '물 ' + a + '잔 마시기', '물 ' + a + '잔 + 물병 채우기', '하루 물 ' + a + '잔 마시기'];
+      case 'writing':
+        return ['오늘 일 1줄 쓰기', '세 문장으로 오늘 기록', a + '분 일기 쓰기', a + '분 주제 정해 글쓰기', a + '분 글 한 편 쓰기'];
+      case 'tidy':
+        return ['영수증·쓰레기 3개 버리기', '물건 3개 제자리에 놓기', a + '분 책상 위 정리', a + '분 한 구역 정리', a + '분 대청소 한 곳'];
       case 'meditation':
-        return ['눈 감고 호흡 세기 ' + a + '분', '호흡에 집중하기 ' + a + '분', '명상 ' + a + '분', '명상 ' + a + '분 하고 느낀 점 한 줄', '명상 ' + a + '분 하고 마음 기록하기'];
+        return ['호흡 세기 ' + a + '분', '눈 감고 호흡 ' + a + '분', '명상 ' + a + '분', '명상 ' + a + '분 + 느낀 점 1줄', '명상 ' + a + '분'];
       default:
-        return ['1분 동안 오늘 할 일 한 가지 적기', '배운 것 한 줄 정리하기 ' + a + '분', '집중해서 연습하기 ' + a + '분', '배움을 기록하기 ' + a + '분', a + '분 회고하고 내일 계획 세우기'];
+        return ['오늘 할 일 1개 적기', '배운 것 1줄 정리', a + '분 집중 연습', a + '분 배움 기록', a + '분 회고 + 내일 계획'];
     }
+  }
+  /* 저축 단계는 '오늘 하루' 금액의 사다리. 1,000원 → 3,000원 → 1만원 → 3만원 → 하루 목표액 */
+  function savingAmounts(daily) {
+    var top = Math.max(100, Math.round(daily / 100) * 100);
+    if (top <= 1000) return [100, 300, 500, 700, top];
+    var list = [1000, 3000, 10000, 30000].filter(function (v) { return v < top; });
+    list.push(top);
+    while (list.length < 5) {
+      var best = -1, gap = 0;
+      for (var i = 0; i < list.length - 1; i++) {
+        if (list[i + 1] - list[i] > gap) { gap = list[i + 1] - list[i]; best = i; }
+      }
+      if (best < 0) break;
+      var mid = Math.round((list[best] + list[best + 1]) / 2 / 100) * 100;
+      if (mid <= list[best] || mid >= list[best + 1]) break;
+      list.splice(best + 1, 0, mid);
+    }
+    return list.slice(-5);
   }
   function designLevels(type, target) {
     var cfg = D.TYPES[type] || D.TYPES.growth;
     var unit = cfg.unit;
-    var amounts = buildAmounts(cfg.base, target == null ? cfg.base[cfg.base.length - 1] : target);
-    if (unit === '원' && target != null) {
-      var goalAmt = target == null ? cfg.base[cfg.base.length - 1] : target;
-      amounts = [0.2, 0.4, 0.6, 0.8, 1].map(function (f) { return Math.max(100, Math.round((goalAmt * f) / 100) * 100); });
-    } else if (target != null && unit === '페이지' && target > cfg.base[cfg.base.length - 1]) {
-      amounts = [0.1, 0.25, 0.5, 0.75, 1].map(function (f) { return Math.max(1, Math.round(target * f)); });
-    } else if (unit === '페이지') {
-      amounts = amounts.map(function (v) { return Math.max(1, Math.round(v)); });
+    var goalAmt = (target == null ? cfg.base[cfg.base.length - 1] : target);
+    var amounts;
+    if (type === 'saving') {
+      amounts = savingAmounts(goalAmt);
+    } else {
+      amounts = buildAmounts(cfg.base, goalAmt);
+      if (unit === '페이지' && goalAmt > cfg.base[cfg.base.length - 1]) {
+        amounts = [0.1, 0.25, 0.5, 0.75, 1].map(function (f) { return Math.max(1, Math.round(goalAmt * f)); });
+      } else if (unit === '페이지') {
+        amounts = amounts.map(function (v) { return Math.max(1, Math.round(v)); });
+      }
     }
-    var acts = actionFor(type, 1, unit);
+    var mins = cfg.mins || [];
     return amounts.map(function (v, i) {
       var label = unit === '원' ? v.toLocaleString('ko-KR') + '원' : v + unit;
-      var act = acts[i];
-      if (type === 'english') act = actionFor(type, v, unit)[i];
-      else if (type === 'reading') act = actionFor(type, v, unit)[i];
-      else if (type === 'exercise') act = actionFor(type, v, unit)[i];
-      else if (type === 'saving') act = actionFor(type, v, unit)[i];
-      else if (type === 'meditation') act = actionFor(type, v, unit)[i];
-      else act = actionFor(type, v, unit)[i];
-      var minutes = unit === '분' ? v : (unit === '페이지' ? Math.max(2, Math.round(v * 1.5)) : 2);
+      var act = actionFor(type, v, unit)[i];
+      var minutes = (typeof mins[i] === 'number') ? mins[i] : (unit === '분' ? v : (unit === '페이지' ? Math.max(2, Math.round(v * 1.5)) : 2));
       return { level: i + 1, amount: v, unit: unit, label: label, minutes: minutes, action: act };
     });
+  }
+  function goalTitle(text, type) {
+    var ty = type || detectType(text);
+    var body = String(text || '').replace(/^매일\s*/, '').replace(/\s+/g, ' ').trim();
+    if (ty === 'diet') {
+      var kg = parseKg(text);
+      if (kg != null) return (Math.round(kg * 10) / 10) + 'kg 감량';
+    } else if (ty === 'saving') {
+      return '하루 ' + savingDaily(text).toLocaleString('ko-KR') + '원 저축';
+    }
+    return body || (D.TYPES[ty] || D.TYPES.growth).label;
   }
   function design(goal) {
     var text = String(goal || '').trim();
     var type = detectType(text);
     var cfg = D.TYPES[type];
     var t = targetValue(type, text);
-    var title = text.replace(/^매일\s*/, '').replace(/\s+/g, ' ').trim();
+    var title = goalTitle(text, type);
+    var goalText = text;
+    if (type === 'diet') {
+      var kg = parseKg(text);
+      if (kg != null) goalText = '건강한 식습관과 움직임으로 ' + (Math.round(kg * 10) / 10) + 'kg 감량하기';
+    }
     if (title.length > 18) title = title.slice(0, 18) + '…';
     return {
       id: null,
       type: type,
+      theme: nextTheme(state.habits || []),
       title: title || cfg.label,
       identity: cfg.identity,
-      goal: text,
+      goal: goalText,
       levels: designLevels(type, t.value),
       currentLevel: 1,
       signal: cfg.signal,
@@ -231,9 +346,11 @@ window.TM = (function () {
   function addHabit(draft) {
     var h = normalize(JSON.parse(JSON.stringify(draft)));
     h.id = 'h' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+    if (!h.theme) h.theme = nextTheme(state.habits);
     h.createdAt = dkey(today());
     h.signalHistory = [{ date: h.createdAt, signal: h.signal }];
     state.habits.push(h);
+    ensureThemes(state.habits);
     state.activeId = h.id;
     save();
     return h;
@@ -575,6 +692,7 @@ window.TM = (function () {
     if (!parsed || !Array.isArray(parsed.habits)) throw new Error('not tinyme data');
     var b = blank();
     parsed.habits = parsed.habits.map(normalize).filter(Boolean);
+    ensureThemes(parsed.habits);
     parsed.evening = Object.assign(b.evening, parsed.evening || {});
     parsed.evening.plans = parsed.evening.plans || {};
     parsed.dismissed = parsed.dismissed || {};
@@ -613,6 +731,10 @@ window.TM = (function () {
     removeHabit: removeHabit,
     design: design,
     designLevels: designLevels,
+    goalTitle: goalTitle,
+    themeOf: themeOf,
+    nextTheme: nextTheme,
+    ensureThemes: ensureThemes,
     logOf: logOf,
     setLog: setLog,
     isSuccess: isSuccess,

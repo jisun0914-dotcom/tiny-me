@@ -11,15 +11,15 @@ window.TM_DATA = (function () {
       unit: '분',
       base: [2, 5, 15, 30, 60],
       actions: [
-        '영어 문장 1개 소리 내어 읽기',
-        '영어 문장 3개 따라 말하기',
-        '짧은 영어 음성 1개 듣고 따라 말하기',
-        '교재 1페이지 집중해서 공부하기',
-        '1시간 집중해서 공부하기'
+        '영어 1문장 소리 내 읽기',
+        '영어 3문장 따라 말하기',
+        '영어 음성 듣고 따라 말하기',
+        '교재 1페이지 집중 공부',
+        '영어 60분 집중 공부'
       ],
       signal: '아침 알람이 울리고 세수한 뒤, 책상에 앉으면',
       environment: '책상 위에 영어 교재와 이어폰을 올려두기',
-      minSuccess: '2분이라도 소리 내어 영어 문장 1개 읽기',
+      minSuccess: '영어 1문장 소리 내 읽기',
       prep: ['영어 교재 펼쳐 두기', '이어폰 충전해 두기', '내일 아침 알람 시간 확인하기']
     },
     reading: {
@@ -32,15 +32,15 @@ window.TM_DATA = (function () {
       unit: '페이지',
       base: [1, 2, 5, 10, 30],
       actions: [
-        '한 페이지 소리 내어 읽기',
-        '두 페이지 읽고 한 문장 적기',
+        '한 페이지 소리 내 읽기',
+        '두 페이지 읽고 1줄 적기',
         '5페이지 읽기',
-        '10페이지 읽고 한 줄 메모하기',
-        '30페이지 읽고 생각 한 단락 쓰기'
+        '10페이지 읽고 1줄 메모',
+        '30페이지 읽고 3줄 쓰기'
       ],
       signal: '잠들기 전 침대에 눕기 전, 책을 펼치면',
       environment: '베개 옆에 읽을 책을 엎어 두기',
-      minSuccess: '한 페이지라도 펼쳐 읽기',
+      minSuccess: '한 페이지라도 읽기',
       prep: ['읽을 책 베개 옆에 두기', '스탠드 불빛 준비하기', '내일 읽을 페이지 표시하기']
     },
     exercise: {
@@ -53,15 +53,15 @@ window.TM_DATA = (function () {
       unit: '분',
       base: [2, 5, 15, 30, 60],
       actions: [
-        '가볍게 스트레칭 2분',
+        '스트레칭 2분',
         '빠르게 걷기 5분',
         '운동 15분',
-        '운동 30분',
-        '운동 1시간'
+        '운동 30분 + 정리 운동',
+        '운동 60분'
       ],
       signal: '출근 준비를 마치고 현관에서 운동화를 신으면',
       environment: '운동화와 운동복을 현관에 꺼내 두기',
-      minSuccess: '운동복 입고 1분 스트레칭하기',
+      minSuccess: '스트레칭 2분',
       prep: ['운동복 꺼내 두기', '운동화 현관에 두기', '물병 채워 두기']
     },
     saving: {
@@ -72,18 +72,126 @@ window.TM_DATA = (function () {
       leafTone: '#A7A479',
       identity: '나는 매일 미래를 위해 저축하는 사람이다.',
       unit: '원',
-      base: [1000, 3000, 5000, 10000, 30000],
+      // 금액은 모두 '오늘 하루' 기준. 월간 목표는 30으로 나눠 하루 금액으로 바꾼다.
+      base: [1000, 3000, 10000, 30000],
+      mins: [2, 5, 10, 15, 20],
       actions: [
-        '1,000원 저축 계좌로 옮기기',
-        '3,000원 옮기기',
-        '5,000원 옮기기',
-        '10,000원 옮기기',
-        '30,000원 옮기고 가계 확인하기'
+        '지출 1줄 적고 1,000원 모으기',
+        '커피 참은 3,000원 통장에 넣기',
+        '예산 확인하고 10,000원 저축',
+        '무지출 데이, 아낀 30,000원 이체',
+        '하루 저축액 자동이체 확인하기'
       ],
       signal: '아침 커피를 마시며 금융 앱을 열면',
       environment: '금융 앱을 첫 화면에 두기',
-      minSuccess: '1,000원이라도 저축 계좌로 옮기기',
-      prep: ['내일 옮길 금액 정해 두기', '금융 앱 알림 켜 두기', '통장 잔액 확인하기']
+      minSuccess: '1,000원이라도 모으기',
+      prep: ['내일 쓸 돈 한도 정해 두기', '금융 앱 알림 켜 두기', '통장 잔액 확인하기']
+    },
+    diet: {
+      key: 'diet',
+      label: '체중 관리',
+      tree: '건강의 나무',
+      tone: '#6F8B6C',
+      leafTone: '#8DA98A',
+      identity: '나는 매일 몸을 가볍고 건강하게 돌보는 사람이다.',
+      unit: '분',
+      base: [1, 5, 15, 30, 45],
+      actions: [
+        '물 1잔 마시고 체중 재기',
+        '식사 전 채소 먼저 3입',
+        '식후 15분 걷고 야식 안 먹기',
+        '30분 걷기·홈트 후 식단 1줄',
+        '규칙 식단 + 45분 운동하기'
+      ],
+      signal: '아침에 일어나 화장실에서 체중계에 올라가면',
+      environment: '체중계를 욕실 눈에 띄는 자리에 두고, 간식은 보이지 않는 곳에 넣어 두기',
+      minSuccess: '물 1잔 마시고 체중 재기',
+      prep: ['내일 아침 메뉴 정해 두기', '물병 채워 냉장고 앞에 두기', '운동화 현관에 꺼내 두기']
+    },
+    wake: {
+      key: 'wake',
+      label: '기상·수면',
+      tree: '하루의 나무',
+      tone: '#8A8460',
+      leafTone: '#A8A17C',
+      identity: '나는 매일 아침을 내 힘으로 시작하는 사람이다.',
+      unit: '분',
+      base: [1, 3, 10, 20, 30],
+      actions: [
+        '알람 끄고 물 1잔 마시기',
+        '세수 후 3분 스트레칭',
+        '10분 안에 아침 루틴 끝내기',
+        '20분 아침 독서·영어',
+        '30분 미라클모닝 루틴'
+      ],
+      signal: '알람이 울리고 휴대폰 알람을 끄면',
+      environment: '휴대폰을 침대에서 손이 닿지 않는 곳에 충전해 두기',
+      minSuccess: '알람 끄고 침대에서 나오기',
+      prep: ['알람 시각과 소리 확인하기', '커튼을 조금 열어 두기', '휴대폰을 침대 밖에 충전해 두기']
+    },
+    water: {
+      key: 'water',
+      label: '물 마시기',
+      tree: '활력의 나무',
+      tone: '#5F8890',
+      leafTone: '#7FA6AD',
+      identity: '나는 매일 물을 챙겨 마시는 사람이다.',
+      unit: '잔',
+      base: [1, 2, 4, 6, 8],
+      mins: [1, 2, 3, 4, 5],
+      actions: [
+        '물 1잔 마시기',
+        '물 2잔 나눠 마시기',
+        '물 4잔 마시기',
+        '물 6잔 + 물병 채우기',
+        '하루 물 8잔 마시기'
+      ],
+      signal: '아침 세수하고 주방에 들어서면',
+      environment: '물병을 책상 위 눈에 보이는 자리에 두기',
+      minSuccess: '물 1잔 마시기',
+      prep: ['물병 씻어 물 채워 두기', '책상 위 물병 자리 정하기', '휴대폰에 물 마실 알림 맞춰 두기']
+    },
+    writing: {
+      key: 'writing',
+      label: '글쓰기·기록',
+      tree: '기록의 나무',
+      tone: '#6F7B8C',
+      leafTone: '#8C97A6',
+      identity: '나는 매일 내 생각을 기록하는 사람이다.',
+      unit: '분',
+      base: [1, 3, 10, 20, 30],
+      actions: [
+        '오늘 일 1줄 쓰기',
+        '세 문장으로 오늘 기록',
+        '10분 일기 쓰기',
+        '20분 주제 정해 글쓰기',
+        '30분 글 한 편 쓰기'
+      ],
+      signal: '잠자리에 들기 전 노트를 펼치면',
+      environment: '책상 위에 노트와 펜을 펼쳐 두기',
+      minSuccess: '오늘 일 1줄 쓰기',
+      prep: ['노트와 펜 펼쳐 두기', '내일 쓸 주제 한 줄 적어 두기', '휴대폰 무음으로 두기']
+    },
+    tidy: {
+      key: 'tidy',
+      label: '정리·청소',
+      tree: '정돈의 나무',
+      tone: '#877B6C',
+      leafTone: '#A3988B',
+      identity: '나는 매일 주변을 가볍게 정돈하는 사람이다.',
+      unit: '분',
+      base: [1, 3, 10, 20, 30],
+      actions: [
+        '영수증·쓰레기 3개 버리기',
+        '물건 3개 제자리에 놓기',
+        '10분 책상 위 정리',
+        '20분 한 구역 정리',
+        '30분 대청소 한 곳'
+      ],
+      signal: '저녁 설거지를 마치고 주방에 서면',
+      environment: '버릴 봉투와 정리 바구니를 한 곳에 두기',
+      minSuccess: '물건 3개 제자리에 놓기',
+      prep: ['버릴 봉투 꺼내 두기', '정리할 구역 하나 정해 두기', '내일 치울 물건 표시해 두기']
     },
     meditation: {
       key: 'meditation',
@@ -95,15 +203,15 @@ window.TM_DATA = (function () {
       unit: '분',
       base: [1, 2, 5, 10, 15],
       actions: [
-        '눈 감고 호흡 세기 1분',
-        '호흡에 집중하기 2분',
+        '호흡 세기 1분',
+        '눈 감고 호흡 2분',
         '명상 5분',
-        '명상 10분',
+        '명상 10분 + 느낀 점 1줄',
         '명상 15분'
       ],
       signal: '아침 물 한 잔을 마신 뒤 소파에 앉으면',
       environment: '소파 위에 방석과 타이머를 두기',
-      minSuccess: '1분간 눈 감고 호흡 세기',
+      minSuccess: '호흡 1분',
       prep: ['방석 자리 정리하기', '타이머 5분 맞춰 두기', '휴대폰 무음으로 두기']
     },
     growth: {
@@ -116,25 +224,57 @@ window.TM_DATA = (function () {
       unit: '분',
       base: [1, 2, 5, 10, 15],
       actions: [
-        '1분 동안 오늘 할 일 한 가지 적기',
-        '2분 동안 배운 것 한 줄 정리하기',
-        '5분 집중해서 연습하기',
-        '10분 배움을 기록하기',
-        '15분 회고하고 내일 계획 세우기'
+        '오늘 할 일 1개 적기',
+        '배운 것 1줄 정리',
+        '5분 집중 연습',
+        '10분 배움 기록',
+        '15분 회고 + 내일 계획'
       ],
       signal: '하루를 마무리하며 휴대폰을 내려놓으면',
       environment: '책상 위에 노트와 펜을 펼쳐 두기',
-      minSuccess: '1분이라도 오늘 할 일 한 가지 적기',
+      minSuccess: '할 일 1개 적기',
       prep: ['노트와 펜 펼쳐 두기', '내일 할 일 한 줄 적어 두기', '휴대폰 충전 자리 옮겨 두기']
     }
   };
+
+  /* 6 muted, adult palettes — one per habit. Applied as CSS variables so
+     background, accent and active chip all follow the selected habit. */
+  var THEMES = [
+    {
+      key: 'sage', name: '세이지 그린',
+      vars: { '--sage': '#5E7A61', '--sage-deep': '#41573F', '--sage-soft': '#ECEFE6', '--sage-line': '#DDE3D6', '--butter': '#F2D27A', '--butter-soft': '#FBF1D6', '--ivory': '#FAF8F3', '--paper': '#FFFDF9', '--glow': '#FFFDF7', '--line': '#E8E3D7', '--line-soft': '#F0ECE2', '--page-bg': '#F1EEE5', '--tabbar': 'rgba(250,248,243,.92)' }
+    },
+    {
+      key: 'sand', name: '웜 샌드',
+      vars: { '--sage': '#9A7B54', '--sage-deep': '#6E5539', '--sage-soft': '#F4EDE0', '--sage-line': '#E6DBC9', '--butter': '#E8C486', '--butter-soft': '#FAF0DC', '--ivory': '#FBF7EF', '--paper': '#FFFCF6', '--glow': '#FFFDF6', '--line': '#EAE2D3', '--line-soft': '#F3EDE2', '--page-bg': '#F2EDE3', '--tabbar': 'rgba(251,247,239,.92)' }
+    },
+    {
+      key: 'clay', name: '테라코타',
+      vars: { '--sage': '#A9614B', '--sage-deep': '#7C4335', '--sage-soft': '#F8EAE3', '--sage-line': '#ECD7CC', '--butter': '#E6B98C', '--butter-soft': '#FAEDE0', '--ivory': '#FCF7F3', '--paper': '#FFFBF8', '--glow': '#FFFCF9', '--line': '#EDE1D8', '--line-soft': '#F5ECE6', '--page-bg': '#F3EBE6', '--tabbar': 'rgba(252,247,243,.92)' }
+    },
+    {
+      key: 'mist', name: '더스티 블루',
+      vars: { '--sage': '#5C7488', '--sage-deep': '#3F5263', '--sage-soft': '#E9EFF3', '--sage-line': '#D8E1E8', '--butter': '#D9C489', '--butter-soft': '#F6F0DC', '--ivory': '#F8FAFB', '--paper': '#FDFEFF', '--glow': '#FBFDFF', '--line': '#E3E9EE', '--line-soft': '#EFF3F6', '--page-bg': '#EAEFF2', '--tabbar': 'rgba(248,250,251,.92)' }
+    },
+    {
+      key: 'lavender', name: '라벤더 미스트',
+      vars: { '--sage': '#7A7392', '--sage-deep': '#554F6C', '--sage-soft': '#EFEDF5', '--sage-line': '#DED9E8', '--butter': '#DDC98F', '--butter-soft': '#F7F1DE', '--ivory': '#FAF9FC', '--paper': '#FEFDFF', '--glow': '#FDFCFF', '--line': '#E7E3EE', '--line-soft': '#F2F0F7', '--page-bg': '#EEEBF3', '--tabbar': 'rgba(250,249,252,.92)' }
+    },
+    {
+      key: 'olive', name: '올리브 버터',
+      vars: { '--sage': '#7C7B45', '--sage-deep': '#565632', '--sage-soft': '#F2F0DC', '--sage-line': '#E3E0C6', '--butter': '#E6D48A', '--butter-soft': '#F8F3DC', '--ivory': '#FBFAF1', '--paper': '#FFFEF8', '--glow': '#FEFDF4', '--line': '#EAE6D4', '--line-soft': '#F4F1E3', '--page-bg': '#F1EFE2', '--tabbar': 'rgba(251,250,241,.92)' }
+    }
+  ];
 
   var CHIPS = [
     '매일 아침 6시 영어 공부 1시간',
     '매일 책 30페이지 읽기',
     '매일 1시간 운동하기',
     '매일 10분 명상하기',
-    '매일 5,000원 저축하기'
+    '매일 5,000원 저축하기',
+    '한 달 200만원 저축하기',
+    '이번 달 5kg 감량하기',
+    '매일 아침 6시 기상하기'
   ];
 
   var REASONS = [
@@ -183,8 +323,9 @@ window.TM_DATA = (function () {
   };
 
   return {
-    APP: { name: '습관나무', slogan: '작은 행동이 만드는 새로운 나.', version: '20261216-02' },
+    APP: { name: '습관나무', slogan: '작은 행동이 만드는 새로운 나.', version: '20261216-03' },
     TYPES: TYPES,
+    THEMES: THEMES,
     CHIPS: CHIPS,
     REASONS: REASONS,
     REASON_SOLUTION_ETC: REASON_SOLUTION_ETC,

@@ -20,7 +20,7 @@ def main():
 
     out = (ROOT / args.out)
     out.mkdir(parents=True, exist_ok=True)
-    base = args.base.rstrip("/") + "/?v=20261216-02"
+    base = args.base.rstrip("/") + "/?v=20261216-03"
     errors, pageerrors, failed = [], [], []
     checks = []
 
@@ -72,7 +72,7 @@ def main():
         shot("03-today")
         body = page.inner_text("#view-today")
         check("정체성 표시", "나는 매일 영어를 공부하는 사람이다" in body)
-        check("오늘의 작은 행동 표시", "영어 문장 1개 소리 내어 읽기" in body)
+        check("오늘의 작은 행동 표시", "영어 1문장 소리 내 읽기" in body)
         check("실행 버튼 3개", page.locator("#view-today .actions .btn").count() == 3)
 
         # 완료 → 난이도
@@ -204,6 +204,105 @@ def main():
             page.wait_for_timeout(300)
         body = page.inner_text("#view-today")
         check("기록/준비 체크 영속", "최소 습관 달성" in body or "완료했어요" in body or "오늘은 못 했어요" in body)
+
+        # 다이어트 목표 — "살을이번달5kg빼고싶어"
+        page.click('[data-action="openSettings"]')
+        page.wait_for_selector(".page-overlay")
+        page.locator('.page-overlay [data-action="addHabit"]').click()
+        page.wait_for_selector("#obGoal")
+        page.fill("#obGoal", "살을이번달5kg빼고싶어")
+        page.click('[data-action="obDesign"]')
+        page.wait_for_selector("#fSize5")
+        page.wait_for_timeout(450)
+        dsz = [page.input_value(f"#fSize{i}") for i in range(1, 6)]
+        dact = [page.input_value(f"#fAct{i}") for i in range(1, 6)]
+        did = page.input_value("#fIdentity")
+        dgoal = page.input_value("#fGoal")
+        dmin = page.input_value("#fMin")
+        shot("20-diet-design")
+        check("다이어트: LEVEL 1·5·15·30·45분 설계", dsz == ["1", "5", "15", "30", "45"], str(dsz))
+        check("다이어트: 정체성·최종목표 반영", "가볍고 건강하게" in did and "5kg" in dgoal, did + " / " + dgoal)
+        check("다이어트: 단계 행동이 다이어트용", all(x in " ".join(dact) for x in ["체중", "채소", "야식", "식단", "운동"]), str(dact))
+        check("다이어트: 행동 문구 간결(24자 이내)", all(len(x) <= 24 for x in dact), str([len(x) for x in dact]))
+        check("다이어트: 기본 문구(할 일 적기) 아님", "할 일 1개 적기" not in " ".join(dact) and dmin != "1분이라도 오늘 할 일 한 가지 적기")
+        page.click('[data-action="obSave"]')
+        page.wait_for_selector(".today-card")
+        page.wait_for_timeout(350)
+        shot("21-diet-today")
+        body = page.inner_text("#view-today")
+        check("다이어트: 오늘의 작은 행동 표시", "물 1잔 마시고 체중 재기" in body and "가볍고 건강하게" in body)
+
+        # 저축 목표 — 월간 총액을 하루 단위 행동으로
+        page.click('[data-action="openSettings"]')
+        page.wait_for_selector(".page-overlay")
+        page.locator('.page-overlay [data-action="addHabit"]').click()
+        page.wait_for_selector("#obGoal")
+        page.fill("#obGoal", "한달에 200만원 저축하기")
+        page.click('[data-action="obDesign"]')
+        page.wait_for_selector("#fSize5")
+        page.wait_for_timeout(450)
+        ssz = [page.input_value(f"#fSize{i}").replace(",", "") for i in range(1, 6)]
+        sact = [page.input_value(f"#fAct{i}") for i in range(1, 6)]
+        sgoal = page.input_value("#fGoal")
+        shot("22-saving-design")
+        check("저축: 월 200만원 → 하루 단위 금액", ssz == ["1000", "3000", "10000", "30000", "67000"], str(ssz))
+        check("저축: 최종 목표는 월간 목표 유지", "200만원" in sgoal, sgoal)
+        check("저축: 단계 행동이 오늘 할 수 있는 크기", all(x in " ".join(sact) for x in ["지출", "모으기", "예산", "무지출", "자동이체"]), str(sact))
+        check("저축: 행동 문구 간결(24자 이내)", all(len(x) <= 24 for x in sact), str([len(x) for x in sact]))
+        check("저축: 예상 시간이 하루 행동 기준", page.inner_text(".level-rows") != "")
+        page.click('[data-action="obSave"]')
+        page.wait_for_selector(".today-card")
+        page.wait_for_timeout(350)
+        shot("23-saving-today")
+        body = page.inner_text("#view-today")
+        check("저축: 오늘의 작은 행동 = 지출 1줄+1,000원", "지출 1줄 적고 1,000원 모으기" in body)
+        check("저축: 오늘 예상 크기 = 1,000원", "예상 1,000원" in body)
+
+        # 습관별 테마 색상
+        themes = page.evaluate("() => window.TM_DATA.THEMES.map(t => ({key: t.key, sage: t.vars['--sage']}))")
+        palette = {t["key"]: t["sage"] for t in themes}
+        state = page.evaluate("""() => ({ habits: window.TM.habits().map(h => ({id: h.id, theme: h.theme, title: h.title})),
+                                   active: window.TM.active().theme,
+                                   sage: getComputedStyle(document.documentElement).getPropertyValue('--sage').trim() })""")
+        check("습관마다 다른 테마 자동 배정", len({x["theme"] for x in state["habits"]}) == len(state["habits"]), str(state["habits"]))
+        check("활성 습관 색 = 앱 포인트 컬러", state["sage"].lower() == palette[state["active"]].lower(), f"{state['sage']} vs {palette[state['active']]}")
+        page.locator('.chip-row .chip', has_text="영어").first.click()
+        page.wait_for_timeout(350)
+        sage2 = page.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--sage').trim()")
+        check("칩 전환 시 배경·포인트 색 변경", sage2.lower() != state["sage"].lower(), f"{state['sage']} → {sage2}")
+        shot("24-theme-english")
+
+        # 설계 화면 색상 칩
+        eng_id = page.evaluate("() => window.TM.active().id")
+        page.click(f'[data-action="editHabit"][data-id="{eng_id}"]')
+        page.wait_for_selector(".theme-row")
+        check("설계 화면에 6가지 색상 칩", page.locator(".theme-chip").count() == 6, str(page.locator(".theme-chip").count()))
+        keep_identity = page.input_value("#fIdentity")
+        page.click('.theme-chip[data-theme="lavender"]')
+        page.wait_for_timeout(300)
+        sage3 = page.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--sage').trim()")
+        shot("25-theme-picker")
+        check("색상 칩으로 직접 변경 (미리보기 적용)", sage3.lower() == palette["lavender"].lower(), f"{sage3} vs {palette['lavender']}")
+        check("색 변경 시 입력 내용 유지", page.input_value("#fIdentity") == keep_identity)
+        page.click('[data-action="obSave"]')
+        page.wait_for_selector(".today-card")
+        page.wait_for_timeout(350)
+        saved_theme = page.evaluate("() => window.TM.active().theme")
+        check("바꾼 색이 습관에 저장됨", saved_theme == "lavender", saved_theme)
+
+        # 습관 바로 삭제 (확인 1번)
+        diet_id = page.evaluate("() => (window.TM.habits().find(h => h.type === 'diet') || {}).id")
+        page.locator('.chip-row .chip', has_text="kg").first.click()
+        page.wait_for_timeout(300)
+        before = page.evaluate("() => window.TM.habits().length")
+        page.click(f'[data-action="deleteHabit"][data-id="{diet_id}"]')
+        page.wait_for_selector('[data-action="confirmOk"]')
+        shot("26-delete-confirm")
+        check("오늘 화면에서 바로 삭제 확인창", "삭제할까요" in page.inner_text(".sheet"))
+        page.click('[data-action="confirmOk"]')
+        page.wait_for_timeout(450)
+        after = page.evaluate("() => window.TM.habits().length")
+        check("확인 1번으로 즉시 삭제", after == before - 1, f"{before} → {after}")
 
         # PWA
         pwa = page.evaluate("""async () => {
