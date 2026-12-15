@@ -1,0 +1,304 @@
+"""습관정원 라이브 QA — 모바일 390x844, Playwright Chromium.
+
+사용: python3 qa/verify.py --base http://127.0.0.1:8765 [--out qa/shots]
+콘솔 에러 0건과 핵심 플로우를 실제 클릭으로 확인한다.
+"""
+import argparse
+import json
+import pathlib
+import sys
+from playwright.sync_api import sync_playwright
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--base", default="http://127.0.0.1:8765")
+    ap.add_argument("--out", default="qa/shots")
+    ap.add_argument("--tag", default="local")
+    args = ap.parse_args()
+
+    out = (ROOT / args.out)
+    out.mkdir(parents=True, exist_ok=True)
+    base = args.base.rstrip("/") + "/?v=20261216-01"
+    errors, pageerrors, failed = [], [], []
+    checks = []
+
+    def check(name, cond, extra=""):
+        checks.append({"name": name, "ok": bool(cond), "extra": extra})
+        print(("PASS  " if cond else "FAIL  ") + name + (("  — " + extra) if extra and not cond else ""))
+
+    with sync_playwright() as p:
+        browser = p.chromium.launch(args=["--no-sandbox"])
+        ctx = browser.new_context(
+            viewport={"width": 390, "height": 844},
+            device_scale_factor=2,
+            locale="ko-KR",
+            timezone_id="Asia/Seoul",
+            is_mobile=True,
+            has_touch=True,
+        )
+        page = ctx.new_page()
+        page.on("console", lambda m: errors.append({"type": m.type, "text": m.text}) if m.type == "error" else None)
+        page.on("pageerror", lambda e: pageerrors.append(str(e)))
+        page.on("requestfailed", lambda r: failed.append({"url": r.url, "err": r.failure}))
+
+        def shot(name):
+            page.screenshot(path=str(out / f"{args.tag}-{name}.png"), full_page=False)
+
+        page.goto(base, wait_until="networkidle")
+        page.wait_for_selector("#obGoal", timeout=15000)
+        shot("01-onboarding")
+        check("최초 실행 온보딩 표시", page.locator("#obGoal").is_visible())
+
+        page.fill("#obGoal", "매일 아침 6시 영어 공부 1시간")
+        page.click('[data-action="obDesign"]')
+        page.wait_for_selector("#fIdentity")
+        ident = page.input_value("#fIdentity")
+        goal = page.input_value("#fGoal")
+        signal = page.input_value("#fSignal")
+        env = page.input_value("#fEnv")
+        mins = page.input_value("#fMin")
+        levels = [page.input_value(f"#fSize{i}") for i in range(1, 6)]
+        actions = [page.input_value(f"#fAct{i}") for i in range(1, 6)]
+        shot("02-design")
+        check("6가지 항목 자동 설계", all([ident, goal, signal, env, mins]), f"{ident} / {goal}")
+        check("LEVEL 1~5 단계 설계(2→60분)", levels == ["2", "5", "15", "30", "60"], str(levels))
+        check("단계별 행동 문구 생성", all(actions), str(actions))
+
+        page.click('[data-action="obSave"]')
+        page.wait_for_selector(".today-card")
+        page.wait_for_timeout(400)
+        shot("03-today")
+        body = page.inner_text("#view-today")
+        check("정체성 표시", "나는 매일 영어를 공부하는 사람이다" in body)
+        check("오늘의 작은 행동 표시", "영어 문장 1개 소리 내어 읽기" in body)
+        check("실행 버튼 3개", page.locator("#view-today .actions .btn").count() == 3)
+
+        # 완료 → 난이도
+        page.click('[data-action="recordDone"]')
+        page.wait_for_selector('[data-action="pickDifficulty"]')
+        shot("04-difficulty")
+        page.click('[data-action="pickDifficulty"][data-value="ok"]')
+        page.wait_for_selector(".record-status")
+        page.wait_for_timeout(350)
+        shot("05-done")
+        body = page.inner_text("#view-today")
+        check("완료 기록 + 난이도 저장", "완료했어요!" in body and "적당했어요" in body)
+
+        # 다시 기록 → 조금만 (최소 기준 달성)
+        page.click('[data-action="openRecord"]')
+        page.click('[data-action="pickPartial"]')
+        page.wait_for_selector("#partialMin")
+        page.wait_for_timeout(400)
+        page.locator('.min-check').click()
+        page.fill("#partialMin", "2")
+        page.click('[data-action="savePartial"]')
+        page.wait_for_selector('[data-action="pickDifficulty"]')
+        page.click('[data-action="pickDifficulty"][data-value="easy"]')
+        page.wait_for_selector(".record-status")
+        body = page.inner_text("#view-today")
+        check("최소 성공 기준 달성 인정", "최소 습관 달성" in body)
+        shot("06-partial")
+
+        # 실패 원인 분석
+        page.click('[data-action="openRecord"]')
+        page.click('[data-action="pickMissed"]')
+        page.wait_for_selector('[data-action="pickReason"]')
+        shot("07-reasons")
+        page.click('[data-action="pickReason"][data-key="forgot"]')
+        page.wait_for_selector(".quote-box")
+        page.wait_for_timeout(300)
+        sheet_text = page.inner_text(".sheet")
+        check("실패 원인별 맞춤 해결책", "깜빡했어요" in sheet_text and "실패한 것이 아니라" in sheet_text)
+        check("습관 크기/신호 즉시 수정 연결", page.locator('[data-action="fixSignal"]').is_visible() and page.locator('[data-action="fixLevel"]').is_visible())
+        shot("08-solution")
+        page.click('[data-action="fixSignal"]')
+        page.wait_for_selector("#fSignal")
+        check("수정 화면이 기존 값으로 열림", page.input_value("#fSignal") != "")
+        page.click('[data-action="closeOb"]')
+        page.wait_for_selector(".today-card")
+        check("미실천 기록 유지", "오늘은 못 했어요" in page.inner_text("#view-today"))
+
+        # 전날 밤 준비
+        page.wait_for_selector(".prep-card")
+        page.locator(".prep-card .prep-item").first.click()
+        page.wait_for_timeout(300)
+        check("준비 체크리스트 자동 생성/체크", "1/3" in page.inner_text(".prep-card"))
+        page.fill("#prepNew", "물병 챙기기")
+        page.click('[data-action="addPrepItem"]')
+        page.wait_for_timeout(250)
+        check("준비물 직접 추가", "물병 챙기기" in page.inner_text(".prep-card"))
+        shot("09-prep")
+
+        # 성장 탭
+        page.click('[data-action="setView"][data-view="growth"]')
+        page.wait_for_selector(".tree-tile")
+        page.wait_for_timeout(300)
+        shot("10-growth")
+        g = page.inner_text("#view-growth")
+        check("성장 정원 나무 표시", page.locator(".tree-tile").count() == 1)
+        check("달력 4상태 범례", all(x in g for x in ["완료", "최소 습관 달성", "미실천", "휴식"]))
+        check("성장 기록 지표", all(x in g for x in ["누적 실천", "누적 실행 시간", "이번 주 실행률", "현재 레벨"]))
+        check("난이도 변화 이력 영역", "난이도 변화 이력" in g)
+
+        # AI 코치
+        page.click('[data-action="setView"][data-view="coach"]')
+        page.wait_for_selector(".report-lead")
+        page.wait_for_timeout(300)
+        shot("11-coach")
+        c = page.inner_text("#view-coach")
+        check("AI 코치 리포트 생성", "요일별 실행률" in c and "이번 주 제안" in c)
+        check("로컬 분석 고지", "외부 AI" in c and "규칙" in c)
+        check("코치 분석이 실제 기록 반영", "실천했어요" in c)
+
+        # 설정
+        page.click('[data-action="openSettings"]')
+        page.wait_for_selector(".page-overlay")
+        page.wait_for_timeout(300)
+        s = page.inner_text(".page-overlay")
+        shot("12-settings")
+        check("설정: 전날 밤 준비/언어/백업", all(x in s for x in ["전날 밤 준비", "화면 언어", "JSON으로 백업", "백업 복원"]))
+        check("설정: 미지원 기능 명시", all(x in s for x in ["서버 동기화", "Gemini", "백그라운드 푸시", "미지원"]))
+        page.click('[data-action="setLang"][data-lang="en"]')
+        page.wait_for_timeout(300)
+        check("한/영 UI 전환", "Today" in page.inner_text("#tabbar"))
+        page.click('[data-action="setLang"][data-lang="ko"]')
+        page.wait_for_timeout(200)
+
+        # 두 번째 습관 추가
+        page.locator('.page-overlay [data-action="addHabit"]').click()
+        page.wait_for_selector("#obGoal")
+        page.click('[data-action="obChip"][data-text="매일 책 30페이지 읽기"]')
+        page.click('[data-action="obDesign"]')
+        page.wait_for_selector("#fSize5")
+        check("독서 목표 → 페이지 단위 설계", page.input_value("#fSize5") == "30" and "페이지" in page.inner_text(".level-rows"))
+        page.click('[data-action="obSave"]')
+        page.wait_for_selector(".today-card")
+        page.wait_for_timeout(300)
+        shot("13-two-habits")
+        check("여러 습관 전환 칩", page.locator(".chip-row .chip").count() >= 2)
+        check("습관 전환 시 정체성 변경", "나는 매일 책을 읽는 사람이다" in page.inner_text("#view-today"))
+
+        # 백업 다운로드
+        page.click('[data-action="openSettings"]')
+        page.wait_for_selector(".page-overlay")
+        with page.expect_download(timeout=8000) as dl:
+            page.click('[data-action="exportData"]')
+        download = dl.value
+        path = out / f"{args.tag}-backup.json"
+        download.save_as(str(path))
+        data = json.loads(path.read_text())
+        check("JSON 백업 파일 생성", download.suggested_filename.endswith(".json") and len(data["habits"]) == 2, download.suggested_filename)
+        page.click('[data-action="closeSettings"]')
+
+        # 새로고침 후 영속성
+        page.reload(wait_until="networkidle")
+        page.wait_for_selector(".today-card")
+        page.wait_for_timeout(400)
+        check("localStorage 영속 저장", page.locator(".chip-row .chip").count() >= 2)
+        page.click('[data-action="setView"][data-view="today"]')
+        eng = page.locator('.chip-row .chip', has_text="영어")
+        if eng.count():
+            eng.first.click()
+            page.wait_for_timeout(300)
+        body = page.inner_text("#view-today")
+        check("기록/준비 체크 영속", "최소 습관 달성" in body or "완료했어요" in body or "오늘은 못 했어요" in body)
+
+        # PWA
+        pwa = page.evaluate("""async () => {
+          const m = await fetch('./manifest.json', {cache:'no-store'});
+          const man = await m.json();
+          const sw = await fetch('./sw.js', {cache:'no-store'});
+          const reg = ('serviceWorker' in navigator) ? await navigator.serviceWorker.getRegistration() : null;
+          return {manifestStatus: m.status, name: man.name, short: man.short_name, icons: man.icons.length,
+                  swStatus: sw.status, swActive: !!(reg && (reg.active || reg.installing || reg.waiting))};
+        }""")
+        check("PWA manifest (이름/아이콘)", pwa["manifestStatus"] == 200 and pwa["name"] == "습관정원" and pwa["short"] == "습관정원" and pwa["icons"] >= 3, str(pwa))
+        check("service worker 등록", pwa["swStatus"] == 200 and pwa["swActive"], str(pwa))
+
+        # 30일 기록 주입 → 난이도 제안/정원/코치/달력
+        page.evaluate("""() => {
+          const s = JSON.parse(localStorage.getItem('tinyme.v1'));
+          const h = s.habits.find(x => x.type === 'english');
+          const pad = n => String(n).padStart(2, '0');
+          const key = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+          const now = new Date();
+          h.createdAt = key(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 29));
+          h.currentLevel = 1; h.levelHistory = []; h.maintain = false; h.logs = {};
+          for (let i = 29; i >= 0; i--) {
+            const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
+            const k = key(d);
+            if (i === 7 || i === 13 || i === 21) { h.logs[k] = {status: 'missed', reason: '깜빡했어요.', level: 1}; continue; }
+            if (i === 10) { h.logs[k] = {status: 'rest', reason: '휴식', level: 1}; continue; }
+            const partial = (i === 4);
+            h.logs[k] = partial
+              ? {status: 'partial', met: true, minutes: 2, level: 1, difficulty: 'ok'}
+              : {status: 'done', met: true, minutes: 60, level: 1, difficulty: (i % 3 === 0 ? 'ok' : 'easy')};
+          }
+          h.logs[key(now)] = {status: 'done', met: true, minutes: 60, level: 1, difficulty: 'easy'};
+          s.dismissed = {}; s.activeId = h.id;
+          localStorage.setItem('tinyme.v1', JSON.stringify(s));
+          location.reload();
+        }""")
+        page.wait_for_selector(".today-card", timeout=15000)
+        page.wait_for_timeout(600)
+        shot("14-seeded-today")
+        check("최근 7일 분석 → 난이도 상향 제안", page.locator(".banner").count() == 1 and "늘려볼까요" in page.inner_text(".banner"))
+        page.click('[data-action="acceptSuggestion"]')
+        page.wait_for_timeout(400)
+        body = page.inner_text("#view-today")
+        check("동의 후에만 레벨 변경 (LEVEL 2)", "LEVEL 2" in body and "5분" in body)
+        check("제안 수락 후 배너 정리", page.locator(".banner").count() == 0)
+        shot("15-level-up")
+
+        page.click('[data-action="setView"][data-view="growth"]')
+        page.wait_for_selector(".tree-tile")
+        page.wait_for_timeout(400)
+        shot("16-garden-grown")
+        g = page.inner_text("#view-growth")
+        check("성장 정원 5단계 (꽃과 열매)", "꽃과 열매" in g)
+        check("달력 4상태 실제 기록", page.locator(".cal-day.done").count() >= 5 and page.locator(".cal-day.missed").count() >= 1 and page.locator(".cal-day.rest").count() >= 1)
+        check("난이도 변화 이력 기록", "LEVEL 1 →" in g and "AI 제안 수락" in g)
+        page.click('[data-action="openHabitSheet"]')
+        page.wait_for_selector(".sheet h3")
+        check("나무 터치 → 습관 상세", "누적 실천" in page.inner_text(".sheet"))
+        page.click('[data-action="closeSheet"]')
+
+        page.click('[data-action="setView"][data-view="coach"]')
+        page.wait_for_selector(".report-lead")
+        page.wait_for_timeout(400)
+        shot("17-coach-seeded")
+        c = page.inner_text("#view-coach")
+        check("주간 리포트에 요일/난이도/실패 분석", "요일별 실행률" in c and "체감 난이도" in c and "자주 막힌 지점" in c)
+        check("코치 인사이트 생성", page.locator(".insight").count() >= 2)
+
+        # 콘솔
+        bad = [e for e in errors if "favicon" not in e["text"].lower()]
+        print("\nconsole errors:", len(bad), "page errors:", len(pageerrors), "failed requests:", len(failed))
+        for e in bad[:10]:
+            print("  console:", e["text"][:200])
+        for e in pageerrors[:10]:
+            print("  pageerror:", e[:200])
+        for f in failed[:10]:
+            print("  failed:", f["url"][:160], f["err"])
+        check("콘솔 에러 0건", len(bad) == 0 and len(pageerrors) == 0, f"{len(bad)} console / {len(pageerrors)} pageerror")
+        real_failed = [f for f in failed if 'ERR_ABORTED' not in (f.get('err') or '')]
+        check("실패한 리소스 요청 0건", len(real_failed) == 0, str([f["url"] for f in real_failed][:3]))
+
+        ctx.close()
+        browser.close()
+
+    failed_checks = [c for c in checks if not c["ok"]]
+    report = {"base": base, "checks": checks, "passed": len(checks) - len(failed_checks), "failed": len(failed_checks),
+              "console_errors": errors, "page_errors": pageerrors, "failed_requests": failed}
+    (out / f"{args.tag}-report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2))
+    print(f"\n{len(checks) - len(failed_checks)}/{len(checks)} checks passed")
+    if failed_checks:
+        print("FAILED:", ", ".join(c["name"] for c in failed_checks))
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
