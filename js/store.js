@@ -117,8 +117,10 @@ window.TM = (function () {
   /* ---------------- habit design ---------------- */
   function detectType(text) {
     var t = String(text || '').toLowerCase();
+    /* '책상·책장'의 책이 독서로 읽히지 않게 지운다 */
+    var noFurniture = t.replace(/책상|책장|책임|책갈피/g, ' ');
     if (/영어|english|토익|토플|오픽|회화|단어|문장|스피킹/.test(t)) return 'english';
-    if (/책|독서|페이지|읽|독파/.test(t)) return 'reading';
+    if (/독서|페이지|읽|독파|글\.\.\.|^\s*책|책\s*(읽|한|두|세|보|을|를|한\s*권)/.test(noFurniture)) return 'reading';
     if (/다이어트|체중|체지방|몸무게|감량|뱃살|군살|허리살|살\s*빼|빼기|빼고|뺄|식단|야식|간식|칼로리|단식|공복|kg|킬로그램/.test(t)) return 'diet';
     if (/운동|헬스|러닝|조깅|걷|산책|요가|수영|근력|스트레칭|필라테스|자전거|홈트|계단|플랭크/.test(t)) return 'exercise';
     if (/기상|미라클모닝|일어나|수면|숙면|잠들|잠자|일찍\s*자|모닝\s*루틴|아침\s*루틴|알람/.test(t)) return 'wake';
@@ -251,7 +253,9 @@ window.TM = (function () {
   function savingAmounts(daily) {
     var top = Math.max(100, Math.round(daily / 100) * 100);
     if (top <= 1000) return [100, 300, 500, 700, top];
-    var list = [1000, 3000, 10000, 30000].filter(function (v) { return v < top; });
+    var pool = [3000, 5000, 10000, 20000, 30000].filter(function (v) { return v < top; });
+    if (pool.length > 3) pool = [pool[0], pool[Math.floor((pool.length - 1) / 2)], pool[pool.length - 1]];
+    var list = [1000].concat(pool);
     list.push(top);
     while (list.length < 5) {
       var best = -1, gap = 0;
@@ -259,7 +263,8 @@ window.TM = (function () {
         if (list[i + 1] - list[i] > gap) { gap = list[i + 1] - list[i]; best = i; }
       }
       if (best < 0) break;
-      var mid = Math.round((list[best] + list[best + 1]) / 2 / 100) * 100;
+      var raw = (list[best] + list[best + 1]) / 2;
+      var mid = raw >= 5000 ? Math.round(raw / 500) * 500 : Math.round(raw / 100) * 100;
       if (mid <= list[best] || mid >= list[best + 1]) break;
       list.splice(best + 1, 0, mid);
     }
