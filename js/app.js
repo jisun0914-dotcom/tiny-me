@@ -983,6 +983,11 @@
     }
     setTabbarLabels();
     applyTheme(currentThemeKey());
+    var chipRow = document.querySelector('#view-today .chip-row');
+    if (chipRow) {
+      var on = chipRow.querySelector('.chip.is-active');
+      if (on) chipRow.scrollLeft = Math.max(0, on.offsetLeft - 10);
+    }
     scheduleNotify();
   }
   function setTabbarLabels() {

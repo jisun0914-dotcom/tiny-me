@@ -39,6 +39,9 @@ python3 -m http.server 8765
 
 ```sh
 python3 qa/verify.py --base http://127.0.0.1:8765 --tag local
+python3 qa/design_matrix.py --base http://127.0.0.1:8765
 ```
+
+`design_matrix.py`는 목표 문장 스물한 개를 넣어 어떤 유형·테마·LEVEL 1~5 행동이 나오는지 한 번에 확인합니다(결과는 `qa/design-matrix.json`).
 
 Playwright Chromium, 390×844 모바일 뷰포트에서 온보딩 → 오늘 기록 → 난이도 → 실패 분석 → 정원/성장 기록/AI 코치 → 설정 → 백업 → PWA → 30일 기록 주입(난이도 제안·나무 단계·달력)까지 확인하고, 콘솔 에러 0건을 검사합니다.
