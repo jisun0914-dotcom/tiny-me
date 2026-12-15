@@ -249,8 +249,10 @@ window.TM_DATA = (function () {
       vars: { '--sage': '#A8566A', '--sage-deep': '#7B3A4B', '--sage-soft': '#FADDE3', '--sage-line': '#F0C3CD', '--butter': '#E3C79A', '--butter-soft': '#F9EEDB', '--ivory': '#FDF0F2', '--paper': '#FFFBFB', '--glow': '#FFF8F9', '--halo': 'rgba(168,86,106,.15)', '--line': '#F0D6DC', '--line-soft': '#F9E7EB', '--page-bg': '#F6DFE3', '--tabbar': 'rgba(253,240,242,.95)' }
     },
     {
-      key: 'clay', name: '테라코타 코랄',
-      vars: { '--sage': '#B4512F', '--sage-deep': '#873A1E', '--sage-soft': '#FBE3D7', '--sage-line': '#F0C6B4', '--butter': '#E9B87F', '--butter-soft': '#FAEBD9', '--ivory': '#FDF1E9', '--paper': '#FFFAF6', '--glow': '#FFF8F2', '--halo': 'rgba(180,81,47,.16)', '--line': '#F0D8CB', '--line-soft': '#F8E9DF', '--page-bg': '#F6E3D7', '--tabbar': 'rgba(253,241,233,.95)' }
+      /* 붉은·핑크 계열(더스티 로즈)과 겹치지 않도록 코랄을 빼고 중성 차콜 모노톤으로.
+         키('clay')는 저장된 습관 데이터 호환을 위해 그대로 둡니다. */
+      key: 'clay', name: '차콜 그레이',
+      vars: { '--sage': '#3A3D42', '--sage-deep': '#23262B', '--sage-soft': '#E6E9EE', '--sage-line': '#D0D5DD', '--butter': '#AEB6C2', '--butter-soft': '#EAEDF2', '--ivory': '#F4F6F9', '--paper': '#FDFDFE', '--glow': '#FAFBFD', '--halo': 'rgba(58,61,66,.15)', '--line': '#DCE0E7', '--line-soft': '#EBEEF3', '--page-bg': '#F0F2F5', '--tabbar': 'rgba(244,246,249,.95)' }
     },
     {
       key: 'mist', name: '오션 블루',
@@ -330,7 +332,7 @@ window.TM_DATA = (function () {
   };
 
   return {
-    APP: { name: '습관나무', slogan: '작은 행동이 만드는 새로운 나.', version: '20261216-04' },
+    APP: { name: '습관나무', slogan: '작은 행동이 만드는 새로운 나.', version: '20261216-05' },
     TYPES: TYPES,
     THEMES: THEMES,
     CHIPS: CHIPS,

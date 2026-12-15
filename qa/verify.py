@@ -20,7 +20,7 @@ def main():
 
     out = (ROOT / args.out)
     out.mkdir(parents=True, exist_ok=True)
-    base = args.base.rstrip("/") + "/?v=20261216-04"
+    base = args.base.rstrip("/") + "/?v=20261216-05"
     errors, pageerrors, failed = [], [], []
     checks = []
 
