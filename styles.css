@@ -703,9 +703,9 @@ ul,ol{margin:0;padding:0;list-style:none}
 .stage-days b{color:var(--sage-deep);font-weight:700}
 .quest-card .ladder{margin-top:7px}
 /* --- 첫 페이지 퀘스트 카드 안의 성장 나무 (박스 없이 타원 바닥 위에) --- */
-.quest-tree{position:relative;margin:7px 0 0;height:100px;border:0;border-radius:0;background:none;display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
+.quest-tree{position:relative;margin:7px 0 0;height:96px;border:0;border-radius:0;background:none;display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
 .quest-tree::before{content:"";position:absolute;left:50%;bottom:5px;width:156px;height:24px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(ellipse at 50% 50%,color-mix(in srgb,var(--sage-line) 62%,#fff) 0%,color-mix(in srgb,var(--sage-soft) 55%,transparent) 62%,transparent 100%);pointer-events:none}
-.qt-svg{position:relative;height:97px;width:97px;display:flex;align-items:flex-end;justify-content:center;transform-origin:50% 85%}
+.qt-svg{position:relative;height:93px;width:93px;display:flex;align-items:flex-end;justify-content:center;transform-origin:50% 85%}
 .qt-svg svg{display:block;width:100%;height:100%}
 .qt-give{position:absolute;right:2px;bottom:6px;z-index:2;padding:5px 10px;border-radius:999px;border:1px solid var(--butter);background:rgba(255,255,255,.93);font-size:10.5px;font-weight:700;color:#6B5416;box-shadow:0 2px 7px -4px rgba(36,42,36,.45)}
 .qt-give:active{transform:translateY(1px)}
@@ -720,8 +720,8 @@ ul,ol{margin:0;padding:0;list-style:none}
   .today-mission-box .today-action{font-size:19px}
   .quest-card .identity{margin-top:8px}
   .stage-head{margin-top:7px}
-  .quest-tree{height:86px;margin-top:5px}
-  .qt-svg{height:83px;width:83px}
+  .quest-tree{height:84px;margin-top:5px}
+  .qt-svg{height:81px;width:81px}
   .tree-note{margin-top:1px}
   .quest-card .actions{margin-top:8px}
   .diff-chip{min-height:31px}
@@ -762,13 +762,13 @@ ul,ol{margin:0;padding:0;list-style:none}
 .quest-link:active{color:var(--sage-deep)}
 
 /* --- 실천 완료 패널 (가운데 정렬 · CLEAR 도장 없음) --- */
-.record-panel{margin-top:9px;padding-top:9px;border-top:1px solid var(--line);text-align:center}
+.record-panel{margin-top:9px;padding-top:8px;border-top:1px solid var(--line);text-align:center}
 .rp-head{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:15px;font-weight:700;letter-spacing:-.015em;color:var(--sage-deep)}
 .rp-head .mark{flex:0 0 auto;width:21px;height:21px;border-radius:50%;display:grid;place-items:center;background:var(--sage);color:#fff;font-size:11px;font-weight:700}
 .record-panel.is-missed .rp-head{color:var(--rose)}
 .record-panel.is-missed .rp-head .mark{background:#EADFD8;color:var(--rose)}
 .record-sub{margin-top:3px;font-size:12px;color:var(--muted);letter-spacing:-.005em;word-break:keep-all}
-.rp-next{margin-top:6px;padding:6px 12px;border-radius:11px;background:color-mix(in srgb,var(--sage-soft) 52%,#fff);font-size:12px;line-height:1.4;color:var(--sage-deep);letter-spacing:-.005em;word-break:keep-all}
+.rp-next{margin-top:6px;padding:5px 12px;border-radius:11px;background:color-mix(in srgb,var(--sage-soft) 52%,#fff);font-size:12px;line-height:1.4;color:var(--sage-deep);letter-spacing:-.005em;word-break:keep-all}
 .rp-link{margin-top:2px;padding:3px 8px;font-size:11.5px;color:var(--faint);letter-spacing:.01em}
 .rp-link span{margin-left:2px;opacity:.75}
 .rp-link:active{color:var(--sage-deep)}
@@ -837,7 +837,7 @@ ul,ol{margin:0;padding:0;list-style:none}
 }
 
 /* --- 체감 난이도 인라인 칩 --- */
-.diff-pick{margin-top:8px}
+.diff-pick{margin-top:7px}
 .diff-k{display:block;text-align:center;font-size:11px;letter-spacing:.01em;color:var(--faint)}
 .diff-chips{display:flex;gap:6px;margin-top:5px}
 .diff-chip{
