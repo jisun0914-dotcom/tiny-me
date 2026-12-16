@@ -6,8 +6,8 @@
  * 앱(습관나무 PWA)이 두 가지 모드로 부릅니다.
  *
  *  1) design  { mode: "design", goal: "살을 이번달 5kg 빼고 싶어" }
- *     → 정체성 / 최종 목표 / LEVEL 1~5 행동 / 시작 신호 / 환경 / 최소 성공 기준 /
- *       전날 밤 준비 / 나무 종류를 JSON 으로 돌려줍니다.
+ *     → 정체성 / 최종 목표 / LEVEL 1~5 [언제 · 어디서 · 어떤 행동] / 시작 신호 / 환경 /
+ *       최소 성공 기준 / 전날 밤 준비 / 나무 종류를 JSON 으로 돌려줍니다.
  *
  *  2) coach   { mode: "coach", habit: {...}, recent: [...], metrics: {...} }
  *     → 기록에 근거한 코칭 한 마디 + 다음 액션 제안.
@@ -29,6 +29,9 @@ let workingModel: string | null = null;
 const MAX_GOAL_CHARS = 300;
 const MAX_ACTION_CHARS = 26;
 const MIN_ACTION_CHARS = 4;
+const MAX_WHEN_CHARS = 22;
+const MAX_WHERE_CHARS = 22;
+const MIN_PLAN_CHARS = 2;
 
 const TREE_TYPES = [
   "diet", "saving", "english", "reading", "exercise",
@@ -58,6 +61,12 @@ const DESIGN_SYSTEM = [
   "- levels[].action: 한국어 8~18자(빈칸 포함). 매일 반복 가능한 구체적 행동. '매일'·'하기'는 쓰지 않는다. 문장 부호·이모지 금지.",
   "  좋은 예: '영어 1문장 소리 내 읽기', '물 1잔 마시고 체중 재기', '한 페이지 읽고 1줄 적기'",
   "  나쁜 예: '피아노 의자에 앉아 2분간 건반 누르기'(길다) → '피아노 건반 2분 누르기'",
+  "- levels[].when: 그 단계를 언제 시작할지. 구체적인 시간·상황 한 조각. 4~14자, 문장 부호·이모지 금지.",
+  "  좋은 예: '아침 6시 기상 직후', '평일 점심 식사 후', '잠들기 전 밤 10시'",
+  "- levels[].where: 그 단계를 어디서 할지. 구체적인 장소 한 조각. 4~14자, '~에서'로 끝나는 형태.",
+  "  좋은 예: '거실 매트 위에서', '내 방 책상에서', '회사 근처 카페에서'",
+  "- 모든 레벨(LV.1~5)에 when·where·action을 반드시 채운다. '나는 [언제] [어디서] [어떤 행동]을 할 것이다' 문장이 자연스러워야 한다.",
+  "  단계가 커지면 when·where도 그 크기에 맞게 바꿀 수 있다. (예: LV.4~5는 헬스장·공원)",
   "- 다섯 행동 문구는 서로 달라야 한다. 같은 문장을 반복하지 않는다.",
   "  예(unit 원): '지출 1줄 적고 1,000원 모으기' → '커피 참은 5,000원 통장에 넣기' → '예산 보고 15,000원 저축' → '무지출 데이 35,000원 이체' → '하루 67,000원 자동이체 확인'",
   "- levels[].amount: 1 이상의 정수(unit 기준). levels[].minutes: 그 단계에 드는 예상 시간(분, 정수). LEVEL1은 1~2.",
@@ -87,8 +96,10 @@ const DESIGN_SCHEMA = {
           action: { type: "STRING" },
           amount: { type: "INTEGER" },
           minutes: { type: "INTEGER" },
+          when: { type: "STRING" },
+          where: { type: "STRING" },
         },
-        required: ["action", "amount", "minutes"],
+        required: ["action", "amount", "minutes", "when", "where"],
       },
     },
     signal: { type: "STRING" },
@@ -209,10 +220,19 @@ function geminiText(payload: unknown): string {
     .trim();
 }
 
-type AILevel = { action?: string; amount?: number; minutes?: number };
+type AILevel = {
+  action?: string;
+  amount?: number;
+  minutes?: number;
+  when?: string;
+  where?: string;
+  time?: string;
+  place?: string;
+  location?: string;
+};
 
 function cleanLevels(raw: AILevel[] | undefined, unitIn: unknown): {
-  levels: { level: number; amount: number; unit: string; label: string; minutes: number; action: string }[];
+  levels: { level: number; amount: number; unit: string; label: string; minutes: number; action: string; when: string; where: string }[];
   ok: boolean;
 } {
   const list = Array.isArray(raw) ? raw.slice(0, 5) : [];
@@ -225,6 +245,8 @@ function cleanLevels(raw: AILevel[] | undefined, unitIn: unknown): {
     prevAmount = amount;
     const minutes = Math.max(1, toInt(lv?.minutes, unit === "분" ? amount : Math.max(2, Math.round(amount / 4))));
     const action = clip(lv?.action, MAX_ACTION_CHARS);
+    const when = clip(lv?.when ?? lv?.time, MAX_WHEN_CHARS);
+    const where = clip(lv?.where ?? lv?.place ?? lv?.location, MAX_WHERE_CHARS);
     return {
       level: i + 1,
       amount,
@@ -232,9 +254,13 @@ function cleanLevels(raw: AILevel[] | undefined, unitIn: unknown): {
       label: unit === "원" ? `${amount.toLocaleString("ko-KR")}원` : `${amount}${unit}`,
       minutes,
       action,
+      when,
+      where,
     };
   });
-  const ok = levels.every((lv) => lv.action.length >= MIN_ACTION_CHARS);
+  const ok = levels.every((lv) =>
+    lv.action.length >= MIN_ACTION_CHARS && lv.when.length >= MIN_PLAN_CHARS && lv.where.length >= MIN_PLAN_CHARS
+  );
   return { levels, ok };
 }
 
@@ -243,7 +269,7 @@ type DesignDraft = {
   unit: string;
   identity: string;
   goal: string;
-  levels: { level: number; amount: number; unit: string; label: string; minutes: number; action: string }[];
+  levels: { level: number; amount: number; unit: string; label: string; minutes: number; action: string; when: string; where: string }[];
   signal: string;
   environment: string;
   minSuccess: string;
@@ -297,6 +323,8 @@ function designIssues(d: DesignDraft): string[] {
   const actions = d.levels.map((lv) => lv.action);
   if (new Set(actions).size < actions.length) issues.push("다섯 행동 문구 중 똑같은 문장이 있습니다. 단계마다 다른 문장으로 쓰세요.");
   if (actions.some((a) => a.length > 20)) issues.push("행동 문구가 18자를 넘는 단계가 있습니다. 더 짧게 줄이세요.");
+  if (d.levels.some((lv) => lv.when.length > 16)) issues.push("언제 문구가 14자를 넘는 단계가 있습니다. 더 짧게 줄이세요.");
+  if (d.levels.some((lv) => lv.where.length > 16)) issues.push("어디서 문구가 14자를 넘는 단계가 있습니다. 더 짧게 줄이세요.");
   if (d.levels[4] && d.levels[0] && d.levels[4].minutes <= d.levels[0].minutes) {
     issues.push("LEVEL5의 예상 시간이 LEVEL1보다 커야 합니다.");
   }
@@ -357,7 +385,7 @@ type CoachHabit = {
   goal?: string;
   currentLevel?: number;
   maintain?: boolean;
-  levels?: { label?: string; action?: string }[];
+  levels?: { label?: string; action?: string; when?: string; where?: string }[];
   signal?: string;
   minSuccess?: string;
 };
@@ -399,7 +427,10 @@ async function handleCoach(apiKey: string, body: {
   const m = body.metrics || {};
   const levels = (Array.isArray(h.levels) ? h.levels : [])
     .slice(0, 5)
-    .map((lv, i) => `L${i + 1} ${clip(lv?.label, 12)} · ${clip(lv?.action, 30)}`)
+    .map((lv, i) => {
+      const plan = [clip(lv?.when, 14), clip(lv?.where, 14)].filter(Boolean).join(" ");
+      return `L${i + 1} ${clip(lv?.label, 12)} · ${clip(lv?.action, 30)}${plan ? ` · ${plan}` : ""}`;
+    })
     .join("\n");
   const reasons = Object.entries(m.reasons || {})
     .slice(0, 3)

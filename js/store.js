@@ -73,6 +73,20 @@ window.TM = (function () {
     });
     return list;
   }
+  /* LV.1~5 모든 단계에 [언제 · 어디서 · 어떤 행동]이 빠지지 않게 맞춥니다.
+     when/where 가 없는 기존 저장값·백업은 유형별 가이드라인으로 안전하게 채웁니다. */
+  function normalizeLevelPlans(levels, type) {
+    var cfg = D.TYPES[type] || D.TYPES.growth;
+    var whens = cfg.whens || [], wheres = cfg.wheres || [];
+    (levels || []).forEach(function (lv, i) {
+      if (!lv || typeof lv !== 'object') return;
+      lv.level = parseInt(lv.level, 10) || (i + 1);
+      lv.action = String(lv.action || '').replace(/\s+/g, ' ').trim();
+      lv.when = String(lv.when || '').replace(/\s+/g, ' ').trim() || whens[i] || '';
+      lv.where = String(lv.where || '').replace(/\s+/g, ' ').trim() || wheres[i] || '';
+    });
+    return levels;
+  }
   function normalize(h) {
     if (!h || typeof h !== 'object') return null;
     var type = D.TYPES[h.type] ? h.type : 'growth';
@@ -86,6 +100,7 @@ window.TM = (function () {
     h.environment = h.environment || D.TYPES[type].environment;
     h.minSuccess = h.minSuccess || D.TYPES[type].minSuccess;
     h.levels = (Array.isArray(h.levels) && h.levels.length === 5) ? h.levels : designLevels(type, null);
+    normalizeLevelPlans(h.levels, type);
     h.currentLevel = Math.min(5, Math.max(1, parseInt(h.currentLevel, 10) || 1));
     h.logs = (h.logs && typeof h.logs === 'object') ? h.logs : {};
     h.levelHistory = Array.isArray(h.levelHistory) ? h.levelHistory : [];
@@ -294,11 +309,13 @@ window.TM = (function () {
       }
     }
     var mins = cfg.mins || [];
+    var whens = cfg.whens || [];
+    var wheres = cfg.wheres || [];
     return amounts.map(function (v, i) {
       var label = unit === '원' ? v.toLocaleString('ko-KR') + '원' : v + unit;
       var act = actionFor(type, v, unit)[i];
       var minutes = (typeof mins[i] === 'number') ? mins[i] : (unit === '분' ? v : (unit === '페이지' ? Math.max(2, Math.round(v * 1.5)) : 2));
-      return { level: i + 1, amount: v, unit: unit, label: label, minutes: minutes, action: act };
+      return { level: i + 1, amount: v, unit: unit, label: label, minutes: minutes, action: act, when: whens[i] || '', where: wheres[i] || '' };
     });
   }
   function goalTitle(text, type) {
@@ -352,15 +369,19 @@ window.TM = (function () {
     var text = String(goalText || ai.goal || '').trim();
     var type = D.TYPES[ai.type] ? ai.type : detectType(text);
     var cfg = D.TYPES[type];
+    var whens = cfg.whens || [], wheres = cfg.wheres || [];
     var levels = ai.levels.map(function (lv, i) {
       var unit = String(lv && lv.unit || '분');
       var amount = Math.max(1, parseInt(lv && lv.amount, 10) || (i + 1));
       var minutes = Math.max(1, parseInt(lv && lv.minutes, 10) || (unit === '분' ? amount : 2));
-      var action = String(lv && lv.action || '').replace(/\s+/g, ' ').trim().slice(0, 26);
+      var action = String(lv && lv.action || '').replace(/\s+/g, ' ').trim().slice(0, 30);
+      /* 호환 필드(time/place/location)도 받아들이고, 비어 있으면 유형 가이드라인으로 채웁니다. */
+      var when = String((lv && (lv.when || lv.time)) || '').replace(/\s+/g, ' ').trim().slice(0, 24) || whens[i] || '';
+      var where = String((lv && (lv.where || lv.place || lv.location)) || '').replace(/\s+/g, ' ').trim().slice(0, 24) || wheres[i] || '';
       return {
         level: i + 1, amount: amount, unit: unit,
         label: unit === '원' ? amount.toLocaleString('ko-KR') + '원' : amount + unit,
-        minutes: minutes, action: action
+        minutes: minutes, action: action, when: when, where: where
       };
     });
     if (levels.some(function (l) { return !l.action; })) return null;

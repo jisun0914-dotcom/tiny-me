@@ -5,7 +5,7 @@
 
 확인하는 것
   1) 목표를 적으면 habit-ai Edge Function이 실제 Gemini 응답으로 설계를 돌려주고, 그 내용이
-     설계 화면(정체성·최종 목표·LEVEL 1~5·시작 신호·환경·최소 기준)에 그대로 들어오는지
+     설계 화면(정체성·최종 목표·LEVEL 1~5 언제·어디서·행동·최소 기준)에 그대로 들어오는지
      (목표가 다르면 설계도 달라지는지)
   2) 전날 밤 준비 목록이 AI가 만든 3개로 채워지는지
   3) AI 코치 탭에서 실제 Gemini 코칭 한 마디 + 다음 액션이 오고, '새로 받기'가 다시 호출하는지
@@ -20,7 +20,7 @@ import sys
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-VERSION = "20261216-08"
+VERSION = "20261216-09"
 
 
 def main():
@@ -71,6 +71,9 @@ def main():
         def shot(name):
             page.screenshot(path=str(out / f"{args.tag}-{name}.png"))
 
+        def squash(txt):
+            return "".join(str(txt).split())
+
         def ob_step():
             return int(page.inner_text(".ob-step-meta b").split("/")[0].strip())
 
@@ -100,9 +103,13 @@ def main():
         check("AI 설계 후 2단계 진입", ob_step() == 2, str(ob_step()))
         sizes = [page.input_value(f"#fSize{i}") for i in range(1, 6)]
         actions = [page.input_value(f"#fAct{i}") for i in range(1, 6)]
+        whens = [page.input_value(f"#fWhen{i}") for i in range(1, 6)]
+        wheres = [page.input_value(f"#fWhere{i}") for i in range(1, 6)]
         units = page.locator(".stage-size .unit").all_text_contents()
         check("AI 설계 LEVEL 5단계", all(sizes) and all(actions), f"{sizes} {actions}")
         check("행동 문구 18자 이내", all(len(a) <= 20 for a in actions), str([len(a) for a in actions]))
+        check("LV.1~5 언제·어디서 모두 채워짐", all(whens) and all(wheres), f"{whens} / {wheres}")
+        check("언제·어디서 문구 길이 적정", all(len(x) <= 24 for x in whens + wheres), str([len(x) for x in whens + wheres]))
         check("다섯 단계 단위 통일", len(set(units)) == 1, str(units))
         check("저축 목표 → 하루 금액 단계", units[0].strip() == "원" and int(sizes[-1].replace(",", "")) >= 10000, str(sizes))
 
@@ -116,11 +123,10 @@ def main():
         page.wait_for_selector("#fGoal")
         page.wait_for_timeout(200)
         goal = page.input_value("#fGoal")
-        signal = page.input_value("#fSignal")
-        env = page.input_value("#fEnv")
         mn = page.input_value("#fMin")
         shot("01-design-step3")
-        check("AI 설계 6항목 채움", all([ident, goal, signal, env, mn]), f"{ident} / {goal} / {mn}")
+        check("AI 설계 항목 채움 (정체성·최소 기준·목표)", all([ident, goal, mn]), f"{ident} / {goal} / {mn}")
+        check("3단계는 최소 성공 기준·최종 목표만", page.locator("#fSignal, #fEnv").count() == 0 and page.locator("#fMin").count() == 1 and page.locator("#fGoal").count() == 1)
 
         design_resp = next((b.get("design") for b in ai_payloads if b.get("design")), None)
         check("Gemini 응답 design 반환", bool(design_resp))
@@ -128,6 +134,9 @@ def main():
             check("AI 모델 기록", bool(next((b.get("model") for b in ai_payloads if b.get("model")), "")), str(ai_payloads[-1].get("model")))
             check("응답 문구가 화면과 일치", [lv["action"] for lv in design_resp["levels"]] == actions,
                   f'{design_resp["levels"][0]["action"]} vs {actions[0]}')
+            check("AI 응답 언제·어디서가 화면과 일치",
+                  [lv.get("when") for lv in design_resp["levels"]] == whens and [lv.get("where") for lv in design_resp["levels"]] == wheres,
+                  f'{design_resp["levels"][0]} vs {whens[0]} / {wheres[0]}')
             check("저축 나무 유형", design_resp["type"] == "saving", design_resp["type"])
 
         page.click('[data-action="obSave"]')
@@ -136,7 +145,10 @@ def main():
         shot("02-today-saving")
         body = page.inner_text("#view-today")
         check("오늘 화면에 AI 설계 반영", actions[0] in body and ident.strip("“”\"") in body.replace("\n", " "), actions[0])
-        check("퀘스트 카드로 표시", page.locator(".quest-card .quest-badge").count() == 1 and page.locator(".quest-hud").count() == 1)
+        check("퀘스트 카드로 표시 (상단 HUD 없음)", page.locator(".quest-card .quest-badge").count() == 1 and page.locator(".quest-hud").count() == 0)
+        today_plan = squash(page.inner_text(".quest-plan")) if page.locator(".quest-plan").count() else ""
+        check("오늘 카드에 AI 언제·어디서 표시",
+              squash(whens[0]) in today_plan and squash(wheres[0]) in today_plan and "📍" in today_plan, today_plan)
         prep_text = page.inner_text(".prep-card")
         ai_prep = (design_resp or {}).get("prep") or []
         check("전날 밤 준비 = AI 체크리스트", bool(ai_prep) and all(x in prep_text for x in ai_prep), prep_text)

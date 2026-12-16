@@ -48,11 +48,11 @@ def main():
         page = ctx.new_page()
         page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
         page.on("pageerror", lambda e: errors.append(str(e)))
-        page.goto(args.base.rstrip("/") + "/?v=20261216-08", wait_until="networkidle")
+        page.goto(args.base.rstrip("/") + "/?v=20261216-09", wait_until="networkidle")
         page.wait_for_selector("#obGoal")
         rows = []
         for g in GOALS:
-            d = page.evaluate("(g) => { const r = window.TM.design(g); return {type: r.type, theme: r.theme, title: r.title, goal: r.goal, identity: r.identity, signal: r.signal, min: r.minSuccess, levels: r.levels.map(l => ({size: l.label, min: l.minutes, action: l.action})) }; }", g)
+            d = page.evaluate("(g) => { const r = window.TM.design(g); return {type: r.type, theme: r.theme, title: r.title, goal: r.goal, identity: r.identity, signal: r.signal, min: r.minSuccess, levels: r.levels.map(l => ({size: l.label, min: l.minutes, when: l.when, where: l.where, action: l.action})) }; }", g)
             rows.append({"input": g, **d})
         browser.close()
 
@@ -61,7 +61,7 @@ def main():
         print(f"\n[{r['input']}]  →  {r['type']} / {r['theme']} / {r['title']}")
         print(f"   goal: {r['goal']}")
         for lv in r["levels"]:
-            print(f"   {lv['size']:>9} ({lv['min']}분)  {lv['action']}  ({len(lv['action'])})")
+            print(f"   {lv['size']:>9} ({lv['min']}분)  {lv['when']} / {lv['where']}  →  {lv['action']}  ({len(lv['action'])})")
     print(f"\n가장 긴 행동 문구: {longest}자")
     print("console errors:", len(errors))
     (ROOT / args.out).write_text(json.dumps(rows, ensure_ascii=False, indent=2))

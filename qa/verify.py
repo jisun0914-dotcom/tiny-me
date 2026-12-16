@@ -3,8 +3,8 @@
 사용: python3 qa/verify.py --base http://127.0.0.1:8765 [--out qa/shots]
 콘솔 에러 0건과 핵심 플로우를 실제 클릭으로 확인한다.
   · 3단계 퀘스트 생성기 (1 캐릭터 → 2 퀘스트 코스 → 3 출발 신호)
-  · 퀘스트 카드 (QUEST · LV, HUD LV/XP/콤보, 게임 액션 버튼)
-  · 클리어 연출 (CLEAR 도장 · +XP 플로팅 · XP 게이지 증가) · 보너스 도전
+  · 퀘스트 카드 (QUEST · LV, 게임 액션 버튼) — 상단 HUD 카드 제거 확인
+  · 클리어 연출 (CLEAR 도장 · +XP 플로팅 · 오늘 +XP 표시) · 보너스 도전
   · 기존 기능 회귀 (기록·난이도·실패 분석·정원·달력·코치·설정·백업·삭제·PWA)
 """
 import argparse
@@ -14,7 +14,7 @@ import sys
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-VERSION = "20261216-08"
+VERSION = "20261216-09"
 
 
 def main():
@@ -104,9 +104,19 @@ def main():
               and "LEVEL 1은 2분 안에 끝나는 크기로." not in design_text)
         levels = [page.input_value(f"#fSize{i}") for i in range(1, 6)]
         actions = [page.input_value(f"#fAct{i}") for i in range(1, 6)]
+        whens = [page.input_value(f"#fWhen{i}") for i in range(1, 6)]
+        wheres = [page.input_value(f"#fWhere{i}") for i in range(1, 6)]
         check("LEVEL 1~5 단계 설계(2→60분)", levels == ["2", "5", "15", "30", "60"], str(levels))
         check("단계별 행동 문구 생성", all(actions), str(actions))
+        check("LV.1~5 언제 가이드라인 자동 채움", all(whens), str(whens))
+        check("LV.1~5 어디서 가이드라인 자동 채움", all(wheres), str(wheres))
         check("스테이지 카드 5개", page.locator(".stage-card").count() == 5)
+        plan_inputs = page.locator(".stage-card .stage-plan .stage-cell").count()
+        check("각 레벨 카드에 언제·어디서 입력칸", plan_inputs == 10 and page.locator(".stage-card .stage-act").count() == 5, str(plan_inputs))
+        # 직접 수정: 사용자가 자기 생활에 맞게 고친다
+        custom_when, custom_where = "아침 7시 기상 직후", "거실 창가에서"
+        page.fill("#fWhen1", custom_when)
+        page.fill("#fWhere1", custom_where)
 
         # 1단계로 돌아가 캐릭터(색·정체성) 확인
         page.click('[data-action="obPrev"]')
@@ -122,22 +132,23 @@ def main():
         page.click('[data-action="obNext"]')
         page.wait_for_selector("#fSize5")
         page.wait_for_timeout(200)
-        check("이전↔다음 이동해도 입력 유지", [page.input_value(f"#fSize{i}") for i in range(1, 6)] == levels)
+        check("이전↔다음 이동해도 입력 유지",
+              [page.input_value(f"#fSize{i}") for i in range(1, 6)] == levels and
+              page.input_value("#fWhen1") == custom_when and page.input_value("#fWhere1") == custom_where)
 
-        # ---------- 3단계: 출발 신호 & 최종 목표 ----------
+        # ---------- 3단계: 최소 기준·최종 목표 (단순화) ----------
         page.click('[data-action="obNext"]')
-        page.wait_for_selector("#fSignal")
+        page.wait_for_selector("#fGoal")
         page.wait_for_timeout(250)
         shot("04-design-step3")
         goal = page.input_value("#fGoal")
-        signal = page.input_value("#fSignal")
-        env = page.input_value("#fEnv")
         mins = page.input_value("#fMin")
         field_order = page.evaluate("""() => Array.from(document.querySelectorAll('.ob .form-block .flabel'))
             .map(el => el.textContent.trim())""")
         check("3단계 항목 순서 · 맨 마지막이 최종 목표", bool(field_order) and field_order[-1] == "최종 목표", str(field_order))
-        check("빠른 선택 칩 제공", page.locator(".quick-chip").count() >= 6, str(page.locator(".quick-chip").count()))
-        check("6가지 항목 자동 설계", all([ident, goal, signal, env, mins]), f"{ident} / {goal}")
+        check("3단계는 최소 성공 기준·최종 목표만", field_order == ["최소 성공 기준", "최종 목표"] and page.locator("#fSignal, #fEnv").count() == 0, str(field_order))
+        check("빠른 선택 칩 제공", page.locator(".quick-chip").count() >= 3, str(page.locator(".quick-chip").count()))
+        check("3단계 항목 자동 설계", all([ident, goal, mins]), f"{ident} / {goal} / {mins}")
         page.click('[data-action="obQuick"][data-field="fMin"]')
         page.wait_for_timeout(150)
         check("빠른 선택 칩 → 입력값 반영", page.input_value("#fMin") != "" )
@@ -147,20 +158,32 @@ def main():
         page.wait_for_selector(".today-card")
         page.wait_for_timeout(400)
 
-        # ---------- 오늘 화면: HUD + 퀘스트 카드 ----------
+        # ---------- 오늘 화면: 상단 HUD 제거 + 습관 칩 + 퀘스트 카드 ----------
         shot("05-today")
         body = page.inner_text("#view-today")
-        hud = page.inner_text(".quest-hud")
-        check("HUD: LV 배지", page.locator(".hud-lv .lv-num").inner_text().strip() == "1")
-        check("HUD: XP 게이지", page.locator("#xpFill").count() == 1 and page.locator(".xp-bar").count() == 1)
-        check("HUD: 연속 콤보 자리", page.locator(".hud-streak").count() == 1)
-        check("HUD: 오늘 퀘스트 요약", "오늘 퀘스트" in hud and "0/1" in squash(hud), hud)
+        check("상단 HUD 카드 제거됨", page.locator(".quest-hud, #questHud, .hud-lv, .hud-streak, .hud-note, #xpFill, .xp-bar, .xp-fill").count() == 0)
+        check("상단 HUD 문구 없음", all(x not in body for x in ["다음 LV까지", "오늘부터 시작", " / 100 XP", "오늘 퀘스트 0/1"]))
+        first_child = page.evaluate("() => { const el = document.getElementById('view-today').firstElementChild; return el ? el.className : ''; }")
+        check("헤더 바로 아래 습관 칩이 먼저", first_child == "chip-row", str(first_child))
+        order = page.evaluate("""() => {
+          const chip = document.querySelector('#view-today .chip-row').getBoundingClientRect();
+          const card = document.getElementById('questCard').getBoundingClientRect();
+          const tb = document.getElementById('topbar').getBoundingClientRect();
+          return {gapTop: Math.round(chip.top - tb.bottom), gapCard: Math.round(card.top - chip.bottom)};
+        }""")
+        check("습관 칩 → 퀘스트 카드가 바로 이어짐", 0 <= order["gapTop"] <= 40 and 0 <= order["gapCard"] <= 40, str(order))
         badge = squash(page.inner_text(".quest-badge"))
         check("퀘스트 배지 QUEST · LV.1", "QUEST" in badge and "LV.1" in badge, badge)
         check("오늘 화면에 '내가 되고 싶은 사람' 라벨과 문장 표시",
               page.inner_text(".quest-card .identity .eyebrow").startswith("내가 되고 싶은 사람") and
               "나는 매일 영어를 공부하는 사람이다" in body)
         check("현재 레벨 행동(L1) 표시", page.locator(".lv-chip").inner_text().strip() == "L1" and "영어 1문장 소리 내 읽기" in body)
+        plan_text = squash(page.inner_text(".quest-plan")) if page.locator(".quest-plan").count() else ""
+        check("오늘 퀘스트 카드에 현재 레벨 언제·어디서 표시",
+              page.locator(".quest-card .quest-plan").count() == 1 and
+              custom_when.replace(" ", "") in plan_text and custom_where.replace(" ", "") in plan_text, plan_text)
+        design_box = page.inner_text(".detail-list") if page.locator(".detail-list").count() else ""
+        check("이 습관의 설계에 언제·어디서 표시", "언제" in design_box and "어디서" in design_box and custom_when in design_box and custom_where in design_box)
         check("실행 버튼 3개 (클리어/최소/쉬어가기)", page.locator("#view-today .actions .btn").count() == 3)
         btn_h = page.evaluate("() => { const b = document.querySelector('.btn-game'); const r = b.getBoundingClientRect(); return {h: Math.round(r.height), shadow: getComputedStyle(b).boxShadow}; }")
         check("게임 액션 버튼 입체감(높이·그림자)", btn_h["h"] >= 56 and "rgb" in btn_h["shadow"], str(btn_h))
@@ -183,9 +206,10 @@ def main():
         body = page.inner_text("#view-today")
         check("클리어 후 카드에 CLEAR 배지 유지", page.locator(".quest-card.is-cleared .quest-stamp").count() == 1)
         check("XP 증가 (+20)", xp_after - xp_before == 20, f"{xp_before} → {xp_after}")
-        now_val = page.evaluate("() => document.querySelector('.xp-bar').getAttribute('aria-valuenow')")
-        check("XP 게이지 반영", now_val == "20", str(now_val))
-        check("HUD 오늘 퀘스트 1/1 클리어", "1/1" in squash(page.inner_text(".hud-note")))
+        check("오늘 +20 XP 표시", "+20XP" in squash(page.inner_text(".xp-got")), page.inner_text(".xp-got") if page.locator(".xp-got").count() else "")
+        qs1 = page.evaluate("() => window.TM.todayQuests()")
+        check("오늘 퀘스트 1/1 클리어 (데이터)", qs1["cleared"] == 1 and qs1["total"] == 1, str(qs1))
+        check("클리어 뒤에도 상단 HUD 없음", page.locator(".quest-hud").count() == 0)
         check("완료 기록 표시", "완료했어요!" in body and "적당했어요" not in body)
 
         # 체감 난이도 인라인 칩
@@ -240,8 +264,8 @@ def main():
         check("습관 크기/신호 즉시 수정 연결", page.locator('[data-action="fixSignal"]').is_visible() and page.locator('[data-action="fixLevel"]').is_visible())
         shot("12-solution")
         page.click('[data-action="fixSignal"]')
-        page.wait_for_selector("#fSignal")
-        check("수정 화면이 기존 값으로 열림 (3단계)", ob_step(page) == 3 and page.input_value("#fSignal") != "")
+        page.wait_for_selector("#fWhen1")
+        check("수정 화면이 기존 값으로 열림 (2단계)", ob_step(page) == 2 and page.input_value("#fWhen1") == custom_when and page.input_value("#fWhere1") == custom_where)
         page.click('[data-action="closeOb"]')
         page.wait_for_selector(".today-card")
         check("미실천 기록 유지", "오늘은 못 했어요" in page.inner_text("#view-today"))
@@ -318,7 +342,9 @@ def main():
         check("여러 습관 전환 칩", page.locator(".chip-row .chip").count() >= 2)
         check("습관 전환 시 정체성 변경", "나는 매일 책을 읽는 사람이다" in page.inner_text("#view-today"))
         check("다른 퀘스트 보드 표시", page.locator(".other-quests .oq-row").count() == 1)
-        check("HUD 오늘 퀘스트 총계 2개", "/2" in squash(page.inner_text(".hud-note")))
+        qs2 = page.evaluate("() => window.TM.todayQuests()")
+        check("오늘 퀘스트 총계 2개 · 다른 퀘스트 보드 요약",
+              qs2["total"] == 2 and f'{qs2["cleared"]}/{qs2["total"]}' in squash(page.inner_text(".other-quests .pill-note")), str(qs2))
         page.click('[data-action="recordDone"]')
         page.wait_for_selector('.quest-card .record-status:has-text("완료했어요")', timeout=8000)
         page.wait_for_timeout(200)
@@ -503,11 +529,12 @@ def main():
         check("최근 7일 분석 → 난이도 상향 제안", page.locator(".banner").count() == 1 and "늘려볼까요" in page.inner_text(".banner"))
         combo = page.evaluate("() => window.TM.comboOf(window.TM.active())")
         lvl = page.evaluate("() => window.TM.xpLevel(window.TM.xpOf(window.TM.active())).level")
-        check("연속 콤보 계산 (🔥 N일 연속)", combo >= 3 and "일 연속" in page.inner_text(".hud-streak"), f"combo={combo}")
-        check("누적 XP → HUD LV 상승", lvl >= 6, f"LV={lvl}")
+        check("연속 콤보 계산", combo >= 3, f"combo={combo}")
+        check("누적 XP → LV 상승", lvl >= 6, f"LV={lvl}")
         qs = page.evaluate("() => window.TM.todayQuests()")
         check("오늘 퀘스트 클리어 요약 반영", qs["cleared"] >= 1 and qs["total"] >= 1 and
-              f'{qs["cleared"]}/{qs["total"]}' in squash(page.inner_text(".hud-note")), str(qs))
+              f'{qs["cleared"]}/{qs["total"]}' in squash(page.inner_text(".other-quests .pill-note")), str(qs))
+        check("30일 기록 주입 후에도 상단 HUD 없음", page.locator(".quest-hud").count() == 0)
         page.click('[data-action="acceptSuggestion"]')
         page.wait_for_timeout(400)
         body = page.inner_text("#view-today")
@@ -538,6 +565,51 @@ def main():
         c = page.inner_text("#view-coach")
         check("주간 리포트에 요일/난이도/실패 분석", "요일별 실행률" in c and "체감 난이도" in c and "자주 막힌 지점" in c)
         check("코치 인사이트 생성", page.locator(".insight").count() >= 2)
+
+        # ---------- 기존 백업(구데이터) 호환: when/where 없는 levels ----------
+        legacy = {
+            "version": 1,
+            "habits": [{
+                "id": "legacy1", "type": "exercise", "theme": "sage", "title": "매일 1시간 운동하기",
+                "identity": "나는 매일 몸을 움직이는 사람이다.", "goal": "매일 1시간 운동하기",
+                "signal": "출근 준비를 마치고 현관에서 운동화를 신으면",
+                "environment": "운동화와 운동복을 현관에 꺼내 두기",
+                "minSuccess": "스트레칭 2분", "currentLevel": 1, "maintain": False,
+                "createdAt": "2026-12-01", "logs": {}, "levelHistory": [],
+                "levels": [
+                    {"level": 1, "amount": 2, "unit": "분", "label": "2분", "minutes": 2, "action": "스트레칭 2분"},
+                    {"level": 2, "amount": 5, "unit": "분", "label": "5분", "minutes": 5, "action": "빠르게 걷기 5분"},
+                    {"level": 3, "amount": 15, "unit": "분", "label": "15분", "minutes": 15, "action": "운동 15분"},
+                    {"level": 4, "amount": 30, "unit": "분", "label": "30분", "minutes": 30, "action": "운동 30분 + 정리 운동"},
+                    {"level": 5, "amount": 60, "unit": "분", "label": "60분", "minutes": 60, "action": "운동 60분"},
+                ],
+            }],
+            "activeId": "legacy1",
+            "evening": {"enabled": True, "time": "21:00", "plans": {}, "notified": {}},
+            "donations": {"items": []}, "lang": "ko", "dismissed": {}, "createdAt": "2026-12-01",
+        }
+        legacy_raw = json.dumps(legacy, ensure_ascii=False)
+        imported = page.evaluate("""(raw) => {
+          window.TM.importJSON(raw);
+          const h = window.TM.active();
+          return { when: h.levels[0].when, where: h.levels[0].where, action: h.levels[0].action };
+        }""", legacy_raw)
+        check("구데이터 importJSON → 언제·어디서 가이드라인 채움",
+              imported.get("when") == "아침 6시 기상 직후" and imported.get("where") == "거실 매트 위에서" and imported.get("action") == "스트레칭 2분", str(imported))
+        page.evaluate("""(raw) => { localStorage.setItem('tinyme.v1', raw); location.reload(); }""", legacy_raw)
+        page.wait_for_selector(".today-card", timeout=15000)
+        page.wait_for_timeout(500)
+        shot("29-legacy")
+        legacy_plan = squash(page.inner_text(".quest-plan")) if page.locator(".quest-plan").count() else ""
+        legacy_body = squash(page.inner_text("#view-today"))
+        check("구데이터도 오늘 카드에 언제·어디서 표시",
+              "아침6시기상직후" in legacy_plan and "거실매트위에서" in legacy_plan and "스트레칭2분" in legacy_body, legacy_plan)
+        page.click('[data-action="editHabit"][data-id="legacy1"]')
+        page.wait_for_selector("#fIdentity")
+        page.click('[data-action="obNext"]')
+        page.wait_for_selector("#fWhen1")
+        check("구데이터 수정 화면(2단계)에 가이드라인 채워짐",
+              page.input_value("#fWhen1") == "아침 6시 기상 직후" and page.input_value("#fWhere1") == "거실 매트 위에서" and page.input_value("#fAct1") == "스트레칭 2분")
 
         # ---------- 콘솔 ----------
         bad = [e for e in errors if "favicon" not in e["text"].lower() and "habit-ai" not in e["text"]]

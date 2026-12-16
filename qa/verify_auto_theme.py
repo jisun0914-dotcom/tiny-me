@@ -14,7 +14,7 @@ import sys
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-VERSION = "20261216-08"
+VERSION = "20261216-09"
 GOALS = [
     "매일 아침 6시 영어 공부 1시간",
     "매일 책 30페이지 읽기",
