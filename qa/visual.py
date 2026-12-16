@@ -3,7 +3,7 @@ import argparse, json, pathlib, sys
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-VERSION = "20261216-13"
+VERSION = "20261216-14"
 
 
 def main():
@@ -77,10 +77,6 @@ def main():
         page.fill("#fWhen1", "잠자리에 들기 전 밤 10시")
         page.fill("#fWhere1", "침대 옆 협탁에서")
         page.wait_for_timeout(150)
-        for lv in (2, 3, 4, 5):
-            page.click('[data-action="obNext"]')
-            page.wait_for_selector(f"#fSize{lv}")
-            page.wait_for_timeout(100)
         page.click('[data-action="obNext"]')
         page.wait_for_selector("#fGoal")
         page.wait_for_timeout(300)

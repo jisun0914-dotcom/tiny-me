@@ -112,6 +112,8 @@ window.TM = (function () {
     h.levels = (Array.isArray(h.levels) && h.levels.length === 5) ? h.levels : designLevels(type, null);
     normalizeLevelPlans(h.levels, type);
     h.currentLevel = Math.min(5, Math.max(1, parseInt(h.currentLevel, 10) || 1));
+    /* 잠금 표시가 없는 예전 저장값·백업은 열린 단계로 보고, 현재 레벨은 항상 열려 있습니다. */
+    h.levels.forEach(function (lv, i) { lv.locked = !!lv.locked && i + 1 > h.currentLevel; });
     h.logs = (h.logs && typeof h.logs === 'object') ? h.logs : {};
     h.levelHistory = Array.isArray(h.levelHistory) ? h.levelHistory : [];
     h.signalHistory = Array.isArray(h.signalHistory) ? h.signalHistory : [{ date: h.createdAt || dkey(today()), signal: h.signal }];
@@ -305,6 +307,11 @@ window.TM = (function () {
     }
     return list.slice(-5);
   }
+  /* 처음 설계된 단계는 LV.1만 열어 두고 LV.2~5는 추천값만 담은 잠김 상태입니다. */
+  function lockFutureLevels(levels) {
+    (levels || []).forEach(function (lv, i) { lv.locked = i > 0; });
+    return levels;
+  }
   function designLevels(type, target) {
     var cfg = D.TYPES[type] || D.TYPES.growth;
     var unit = cfg.unit;
@@ -360,7 +367,7 @@ window.TM = (function () {
       title: title || cfg.label,
       identity: cfg.identity,
       goal: goalText,
-      levels: designLevels(type, t.value),
+      levels: lockFutureLevels(designLevels(type, t.value)),
       currentLevel: 1,
       signal: cfg.signal,
       environment: cfg.environment,
@@ -431,7 +438,7 @@ window.TM = (function () {
       title: title || cfg.label,
       identity: identity,
       goal: goalText2,
-      levels: levels,
+      levels: lockFutureLevels(levels),
       currentLevel: 1,
       signal: signal,
       environment: environment,
@@ -683,6 +690,7 @@ window.TM = (function () {
     var from = h.currentLevel;
     to = Math.min(5, Math.max(1, to));
     h.currentLevel = to;
+    if (h.levels && h.levels[to - 1]) h.levels[to - 1].locked = false;
     if (kind === 'maintain') h.maintain = true;
     h.levelHistory.push({ date: dkey(today()), from: from, to: to, by: kind === 'ai' ? 'ai' : 'user' });
     save();

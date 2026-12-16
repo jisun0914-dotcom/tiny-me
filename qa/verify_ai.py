@@ -20,7 +20,7 @@ import sys
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-VERSION = "20261216-13"
+VERSION = "20261216-14"
 
 
 def main():
@@ -101,70 +101,50 @@ def main():
         shot("01-design-step2")
         check("habit-ai 응답 도착", any(c["status"] == 200 for c in ai_calls), str(ai_calls))
         check("AI 설계 후 2단계 진입", ob_step() == 2, str(ob_step()))
-        check("2단계 진입 시 LV.1 카드 1개만", page.locator(".stage-card").count() == 1 and page.locator("#fSize1").count() == 1 and page.input_value("#fSize1") != "")
-        tabs_txt = [t.strip() for t in page.locator(".stage-tabs .stage-tab").all_text_contents()]
-        check("LV.1~5 미니 인디케이터", tabs_txt == ["LV.1", "LV.2", "LV.3", "LV.4", "LV.5"] and page.inner_text(".stage-tab.is-current").strip() == "LV.1", str(tabs_txt))
-        sizes, actions, whens, wheres, rewards, when_ph, where_ph, reward_ph, units = [], [], [], [], [], [], [], [], []
-        for lv in range(1, 6):
-            if lv > 1:
-                page.click('[data-action="obNext"]')
-                page.wait_for_selector(f"#fSize{lv}")
-                page.wait_for_timeout(150)
-            sizes.append(page.input_value(f"#fSize{lv}"))
-            actions.append(page.input_value(f"#fAct{lv}"))
-            whens.append(page.input_value(f"#fWhen{lv}"))
-            wheres.append(page.input_value(f"#fWhere{lv}"))
-            rewards.append(page.input_value(f"#fReward{lv}"))
-            when_ph.append(page.get_attribute(f"#fWhen{lv}", "placeholder"))
-            where_ph.append(page.get_attribute(f"#fWhere{lv}", "placeholder"))
-            reward_ph.append(page.get_attribute(f"#fReward{lv}", "placeholder"))
-            units.append(page.locator(".stage-size .unit").inner_text().strip())
-        check("스테이지 순차 진행 LV.1→LV.5", page.locator(".stage-card").count() == 1 and page.inner_text(".stage-tab.is-current").strip() == "LV.5" and page.locator(".stage-tab.is-done").count() == 4)
-        check("AI 설계 LEVEL 5단계", all(sizes) and all(actions), f"{sizes} {actions}")
-        check("행동 문구 18자 이내", all(len(a) <= 20 for a in actions), str([len(a) for a in actions]))
-        check("LV.1~5 언제·어디서 모두 채워짐", all(whens) and all(wheres), f"{whens} / {wheres}")
-        check("AI 설계도 LV.1~4 언제·어디서 같은 값",
-              len(set(whens[:4])) == 1 and len(set(wheres[:4])) == 1, f"{whens} / {wheres}")
+        check("2단계 진입 시 LV.1 카드 1개만 · LV.1~5 탭 제거",
+              page.locator(".stage-card").count() == 1 and page.locator("#fSize1").count() == 1 and page.input_value("#fSize1") != "" and
+              page.locator(".stage-tabs, .stage-tab, #fSize2, #fSize5").count() == 0)
+        check("2단계 제목 'LV.1 퀘스트를 정해요'", page.inner_text(".ob h1").strip() == "LV.1 퀘스트를 정해요", page.inner_text(".ob h1"))
+        lead_lines = [x.strip() for x in page.inner_text(".ob .lead").split("\n") if x.strip()]
+        check("2단계 안내 문구 두 줄 · 구체적으로 적어보세요",
+              lead_lines == ["작은 성공들로 스스로에게 증명해보세요.", "언제 · 어디서 · 어떤 행동을 할지 구체적으로 적어보세요."], str(lead_lines))
+        lv1_size = page.input_value("#fSize1")
+        lv1_act = page.input_value("#fAct1")
+        lv1_when = page.input_value("#fWhen1")
+        lv1_where = page.input_value("#fWhere1")
+        lv1_reward = page.input_value("#fReward1")
+        when_ph = page.get_attribute("#fWhen1", "placeholder")
+        where_ph = page.get_attribute("#fWhere1", "placeholder")
+        reward_ph = page.get_attribute("#fReward1", "placeholder")
+        unit0 = page.locator(".stage-size .unit").inner_text().strip()
         check("2단계 언제·어디서 예시 문구",
-              all(x == "매일 하는 습관(일) 뒤" for x in when_ph) and all(x == "한 공간 한 가지 일만" for x in where_ph),
-              f"{when_ph[0]} / {where_ph[0]}")
-        check("언제·어디서 문구 길이 적정", all(len(x) <= 24 for x in whens + wheres), str([len(x) for x in whens + wheres]))
-        check("AI 설계 레벨별 보상 제안 5개", all(rewards) and all(len(x) <= 40 for x in rewards), str(rewards))
-        check("보상 placeholder 예시 문구",
-              all(x == "내가 하고 싶은 일" for x in reward_ph), str(reward_ph[:1]))
+              when_ph == "매일 하는 습관(일) 뒤" and where_ph == "한 공간 한 가지 일만", f"{when_ph} / {where_ph}")
+        check("보상 placeholder 예시 문구", reward_ph == "내가 하고 싶은 일", str(reward_ph))
+        check("AI 설계 LV.1 언제·어디서 채워짐",
+              bool(lv1_when) and bool(lv1_where) and len(lv1_when) <= 24 and len(lv1_where) <= 24, f"{lv1_when} / {lv1_where}")
         check("2단계 위쪽 라벨·가이드·예시 문구 제거",
               all(x not in page.inner_text(".ob") for x in ["LV.1~5 퀘스트 코스", "가이드라인을 참고해서", "예) 언제"]) and
               page.locator(".ob .fhint").count() == 0 and page.locator(".ob-overlay .ov-title").count() == 0)
         check("단계 표시 숫자만", "코스" not in page.inner_text(".ob-steps") and "캐릭터" not in page.inner_text(".ob-steps") and
               "2/3" in squash(page.inner_text(".ob-step-meta")), page.inner_text(".ob-steps"))
-        # 미니 인디케이터로 LV.1 돌아가 언제 수정 → LV.2 따라가는지 확인 후 원복
-        page.click('.stage-tab[data-level="1"]')
-        page.wait_for_selector("#fSize1")
-        check("미니 인디케이터로 LV.1 돌아가기", page.input_value("#fWhen1") == whens[0] and page.input_value("#fReward1") == rewards[0])
-        page.fill("#fWhen1", "저녁 8시 식사 후")
-        page.click('[data-action="obNext"]')
-        page.wait_for_selector("#fSize2")
-        check("AI 설계에서도 LV.1 언제 수정 → LV.2 따라감", page.input_value("#fWhen2") == "저녁 8시 식사 후", page.input_value("#fWhen2"))
-        page.click('.stage-tab[data-level="1"]')
-        page.wait_for_selector("#fSize1")
-        page.fill("#fWhen1", whens[0])
-        page.click('[data-action="obNext"]')
-        page.wait_for_selector("#fSize2")
-        check("AI 설계 언제 원복 → LV.2 유지", page.input_value("#fWhen2") == whens[1], page.input_value("#fWhen2"))
-        check("다섯 단계 단위 통일", len(set(units)) == 1, str(units))
-        check("저축 목표 → 하루 금액 단계", units[0] == "원" and int(sizes[-1].replace(",", "")) >= 10000, str(sizes))
+        check("저축 LV.1 단위 · 크기", unit0 == "원" and lv1_size != "", f"{lv1_size} {unit0}")
 
-        page.click('.stage-tab[data-level="1"]')
-        page.wait_for_selector("#fSize1")
         page.click('[data-action="obPrev"]')
         page.wait_for_selector("#fIdentity")
         page.wait_for_timeout(250)
         shot("01-design-step1")
         check("AI 설계 표시(폴백 아님)", "Gemini AI 설계" in page.inner_text(".design-src"), page.inner_text(".design-src"))
         ident = page.input_value("#fIdentity")
-        ob_goto(3)
+        page.click('[data-action="obNext"]')
+        page.wait_for_selector("#fSize1")
+        page.wait_for_timeout(150)
+        check("이전↔다음 이동해도 LV.1 입력 유지",
+              page.input_value("#fAct1") == lv1_act and page.input_value("#fWhen1") == lv1_when and
+              page.input_value("#fWhere1") == lv1_where and page.input_value("#fReward1") == lv1_reward)
+        page.click('[data-action="obNext"]')
         page.wait_for_selector("#fGoal")
         page.wait_for_timeout(200)
+        check("LV.1 다음 → 바로 3단계", squash(page.inner_text(".ob-step-meta")) == "3/3" and page.locator("#fSize2").count() == 0, page.inner_text(".ob-step-meta"))
         goal = page.input_value("#fGoal")
         mn = page.input_value("#fMin")
         shot("01-design-step3")
@@ -182,22 +162,44 @@ def main():
 
         design_resp = next((b.get("design") for b in ai_payloads if b.get("design")), None)
         check("Gemini 응답 design 반환", bool(design_resp))
+
+        page.click('[data-action="obSave"]')
+        page.wait_for_selector(".today-card")
+        page.wait_for_timeout(400)
+        saved_levels = page.evaluate("() => window.TM.active().levels.map(l => ({ level: l.level, label: l.label, unit: l.unit, amount: l.amount, action: l.action, when: l.when, where: l.where, reward: l.reward || '', locked: !!l.locked }))")
+        actions = [x["action"] for x in saved_levels]
+        whens = [x["when"] for x in saved_levels]
+        wheres = [x["where"] for x in saved_levels]
+        rewards = [x["reward"] for x in saved_levels]
+        units = [x["unit"] for x in saved_levels]
+        sizes = [str(x["amount"]) for x in saved_levels]
+        check("AI 설계 LEVEL 5단계 보관 (화면에는 LV.1만 입력)", len(saved_levels) == 5 and all(sizes) and all(actions), f"{sizes} {actions}")
+        check("LV.2~5는 잠김 상태로 AI 추천값 보관",
+              [x["locked"] for x in saved_levels] == [False, True, True, True, True], str([x["locked"] for x in saved_levels]))
+        check("화면에 보이는 LV.1 값이 저장된 LV.1과 일치",
+              saved_levels[0]["action"] == lv1_act and saved_levels[0]["when"] == lv1_when and saved_levels[0]["where"] == lv1_where and saved_levels[0]["reward"] == lv1_reward,
+              str(saved_levels[0]))
+        check("행동 문구 18자 이내", all(len(a) <= 20 for a in actions), str([len(a) for a in actions]))
+        check("LV.1~5 언제·어디서 모두 채워짐", all(whens) and all(wheres), f"{whens} / {wheres}")
+        check("AI 설계도 LV.1~4 언제·어디서 같은 값",
+              len(set(whens[:4])) == 1 and len(set(wheres[:4])) == 1, f"{whens} / {wheres}")
+        check("언제·어디서 문구 길이 적정", all(len(x) <= 24 for x in whens + wheres), str([len(x) for x in whens + wheres]))
+        check("AI 설계 레벨별 보상 제안 5개", all(rewards) and all(len(x) <= 40 for x in rewards), str(rewards))
+        check("다섯 단계 단위 통일", len(set(units)) == 1, str(units))
+        check("저축 목표 → 하루 금액 단계", units[0] == "원" and int(str(saved_levels[-1]["amount"])) >= 10000, str(sizes))
         if design_resp:
             check("AI 모델 기록", bool(next((b.get("model") for b in ai_payloads if b.get("model")), "")), str(ai_payloads[-1].get("model")))
-            check("응답 문구가 화면과 일치", [lv["action"] for lv in design_resp["levels"]] == actions,
+            check("응답 문구가 저장된 단계와 일치", [lv["action"] for lv in design_resp["levels"]] == actions,
                   f'{design_resp["levels"][0]["action"]} vs {actions[0]}')
-            check("AI 응답 언제·어디서가 화면과 일치",
+            check("AI 응답 언제·어디서가 저장된 단계와 일치",
                   [lv.get("when") for lv in design_resp["levels"]] == whens and [lv.get("where") for lv in design_resp["levels"]] == wheres,
                   f'{design_resp["levels"][0]} vs {whens[0]} / {wheres[0]}')
-            check("AI 응답 레벨별 보상이 화면과 일치",
+            check("AI 응답 레벨별 보상이 저장된 단계와 일치",
                   [lv.get("reward") for lv in design_resp["levels"]] == rewards, f'{design_resp["levels"][0].get("reward")} vs {rewards[0]}')
             check("AI 응답 환경 세팅 3개가 화면과 일치",
                   (design_resp.get("envs") or []) == ai_envs, f'{design_resp.get("envs")} vs {ai_envs}')
             check("저축 나무 유형", design_resp["type"] == "saving", design_resp["type"])
 
-        page.click('[data-action="obSave"]')
-        page.wait_for_selector(".today-card")
-        page.wait_for_timeout(400)
         shot("02-today-saving")
         body = page.inner_text("#view-today")
         check("오늘 화면에 AI 설계 반영", actions[0] in body and ident.strip("“”\"") in body.replace("\n", " "), actions[0])

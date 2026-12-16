@@ -204,9 +204,10 @@
   function ladderHtml(h) {
     var segs = '', labels = '';
     h.levels.forEach(function (l, i) {
-      var cls = i < h.currentLevel - 1 ? 'done' : (i === h.currentLevel - 1 ? 'current' : '');
+      var locked = i >= h.currentLevel && !!l.locked;
+      var cls = i < h.currentLevel - 1 ? 'done' : (i === h.currentLevel - 1 ? 'current' : (locked ? 'locked' : ''));
       segs += '<span class="ladder-seg ' + cls + '"></span>';
-      labels += '<span class="' + (i === h.currentLevel - 1 ? 'on' : '') + '">' + esc(l.label) + '</span>';
+      labels += '<span class="' + (i === h.currentLevel - 1 ? 'on' : (locked ? 'is-locked' : '')) + '"' + (locked ? ' aria-label="LV.' + l.level + ' 잠김"' : '') + '>' + (locked ? 'LV.' + l.level : esc(l.label)) + '</span>';
     });
     return '<div class="ladder">' + segs + '</div><div class="ladder-labels">' + labels + '</div>';
   }
@@ -242,7 +243,7 @@
     var next = h.levels[h.currentLevel];
     if (!next) return '';
     return '<button type="button" class="btn-bonus" data-action="bonusChallenge">' +
-      '<span class="bb-top"><span class="bb-k">보너스 도전</span><span class="bb-xp num">+10 XP</span></span>' +
+      '<span class="bb-top"><span class="bb-k">보너스 도전</span><span class="bb-tag">한 단계 더!</span></span>' +
       '<span class="bb-d">LV.' + next.level + ' · ' + esc(next.label) + ' · ' + esc(next.action) + '</span></button>';
   }
   function rewardOf(h, levelNum) {
@@ -279,7 +280,6 @@
       sub = log.reason ? '이유 · ' + esc(log.reason) : '이유를 남겨 주세요.';
       cls = 'is-missed'; mark = '–';
     }
-    var gain = S.xpForLog(log);
     var reward = '';
     if (cleared) {
       var baseLv = log.level || h.currentLevel;
@@ -291,7 +291,6 @@
       '</div>' +
       '<p class="record-sub">' + sub + '</p>' +
       (reward ? rewardHtml(reward) : '') +
-      (gain ? '<p class="xp-got num">오늘 +' + gain + ' XP</p>' : '') +
       (cleared ? diffChipsHtml(log) : '') +
       '<div class="record-actions"><button type="button" class="link-btn" data-action="openRecord">다시 기록하기</button>' +
       '<button type="button" class="link-btn" data-action="openHabitRecordSheet">오늘 기록 자세히</button></div>' +
@@ -300,8 +299,11 @@
   function planLineHtml(lv) {
     var parts = [String(lv && lv.when || '').trim(), String(lv && lv.where || '').trim()].filter(function (x) { return !!x; });
     if (!parts.length) return '';
-    return '<div class="quest-plan"><span class="qp-pin" aria-hidden="true">📍</span><span class="qp-text">' +
-      parts.map(function (p) { return '<span>' + esc(p) + '</span>'; }).join('<span class="qp-sep" aria-hidden="true">·</span>') +
+    return '<div class="quest-plan"><span class="qp-text">' +
+      parts.map(function (p, i) {
+        return '<span class="qp-chip' + (i === 0 ? ' qp-when' : ' qp-where') + '">' +
+          (i === 0 ? '<span class="qp-pin" aria-hidden="true">📍</span>' : '') + esc(p) + '</span>';
+      }).join('') +
       '</span></div>';
   }
   function questTreeHtml(h, st) {
@@ -326,9 +328,9 @@
         '<button type="button" class="quest-edit" data-action="editHabit" data-id="' + h.id + '">' + S.t('edit') + '</button>' +
       '</div>' +
       '<div class="identity"><h1>“' + esc(h.identity) + '”</h1></div>' +
-      planLineHtml(lv) +
-      '<div class="quest-action"><span class="lv-chip" aria-hidden="true">L' + h.currentLevel + '</span>' +
-        '<h2 class="today-action">' + esc(lv.action) + '</h2></div>' +
+      '<div class="today-mission-box">' + planLineHtml(lv) +
+        '<div class="quest-action"><span class="lv-chip" aria-hidden="true">L' + h.currentLevel + '</span>' +
+        '<h2 class="today-action">' + esc(lv.action) + '</h2></div></div>' +
       '<div class="today-meta"><span>' + S.t('expected') + ' <b>' + esc(lv.label) + '</b></span><span class="sep">·</span>' +
       '<span><b class="num">' + m.successDays + '</b>' + S.t('days') + '</span><span class="sep">·</span>' +
       '<span>' + S.t('thisWeek') + ' <b class="num">' + m.weekRate + '%</b></span></div>' +
@@ -481,13 +483,25 @@
       var m = S.metrics(h);
       myLine = '<p class="group-me">나의 실천 · <b>' + cheerBadge({ days: m.successDays, streak: S.comboOf(h) }) + '</b></p>';
     }
-    return '<div class="page-head"><h1>이미 해내고 있는 사람들의 모임</h1><p>내가 닮고 싶은 습관을 가진 사람들의 한마디를 보며 동기부여 받아요.</p></div>' +
-      '<div class="group-chips">' + chips + '</div>' + myLine + note +
+    var nickNow = anonNick();
+    var nickRow = '<div class="group-me-row">' + myLine +
+      '<button type="button" class="nick-edit" data-action="openNickEdit" aria-label="닉네임 변경 (현재 ' + esc(nickNow) + ')" title="현재 닉네임: ' + esc(nickNow) + '">닉네임 변경 ✎</button></div>';
+    return '<div class="page-head"><h1>이미 해내고 있는 사람들의 모임</h1><p>닮고 싶은 사람들의 한마디로 동기부여 받아요.</p></div>' +
+      '<div class="group-chips">' + chips + '</div>' + nickRow + note +
       '<div class="card group-card"><div class="card-head"><h2>' + groupLabel(key) + ' 잘하는 사람들</h2><span class="pill-note">한마디 ' + items.length + '개</span></div>' +
         '<div class="group-list">' + list + '</div>' +
         '<div class="group-write"><input type="text" id="groupInput" class="field group-input" maxlength="60" placeholder="오늘의 응원 한 줄을 남겨 보세요" value="' + esc(ui.group.draft || '') + '" autocomplete="off">' +
         '<button type="button" class="btn btn-primary" data-action="submitCheer">응원 남기기</button></div>' +
       '</div>';
+  }
+
+  function nickSheetHtml() {
+    return '<div class="sheet-grip"></div><button type="button" class="icon-btn sheet-close" data-action="closeSheet" aria-label="닫기">✕</button>' +
+      '<p class="sheet-kicker">모임 닉네임</p><h3>어떤 닉네임으로 남길까요?</h3>' +
+      '<p class="sheet-desc">응원 한 줄에 표시되는 이름이에요. 이 기기에 저장되고 다음 응원부터 바로 쓰여요.</p>' +
+      '<input type="text" class="field nick-input" id="nickInput" value="' + esc(anonNick()) + '" maxlength="16" placeholder="예: 햇살맘" autocomplete="off">' +
+      '<div class="sheet-foot"><button type="button" class="btn btn-primary" data-action="saveNick">닉네임 저장</button></div>' +
+      '<button type="button" class="sheet-link" data-action="closeSheet">닫기</button>';
   }
 
   /* ---------------- 열매 기부 (성장 정원) ---------------- */
@@ -816,23 +830,38 @@
       '<label class="stage-cell stage-reward"><span class="sc-k sc-k-reward">🎁 보상</span><input type="text" class="sc-input" id="fReward' + l.level + '" value="' + esc(l.reward || '') + '" maxlength="40" placeholder="내가 하고 싶은 일" aria-label="LV.' + l.level + ' 보상" autocomplete="off"></label>' +
       '</div>';
   }
+  /* 습관 수정 시에는 이미 열려 있는 레벨(잠기지 않은 레벨)까지 탭으로 오갑니다.
+     처음 설계할 때는 LV.1 하나만 정하고, LV.2~5는 레벨 업할 때 하나씩 정합니다. */
+  function obEditMaxLevel(d) {
+    var n = 1;
+    for (var i = 0; i < 5; i++) if (d.levels[i] && !d.levels[i].locked) n = i + 1;
+    return n;
+  }
+  function obMaxStage(o) {
+    if (!o || !o.draft) return 1;
+    return o.editingId ? obEditMaxLevel(o.draft) : 1;
+  }
   function obStep2Html() {
     var o = ui.ob, d = o.draft;
     if (!d) return obStep1Html();
     var unit = d.levels[0].unit;
-    var cur = Math.min(5, Math.max(1, parseInt(o.stageLevel, 10) || 1));
+    var editing = !!o.editingId;
+    var maxTab = obMaxStage(o);
+    var cur = Math.min(maxTab, Math.max(1, parseInt(o.stageLevel, 10) || 1));
     o.stageLevel = cur;
-    var maxVisited = Math.min(5, Math.max(cur, parseInt(o.maxStage, 10) || cur));
     var tabs = '';
-    for (var i = 1; i <= 5; i++) {
-      var cls = i === cur ? 'is-current' : (i < cur ? 'is-done' : '');
-      tabs += '<button type="button" role="tab" aria-selected="' + (i === cur ? 'true' : 'false') + '" class="stage-tab ' + cls + '" data-action="obStage" data-level="' + i + '"' + (i > maxVisited ? ' disabled' : '') + '>LV.' + i + '</button>';
+    if (editing && maxTab > 1) {
+      for (var i = 1; i <= maxTab; i++) {
+        var cls = i === cur ? 'is-current' : (i < cur ? 'is-done' : '');
+        tabs += '<button type="button" role="tab" aria-selected="' + (i === cur ? 'true' : 'false') + '" class="stage-tab ' + cls + '" data-action="obStage" data-level="' + i + '">LV.' + i + '</button>';
+      }
+      tabs = '<div class="stage-tabs" role="tablist" aria-label="레벨 선택">' + tabs + '</div>';
     }
     var l = d.levels[cur - 1];
     return '<div class="ob">' +
-      '<h1>LV.1부터 5까지<br>퀘스트 코스를 정해요</h1>' +
-      '<p class="lead">작은 성공들로 스스로에게 증명해보세요. 각 단계마다 <b>언제 · 어디서 · 어떤 행동</b>을 할지 적어요.</p>' +
-      '<div class="stage-tabs" role="tablist" aria-label="레벨 선택">' + tabs + '</div>' +
+      '<h1>' + (editing ? '퀘스트 코스를 수정해요' : 'LV.1 퀘스트를 정해요') + '</h1>' +
+      '<p class="lead">작은 성공들로 스스로에게 증명해보세요.<br><b>언제 · 어디서 · 어떤 행동</b>을 할지 구체적으로 적어보세요.</p>' +
+      tabs +
       '<div class="stage-path">' + stageCardHtml(l, unit, d.currentLevel || 1) + '</div></div>';
   }
   function quickOptions(field, d) {
@@ -923,12 +952,13 @@
       var whenEl = document.getElementById('fWhen' + i);
       var whereEl = document.getElementById('fWhere' + i);
       var prev = d.levels[i - 1] || {};
+      var locked = i > 1 && !!prev.locked;
       var sizeRaw = String(sizeEl ? sizeEl.value : (prev.amount == null ? '' : prev.amount)).replace(/[^0-9]/g, '');
       var act = String(actEl ? actEl.value : (prev.action || '')).replace(/\s+/g, ' ').trim();
       var reward = String(rewardEl ? rewardEl.value : (prev.reward || '')).replace(/\s+/g, ' ').trim().slice(0, 40);
       var when = String(whenEl ? whenEl.value : (prev.when || '')).replace(/\s+/g, ' ').trim();
       var where = String(whereEl ? whereEl.value : (prev.where || '')).replace(/\s+/g, ' ').trim();
-      if ((!sizeRaw || !act || !when || !where) && !bad) {
+      if (!locked && (!sizeRaw || !act || !when || !where) && !bad) {
         bad = i;
         badPart = (!when && !where) ? '언제·어디서' : (!sizeRaw ? '크기' : (!when ? '언제' : (!where ? '어디서' : '행동')));
       }
@@ -939,7 +969,7 @@
         level: i, amount: amount, unit: unit,
         label: unit === '원' ? amount.toLocaleString('ko-KR') + '원' : amount + unit,
         minutes: minutes, action: act || prev.action || '', reward: reward,
-        when: when || prev.when || '', where: where || prev.where || ''
+        when: when || prev.when || '', where: where || prev.where || '', locked: locked
       });
     }
     return { levels: levels, bad: bad, badPart: badPart };
@@ -1186,6 +1216,25 @@
       (log.reason ? '<div class="record-row"><span class="rk">이유</span><span class="rv">' + esc(log.reason) + '</span></div>' : '') +
       '</div><div class="sheet-foot"><button type="button" class="btn btn-primary" data-action="openRecord">다시 기록하기</button></div>';
   }
+  /* 레벨 업 시 다음 레벨(LV.2~5) 퀘스트를 정하는 시트.
+     이전 레벨의 언제·어디서와 AI/템플릿 추천 행동·보상을 미리 채워 둡니다. */
+  function levelSetupSheetHtml(h, to) {
+    var prev = h.levels[h.currentLevel - 1] || {};
+    var tgt = h.levels[to - 1] || {};
+    var when = String(prev.when || tgt.when || '').trim();
+    var where = String(prev.where || tgt.where || '').trim();
+    return '<div class="sheet-grip"></div><button type="button" class="icon-btn sheet-close" data-action="closeSheet" aria-label="닫기">✕</button>' +
+      '<p class="sheet-kicker">레벨 업 · LV.' + to + '</p><h3>LV.' + to + ' 퀘스트를 정해요</h3>' +
+      '<p class="sheet-desc">LV.' + h.currentLevel + '을 해냈어요. 다음 단계는 이렇게 이어가요' + (tgt.label ? ' · 추천 크기 ' + esc(tgt.label) : '') + '</p>' +
+      '<div class="stage-plan lv-setup-plan">' +
+        '<label class="stage-cell"><span class="sc-k">언제</span><input type="text" class="sc-input" id="lvWhen" value="' + esc(when) + '" maxlength="24" placeholder="매일 하는 습관(일) 뒤" aria-label="LV.' + to + ' 언제" autocomplete="off"></label>' +
+        '<label class="stage-cell"><span class="sc-k">어디서</span><input type="text" class="sc-input" id="lvWhere" value="' + esc(where) + '" maxlength="24" placeholder="한 공간 한 가지 일만" aria-label="LV.' + to + ' 어디서" autocomplete="off"></label>' +
+      '</div>' +
+      '<label class="stage-cell stage-act"><span class="sc-k">행동</span><input type="text" class="sc-input" id="lvAction" value="' + esc(tgt.action || '') + '" maxlength="30" placeholder="예: 스트레칭 2분" aria-label="LV.' + to + ' 행동" autocomplete="off"></label>' +
+      '<label class="stage-cell stage-reward"><span class="sc-k sc-k-reward">🎁 보상</span><input type="text" class="sc-input" id="lvReward" value="' + esc(tgt.reward || '') + '" maxlength="40" placeholder="내가 하고 싶은 일" aria-label="LV.' + to + ' 보상" autocomplete="off"></label>' +
+      '<div class="sheet-foot"><button type="button" class="btn btn-primary" data-action="saveLevelSetup" data-level="' + to + '">LV.' + to + ' 시작하기</button></div>' +
+      '<button type="button" class="sheet-link" data-action="closeSheet">나중에 정할게요</button>';
+  }
   function confirmSheetHtml(title, desc, okLabel, danger) {
     return '<div class="sheet-grip"></div><h3>' + esc(title) + '</h3><p class="sheet-desc">' + esc(desc) + '</p>' +
       '<div class="sheet-foot"><button type="button" class="btn ' + (danger ? 'btn-butter' : 'btn-primary') + '" data-action="confirmOk">' + esc(okLabel) + '</button>' +
@@ -1197,16 +1246,14 @@
   }
   function confirmShetHtmlCompat(t, d, ok, danger) { return confirmSheetHtml(t, d, ok, danger); }
 
-  /* ---------------- 클리어 연출 (도장 · +XP · 반짝임 · 게이지) ---------------- */
+  /* ---------------- 클리어 연출 (도장 · 플로팅 문구 · 반짝임 · 게이지) ---------------- */
   function playClearFx(h, beforeXp, opts) {
     opts = opts || {};
     var afterXp = S.xpOf(h);
-    var b = S.xpLevel(beforeXp), a = S.xpLevel(afterXp);
     var gain = Math.max(0, afterXp - beforeXp);
     var card = document.getElementById('questCard');
-    var leveled = a.level > b.level;
-    var msg = opts.toast || ('작은 성공! +' + gain + ' XP');
-    toast(msg + (leveled ? ' · LEVEL UP! LV.' + a.level : ''));
+    var msg = opts.toast || (opts.bonus ? '보너스 도전 성공! 한 단계 더!' : '작은 성공!');
+    toast(msg);
     if (!card) { render(); return; }
     card.classList.add('is-clearing');
     var layer = document.createElement('div');
@@ -1216,10 +1263,11 @@
     stamp.className = 'quest-stamp is-pop';
     stamp.textContent = opts.bonus ? 'BONUS!' : 'CLEAR!';
     layer.appendChild(stamp);
-    if (gain > 0) {
+    var floatTxt = opts.floatText !== undefined ? opts.floatText : (opts.bonus ? '한 단계 더!' : '작은 성공!');
+    if (gain > 0 && floatTxt) {
       var f = document.createElement('span');
-      f.className = 'xp-float';
-      f.textContent = '+' + gain + ' XP';
+      f.className = 'fx-float';
+      f.textContent = floatTxt;
       layer.appendChild(f);
     }
     var fxReward = opts.bonus ? (rewardOf(h, Math.min(5, h.currentLevel + 1)) || rewardOf(h, h.currentLevel)) : rewardOf(h, h.currentLevel);
@@ -1292,6 +1340,16 @@
       ui.group.items = [];
       ui.group.draft = '';
       render();
+    },
+    openNickEdit: function () { openSheet(nickSheetHtml()); },
+    saveNick: function () {
+      var el = document.getElementById('nickInput');
+      var v = String(el ? el.value : '').replace(/\s+/g, ' ').trim().slice(0, 16);
+      if (!v) { toast('닉네임을 적어 주세요.'); if (el) el.focus(); return; }
+      try { localStorage.setItem('tinyme.nick.v1', v); } catch (e) {}
+      closeSheet();
+      render();
+      toast('닉네임을 "' + v + '"로 바꿨어요.');
     },
     submitCheer: function () {
       var key = ui.group.filter || (S.active() ? S.active().type : 'growth');
@@ -1437,10 +1495,9 @@
     obBack: function () { actions.obPrev(); },
     obStage: function (el) {
       var o = ui.ob;
-      if (!o || o.step !== 2 || o.busy) return;
+      if (!o || o.step !== 2 || o.busy || !o.editingId) return;
       var n = parseInt(el.dataset.level, 10) || 0;
-      if (!n || n < 1 || n > 5) return;
-      if (n > Math.min(5, Math.max(o.stageLevel || 1, parseInt(o.maxStage, 10) || 1))) return;
+      if (!n || n < 1 || n > obMaxStage(o)) return;
       collectStep2(false);
       o.stageLevel = n;
       render();
@@ -1476,10 +1533,10 @@
       }
       if (o.step === 2) {
         if (!collectStep2(true)) return;
+        var maxTab = obMaxStage(o);
         var cur = parseInt(o.stageLevel, 10) || 1;
-        if (cur < 5) {
+        if (cur < maxTab) {
           o.stageLevel = cur + 1;
-          o.maxStage = Math.min(5, Math.max(parseInt(o.maxStage, 10) || 1, o.stageLevel));
           render();
           scrollObTop();
           return;
@@ -1545,7 +1602,7 @@
       var before = S.xpOf(h);
       S.setLog(h.id, todayKey(), { status: 'partial', met: met, minutes: minutes, level: h.currentLevel });
       closeSheet();
-      playClearFx(h, before, { toast: met ? '최소 습관 달성! +' + (S.xpOf(h) - before) + ' XP' : '조금 한 것도 기록으로 남았어요.' });
+      playClearFx(h, before, { toast: met ? '최소 습관 달성!' : '조금 한 것도 기록으로 남았어요.', floatText: met ? '최소 습관 달성!' : '' });
     },
     pickDifficulty: function (el) {
       var h = S.active();
@@ -1612,11 +1669,38 @@
       if (sg.kind === 'maintain') {
         S.applyLevel(h, 5, 'maintain');
         toast('유지 모드로 이어갈게요.');
+      } else if (sg.kind === 'up') {
+        var target = h.levels[sg.to - 1];
+        if (target && target.locked) {
+          openSheet(levelSetupSheetHtml(h, sg.to));
+          return;
+        }
+        S.applyLevel(h, sg.to, 'ai');
+        toast('LEVEL ' + sg.to + ' (' + h.levels[sg.to - 1].label + ')로 조정했어요.');
       } else {
         S.applyLevel(h, sg.to, 'ai');
         toast('LEVEL ' + sg.to + ' (' + h.levels[sg.to - 1].label + ')로 조정했어요.');
       }
       render();
+    },
+    saveLevelSetup: function (el) {
+      var h = S.active();
+      if (!h) return;
+      var to = Math.min(5, Math.max(1, parseInt(el.dataset.level, 10) || 0));
+      if (!to) return;
+      var getV = function (id) { var x = document.getElementById(id); return String(x ? x.value : '').replace(/\s+/g, ' ').trim(); };
+      var when = getV('lvWhen').slice(0, 24), where = getV('lvWhere').slice(0, 24);
+      var act = getV('lvAction').slice(0, 30), reward = getV('lvReward').slice(0, 40);
+      if (!when) { toast('언제 할지 적어 주세요.'); var w = document.getElementById('lvWhen'); if (w) w.focus(); return; }
+      if (!where) { toast('어디서 할지 적어 주세요.'); var p = document.getElementById('lvWhere'); if (p) p.focus(); return; }
+      if (!act) { toast('어떤 행동을 할지 적어 주세요.'); var a = document.getElementById('lvAction'); if (a) a.focus(); return; }
+      var lv = h.levels[to - 1];
+      if (!lv) return;
+      lv.when = when; lv.where = where; lv.action = act; lv.reward = reward; lv.locked = false;
+      S.applyLevel(h, to, 'user');
+      closeSheet();
+      render();
+      toast('LV.' + to + ' 퀘스트를 정했어요! 이제 ' + lv.label + '부터 시작해요.');
     },
     dismissSuggestion: function () {
       var h = S.active();
@@ -1773,12 +1857,12 @@
     collectCurrentStep(false);
     var d = ob.draft;
     var levelsOk = d.levels.every(function (l) {
-      return l.amount > 0 && String(l.action || '').trim() && String(l.when || '').trim() && String(l.where || '').trim();
+      return l.locked || (l.amount > 0 && String(l.action || '').trim() && String(l.when || '').trim() && String(l.where || '').trim());
     });
     var missFocus = !String(d.minSuccess || '').trim() ? 'fMin' : 'fGoal';
     var need = [
       { step: 1, ok: !!String(d.identity || '').trim(), msg: '내가 되고 싶은 사람을 적어 주세요.', focus: 'fIdentity' },
-      { step: 2, ok: levelsOk, msg: 'LV.1~5 퀘스트 코스의 언제·어디서·행동을 모두 채워 주세요.' },
+      { step: 2, ok: levelsOk, msg: '퀘스트의 언제·어디서·행동 칸을 채워 주세요.' },
       { step: 3, ok: [d.minSuccess, d.goal].every(function (v) { return String(v || '').trim(); }), msg: '최소 성공 기준과 최종 목표를 채워 주세요.', focus: missFocus }
     ];
     var miss = need.filter(function (n) { return !n.ok; })[0];

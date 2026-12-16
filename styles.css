@@ -192,7 +192,9 @@ ul,ol{margin:0;padding:0;list-style:none}
 .ladder-seg.done{background:var(--sage)}
 .ladder-seg.current{background:var(--butter)}
 .ladder-labels{display:flex;justify-content:space-between;margin-top:7px;font-size:10.5px;color:var(--faint);font-variant-numeric:tabular-nums}
+.ladder-seg.locked{background:#EDE8DC;background-image:linear-gradient(90deg,rgba(154,160,150,.35) 0 4px,transparent 4px 8px);opacity:.75}
 .ladder-labels span.on{color:var(--sage-deep);font-weight:600}
+.ladder-labels span.is-locked{color:#C2C7BD;font-weight:500}
 .goal-line{margin-top:14px;padding-top:14px;border-top:1px solid var(--line-soft);font-size:12.5px;color:var(--muted);word-break:keep-all}
 .goal-line b{color:var(--charcoal);font-weight:500}
 .goal-reached{margin-top:6px;display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:var(--sage-deep);background:var(--butter-soft);padding:3px 9px;border-radius:999px}
@@ -411,6 +413,12 @@ ul,ol{margin:0;padding:0;list-style:none}
 .group-chip.is-on{background:var(--sage);color:#F8F6EF;border-color:var(--sage);font-weight:700}
 .group-offline{margin:0 0 10px;padding:8px 11px;border-radius:10px;background:var(--butter-soft);border:1px solid var(--butter);font-size:11.5px;color:#6B5416;line-height:1.5}
 .group-me{margin:0 0 10px;padding:8px 11px;border-radius:10px;background:var(--sage-soft);border:1px solid var(--sage-line);font-size:11.5px;color:var(--sage-deep)}
+.group-me-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px}
+.group-me-row .group-me{flex:1;min-width:0;margin:0}
+.nick-edit{flex:0 0 auto;margin-left:auto;padding:8px 11px;border-radius:999px;border:1px solid var(--sage-line);background:rgba(255,255,255,.75);font-size:11px;font-weight:600;color:var(--sage-deep);white-space:nowrap}
+.nick-edit:active{background:var(--sage-soft)}
+.nick-edit b{font-weight:800}
+.sheet .nick-input{margin-top:12px}
 .group-card{padding-bottom:16px}
 .group-list{display:flex;flex-direction:column;gap:9px;margin-top:12px;min-height:80px}
 .cheer-card{padding:12px 13px;border-radius:14px;border:1px solid var(--line-soft);background:#fff}
@@ -677,7 +685,36 @@ ul,ol{margin:0;padding:0;list-style:none}
   color:var(--sage-deep);background:var(--butter-soft);border:1px solid #EEDCAF;
 }
 .quest-action .today-action{margin-top:0;font-size:21px;line-height:1.42}
-.quest-card .ladder{margin-top:16px}
+.quest-card .ladder{margin-top:14px}
+/* --- 오늘의 미션 하이라이트 박스 (언제·어디서 칩 + 크고 굵은 행동) --- */
+.today-mission-box{
+  position:relative;margin:12px 0 0;padding:9px 12px 11px 13px;
+  border-radius:14px;border:1px solid var(--sage-line);border-left:4px solid var(--sage);
+  background:linear-gradient(180deg,var(--sage-soft),rgba(255,255,255,.55));
+}
+.today-mission-box .quest-plan{margin:0 0 5px;font-size:11.5px;line-height:1.4}
+.today-mission-box .qp-text{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+.today-mission-box .qp-chip{
+  display:inline-flex;align-items:center;gap:3px;padding:2px 8px;border-radius:999px;
+  background:rgba(255,255,255,.82);border:1px solid var(--sage-line);
+  font-size:11px;font-weight:600;line-height:1.5;color:var(--sage-deep);letter-spacing:-.01em;white-space:nowrap;
+}
+.today-mission-box .qp-pin{font-size:10.5px;line-height:1.4}
+.today-mission-box .quest-action{display:flex;align-items:center;gap:8px;margin-top:0}
+.today-mission-box .lv-chip{margin-top:0;padding:3px 7px;font-size:10px;font-weight:800;background:#fff;border-color:var(--sage-line);color:var(--sage-deep)}
+.today-mission-box .today-action{
+  margin-top:0;font-family:var(--sans);font-size:23px;line-height:1.3;font-weight:800;
+  letter-spacing:-.03em;color:var(--charcoal);word-break:keep-all;
+}
+.lv-setup-plan{margin-top:12px}
+.sheet .stage-cell.stage-act,.sheet .stage-cell.stage-reward{margin-top:6px}
+/* 360px 좁은 화면에서도 미션 행동 제목이 한 줄에 들어오게 패딩·자간을 조정 */
+@media (max-width:380px){
+  .today-mission-box{padding:8px 10px 9px 11px}
+  .today-mission-box .quest-action{gap:6px}
+  .today-mission-box .today-action{font-size:22px;letter-spacing:-.04em}
+  .today-mission-box .lv-chip{padding:2px 6px}
+}
 /* --- 첫 페이지 퀘스트 카드 안의 성장 나무 --- */
 .quest-tree{position:relative;margin:10px 0 2px;height:120px;border-radius:16px;border:1px solid var(--sage-line);background:radial-gradient(ellipse 70% 55% at 50% 100%,rgba(255,255,255,.9),rgba(255,255,255,0) 70%),linear-gradient(180deg,var(--sage-soft),rgba(255,255,255,.4));display:flex;align-items:flex-end;justify-content:center;overflow:hidden;transition:box-shadow .2s ease,border-color .2s ease}
 .qt-svg{height:112px;width:112px;display:flex;align-items:flex-end;justify-content:center;transform-origin:50% 85%}
@@ -734,7 +771,6 @@ ul,ol{margin:0;padding:0;list-style:none}
 }
 .quest-card.is-cleared .quest-stamp{animation:stampIn .55s cubic-bezier(.2,1.5,.4,1) both}
 @keyframes stampIn{0%{opacity:0;transform:rotate(-16deg) scale(1.7)}55%{opacity:1;transform:rotate(-7deg) scale(.94)}100%{opacity:1;transform:rotate(-7deg) scale(1)}}
-.xp-got{margin-top:7px;font-size:11.5px;font-weight:800;color:var(--sage-deep);letter-spacing:.02em}
 /* --- 클리어 보상 표시 --- */
 .reward-got{margin-top:8px;padding:6px 10px;border-radius:10px;background:var(--butter-soft);border:1px solid var(--butter);font-size:12.5px;color:#5E4A16;letter-spacing:-.005em;line-height:1.45;word-break:keep-all;animation:rewardIn .45s cubic-bezier(.2,1.3,.4,1) both}
 .reward-got b{font-weight:700;color:#4F3D0E}
@@ -745,12 +781,12 @@ ul,ol{margin:0;padding:0;list-style:none}
 .fx-layer{position:absolute;inset:0;z-index:4;pointer-events:none;overflow:hidden;border-radius:inherit}
 .fx-layer .quest-stamp{position:absolute;right:14px;top:12px;animation:stampPop .75s cubic-bezier(.2,1.5,.4,1) both}
 @keyframes stampPop{0%{opacity:0;transform:rotate(-20deg) scale(2)}45%{opacity:1;transform:rotate(-9deg) scale(.92)}100%{opacity:1;transform:rotate(-7deg) scale(1)}}
-.xp-float{
+.fx-float{
   position:absolute;right:26px;top:58%;font-size:16px;font-weight:800;letter-spacing:-.01em;
   color:var(--sage-deep);text-shadow:0 1px 0 #fff,0 0 10px rgba(255,255,255,.9);
-  animation:xpFloat 1.05s cubic-bezier(.2,.85,.3,1) forwards;
+  animation:fxFloat 1.05s cubic-bezier(.2,.85,.3,1) forwards;
 }
-@keyframes xpFloat{
+@keyframes fxFloat{
   0%{opacity:0;transform:translateY(8px) scale(.82)}
   22%{opacity:1;transform:translateY(0) scale(1.06)}
   75%{opacity:1}
@@ -792,7 +828,7 @@ ul,ol{margin:0;padding:0;list-style:none}
 .btn-bonus:active{transform:translateY(1px)}
 .bb-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .bb-k{font-size:12px;font-weight:800;letter-spacing:.01em;color:#7A6420}
-.bb-xp{font-size:10.5px;font-weight:800;color:#8A6E2A;background:rgba(255,255,255,.7);border-radius:999px;padding:2px 7px}
+.bb-tag{font-size:10.5px;font-weight:800;color:#8A6E2A;background:rgba(255,255,255,.7);border-radius:999px;padding:2px 7px}
 .bb-d{display:block;margin-top:4px;font-size:11.5px;line-height:1.5;color:#6E6350;word-break:keep-all}
 
 /* --- 오늘의 다른 퀘스트 (퀘스트 보드) --- */
