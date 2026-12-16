@@ -203,6 +203,16 @@
       '<span class="bb-top"><span class="bb-k">보너스 도전</span><span class="bb-xp num">+10 XP</span></span>' +
       '<span class="bb-d">LV.' + next.level + ' · ' + esc(next.label) + ' · ' + esc(next.action) + '</span></button>';
   }
+  function rewardOf(h, levelNum) {
+    if (!h || !h.levels) return '';
+    var lv = h.levels[Math.min(5, Math.max(1, parseInt(levelNum, 10) || h.currentLevel || 1)) - 1];
+    return String(lv && lv.reward || '').trim();
+  }
+  function rewardHtml(reward) {
+    var r = String(reward || '').trim();
+    if (!r) return '';
+    return '<p class="reward-got"><span class="rw-ico" aria-hidden="true">🎁</span> 보상: <b>' + esc(r) + '</b></p>';
+  }
   function questRecordHtml(h, log) {
     var cleared = S.isSuccess(log);
     var bonus = !!log.bonus;
@@ -228,11 +238,17 @@
       cls = 'is-missed'; mark = '–';
     }
     var gain = S.xpForLog(log);
+    var reward = '';
+    if (cleared) {
+      var baseLv = log.level || h.currentLevel;
+      reward = bonus ? (rewardOf(h, Math.min(5, baseLv + 1)) || rewardOf(h, baseLv)) : rewardOf(h, baseLv);
+    }
     return '<div class="clear-row">' +
         '<span class="record-status ' + cls + '"><span class="mark">' + mark + '</span>' + line + '</span>' +
         (cleared ? '<span class="quest-stamp">' + (bonus ? 'BONUS!' : 'CLEAR!') + '</span>' : '') +
       '</div>' +
       '<p class="record-sub">' + sub + '</p>' +
+      (reward ? rewardHtml(reward) : '') +
       (gain ? '<p class="xp-got num">오늘 +' + gain + ' XP</p>' : '') +
       (cleared ? diffChipsHtml(log) : '') +
       '<div class="record-actions"><button type="button" class="link-btn" data-action="openRecord">다시 기록하기</button>' +
@@ -668,6 +684,7 @@
           '<label class="stage-cell"><span class="sc-k">어디서</span><input type="text" class="sc-input" id="fWhere' + l.level + '" value="' + esc(l.where || '') + '" maxlength="24" placeholder="한 공간 한 가지 일만" aria-label="LV.' + l.level + ' 어디서" autocomplete="off"' + (l.level === 1 ? ' data-sync-prev="' + esc(l.where || '') + '"' : '') + '></label>' +
         '</div>' +
         '<label class="stage-cell stage-act"><span class="sc-k">행동</span><input type="text" class="sc-input" id="fAct' + l.level + '" value="' + esc(l.action) + '" maxlength="30" placeholder="예: 스트레칭 2분" aria-label="LV.' + l.level + ' 행동" autocomplete="off"></label>' +
+        '<label class="stage-cell stage-reward"><span class="sc-k sc-k-reward">🎁 보상</span><input type="text" class="sc-input" id="fReward' + l.level + '" value="' + esc(l.reward || '') + '" maxlength="40" placeholder="내가 하고 싶은 일" aria-label="LV.' + l.level + ' 보상" autocomplete="off"></label>' +
         '</div>';
     }).join('');
     return '<div class="ob">' +
@@ -759,11 +776,13 @@
     for (var i = 1; i <= 5; i++) {
       var sizeEl = document.getElementById('fSize' + i);
       var actEl = document.getElementById('fAct' + i);
+      var rewardEl = document.getElementById('fReward' + i);
       var whenEl = document.getElementById('fWhen' + i);
       var whereEl = document.getElementById('fWhere' + i);
       var prev = d.levels[i - 1] || {};
       var sizeRaw = String(sizeEl ? sizeEl.value : (prev.amount == null ? '' : prev.amount)).replace(/[^0-9]/g, '');
       var act = String(actEl ? actEl.value : (prev.action || '')).replace(/\s+/g, ' ').trim();
+      var reward = String(rewardEl ? rewardEl.value : (prev.reward || '')).replace(/\s+/g, ' ').trim().slice(0, 40);
       var when = String(whenEl ? whenEl.value : (prev.when || '')).replace(/\s+/g, ' ').trim();
       var where = String(whereEl ? whereEl.value : (prev.where || '')).replace(/\s+/g, ' ').trim();
       if ((!sizeRaw || !act || !when || !where) && !bad) {
@@ -776,7 +795,7 @@
       levels.push({
         level: i, amount: amount, unit: unit,
         label: unit === '원' ? amount.toLocaleString('ko-KR') + '원' : amount + unit,
-        minutes: minutes, action: act || prev.action || '',
+        minutes: minutes, action: act || prev.action || '', reward: reward,
         when: when || prev.when || '', where: where || prev.where || ''
       });
     }
@@ -1019,6 +1038,7 @@
       '<div class="record-row"><span class="rk">레벨</span><span class="rv">LEVEL ' + (log.level || h.currentLevel) + '</span></div>' +
       '<div class="record-row"><span class="rk">실행 시간</span><span class="rv">' + (log.minutes || 0) + '분</span></div>' +
       '<div class="record-row"><span class="rk">체감 난이도</span><span class="rv">' + esc(diff) + '</span></div>' +
+      (S.isSuccess(log) && rewardOf(h, log.level || h.currentLevel) ? '<div class="record-row"><span class="rk">🎁 보상</span><span class="rv">' + esc(rewardOf(h, log.level || h.currentLevel)) + '</span></div>' : '') +
       (log.reason ? '<div class="record-row"><span class="rk">이유</span><span class="rv">' + esc(log.reason) + '</span></div>' : '') +
       '</div><div class="sheet-foot"><button type="button" class="btn btn-primary" data-action="openRecord">다시 기록하기</button></div>';
   }
@@ -1057,6 +1077,13 @@
       f.className = 'xp-float';
       f.textContent = '+' + gain + ' XP';
       layer.appendChild(f);
+    }
+    var fxReward = opts.bonus ? (rewardOf(h, Math.min(5, h.currentLevel + 1)) || rewardOf(h, h.currentLevel)) : rewardOf(h, h.currentLevel);
+    if (fxReward) {
+      var rf = document.createElement('span');
+      rf.className = 'reward-float';
+      rf.textContent = '🎁 보상: ' + fxReward;
+      layer.appendChild(rf);
     }
     var glyphs = ['✦', '✧', '★'];
     for (var i = 0; i < 10; i++) {

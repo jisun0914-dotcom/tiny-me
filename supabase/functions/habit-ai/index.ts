@@ -61,6 +61,8 @@ const DESIGN_SYSTEM = [
   "- levels[].action: 한국어 8~18자(빈칸 포함). 매일 반복 가능한 구체적 행동. '매일'·'하기'는 쓰지 않는다. 문장 부호·이모지 금지.",
   "  좋은 예: '영어 1문장 소리 내 읽기', '물 1잔 마시고 체중 재기', '한 페이지 읽고 1줄 적기'",
   "  나쁜 예: '피아노 의자에 앉아 2분간 건반 누르기'(길다) → '피아노 건반 2분 누르기'",
+  "- levels[].reward: 그 단계를 해낸 뒤 스스로에게 주는 작은 보상 하나. 6~22자, 바로 누릴 수 있는 가벼운 것. 금전·큰 선물 금지.",
+  "  좋은 예: '좋아하는 커피 한 잔', '15분 좋아하는 영상 보기', '가벼운 산책 10분'",
   "- levels[].when: 그 단계를 언제 시작할지. 구체적인 시간·상황 한 조각. 4~14자, 문장 부호·이모지 금지.",
   "  좋은 예: '아침 6시 기상 직후', '평일 점심 식사 후', '잠들기 전 밤 10시'",
   "- levels[].where: 그 단계를 어디서 할지. 구체적인 장소 한 조각. 4~14자, '~에서'로 끝나는 형태.",
@@ -100,10 +102,11 @@ const DESIGN_SCHEMA = {
           action: { type: "STRING" },
           amount: { type: "INTEGER" },
           minutes: { type: "INTEGER" },
+          reward: { type: "STRING" },
           when: { type: "STRING" },
           where: { type: "STRING" },
         },
-        required: ["action", "amount", "minutes", "when", "where"],
+        required: ["action", "amount", "minutes", "reward", "when", "where"],
       },
     },
     signal: { type: "STRING" },
@@ -229,6 +232,7 @@ type AILevel = {
   action?: string;
   amount?: number;
   minutes?: number;
+  reward?: string;
   when?: string;
   where?: string;
   time?: string;
@@ -237,7 +241,7 @@ type AILevel = {
 };
 
 function cleanLevels(raw: AILevel[] | undefined, unitIn: unknown): {
-  levels: { level: number; amount: number; unit: string; label: string; minutes: number; action: string; when: string; where: string }[];
+  levels: { level: number; amount: number; unit: string; label: string; minutes: number; action: string; reward: string; when: string; where: string }[];
   ok: boolean;
 } {
   const list = Array.isArray(raw) ? raw.slice(0, 5) : [];
@@ -250,6 +254,7 @@ function cleanLevels(raw: AILevel[] | undefined, unitIn: unknown): {
     prevAmount = amount;
     const minutes = Math.max(1, toInt(lv?.minutes, unit === "분" ? amount : Math.max(2, Math.round(amount / 4))));
     const action = clip(lv?.action, MAX_ACTION_CHARS);
+    const reward = clip(lv?.reward, 30);
     const when = clip(lv?.when ?? lv?.time, MAX_WHEN_CHARS);
     const where = clip(lv?.where ?? lv?.place ?? lv?.location, MAX_WHERE_CHARS);
     return {
@@ -259,6 +264,7 @@ function cleanLevels(raw: AILevel[] | undefined, unitIn: unknown): {
       label: unit === "원" ? `${amount.toLocaleString("ko-KR")}원` : `${amount}${unit}`,
       minutes,
       action,
+      reward,
       when,
       where,
     };
@@ -279,7 +285,7 @@ type DesignDraft = {
   unit: string;
   identity: string;
   goal: string;
-  levels: { level: number; amount: number; unit: string; label: string; minutes: number; action: string; when: string; where: string }[];
+  levels: { level: number; amount: number; unit: string; label: string; minutes: number; action: string; reward: string; when: string; where: string }[];
   signal: string;
   environment: string;
   envs: string[];

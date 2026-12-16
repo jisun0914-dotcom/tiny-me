@@ -84,6 +84,7 @@ window.TM = (function () {
       lv.action = String(lv.action || '').replace(/\s+/g, ' ').trim();
       lv.when = String(lv.when || '').replace(/\s+/g, ' ').trim() || whens[i] || '';
       lv.where = String(lv.where || '').replace(/\s+/g, ' ').trim() || wheres[i] || '';
+      lv.reward = String(lv.reward || '').replace(/\s+/g, ' ').trim().slice(0, 40);
     });
     return levels;
   }
@@ -322,7 +323,7 @@ window.TM = (function () {
       var minutes = (typeof mins[i] === 'number') ? mins[i] : (unit === '분' ? v : (unit === '페이지' ? Math.max(2, Math.round(v * 1.5)) : 2));
       /* 언제·어디서는 미리 다른 문장으로 채우지 않고 비워 둔다. 칸 안 placeholder 예시를 보고
          사용자가 LV.1에 적으면 LV.2~5가 같은 값으로 따라온다. */
-      return { level: i + 1, amount: v, unit: unit, label: label, minutes: minutes, action: act, when: '', where: '' };
+      return { level: i + 1, amount: v, unit: unit, label: label, minutes: minutes, action: act, reward: '', when: '', where: '' };
     });
   }
   function goalTitle(text, type) {
@@ -384,13 +385,15 @@ window.TM = (function () {
       var amount = Math.max(1, parseInt(lv && lv.amount, 10) || (i + 1));
       var minutes = Math.max(1, parseInt(lv && lv.minutes, 10) || (unit === '분' ? amount : 2));
       var action = String(lv && lv.action || '').replace(/\s+/g, ' ').trim().slice(0, 30);
+      /* 보상은 선택 입력. AI가 제안하면 그대로, 없으면 빈 칸으로 둡니다. */
+      var reward = String(lv && lv.reward || '').replace(/\s+/g, ' ').trim().slice(0, 40);
       /* 호환 필드(time/place/location)도 받아들이고, 비어 있으면 유형 가이드라인으로 채웁니다. */
       var when = String((lv && (lv.when || lv.time)) || '').replace(/\s+/g, ' ').trim().slice(0, 24) || whens[i] || '';
       var where = String((lv && (lv.where || lv.place || lv.location)) || '').replace(/\s+/g, ' ').trim().slice(0, 24) || wheres[i] || '';
       return {
         level: i + 1, amount: amount, unit: unit,
         label: unit === '원' ? amount.toLocaleString('ko-KR') + '원' : amount + unit,
-        minutes: minutes, action: action, when: when, where: where
+        minutes: minutes, action: action, reward: reward, when: when, where: where
       };
     });
     if (levels.some(function (l) { return !l.action; })) return null;

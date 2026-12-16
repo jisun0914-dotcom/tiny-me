@@ -14,7 +14,7 @@ import sys
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-VERSION = "20261216-11"
+VERSION = "20261216-12"
 
 
 def main():
@@ -116,6 +116,8 @@ def main():
         actions = [page.input_value(f"#fAct{i}") for i in range(1, 6)]
         whens = [page.input_value(f"#fWhen{i}") for i in range(1, 6)]
         wheres = [page.input_value(f"#fWhere{i}") for i in range(1, 6)]
+        rewards = [page.input_value(f"#fReward{i}") for i in range(1, 6)]
+        reward_ph = [page.get_attribute(f"#fReward{i}", "placeholder") for i in range(1, 6)]
         check("LEVEL 1~5 단계 설계(2→60분)", levels == ["2", "5", "15", "30", "60"], str(levels))
         check("단계별 행동 문구 생성", all(actions), str(actions))
         check("기본 설계 LV.1~5 언제·어디서는 비워 둠", whens == [""] * 5 and wheres == [""] * 5, f"{whens} / {wheres}")
@@ -126,6 +128,14 @@ def main():
         check("스테이지 카드 5개", page.locator(".stage-card").count() == 5)
         plan_inputs = page.locator(".stage-card .stage-plan .stage-cell").count()
         check("각 레벨 카드에 언제·어디서 입력칸", plan_inputs == 10 and page.locator(".stage-card .stage-act").count() == 5, str(plan_inputs))
+        check("각 레벨 카드 행동 아래 보상 입력칸 5개",
+              page.locator(".stage-card .stage-reward").count() == 5 and page.locator("#fReward1").count() == 1 and
+              page.evaluate("""() => Array.from(document.querySelectorAll('.stage-card')).every(c => {
+                const a = c.querySelector('.stage-act'), r = c.querySelector('.stage-reward');
+                return a && r && !!(a.compareDocumentPosition(r) & Node.DOCUMENT_POSITION_FOLLOWING);
+              })"""))
+        check("보상은 선택 입력 · 기본 설계에서는 빈 칸", rewards == [""] * 5, str(rewards))
+        check("보상 placeholder 예시 문구", all(x == "내가 하고 싶은 일" for x in reward_ph), str(reward_ph))
         # 빈 채로 다음 → LV.1 입력 안내
         page.click('[data-action="obNext"]')
         page.wait_for_timeout(200)
@@ -151,6 +161,8 @@ def main():
         check("확정 전 LV.1~5 언제·어디서 맞춰짐",
               [page.input_value(f"#fWhen{i}") for i in range(1, 6)] == [custom_when] * 5 and
               [page.input_value(f"#fWhere{i}") for i in range(1, 6)] == [custom_where] * 5)
+        # 레벨별 보상: LV.1만 적고 LV.2~5는 비워 두어도 저장 가능
+        page.fill("#fReward1", "좋아하는 커피 한 잔")
 
         # 1단계로 돌아가 캐릭터(색·정체성) 확인
         page.click('[data-action="obPrev"]')
@@ -267,6 +279,9 @@ def main():
               "환경 세팅" in design_box and "책상 위에 교재와 이어폰 올려두기" in design_box and
               "거실 책상 위에 영어 책 펼쳐 두기" in design_box and "휴대폰 첫 화면에 영어 앱 놓기" not in design_box,
               design_box)
+        saved_rewards = page.evaluate("() => window.TM.active().levels.map(l => l.reward || '')")
+        check("레벨별 보상 저장 (LV.1 입력, LV.2~5 빈 칸 허용)",
+              saved_rewards == ["좋아하는 커피 한 잔", "", "", "", ""], str(saved_rewards))
         check("환경 세팅 예시가 유형별 11종에 모두 3개씩 존재", page.evaluate("""() => Object.values(window.TM_DATA.TYPES).every(t => Array.isArray(t.envs) && t.envs.length === 3 && t.envs.every(x => typeof x === 'string' && x.length >= 6))"""))
         check("실행 버튼 3개 (클리어/최소/쉬어가기)", page.locator("#view-today .actions .btn").count() == 3)
         btn_h = page.evaluate("() => { const b = document.querySelector('.btn-game'); const r = b.getBoundingClientRect(); return {h: Math.round(r.height), shadow: getComputedStyle(b).boxShadow}; }")
@@ -282,6 +297,8 @@ def main():
         shot("06-clear-fx")
         check("클리어 즉시 CLEAR 도장", stamp_now.strip() == "CLEAR!", stamp_now)
         check("+XP 플로팅 텍스트", has_float and "+20 XP" in page.inner_text(".xp-float"))
+        fx_reward = page.inner_text(".fx-layer .reward-float") if page.locator(".fx-layer .reward-float").count() else ""
+        check("클리어 즉시 보상 플로팅", squash(fx_reward) == squash("🎁 보상: 좋아하는 커피 한 잔"), fx_reward)
         check("반짝임 연출", sparks >= 8, str(sparks))
         page.wait_for_selector(".quest-card.is-cleared .quest-stamp", timeout=6000)
         page.wait_for_timeout(350)
@@ -295,6 +312,14 @@ def main():
         check("오늘 퀘스트 1/1 클리어 (데이터)", qs1["cleared"] == 1 and qs1["total"] == 1, str(qs1))
         check("클리어 뒤에도 상단 HUD 없음", page.locator(".quest-hud").count() == 0)
         check("완료 기록 표시", "완료했어요!" in body and "적당했어요" not in body)
+        reward_got = page.inner_text(".quest-card .reward-got") if page.locator(".quest-card .reward-got").count() else ""
+        check("클리어 후 카드에 🎁 보상 표시", squash(reward_got) == squash("🎁 보상: 좋아하는 커피 한 잔"), reward_got)
+        page.click('[data-action="openHabitRecordSheet"]')
+        page.wait_for_selector(".sheet")
+        sheet_txt = page.inner_text(".sheet")
+        check("오늘 기록 자세히에 보상 표시", "🎁 보상" in sheet_txt and "좋아하는 커피 한 잔" in sheet_txt, sheet_txt[:120])
+        page.click('[data-action="closeSheet"]')
+        page.wait_for_timeout(200)
 
         # 체감 난이도 인라인 칩
         check("체감 난이도 인라인 칩 3개", page.locator(".diff-chip").count() == 3)

@@ -20,7 +20,7 @@ import sys
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-VERSION = "20261216-11"
+VERSION = "20261216-12"
 
 
 def main():
@@ -105,6 +105,8 @@ def main():
         actions = [page.input_value(f"#fAct{i}") for i in range(1, 6)]
         whens = [page.input_value(f"#fWhen{i}") for i in range(1, 6)]
         wheres = [page.input_value(f"#fWhere{i}") for i in range(1, 6)]
+        rewards = [page.input_value(f"#fReward{i}") for i in range(1, 6)]
+        reward_ph = [page.get_attribute(f"#fReward{i}", "placeholder") for i in range(1, 6)]
         units = page.locator(".stage-size .unit").all_text_contents()
         check("AI 설계 LEVEL 5단계", all(sizes) and all(actions), f"{sizes} {actions}")
         check("행동 문구 18자 이내", all(len(a) <= 20 for a in actions), str([len(a) for a in actions]))
@@ -117,6 +119,9 @@ def main():
               all(x == "매일 하는 습관(일) 뒤" for x in when_ph) and all(x == "한 공간 한 가지 일만" for x in where_ph),
               f"{when_ph[0]} / {where_ph[0]}")
         check("언제·어디서 문구 길이 적정", all(len(x) <= 24 for x in whens + wheres), str([len(x) for x in whens + wheres]))
+        check("AI 설계 레벨별 보상 제안 5개", all(rewards) and all(len(x) <= 40 for x in rewards), str(rewards))
+        check("보상 placeholder 예시 문구",
+              all(x == "내가 하고 싶은 일" for x in reward_ph), str(reward_ph[:1]))
         check("2단계 위쪽 라벨·가이드·예시 문구 제거",
               all(x not in page.inner_text(".ob") for x in ["LV.1~5 퀘스트 코스", "가이드라인을 참고해서", "예) 언제"]) and
               page.locator(".ob .fhint").count() == 0 and page.locator(".ob-overlay .ov-title").count() == 0)
@@ -163,6 +168,8 @@ def main():
             check("AI 응답 언제·어디서가 화면과 일치",
                   [lv.get("when") for lv in design_resp["levels"]] == whens and [lv.get("where") for lv in design_resp["levels"]] == wheres,
                   f'{design_resp["levels"][0]} vs {whens[0]} / {wheres[0]}')
+            check("AI 응답 레벨별 보상이 화면과 일치",
+                  [lv.get("reward") for lv in design_resp["levels"]] == rewards, f'{design_resp["levels"][0].get("reward")} vs {rewards[0]}')
             check("AI 응답 환경 세팅 3개가 화면과 일치",
                   (design_resp.get("envs") or []) == ai_envs, f'{design_resp.get("envs")} vs {ai_envs}')
             check("저축 나무 유형", design_resp["type"] == "saving", design_resp["type"])

@@ -682,6 +682,13 @@ ul,ol{margin:0;padding:0;list-style:none}
 .quest-card.is-cleared .quest-stamp{animation:stampIn .55s cubic-bezier(.2,1.5,.4,1) both}
 @keyframes stampIn{0%{opacity:0;transform:rotate(-16deg) scale(1.7)}55%{opacity:1;transform:rotate(-7deg) scale(.94)}100%{opacity:1;transform:rotate(-7deg) scale(1)}}
 .xp-got{margin-top:7px;font-size:11.5px;font-weight:800;color:var(--sage-deep);letter-spacing:.02em}
+/* --- 클리어 보상 표시 --- */
+.reward-got{margin-top:8px;padding:6px 10px;border-radius:10px;background:var(--butter-soft);border:1px solid var(--butter);font-size:12.5px;color:#5E4A16;letter-spacing:-.005em;line-height:1.45;word-break:keep-all;animation:rewardIn .45s cubic-bezier(.2,1.3,.4,1) both}
+.reward-got b{font-weight:700;color:#4F3D0E}
+.reward-got .rw-ico{font-size:13px;margin-right:2px}
+@keyframes rewardIn{0%{opacity:0;transform:translateY(5px) scale(.97)}100%{opacity:1;transform:none}}
+.fx-layer .reward-float{position:absolute;left:50%;top:70%;transform:translateX(-50%);white-space:nowrap;max-width:calc(100% - 28px);overflow:hidden;text-overflow:ellipsis;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.94);border:1px solid var(--butter);font-size:12px;font-weight:700;color:#6B5416;box-shadow:0 8px 18px -12px rgba(36,42,36,.5);animation:rewardPop 1.05s cubic-bezier(.2,.85,.3,1) forwards}
+@keyframes rewardPop{0%{opacity:0;transform:translate(-50%,8px) scale(.82)}22%{opacity:1;transform:translate(-50%,0) scale(1.05)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-28px) scale(1)}}
 .fx-layer{position:absolute;inset:0;z-index:4;pointer-events:none;overflow:hidden;border-radius:inherit}
 .fx-layer .quest-stamp{position:absolute;right:14px;top:12px;animation:stampPop .75s cubic-bezier(.2,1.5,.4,1) both}
 @keyframes stampPop{0%{opacity:0;transform:rotate(-20deg) scale(2)}45%{opacity:1;transform:rotate(-9deg) scale(.92)}100%{opacity:1;transform:rotate(-7deg) scale(1)}}
@@ -810,6 +817,9 @@ ul,ol{margin:0;padding:0;list-style:none}
 .sc-input::placeholder{color:#B5B0A3}
 .stage-cell.stage-act{display:flex;margin-top:6px;background:#fff}
 .stage-act .sc-input{font-size:13px;font-weight:600}
+.stage-cell.stage-reward{display:flex;margin-top:6px;background:var(--butter-soft);border-color:#EEDCAF}
+.stage-reward .sc-k{background:rgba(255,255,255,.7);color:#7A6420;border:1px solid #EEDCAF}
+.stage-reward .sc-input{font-size:12.5px}
 
 .quick-chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-top:8px;padding-bottom:2px}
 .quick-chips::-webkit-scrollbar{display:none}
