@@ -15,7 +15,7 @@ import time
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-VERSION = "20261216-15"
+VERSION = "20261216-16"
 
 
 def main():
@@ -265,14 +265,24 @@ def main():
         mission = page.evaluate("""() => {
           const box = document.querySelector('.today-mission-box'); if (!box) return null;
           const act = box.querySelector('.today-action'), cs = getComputedStyle(act), bs = getComputedStyle(box);
+          const lv = box.querySelector('.lv-chip'), lvs = lv ? getComputedStyle(lv) : null;
+          const chip = box.querySelector('.qp-chip'), chs = chip ? getComputedStyle(chip) : null;
+          const range = document.createRange(); range.selectNodeContents(act);
+          const lines = new Set(Array.from(range.getClientRects()).filter(x => x.width > 1).map(x => Math.round(x.top))).size;
           return { chips: Array.from(box.querySelectorAll('.qp-chip')).map(c => c.textContent.trim()),
                    action: act.textContent.trim(), fs: parseFloat(cs.fontSize), fw: parseInt(cs.fontWeight, 10),
-                   radius: parseFloat(bs.borderRadius), leftBar: bs.borderLeftWidth,
+                   ls: cs.letterSpacing, lines: lines, radius: parseFloat(bs.borderRadius),
+                   leftBar: bs.borderLeftWidth, leftBarColor: bs.borderLeftColor, borderW: bs.borderTopWidth, borderColor: bs.borderTopColor,
+                   boxBg: bs.backgroundImage, lvFs: lvs ? parseFloat(lvs.fontSize) : 0, lvPad: lvs ? lvs.padding : '',
+                   chipPad: chs ? chs.padding : '',
                    inBox: !!(box.compareDocumentPosition(box.querySelector('.quest-action')) & Node.DOCUMENT_POSITION_FOLLOWING) };
         }""")
-        check("오늘 카드 미션 하이라이트 박스 (언제·어디서 칩 + 크고 굵은 행동)",
+        check("오늘 카드 미션 박스 (은은한 1px 테두리·틴트 + 언제·어디서 칩 + 19px/700 절제된 행동)",
               bool(mission) and len(mission["chips"]) == 2 and custom_when in mission["chips"][0] and mission["chips"][1] == custom_where and
-              mission["fs"] >= 22 and mission["fw"] >= 700 and mission["radius"] >= 10 and mission["leftBar"] == "4px" and mission["inBox"], str(mission))
+              18.5 <= mission["fs"] <= 19.5 and 600 <= mission["fw"] <= 700 and mission["lines"] == 1 and
+              mission["radius"] >= 14 and mission["leftBar"] == "1px" and mission["leftBar"] == mission["borderW"] and
+              mission["leftBarColor"] == mission["borderColor"] and "gradient" in mission["boxBg"] and
+              mission["lvFs"] == 12 and mission["inBox"], str(mission))
         env_saved = page.evaluate("""() => { const h = window.TM.active(); return { envs: h.envs, checked: h.envChecked, env: h.environment }; }""")
         check("선택·수정한 환경 세팅이 습관 데이터에 저장",
               env_saved["checked"] == [True, False, True] and env_saved["envs"][2] == "거실 책상 위에 영어 책 펼쳐 두기" and

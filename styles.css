@@ -690,34 +690,34 @@ ul,ol{margin:0;padding:0;list-style:none}
 }
 .quest-action .today-action{margin-top:0;font-size:21px;line-height:1.42}
 .quest-card .ladder{margin-top:14px}
-/* --- 오늘의 미션 하이라이트 박스 (언제·어디서 칩 + 크고 굵은 행동) --- */
+/* --- 오늘의 미션 박스 (언제·어디서 칩 + 한 톤 낮춘 행동) --- */
 .today-mission-box{
-  position:relative;margin:12px 0 0;padding:9px 12px 11px 13px;
-  border-radius:14px;border:1px solid var(--sage-line);border-left:4px solid var(--sage);
-  background:linear-gradient(180deg,var(--sage-soft),rgba(255,255,255,.55));
+  position:relative;margin:12px 0 0;padding:11px 13px 12px;
+  border-radius:16px;border:1px solid var(--sage-line);
+  background:linear-gradient(180deg,color-mix(in srgb,var(--sage-soft) 72%,#fff),rgba(255,255,255,.55));
 }
-.today-mission-box .quest-plan{margin:0 0 5px;font-size:11.5px;line-height:1.4}
-.today-mission-box .qp-text{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+.today-mission-box .quest-plan{margin:0 0 7px;font-size:11.5px;line-height:1.4}
+.today-mission-box .qp-text{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 .today-mission-box .qp-chip{
-  display:inline-flex;align-items:center;gap:3px;padding:2px 8px;border-radius:999px;
+  display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:999px;
   background:rgba(255,255,255,.82);border:1px solid var(--sage-line);
-  font-size:11px;font-weight:600;line-height:1.5;color:var(--sage-deep);letter-spacing:-.01em;white-space:nowrap;
+  font-size:11.5px;font-weight:600;line-height:1.5;color:var(--sage-deep);letter-spacing:-.01em;white-space:nowrap;
 }
-.today-mission-box .qp-pin{font-size:10.5px;line-height:1.4}
-.today-mission-box .quest-action{display:flex;align-items:center;gap:8px;margin-top:0}
-.today-mission-box .lv-chip{margin-top:0;padding:3px 7px;font-size:10px;font-weight:800;background:#fff;border-color:var(--sage-line);color:var(--sage-deep)}
+.today-mission-box .qp-pin{font-size:11px;line-height:1.4}
+.today-mission-box .quest-action{display:flex;align-items:center;gap:9px;margin-top:0}
+.today-mission-box .lv-chip{margin-top:0;padding:4px 8px;font-size:12px;line-height:1.2;font-weight:700;letter-spacing:.03em;background:#fff;border-color:var(--sage-line);color:var(--sage-deep)}
 .today-mission-box .today-action{
-  margin-top:0;font-family:var(--sans);font-size:23px;line-height:1.3;font-weight:800;
-  letter-spacing:-.03em;color:var(--charcoal);word-break:keep-all;
+  margin-top:0;font-family:var(--sans);font-size:19px;line-height:1.35;font-weight:700;
+  letter-spacing:-.02em;color:var(--charcoal);word-break:keep-all;
 }
 .lv-setup-plan{margin-top:12px}
 .sheet .stage-cell.stage-act,.sheet .stage-cell.stage-reward{margin-top:6px}
 /* 360px 좁은 화면에서도 미션 행동 제목이 한 줄에 들어오게 패딩·자간을 조정 */
 @media (max-width:380px){
-  .today-mission-box{padding:8px 10px 9px 11px}
-  .today-mission-box .quest-action{gap:6px}
-  .today-mission-box .today-action{font-size:22px;letter-spacing:-.04em}
-  .today-mission-box .lv-chip{padding:2px 6px}
+  .today-mission-box{padding:10px 11px 11px}
+  .today-mission-box .quest-action{gap:7px}
+  .today-mission-box .today-action{font-size:18.5px;letter-spacing:-.025em}
+  .today-mission-box .lv-chip{padding:3px 7px}
 }
 /* --- 첫 페이지 퀘스트 카드 안의 성장 나무 --- */
 .quest-tree{position:relative;margin:10px 0 2px;height:120px;border-radius:16px;border:1px solid var(--sage-line);background:radial-gradient(ellipse 70% 55% at 50% 100%,rgba(255,255,255,.9),rgba(255,255,255,0) 70%),linear-gradient(180deg,var(--sage-soft),rgba(255,255,255,.4));display:flex;align-items:flex-end;justify-content:center;overflow:hidden;transition:box-shadow .2s ease,border-color .2s ease}
