@@ -20,7 +20,7 @@ import sys
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-VERSION = "20261216-04"
+VERSION = "20261216-08"
 
 
 def main():
@@ -71,6 +71,17 @@ def main():
         def shot(name):
             page.screenshot(path=str(out / f"{args.tag}-{name}.png"))
 
+        def ob_step():
+            return int(page.inner_text(".ob-step-meta b").split("/")[0].strip())
+
+        def ob_goto(step):
+            for _ in range(6):
+                cur = ob_step()
+                if cur == step:
+                    return
+                page.click('[data-action="%s"]' % ("obNext" if cur < step else "obPrev"))
+                page.wait_for_timeout(240)
+
         page.goto(base, wait_until="networkidle")
         page.wait_for_selector("#obGoal", timeout=20000)
         check("앱 로드 (온보딩)", page.locator("#obGoal").is_visible())
@@ -82,25 +93,34 @@ def main():
         busy = page.inner_text('[data-action="obDesign"]')
         check("AI 설계 중 로딩 표시", "AI가 설계하는 중" in busy, busy)
 
-        page.wait_for_selector("#fIdentity", timeout=120000)
+        page.wait_for_selector("#fSize5", timeout=120000)
         page.wait_for_timeout(300)
-        shot("01-design-saving")
+        shot("01-design-step2")
         check("habit-ai 응답 도착", any(c["status"] == 200 for c in ai_calls), str(ai_calls))
-        check("AI 설계 표시(폴백 아님)", "Gemini AI 설계" in page.inner_text(".design-src"), page.inner_text(".design-src"))
-
-        ident = page.input_value("#fIdentity")
-        goal = page.input_value("#fGoal")
-        signal = page.input_value("#fSignal")
-        env = page.input_value("#fEnv")
-        mn = page.input_value("#fMin")
+        check("AI 설계 후 2단계 진입", ob_step() == 2, str(ob_step()))
         sizes = [page.input_value(f"#fSize{i}") for i in range(1, 6)]
         actions = [page.input_value(f"#fAct{i}") for i in range(1, 6)]
-        units = page.locator(".level-top .unit").all_text_contents()
-        check("AI 설계 6항목 채움", all([ident, goal, signal, env, mn]), f"{ident} / {goal} / {mn}")
+        units = page.locator(".stage-size .unit").all_text_contents()
         check("AI 설계 LEVEL 5단계", all(sizes) and all(actions), f"{sizes} {actions}")
         check("행동 문구 18자 이내", all(len(a) <= 20 for a in actions), str([len(a) for a in actions]))
         check("다섯 단계 단위 통일", len(set(units)) == 1, str(units))
         check("저축 목표 → 하루 금액 단계", units[0].strip() == "원" and int(sizes[-1].replace(",", "")) >= 10000, str(sizes))
+
+        page.click('[data-action="obPrev"]')
+        page.wait_for_selector("#fIdentity")
+        page.wait_for_timeout(250)
+        shot("01-design-step1")
+        check("AI 설계 표시(폴백 아님)", "Gemini AI 설계" in page.inner_text(".design-src"), page.inner_text(".design-src"))
+        ident = page.input_value("#fIdentity")
+        ob_goto(3)
+        page.wait_for_selector("#fGoal")
+        page.wait_for_timeout(200)
+        goal = page.input_value("#fGoal")
+        signal = page.input_value("#fSignal")
+        env = page.input_value("#fEnv")
+        mn = page.input_value("#fMin")
+        shot("01-design-step3")
+        check("AI 설계 6항목 채움", all([ident, goal, signal, env, mn]), f"{ident} / {goal} / {mn}")
 
         design_resp = next((b.get("design") for b in ai_payloads if b.get("design")), None)
         check("Gemini 응답 design 반환", bool(design_resp))
@@ -116,6 +136,7 @@ def main():
         shot("02-today-saving")
         body = page.inner_text("#view-today")
         check("오늘 화면에 AI 설계 반영", actions[0] in body and ident.strip("“”\"") in body.replace("\n", " "), actions[0])
+        check("퀘스트 카드로 표시", page.locator(".quest-card .quest-badge").count() == 1 and page.locator(".quest-hud").count() == 1)
         prep_text = page.inner_text(".prep-card")
         ai_prep = (design_resp or {}).get("prep") or []
         check("전날 밤 준비 = AI 체크리스트", bool(ai_prep) and all(x in prep_text for x in ai_prep), prep_text)
@@ -130,14 +151,18 @@ def main():
         page.wait_for_selector("#obGoal")
         page.fill("#obGoal", "피아노 치기")
         page.click('[data-action="obDesign"]')
-        page.wait_for_selector("#fIdentity", timeout=120000)
+        page.wait_for_selector("#fSize5", timeout=120000)
         page.wait_for_timeout(300)
         shot("03-design-piano")
         p_actions = [page.input_value(f"#fAct{i}") for i in range(1, 6)]
+        page.click('[data-action="obPrev"]')
+        page.wait_for_selector("#fIdentity")
+        page.wait_for_timeout(250)
         p_ident = page.input_value("#fIdentity")
         check("두 번째 목표도 AI 설계", "Gemini AI 설계" in page.inner_text(".design-src"), page.inner_text(".design-src"))
         check("목표별 맞춤 설계(피아노)", any("피아노" in a or "연주" in a or "악보" in a for a in p_actions), str(p_actions))
         check("설계가 목표마다 다름", p_actions != actions and p_ident != ident, p_ident)
+        ob_goto(3)
         page.click('[data-action="obSave"]')
         page.wait_for_selector(".today-card")
         page.wait_for_timeout(400)

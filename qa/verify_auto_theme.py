@@ -14,7 +14,7 @@ import sys
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-VERSION = "20261216-07"
+VERSION = "20261216-08"
 GOALS = [
     "매일 아침 6시 영어 공부 1시간",
     "매일 책 30페이지 읽기",
@@ -74,6 +74,20 @@ def main():
         def selected_theme():
             return page.get_attribute(".theme-chip.is-on", "data-theme")
 
+        def back_to_step1():
+            """설계 1단계(캐릭터·색)로 돌아간다."""
+            page.click('[data-action="obPrev"]')
+            page.wait_for_selector(".theme-row")
+            page.wait_for_timeout(150)
+
+        def goto_save():
+            """3단계로 넘어가 저장한다."""
+            for _ in range(2):
+                page.click('[data-action="obNext"]')
+                page.wait_for_timeout(220)
+            page.wait_for_selector("#fGoal")
+            page.click('[data-action="obSave"]')
+
         def open_add():
             page.click('[data-action="openSettings"]')
             page.wait_for_selector(".page-overlay")
@@ -88,7 +102,7 @@ def main():
                 page.fill("#obGoal", goal)
             page.click('[data-action="obDesign"]')
             page.wait_for_selector("#fSize5")
-            page.wait_for_selector(".theme-row")
+            back_to_step1()
             auto = selected_theme()
             used = [h["theme"] for h in saved()]
             check(
@@ -101,7 +115,7 @@ def main():
                 page.locator(".theme-chip.is-on").count() == 1,
                 str(page.locator(".theme-chip.is-on").count()),
             )
-            page.click('[data-action="obSave"]')
+            goto_save()
             page.wait_for_selector(".today-card")
             page.wait_for_timeout(250)
             after = saved()
@@ -124,13 +138,13 @@ def main():
         page.fill("#obGoal", "매일 물 8잔 마시기")
         page.click('[data-action="obDesign"]')
         page.wait_for_selector("#fSize5")
-        page.wait_for_selector(".theme-row")
+        back_to_step1()
         keys = page.evaluate("() => window.TM_DATA.THEMES.map(t => t.key)")
         auto4 = selected_theme()
         chosen = keys[(keys.index(auto4) + 1) % len(keys)]
         page.click(f'.theme-chip[data-theme="{chosen}"]')
         check("색 칩 탭 시 선택이 바로 바뀜", selected_theme() == chosen, f"{auto4} → {selected_theme()}")
-        page.click('[data-action="obSave"]')
+        goto_save()
         page.wait_for_selector(".today-card")
         page.wait_for_timeout(250)
         after4 = saved()

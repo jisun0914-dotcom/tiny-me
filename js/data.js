@@ -292,9 +292,9 @@ window.TM_DATA = (function () {
   var REASON_SOLUTION_ETC = '그 이유가 반복된다면, 하루 중 가장 여유로운 시간대로 시작 신호를 옮기고 습관 크기를 한 단계 낮춰 보세요. 작게라도 다시 시작하는 쪽이 계획을 지키는 것보다 오래갑니다.';
 
   var DIFFICULTY = [
-    { key: 'easy', label: '아주 쉬웠어요.', desc: '여유가 있었어요' },
-    { key: 'ok', label: '적당했어요.', desc: '딱 맞는 크기였어요' },
-    { key: 'hard', label: '조금 어려웠어요.', desc: '다음엔 조절이 필요해요' }
+    { key: 'easy', label: '아주 쉬웠어요.', short: '가뿐해요', desc: '여유가 있었어요' },
+    { key: 'ok', label: '적당했어요.', short: '딱 좋아요', desc: '딱 맞는 크기였어요' },
+    { key: 'hard', label: '조금 어려웠어요.', short: '좀 버거워요', desc: '다음엔 조절이 필요해요' }
   ];
 
   var STAGE_NAMES = ['씨앗', '새싹', '어린나무', '큰 나무', '꽃과 열매'];
@@ -312,6 +312,7 @@ window.TM_DATA = (function () {
       settings: '설정', close: '닫기', save: '저장', cancel: '취소',
       todayLabel: '오늘의 작은 행동', expected: '예상', days: '일', thisWeek: '이번 주',
       done: '완료했어요!', partial: '조금만 했어요.', missed: '오늘은 못 했어요.',
+      questClear: '작은 성공 클리어!', questStart: '🎮 퀘스트 시작!', quest: '퀘스트',
       finalGoal: '최종 목표', identity: '내가 되고 싶은 사람', slogan: '작은 행동이 만드는 새로운 나.',
       garden: '나의 성장 정원', records: '성장 기록', report: '이번 주 리포트',
       evening: '전날 밤 준비', eveningTitle: '내일의 작은 성공을 준비해요.',
@@ -323,6 +324,7 @@ window.TM_DATA = (function () {
       settings: 'Settings', close: 'Close', save: 'Save', cancel: 'Cancel',
       todayLabel: "Today's tiny action", expected: 'About', days: 'days', thisWeek: 'This week',
       done: 'Done!', partial: 'Just a little.', missed: 'Not today.',
+      questClear: 'Clear the small win!', questStart: '🎮 Start quest!', quest: 'Quest',
       finalGoal: 'Final goal', identity: 'Who I want to be', slogan: 'Small actions make a new me.',
       garden: 'My growth garden', records: 'Growth record', report: 'Weekly report',
       evening: 'Night before', eveningTitle: "Let's prepare tomorrow's small win.",
@@ -332,7 +334,7 @@ window.TM_DATA = (function () {
   };
 
   return {
-    APP: { name: '습관나무', slogan: '작은 행동이 만드는 새로운 나.', version: '20261216-07' },
+    APP: { name: '습관나무', slogan: '작은 행동이 만드는 새로운 나.', version: '20261216-08' },
     TYPES: TYPES,
     THEMES: THEMES,
     CHIPS: CHIPS,

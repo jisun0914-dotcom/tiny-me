@@ -11,7 +11,7 @@ import sys
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-VERSION = "20261216-07"
+VERSION = "20261216-08"
 
 
 def _lin(c):
@@ -86,6 +86,8 @@ def main():
         page.wait_for_selector("#obGoal", timeout=20000)
         page.fill("#obGoal", "매일 아침 6시 영어 공부 1시간")
         page.click('[data-action="obDesign"]')
+        page.wait_for_selector("#fSize5")
+        page.click('[data-action="obPrev"]')   # 색 칩은 1단계(캐릭터)에 있음
         page.wait_for_selector(".theme-row")
         page.wait_for_timeout(400)
 

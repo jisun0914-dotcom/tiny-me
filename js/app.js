@@ -176,12 +176,68 @@
       '<button type="button" class="btn btn-ghost" data-action="dismissSuggestion">지금은 그대로</button>' +
       '</div></div>';
   }
-  function todayRecordHtml(h, log) {
+  /* ---------------- 게임 HUD (LV · XP · 콤보 · 오늘 퀘스트) ---------------- */
+  function hudHtml(h) {
+    var xp = S.xpOf(h);
+    var lv = S.xpLevel(xp);
+    var combo = S.comboOf(h);
+    var qs = S.todayQuests();
+    var remain = lv.need - lv.into;
+    var pct = Math.round((lv.into / lv.need) * 100);
+    var note = qs.cleared >= qs.total && qs.total > 0
+      ? '오늘 퀘스트 <b class="num">' + qs.cleared + '</b>/<span class="num">' + qs.total + '</span> 모두 클리어!'
+      : '오늘 퀘스트 <b class="num">' + qs.cleared + '</b>/<span class="num">' + qs.total + '</span> 클리어 · 남은 <b class="num">' + qs.remaining + '</b>개';
+    return '<div class="quest-hud" id="questHud">' +
+      '<div class="hud-top">' +
+        '<div class="hud-lv" id="hudLv"><span class="lv-cap">LV</span><span class="lv-num num">' + lv.level + '</span></div>' +
+        '<div class="hud-streak' + (combo > 0 ? '' : ' is-off') + '">' +
+          (combo > 0
+            ? '<span class="flame" aria-hidden="true">🔥</span><b class="num">' + combo + '</b><span>일 연속</span>'
+            : '<span class="flame" aria-hidden="true">🌱</span><span>오늘부터 시작</span>') +
+        '</div>' +
+      '</div>' +
+      '<div class="hud-xp">' +
+        '<div class="xp-meta"><span>다음 LV까지 <b class="num">' + remain + '</b> XP</span>' +
+        '<span class="num xp-num" id="xpText">' + lv.into + ' / ' + lv.need + ' XP</span></div>' +
+        '<div class="xp-bar" role="progressbar" aria-label="경험치" aria-valuemin="0" aria-valuemax="' + lv.need + '" aria-valuenow="' + lv.into + '">' +
+          '<div class="xp-fill" id="xpFill" style="width:' + pct + '%"></div></div>' +
+      '</div>' +
+      '<p class="hud-note">' + note + '</p>' +
+      '</div>';
+  }
+
+  /* ---------------- 일일 퀘스트 카드 ---------------- */
+  function questActionsHtml() {
+    return '<div class="actions">' +
+      '<button type="button" class="btn btn-primary btn-game" data-action="recordDone">' + CHECK + esc(S.t('questClear')) + '</button>' +
+      '<div class="btn-row">' +
+      '<button type="button" class="btn btn-ghost" data-action="recordPartial">최소만 했어요</button>' +
+      '<button type="button" class="btn btn-ghost" data-action="recordRest">오늘은 쉬어가기</button>' +
+      '</div>' +
+      '<button type="button" class="quest-link" data-action="recordMissed">아쉽게 못 했어요 · 이유 남기기 <span aria-hidden="true">›</span></button>' +
+      '</div>';
+  }
+  function diffChipsHtml(log) {
+    return '<div class="diff-pick"><span class="diff-k">오늘 어땠어요?</span><div class="diff-chips">' +
+      D.DIFFICULTY.map(function (d) {
+        return '<button type="button" class="diff-chip' + (log && log.difficulty === d.key ? ' is-on' : '') + '" data-action="pickDifficulty" data-value="' + d.key + '">' + esc(d.short || d.label) + '</button>';
+      }).join('') + '</div></div>';
+  }
+  function bonusHtml(h) {
+    var next = h.levels[h.currentLevel];
+    if (!next) return '';
+    return '<button type="button" class="btn-bonus" data-action="bonusChallenge">' +
+      '<span class="bb-top"><span class="bb-k">보너스 도전</span><span class="bb-xp num">+10 XP</span></span>' +
+      '<span class="bb-d">LV.' + next.level + ' · ' + esc(next.label) + ' · ' + esc(next.action) + '</span></button>';
+  }
+  function questRecordHtml(h, log) {
+    var cleared = S.isSuccess(log);
+    var bonus = !!log.bonus;
     var diff = log.difficulty ? ((D.DIFFICULTY.filter(function (d) { return d.key === log.difficulty; })[0] || {}).label || '') : '';
     var line = '', sub = '', cls = '', mark = '✓';
     if (log.status === 'done') {
       line = '완료했어요!';
-      sub = 'LEVEL ' + (log.level || h.currentLevel) + ' · ' + fmtMinutes(log.minutes) + (diff ? ' · ' + diff : '');
+      sub = (bonus ? 'BONUS · LV.' + Math.min(5, h.currentLevel + 1) + '까지 해냈어요' : 'LEVEL ' + (log.level || h.currentLevel) + ' · ' + fmtMinutes(log.minutes)) + (diff ? ' · ' + diff : '');
     } else if (log.status === 'partial' && log.met) {
       line = '최소 습관 달성';
       sub = fmtMinutes(log.minutes) + ' 실행' + (diff ? ' · ' + diff : '');
@@ -198,17 +254,67 @@
       sub = log.reason ? '이유 · ' + esc(log.reason) : '이유를 남겨 주세요.';
       cls = 'is-missed'; mark = '–';
     }
-    return '<div class="record-line"><span class="record-status ' + cls + '"><span class="mark">' + mark + '</span>' + line + '</span></div>' +
+    var gain = S.xpForLog(log);
+    return '<div class="clear-row">' +
+        '<span class="record-status ' + cls + '"><span class="mark">' + mark + '</span>' + line + '</span>' +
+        (cleared ? '<span class="quest-stamp">' + (bonus ? 'BONUS!' : 'CLEAR!') + '</span>' : '') +
+      '</div>' +
       '<p class="record-sub">' + sub + '</p>' +
+      (gain ? '<p class="xp-got num">오늘 +' + gain + ' XP</p>' : '') +
+      (cleared ? diffChipsHtml(log) : '') +
       '<div class="record-actions"><button type="button" class="link-btn" data-action="openRecord">다시 기록하기</button>' +
-      '<button type="button" class="link-btn" data-action="openHabitRecordSheet">오늘 기록 자세히</button></div>';
+      '<button type="button" class="link-btn" data-action="openHabitRecordSheet">오늘 기록 자세히</button></div>' +
+      (cleared && !bonus && h.currentLevel < 5 ? bonusHtml(h) : '');
   }
-  function todayActionsHtml() {
-    return '<div class="actions">' +
-      '<button type="button" class="btn btn-primary" data-action="recordDone">' + S.t('done') + '</button>' +
-      '<div class="btn-row">' +
-      '<button type="button" class="btn btn-ghost" data-action="recordPartial">' + S.t('partial') + '</button>' +
-      '<button type="button" class="btn btn-ghost" data-action="recordMissed">' + S.t('missed') + '</button>' +
+  function questCardHtml(h) {
+    var m = S.metrics(h);
+    var lv = h.levels[h.currentLevel - 1];
+    var log = S.logOf(h.id, todayKey());
+    var cleared = !!(log && S.isSuccess(log));
+    return '<div class="card today-card quest-card' + (cleared ? ' is-cleared' : '') + '" id="questCard">' +
+      '<div class="quest-top">' +
+        '<span class="quest-badge">QUEST<span class="qb-dot">·</span>LV.<b class="num">' + h.currentLevel + '</b></span>' +
+        '<span class="date-label num">' + (h.maintain ? '유지 모드' : 'D+' + m.elapsed) + '</span>' +
+      '</div>' +
+      '<div class="identity"><span class="eyebrow">' + S.t('identity') + ' · ' + dateLabel(S.today()) + '</span>' +
+        '<h1>“' + esc(h.identity) + '”</h1></div>' +
+      '<div class="quest-action"><span class="lv-chip" aria-hidden="true">L' + h.currentLevel + '</span>' +
+        '<h2 class="today-action">' + esc(lv.action) + '</h2></div>' +
+      '<div class="today-meta"><span>' + S.t('expected') + ' <b>' + esc(lv.label) + '</b></span><span class="sep">·</span>' +
+      '<span><b class="num">' + m.successDays + '</b>' + S.t('days') + '</span><span class="sep">·</span>' +
+      '<span>' + S.t('thisWeek') + ' <b class="num">' + m.weekRate + '%</b></span></div>' +
+      ladderHtml(h) +
+      '<p class="goal-line">' + S.t('finalGoal') + ' · <b>' + esc(h.goal) + '</b></p>' +
+      (log ? questRecordHtml(h, log) : questActionsHtml()) +
+      '</div>';
+  }
+  /* 다른 습관의 오늘 퀘스트 (퀘스트 보드 느낌으로 가볍게) */
+  function otherQuestsHtml(activeH) {
+    var others = S.habits().filter(function (x) { return x.id !== activeH.id; });
+    if (!others.length) return '';
+    var k = todayKey();
+    var qs = S.todayQuests();
+    return '<div class="card other-quests">' +
+      '<div class="card-head"><h2>오늘의 다른 퀘스트</h2><span class="pill-note">' + qs.cleared + '/' + qs.total + ' 클리어</span></div>' +
+      others.map(function (x) {
+        var l = S.logOf(x.id, k);
+        var done = S.isSuccess(l);
+        var rest = !!(l && l.status === 'rest');
+        var lv = x.levels[x.currentLevel - 1] || { action: '' };
+        return '<button type="button" class="oq-row" data-action="pickHabit" data-id="' + x.id + '">' +
+          '<span class="oq-dot" style="background:' + S.themeOf(x.theme).vars['--sage'] + '"></span>' +
+          '<span class="oq-body"><span class="oq-name">' + esc(x.title) + '</span>' +
+          '<span class="oq-act">LV.' + x.currentLevel + ' · ' + esc(lv.action) + '</span></span>' +
+          '<span class="oq-state' + (done ? ' is-on' : (rest ? ' is-rest' : '')) + '">' + (done ? 'CLEAR' : (rest ? '휴식' : '진행 중')) + '</span>' +
+          '</button>';
+      }).join('') + '</div>';
+  }
+  function designCardHtml(h) {
+    return '<div class="card">\n      <div class="card-head"><h2>이 습관의 설계</h2><span class="head-tools">\n        <button type="button" class="link-btn" data-action="editHabit" data-id="' + h.id + '">' + S.t('edit') + '</button>\n        <button type="button" class="link-btn danger" data-action="deleteHabit" data-id="' + h.id + '">삭제</button>\n      </span></div>' +
+      '<div class="detail-list">' +
+      '<div class="detail-item"><span class="k">시작 신호</span><span class="v">' + esc(h.signal) + '</span></div>' +
+      '<div class="detail-item"><span class="k">환경 설정</span><span class="v">' + esc(h.environment) + '</span></div>' +
+      '<div class="detail-item"><span class="k">최소 성공</span><span class="v">' + esc(h.minSuccess) + '</span></div>' +
       '</div></div>';
   }
   function prepCardHtml(h) {
@@ -247,36 +353,15 @@
   function viewTodayHtml() {
     var h = S.active();
     if (!h) return '';
-    var m = S.metrics(h);
-    var lv = h.levels[h.currentLevel - 1];
-    var log = S.logOf(h.id, todayKey());
     var sg = S.suggestion(h);
-    var identity = h.identity || '';
-    var progress = Math.round(((h.currentLevel - 1) / 4) * 100);
     var html = '';
-    html += '<div class="identity"><span class="eyebrow">' + S.t('identity') + ' · ' + dateLabel(S.today()) + '</span>' +
-      '<h1>“' + esc(identity) + '”</h1></div>';
+    html += hudHtml(h);
     html += chipsHtml(h.id);
     html += bannerHtml(sg);
-    html += '<div class="card today-card">' +
-      '<div class="today-top"><span class="level-badge">' + S.t('level') + ' ' + h.currentLevel + '</span>' +
-      '<span class="date-label num">' + (h.maintain ? '유지 모드' : 'D+' + m.elapsed) + '</span></div>' +
-      '<p class="today-label">' + S.t('todayLabel') + '</p>' +
-      '<h2 class="today-action">' + esc(lv.action) + '</h2>' +
-      '<div class="today-meta"><span>' + S.t('expected') + ' <b>' + esc(lv.label) + '</b></span><span class="sep">·</span>' +
-      '<span><b class="num">' + m.successDays + '</b>' + S.t('days') + '</span><span class="sep">·</span>' +
-      '<span>' + S.t('thisWeek') + ' <b class="num">' + m.weekRate + '%</b></span></div>' +
-      ladderHtml(h) +
-      '<p class="goal-line">' + S.t('finalGoal') + ' · <b>' + esc(h.goal) + '</b></p>' +
-      (log ? todayRecordHtml(h, log) : todayActionsHtml()) +
-      '</div>';
+    html += questCardHtml(h);
+    html += otherQuestsHtml(h);
     html += prepCardHtml(h);
-    html += '<div class="card">\n      <div class="card-head"><h2>이 습관의 설계</h2><span class="head-tools">\n        <button type="button" class="link-btn" data-action="editHabit" data-id="' + h.id + '">' + S.t('edit') + '</button>\n        <button type="button" class="link-btn danger" data-action="deleteHabit" data-id="' + h.id + '">삭제</button>\n      </span></div>' +
-      '<div class="detail-list">' +
-      '<div class="detail-item"><span class="k">시작 신호</span><span class="v">' + esc(h.signal) + '</span></div>' +
-      '<div class="detail-item"><span class="k">환경 설정</span><span class="v">' + esc(h.environment) + '</span></div>' +
-      '<div class="detail-item"><span class="k">최소 성공</span><span class="v">' + esc(h.minSuccess) + '</span></div>' +
-      '</div></div>';
+    html += designCardHtml(h);
     html += '<p class="empty center" style="margin-top:18px">이 기기에만 저장돼요 · <button type="button" class="link-btn" data-action="openSettings">설정</button></p>';
     return html;
   }
@@ -533,64 +618,184 @@
     });
   }
 
-  /* ---------------- onboarding / editor ---------------- */
+  /* ---------------- onboarding / editor (3단계 퀘스트 생성기) ---------------- */
+  var OB_STEP_NAMES = ['캐릭터 정하기', '퀘스트 코스', '출발 신호'];
+
+  function scrollObTop() {
+    var ov = overlayRoot.querySelector('.page-overlay');
+    if (ov) ov.scrollTop = 0;
+  }
+  function obStepsHtml() {
+    var o = ui.ob;
+    var segs = [1, 2, 3].map(function (n) {
+      var cls = n < o.step ? 'done' : (n === o.step ? 'on' : '');
+      return '<span class="ob-step-seg ' + cls + '"></span>';
+    }).join('');
+    return '<div class="ob-steps">' +
+      '<button type="button" class="ob-step-btn" data-action="obPrev"' + (o.step === 1 ? ' hidden' : '') + '>이전</button>' +
+      '<div class="ob-step-mid"><div class="ob-step-track">' + segs + '</div>' +
+      '<div class="ob-step-meta"><b class="num">' + o.step + ' / 3</b><span>' + OB_STEP_NAMES[o.step - 1] + '</span></div></div>' +
+      '<button type="button" class="ob-step-btn is-next" data-action="obNext"' + (o.step === 3 ? ' hidden' : '') + '>다음</button>' +
+      '</div>';
+  }
+  function characterCardHtml(d) {
+    return '<div class="char-card">' +
+      '<div class="char-head"><span class="char-kicker">내 캐릭터</span>' +
+      '<span class="design-src">' + (d.designBy === 'ai' ? 'Gemini AI 설계' : '기본 설계') + '</span></div>' +
+      '<div class="form-block"><div class="flabel">색</div>' + themeRowHtml(d.theme || S.nextTheme(S.habits(), d.id)) +
+      '<p class="fhint">새 습관에는 안 쓴 색이 자동으로 배정돼요. 원하면 탭해서 바꿔요.</p></div>' +
+      '<div class="form-block"><div class="flabel">' + S.t('identity') + '</div>' +
+      '<input type="text" class="field" id="fIdentity" value="' + esc(d.identity) + '"></div>' +
+      '</div>';
+  }
   function obStep1Html() {
     var ob = ui.ob;
-    var canClose = S.habits().length > 0;
     var busy = !!ob.busy;
-    return '<div class="page-overlay" role="dialog" aria-label="습관 설계">' +
-      '<div class="ov-head"><div class="ov-brand">' + D.APP.name + '</div>' + (canClose && !busy ? '<button type="button" class="ov-close" data-action="closeOb" aria-label="닫기">✕</button>' : '') + '</div>' +
-      '<div class="ob">' +
-      '<h1>어떤 사람이 되고 싶나요?</h1>' +
+    return '<div class="ob">' +
+      '<h1>' + (ob.editingId ? '어떤 사람이 되고 싶나요?' : '어떤 퀘스트를<br>시작할까요?') + '</h1>' +
       '<p class="lead">이루고 싶은 걸 적으면 2분짜리 첫 행동부터 설계해 드려요.</p>' +
       '<textarea id="obGoal" class="ob-input" rows="2" placeholder="예: 매일 아침 6시 영어 공부 1시간"' + (busy ? ' readonly' : '') + '>' + esc(ob.goalText || '') + '</textarea>' +
       '<div class="chip-wrap">' + D.CHIPS.map(function (c) {
         return '<button type="button" class="chip" data-action="obChip" data-text="' + esc(c) + '"' + (busy ? ' disabled' : '') + '>' + esc(c) + '</button>';
       }).join('') + '</div>' +
-      '<div class="ob-actions"><button type="button" class="btn btn-primary' + (busy ? ' is-busy' : '') + '" data-action="obDesign"' + (busy ? ' disabled' : '') + '>' + (busy ? 'AI가 설계하는 중…' : '내 습관 설계하기') + '</button></div>' +
-      '<p class="fine">' + (busy ? '보통 5초 안에 끝나요. 연결이 안 되면 기존 방식으로 설계해요.' : '다음 화면에서 모두 고칠 수 있어요.') + '</p>' +
-      '</div></div>';
+      '<div class="ob-actions"><button type="button" class="btn btn-primary btn-game' + (busy ? ' is-busy' : '') + '" data-action="obDesign"' + (busy ? ' disabled' : '') + '>' +
+      (busy ? 'AI가 설계하는 중…' : (ob.draft ? '✨ 다시 설계' : '✨ Gemini AI 설계')) + '</button></div>' +
+      '<p class="fine">' + (busy ? '보통 5초 안에 끝나요. 연결이 안 되면 기기 안 설계로 채워요.' : '설계된 내용은 다음 단계에서 모두 고칠 수 있어요.') + '</p>' +
+      (ob.draft ? characterCardHtml(ob.draft) : '') +
+      '</div>';
   }
-  function block(label, hint, id, value) {
-    return '<div class="form-block"><div class="flabel">' + label + '</div>' +
-      (hint ? '<p class="fhint">' + hint + '</p>' : '') +
-      '<input type="text" class="field" id="' + id + '" value="' + esc(value) + '"></div>';
-  }
-  function obFormHtml() {
+  function obStep2Html() {
     var d = ui.ob.draft;
-    var editing = !!ui.ob.editingId;
+    if (!d) return obStep1Html();
     var unit = d.levels[0].unit;
     var rows = d.levels.map(function (l) {
-      return '<div class="level-item">' +
-        '<div class="level-top"><span class="lv">L' + l.level + '</span>' +
-        '<input type="text" inputmode="numeric" class="field small size' + (unit === '원' ? ' money' : '') + '" id="fSize' + l.level + '" value="' + esc(unit === '원' ? l.amount.toLocaleString('ko-KR') : l.amount) + '" aria-label="LEVEL ' + l.level + ' 크기">' +
-        '<span class="unit">' + unit + '</span>' +
-        '<span class="level-hint">' + (l.level === 1 ? '2분 안에 끝나는 크기' : '') + '</span></div>' +
-        '<input type="text" class="field small act" id="fAct' + l.level + '" value="' + esc(l.action) + '" aria-label="LEVEL ' + l.level + ' 행동"></div>';
+      var hint = l.level === 1 ? '2분 안에 끝나는 크기' : (l.level === 5 ? '최종 크기' : '');
+      return '<div class="stage-card' + (l.level === (d.currentLevel || 1) ? ' is-current' : '') + '">' +
+        '<div class="stage-head"><span class="stage-lv">LV.' + l.level + '</span>' +
+        '<span class="stage-size"><input type="text" inputmode="numeric" class="field small size' + (unit === '원' ? ' money' : '') + '" id="fSize' + l.level + '" value="' + esc(unit === '원' ? l.amount.toLocaleString('ko-KR') : l.amount) + '" aria-label="LV.' + l.level + ' 크기">' +
+        '<span class="unit">' + unit + '</span></span>' +
+        (hint ? '<span class="stage-hint">' + hint + '</span>' : '') + '</div>' +
+        '<input type="text" class="field small act" id="fAct' + l.level + '" value="' + esc(l.action) + '" aria-label="LV.' + l.level + ' 행동">' +
+        '</div>';
     }).join('');
-    return '<div class="page-overlay" role="dialog" aria-label="' + (editing ? '습관 수정' : '습관 설계') + '">' +
-      '<div class="ov-head"><h1>' + (editing ? '습관 수정' : '습관 설계') + '</h1><button type="button" class="ov-close" data-action="closeOb" aria-label="닫기">✕</button></div>' +
-      '<div class="ob">' +
-      '<h1>' + (editing ? '이렇게 조정할까요?' : '이렇게 시작할까요?') + '</h1>' +
-      '<p class="lead">작게 시작할수록 오래가요.</p>' +
-      '<span class="design-src">' + (d.designBy === 'ai' ? 'Gemini AI 설계' : (editing ? '직접 수정' : '기본 설계')) + '</span>' +
-      '<div class="form-block"><div class="flabel">색</div>' + themeRowHtml(d.theme || S.nextTheme(S.habits(), d.id)) + '</div>' +
-      block(S.t('identity'), '', 'fIdentity', d.identity) +
-      '<div class="form-block"><div class="flabel">LEVEL 1~5</div>' +
-      '<p class="fhint">작은 성공들로 스스로에게 증명해보세요.</p>' +
-      '<div class="level-rows">' + rows + '</div></div>' +
-      block('시작 신호', '이미 하던 행동 뒤에 붙이기', 'fSignal', d.signal) +
-      block('환경 설정', '눈에 보이게 준비해 두기', 'fEnv', d.environment) +
-      block('최소 성공 기준', '못 하는 날의 최소선', 'fMin', d.minSuccess) +
-      block('최종 목표', '', 'fGoal', d.goal) +
-      '<div class="form-actions"><button type="button" class="btn btn-primary" data-action="obSave">' + (editing ? '저장하기' : '저장하고 시작하기') + '</button>' +
-      (editing ? '' : '<button type="button" class="btn btn-quiet" data-action="obBack">이전 단계로</button>') +
-      '</div>' +
-      (editing ? '<div class="ob-actions"><button type="button" class="btn btn-quiet danger" data-action="deleteHabit" data-id="' + d.id + '">이 습관 삭제</button></div>' : '') +
-      '</div></div>';
+    return '<div class="ob">' +
+      '<h1>LV.1부터 5까지<br>퀘스트 코스를 정해요</h1>' +
+      '<p class="lead">작은 성공들로 스스로에게 증명해보세요.</p>' +
+      '<div class="form-block"><div class="flabel">LV.1~5 퀘스트 코스</div><div class="stage-path">' + rows + '</div></div>' +
+      '</div>';
+  }
+  function quickOptions(field, d) {
+    var base = field === 'fSignal' ? d.signal : (field === 'fEnv' ? d.environment : d.minSuccess);
+    var generic = {
+      fSignal: ['아침 알람을 끄고 세수한 뒤', '저녁 설거지를 마치고 주방에 서면', '잠들기 전 침대에 앉으면'],
+      fEnv: ['눈에 보이는 자리에 준비해 두기', '휴대폰 알림을 꺼 두기', '준비물을 가방에 넣어 두기'],
+      fMin: ['1분이라도 시작하기', '가장 작은 단계만 하기', '한 번만 하기']
+    }[field] || [];
+    var out = [];
+    [String(base || '').trim()].concat(generic).forEach(function (t) {
+      if (t && out.indexOf(t) === -1 && out.length < 4) out.push(t);
+    });
+    return out;
+  }
+  function quickBlock(label, hint, id, value, options) {
+    var chips = (options || []).map(function (t) {
+      return '<button type="button" class="quick-chip' + (t === value ? ' is-on' : '') + '" data-action="obQuick" data-field="' + id + '" data-text="' + esc(t) + '">' + esc(t) + '</button>';
+    }).join('');
+    return '<div class="form-block"><div class="flabel">' + label + '</div>' +
+      (hint ? '<p class="fhint">' + hint + '</p>' : '') +
+      (chips ? '<div class="quick-chips">' + chips + '</div>' : '') +
+      '<input type="text" class="field" id="' + id + '" value="' + esc(value) + '"></div>';
+  }
+  function obStep3Html() {
+    var o = ui.ob, d = o.draft;
+    if (!d) return obStep1Html();
+    return '<div class="ob">' +
+      '<h1>출발 신호와 최종 목표를<br>정하면 시작이에요</h1>' +
+      '<p class="lead">이미 하던 행동 뒤에 붙이면 기억하지 않아도 돼요.</p>' +
+      quickBlock('시작 신호', '이미 하던 행동 뒤에 붙이기', 'fSignal', d.signal, quickOptions('fSignal', d)) +
+      quickBlock('환경 설정', '눈에 보이게 준비해 두기', 'fEnv', d.environment, quickOptions('fEnv', d)) +
+      quickBlock('최소 성공 기준', '못 하는 날의 최소선', 'fMin', d.minSuccess, quickOptions('fMin', d)) +
+      '<div class="form-block"><div class="flabel">최종 목표</div>' +
+      '<p class="fhint">이 코스의 끝에서 도달할 목표</p>' +
+      '<input type="text" class="field" id="fGoal" value="' + esc(d.goal) + '"></div>' +
+      '<div class="ob-actions"><button type="button" class="btn btn-primary btn-game" data-action="obSave">' +
+      (o.editingId ? '저장하기' : esc(S.t('questStart'))) + '</button></div>' +
+      (o.editingId ? '<div class="ob-actions"><button type="button" class="btn btn-quiet danger" data-action="deleteHabit" data-id="' + d.id + '">이 습관 삭제</button></div>' : '') +
+      '</div>';
+  }
+
+  /* 단계별 입력을 draft 로 모읍니다. (다른 단계로 넘어가도 값이 남도록) */
+  function collectStep1() {
+    var o = ui.ob;
+    if (!o) return false;
+    var g = val('obGoal');
+    if (g) o.goalText = g;
+    if (o.draft) {
+      var id = val('fIdentity');
+      if (id) o.draft.identity = id;
+    }
+    return !!o.draft;
+  }
+  function readLevels(d) {
+    var unit = d.levels[0].unit;
+    var mins = (D.TYPES[d.type] || {}).mins || [];
+    var levels = [], bad = 0;
+    for (var i = 1; i <= 5; i++) {
+      var sizeEl = document.getElementById('fSize' + i);
+      var actEl = document.getElementById('fAct' + i);
+      var prev = d.levels[i - 1] || {};
+      var sizeRaw = String(sizeEl ? sizeEl.value : (prev.amount == null ? '' : prev.amount)).replace(/[^0-9]/g, '');
+      var act = String(actEl ? actEl.value : (prev.action || '')).replace(/\s+/g, ' ').trim();
+      if (!sizeRaw || !act) { if (!bad) bad = i; }
+      var amount = Math.max(1, parseInt(sizeRaw, 10) || 1);
+      var minutes = (typeof mins[i - 1] === 'number') ? mins[i - 1]
+        : (prev.minutes || (unit === '분' ? amount : (unit === '페이지' ? Math.max(2, Math.round(amount * 1.5)) : 2)));
+      levels.push({
+        level: i, amount: amount, unit: unit,
+        label: unit === '원' ? amount.toLocaleString('ko-KR') + '원' : amount + unit,
+        minutes: minutes, action: act || prev.action || ''
+      });
+    }
+    return { levels: levels, bad: bad };
+  }
+  function collectStep2(strict) {
+    var o = ui.ob;
+    if (!o || !o.draft) return true;
+    var res = readLevels(o.draft);
+    o.draft.levels = res.levels;
+    if (strict && res.bad) {
+      toast('LV.' + res.bad + '의 크기와 행동을 채워 주세요.');
+      return false;
+    }
+    return true;
+  }
+  function collectStep3() {
+    var o = ui.ob;
+    if (!o || !o.draft) return;
+    var s = val('fSignal'), e = val('fEnv'), m = val('fMin'), g = val('fGoal');
+    if (s) o.draft.signal = s;
+    if (e) o.draft.environment = e;
+    if (m) o.draft.minSuccess = m;
+    if (g) o.draft.goal = g;
+  }
+  function collectCurrentStep(strict) {
+    var o = ui.ob;
+    if (!o) return false;
+    if (o.step === 1) return collectStep1();
+    if (o.step === 2) return collectStep2(strict);
+    collectStep3();
+    return true;
   }
   function obHtml() {
-    return ui.ob.step === 1 ? obStep1Html() : obFormHtml();
+    var o = ui.ob;
+    var editing = !!o.editingId;
+    var canClose = S.habits().length > 0 && !o.busy;
+    return '<div class="page-overlay ob-overlay" role="dialog" aria-label="' + (editing ? '습관 수정' : '습관 설계') + '">' +
+      '<div class="ov-head"><div class="ov-title">' + (editing ? '습관 수정' : '퀘스트 설계') + '</div>' +
+      (canClose ? '<button type="button" class="ov-close" data-action="closeOb" aria-label="닫기">✕</button>' : '') + '</div>' +
+      obStepsHtml() +
+      (o.step === 1 ? obStep1Html() : (o.step === 2 ? obStep2Html() : obStep3Html())) +
+      '</div>';
   }
 
   /* ---------------- settings ---------------- */
@@ -794,6 +999,61 @@
   }
   function confirmShetHtmlCompat(t, d, ok, danger) { return confirmSheetHtml(t, d, ok, danger); }
 
+  /* ---------------- 클리어 연출 (도장 · +XP · 반짝임 · 게이지) ---------------- */
+  function playClearFx(h, beforeXp, opts) {
+    opts = opts || {};
+    var afterXp = S.xpOf(h);
+    var b = S.xpLevel(beforeXp), a = S.xpLevel(afterXp);
+    var gain = Math.max(0, afterXp - beforeXp);
+    var card = document.getElementById('questCard');
+    toast(opts.toast || ('작은 성공! +' + gain + ' XP'));
+    if (!card) { render(); return; }
+    card.classList.add('is-clearing');
+    var layer = document.createElement('div');
+    layer.className = 'fx-layer';
+    card.appendChild(layer);
+    var stamp = document.createElement('span');
+    stamp.className = 'quest-stamp is-pop';
+    stamp.textContent = opts.bonus ? 'BONUS!' : 'CLEAR!';
+    layer.appendChild(stamp);
+    if (gain > 0) {
+      var f = document.createElement('span');
+      f.className = 'xp-float';
+      f.textContent = '+' + gain + ' XP';
+      layer.appendChild(f);
+    }
+    var glyphs = ['✦', '✧', '★'];
+    for (var i = 0; i < 10; i++) {
+      var s = document.createElement('i');
+      s.className = 'spark';
+      s.textContent = glyphs[i % 3];
+      var ang = (Math.PI * 2 * i) / 10 + (i % 3) * 0.2;
+      var dist = 40 + (i % 4) * 14;
+      s.style.setProperty('--dx', Math.round(Math.cos(ang) * dist) + 'px');
+      s.style.setProperty('--dy', Math.round(Math.sin(ang) * dist - 34) + 'px');
+      s.style.animationDelay = ((i % 5) * 26) + 'ms';
+      s.style.color = i % 3 === 0 ? 'var(--butter)' : (i % 3 === 1 ? 'var(--sage)' : 'var(--sage-line)');
+      s.style.fontSize = (8 + (i % 3) * 3) + 'px';
+      layer.appendChild(s);
+    }
+    var fill = document.getElementById('xpFill');
+    var hud = document.getElementById('questHud');
+    var target = Math.round((a.into / a.need) * 100);
+    var leveled = a.level > b.level;
+    if (fill) fill.style.width = (leveled ? 100 : target) + '%';
+    var xpText = document.getElementById('xpText');
+    if (xpText) xpText.textContent = a.into + ' / ' + a.need + ' XP';
+    if (leveled && hud) {
+      var pill = document.createElement('span');
+      pill.className = 'levelup-pill';
+      pill.textContent = 'LEVEL UP · LV.' + a.level;
+      hud.appendChild(pill);
+    }
+    var hudLv = document.getElementById('hudLv');
+    if (leveled && hudLv) hudLv.classList.add('is-up');
+    setTimeout(function () { render(); }, 1050);
+  }
+
   /* ---------------- actions ---------------- */
   var actions = {
     setView: function (el) {
@@ -863,7 +1123,43 @@
         fallback();
       });
     },
-    obBack: function () { if (ui.ob) { ui.ob.step = 1; render(); } },
+    obBack: function () { actions.obPrev(); },
+    obPrev: function () {
+      var o = ui.ob;
+      if (!o || o.step <= 1 || o.busy) return;
+      collectCurrentStep(false);
+      o.step -= 1;
+      render();
+      scrollObTop();
+    },
+    obNext: function () {
+      var o = ui.ob;
+      if (!o || o.busy) return;
+      if (o.step === 1) {
+        if (!collectStep1()) { toast('먼저 ✨ Gemini AI 설계를 눌러 주세요.'); return; }
+        o.step = 2;
+        render();
+        scrollObTop();
+        return;
+      }
+      if (o.step === 2) {
+        if (!collectStep2(true)) return;
+        o.step = 3;
+        render();
+        scrollObTop();
+      }
+    },
+    obQuick: function (el) {
+      var id = el.getAttribute('data-field');
+      var input = document.getElementById(id);
+      if (!input) return;
+      input.value = el.getAttribute('data-text') || '';
+      var row = el.parentNode;
+      if (row && row.querySelectorAll) {
+        var chips = row.querySelectorAll('[data-action="obQuick"]');
+        for (var i = 0; i < chips.length; i++) chips[i].classList.toggle('is-on', chips[i] === el);
+      }
+    },
     closeOb: function () {
       if (!S.habits().length) { toast('습관을 하나 설계하면 시작할 수 있어요.'); return; }
       ui.ob = null;
@@ -878,17 +1174,20 @@
       askConfirm('이 습관을 삭제할까요?', '「' + h.title + '」의 기록도 함께 사라져요. 되돌릴 수 없어요.', '삭제', true, function () {
         S.removeHabit(id);
         closeSheet();
+        /* 수정 중이던 습관을 지웠다면 설계 화면도 함께 닫습니다. */
+        if (ui.ob && ui.ob.editingId === id) ui.ob = null;
         if (!S.habits().length) { startOb(); } else { render(); }
         toast('습관을 삭제했어요.');
       });
     },
     recordDone: function () {
       var h = S.active();
+      if (!h) return;
       var lv = h.levels[h.currentLevel - 1];
-      S.setLog(h.id, todayKey(), { status: 'done', met: true, minutes: lv.minutes, level: h.currentLevel, difficulty: null });
-      render();
-      openSheet(difficultySheetHtml());
-      toast('오늘의 작은 성공을 남겼어요.');
+      var before = S.xpOf(h);
+      closeSheet();
+      S.setLog(h.id, todayKey(), { status: 'done', met: true, minutes: lv.minutes, level: h.currentLevel });
+      playClearFx(h, before, {});
     },
     recordPartial: function () { openSheet(partialSheetHtml()); },
     recordMissed: function () { openSheet(missedSheetHtml()); },
@@ -903,10 +1202,10 @@
       var minEl = document.getElementById('partialMin');
       var met = !!(metEl && metEl.checked);
       var minutes = Math.max(1, parseInt(minEl && minEl.value, 10) || 1);
-      S.setLog(h.id, todayKey(), { status: 'partial', met: met, minutes: minutes, level: h.currentLevel, difficulty: null });
-      render();
-      openSheet(difficultySheetHtml());
-      toast(met ? '최소 습관 달성으로 기록했어요.' : '조금 한 것도 기록으로 남았어요.');
+      var before = S.xpOf(h);
+      S.setLog(h.id, todayKey(), { status: 'partial', met: met, minutes: minutes, level: h.currentLevel });
+      closeSheet();
+      playClearFx(h, before, { toast: met ? '최소 습관 달성! +' + (S.xpOf(h) - before) + ' XP' : '조금 한 것도 기록으로 남았어요.' });
     },
     pickDifficulty: function (el) {
       var h = S.active();
@@ -916,6 +1215,21 @@
       closeSheet();
       render();
       toast('난이도 \'' + label + '\' 기록했어요.');
+    },
+    bonusChallenge: function () {
+      var h = S.active();
+      if (!h) return;
+      if (h.currentLevel >= 5) { toast('이미 최종 단계예요. 유지 모드로 이어가요.'); return; }
+      var log = S.logOf(h.id, todayKey());
+      if (!log || !S.isSuccess(log)) { toast('오늘 퀘스트를 클리어한 뒤에 도전할 수 있어요.'); return; }
+      if (log.bonus) { toast('오늘 보너스 도전은 이미 완료했어요.'); return; }
+      var next = h.levels[h.currentLevel];
+      var before = S.xpOf(h);
+      S.setLog(h.id, todayKey(), {
+        status: 'done', met: true, bonus: true, level: h.currentLevel,
+        minutes: (parseInt(log.minutes, 10) || 0) + (next.minutes || 0)
+      });
+      playClearFx(h, before, { bonus: true });
     },
     pickReason: function (el) {
       var h = S.active();
@@ -1075,14 +1389,23 @@
   /* ---------------- onboarding start ---------------- */
   function startOb() {
     ui.settings = false;
-    ui.ob = { step: 1, goalText: '', draft: null, editingId: null, themeTouched: false };
+    ui.ob = { step: 1, goalText: '', draft: null, editingId: null, themeTouched: false, busy: false };
     render();
+  }
+  function stepForField(focusId) {
+    if (!focusId) return 1;
+    if (focusId === 'fIdentity') return 1;
+    if (/^f(Size|Act)/.test(focusId)) return 2;
+    return 3;
   }
   function startEdit(id, focusId) {
     var h = S.habit(id);
     if (!h) return;
     ui.settings = false;
-    ui.ob = { step: 2, goalText: h.goal, draft: JSON.parse(JSON.stringify(h)), editingId: h.id, themeTouched: false };
+    ui.ob = {
+      step: stepForField(focusId), goalText: h.goal, draft: JSON.parse(JSON.stringify(h)),
+      editingId: h.id, themeTouched: false, busy: false
+    };
     render();
     if (focusId) {
       setTimeout(function () {
@@ -1094,34 +1417,35 @@
   function saveOb() {
     var ob = ui.ob;
     if (!ob || !ob.draft) return;
+    collectCurrentStep(false);
     var d = ob.draft;
-    var identity = val('fIdentity'), goal = val('fGoal'), signal = val('fSignal'), env = val('fEnv'), minv = val('fMin');
-    if (!identity || !goal || !signal || !env || !minv) { toast('여섯 항목을 모두 채워 주세요.'); return; }
-    var unit = d.levels[0].unit;
-    var mins = (D.TYPES[d.type] || {}).mins || [];
-    var levels = [];
-    for (var i = 1; i <= 5; i++) {
-      var sizeRaw = String(val('fSize' + i)).replace(/[^0-9]/g, '');
-      var act = val('fAct' + i);
-      if (!sizeRaw || !act) { toast('LEVEL ' + i + '의 크기와 행동을 채워 주세요.'); return; }
-      var amount = Math.max(1, parseInt(sizeRaw, 10));
-      var minutes = (typeof mins[i - 1] === 'number') ? mins[i - 1] : (unit === '분' ? amount : (unit === '페이지' ? Math.max(2, Math.round(amount * 1.5)) : 2));
-      levels.push({
-        level: i, amount: amount, unit: unit,
-        label: unit === '원' ? amount.toLocaleString('ko-KR') + '원' : amount + unit,
-        minutes: minutes, action: act
-      });
+    var need = [
+      { step: 1, ok: !!String(d.identity || '').trim(), msg: '내가 되고 싶은 사람을 적어 주세요.', focus: 'fIdentity' },
+      { step: 2, ok: d.levels.every(function (l) { return l.amount > 0 && String(l.action || '').trim(); }), msg: 'LV.1~5 퀘스트 코스를 모두 채워 주세요.' },
+      { step: 3, ok: [d.signal, d.environment, d.minSuccess, d.goal].every(function (v) { return String(v || '').trim(); }), msg: '출발 신호·환경·최소 기준·최종 목표를 채워 주세요.' }
+    ];
+    var miss = need.filter(function (n) { return !n.ok; })[0];
+    if (miss) {
+      ob.step = miss.step;
+      render();
+      scrollObTop();
+      toast(miss.msg);
+      if (miss.focus) setTimeout(function () { var el = document.getElementById(miss.focus); if (el) el.focus(); }, 200);
+      return;
     }
     var theme = ob.editingId ? (d.theme || S.nextTheme(S.habits(), d.id))
       : (ob.themeTouched && d.theme ? d.theme : S.nextTheme(S.habits()));
-    var patch = { identity: identity, goal: goal, signal: signal, environment: env, minSuccess: minv, levels: levels, title: S.goalTitle(goal, d.type), theme: theme };
+    var patch = {
+      identity: d.identity, goal: d.goal, signal: d.signal, environment: d.environment,
+      minSuccess: d.minSuccess, levels: d.levels, title: S.goalTitle(d.goal, d.type), theme: theme
+    };
     if (ob.editingId) {
       S.updateHabit(ob.editingId, patch);
       toast('습관을 저장했어요.');
     } else {
       var draft = Object.assign({}, d, patch);
       S.addHabit(draft);
-      toast('습관을 시작했어요. 오늘 2분부터 해볼까요?');
+      toast('퀘스트를 시작했어요. 오늘 2분부터 해볼까요?');
     }
     ui.ob = null;
     ui.view = 'today';

@@ -449,10 +449,58 @@ window.TM = (function () {
     var h = habit(id);
     if (!h) return null;
     var prev = h.logs[dateKey] || {};
-    h.logs[dateKey] = Object.assign({}, prev, data, { at: Date.now() });
+    var next = Object.assign({}, prev, data, { at: Date.now() });
+    /* 상태를 새로 기록하면 그날의 '보너스 도전' 표시는 함께 초기화합니다. */
+    if (data && data.status && data.bonus === undefined) next.bonus = false;
+    h.logs[dateKey] = next;
     if (!h.logs[dateKey].level) h.logs[dateKey].level = h.currentLevel;
     save();
     return h.logs[dateKey];
+  }
+
+  /* ---------------- XP · 콤보 (퀘스트 화면) ----------------
+     새로 저장하는 값은 없습니다. 기록(logs)에서 그때그때 계산하므로
+     기존 localStorage 데이터와 100% 호환됩니다. */
+  var XP_GAIN = { done: 20, bonus: 10, partialMet: 12, partial: 6, rest: 4 };
+  var XP_STEP = 100;
+  function xpForLog(l) {
+    if (!l) return 0;
+    if (l.status === 'done') return XP_GAIN.done + (l.bonus ? XP_GAIN.bonus : 0);
+    if (l.status === 'partial') return l.met ? XP_GAIN.partialMet : XP_GAIN.partial;
+    if (l.status === 'rest') return XP_GAIN.rest;
+    return 0;
+  }
+  function xpOf(h) {
+    if (!h) return 0;
+    var logs = h.logs || {}, total = 0;
+    Object.keys(logs).forEach(function (k) { total += xpForLog(logs[k]); });
+    return total;
+  }
+  function xpLevel(xp) {
+    xp = Math.max(0, parseInt(xp, 10) || 0);
+    return { xp: xp, level: 1 + Math.floor(xp / XP_STEP), into: xp % XP_STEP, need: XP_STEP };
+  }
+  /* 오늘(또는 어제)부터 거꾸로 이어진 성공일 수 */
+  function comboOf(h, ref) {
+    if (!h) return 0;
+    ref = ref || today();
+    var logs = h.logs || {};
+    var d = new Date(ref.getFullYear(), ref.getMonth(), ref.getDate());
+    if (!isSuccess(logs[dkey(d)])) d = addDays(d, -1);
+    var n = 0, guard = 0;
+    while (isSuccess(logs[dkey(d)]) && guard++ < 400) { n++; d = addDays(d, -1); }
+    return n;
+  }
+  /* 모든 습관의 오늘 퀘스트 현황 */
+  function todayQuests(ref) {
+    var k = dkey(ref || today());
+    var total = state.habits.length, cleared = 0, rest = 0;
+    state.habits.forEach(function (h) {
+      var l = (h.logs || {})[k];
+      if (isSuccess(l)) cleared++;
+      else if (l && l.status === 'rest') rest++;
+    });
+    return { total: total, cleared: cleared, rest: rest, remaining: Math.max(0, total - cleared) };
   }
 
   /* ---------------- metrics ---------------- */
@@ -853,6 +901,11 @@ window.TM = (function () {
     setLog: setLog,
     isSuccess: isSuccess,
     metrics: metrics,
+    xpForLog: xpForLog,
+    xpOf: xpOf,
+    xpLevel: xpLevel,
+    comboOf: comboOf,
+    todayQuests: todayQuests,
     stage: stage,
     stageIndex: stageIndex,
     suggestion: suggestion,
