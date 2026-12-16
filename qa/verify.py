@@ -235,54 +235,82 @@ def main():
         check("헤더 → 퀘스트 카드가 바로 이어짐", 0 <= order["gapTop"] <= 30, str(order))
         quest_text = page.inner_text(".quest-card")
         check("퀘스트 카드 QUEST · LV 배지 제거", page.locator(".quest-badge").count() == 0 and "QUEST" not in quest_text, quest_text[:120])
-        check("퀘스트 카드 우측 상단 D+1·수정 버튼",
-              page.inner_text(".quest-top .date-label").strip() == "D+1" and
-              page.locator(".quest-top .quest-edit").count() == 1 and
-              page.inner_text(".quest-top .quest-edit").strip() == "수정" and
-              page.locator('.quest-top [data-action="editHabit"]').count() == 1)
-        check("오늘 카드에 '내가 되고 싶은 사람 · 날짜' 줄 제거",
+        top_info = page.evaluate("""() => {
+          const top = document.querySelector('.quest-card .quest-top'); if (!top) return null;
+          const label = top.querySelector('.qt-label'), date = top.querySelector('.date-label'), edit = top.querySelector('.quest-edit');
+          const t = top.getBoundingClientRect();
+          const lr = label ? label.getBoundingClientRect() : null, rr = edit ? edit.getBoundingClientRect() : null;
+          const es = edit ? getComputedStyle(edit) : null;
+          return { label: label ? label.textContent.trim() : '', date: date ? date.textContent.trim() : '',
+                   edit: edit ? edit.textContent.trim() : '', editBorder: es ? es.borderTopWidth : '',
+                   editBg: es ? es.backgroundColor : '', labelLeft: lr ? Math.round(lr.left - t.left) : -99,
+                   rightAlign: rr ? Math.round(t.right - rr.right) : -99,
+                   editAction: top.querySelectorAll('[data-action="editHabit"]').length };
+        }""")
+        check("오늘 카드 상단 라벨 줄: 왼쪽 '내가 되고 싶은 사람' · 오른쪽 'D+1 · 수정'(테두리 없는 텍스트 버튼)",
+              bool(top_info) and top_info["label"] == "내가 되고 싶은 사람" and top_info["date"] == "D+1" and
+              top_info["edit"] == "수정" and top_info["editAction"] == 1 and
+              top_info["editBorder"] == "0px" and top_info["editBg"] in ("rgba(0, 0, 0, 0)", "transparent") and
+              abs(top_info["labelLeft"]) <= 2 and abs(top_info["rightAlign"]) <= 4, str(top_info))
+        check("상단 라벨·문장 영역 정리 (옛 eyebrow·날짜/요일 표기 없음)",
               page.locator(".quest-card .eyebrow").count() == 0 and
-              "내가 되고 싶은 사람" not in quest_text and
-              "월 " not in quest_text and "요일" not in quest_text,
-              quest_text[:160])
+              "월 " not in quest_text and "요일" not in quest_text and
+              quest_text.count("내가 되고 싶은 사람") == 1, quest_text[:160])
         check("오늘 카드에서 최종 목표 줄 제거", page.locator(".quest-card .goal-line").count() == 0 and "최종 목표" not in quest_text, quest_text[:200])
-        check("오늘 카드에 되고 싶은 사람 문장 표시",
-              page.inner_text(".quest-card .identity h1").strip() == "“나는 매일 영어를 공부하는 사람이다”" and
-              "나는 매일 영어를 공부하는 사람이다" in body)
+        ident_info = page.evaluate("""() => {
+          const h1 = document.querySelector('.quest-card .identity h1'); if (!h1) return null;
+          const cs = getComputedStyle(h1); const rect = h1.getBoundingClientRect();
+          const card = document.getElementById('questCard').getBoundingClientRect();
+          return { text: h1.textContent.trim(), align: cs.textAlign, font: parseFloat(cs.fontSize),
+                   weight: parseInt(cs.fontWeight, 10), family: cs.fontFamily,
+                   centerDelta: Math.round((rect.left + rect.right) / 2 - (card.left + card.right) / 2) };
+        }""")
+        check("오늘 카드에 되고 싶은 사람 문장 표시 (가운데 정렬·굵은 고딕·읽기 좋은 크기)",
+              bool(ident_info) and ident_info["text"] == "“나는 매일 영어를 공부하는 사람이다”" and
+              "나는 매일 영어를 공부하는 사람이다" in body and ident_info["align"] == "center" and
+              ident_info["weight"] >= 600 and 16 <= ident_info["font"] <= 20.5 and
+              abs(ident_info["centerDelta"]) <= 2, str(ident_info))
         top_follow = page.evaluate("""() => {
           const top = document.querySelector('.quest-card .quest-top');
           const id = document.querySelector('.quest-card .identity');
           const r = id.getBoundingClientRect(), t = top.getBoundingClientRect();
           return {gap: Math.round(r.top - t.bottom), firstChildClass: id.firstElementChild.tagName};
         }""")
-        check("상단 날짜·수정 아래에 문장이 이어짐",
+        check("상단 라벨 아래에 문장이 이어짐",
               top_follow["firstChildClass"] == "H1" and -4 <= top_follow["gap"] <= 24, str(top_follow))
-        check("현재 레벨 행동(L1) 표시", page.locator(".lv-chip").inner_text().strip() == "L1" and "영어 1문장 소리 내 읽기" in body)
-        plan_text = squash(page.inner_text(".quest-plan")) if page.locator(".quest-plan").count() else ""
-        check("오늘 퀘스트 카드에 현재 레벨 언제·어디서 표시",
-              page.locator(".quest-card .quest-plan").count() == 1 and
-              custom_when.replace(" ", "") in plan_text and custom_where.replace(" ", "") in plan_text, plan_text)
+        check("오늘 미션 머리말: LEVEL 1 · 오늘의 작은 행동 (칩 배지 없음)",
+              page.inner_text(".today-mission-box .tm-kicker").strip() == "LEVEL 1 · 오늘의 작은 행동" and
+              "영어 1문장 소리 내 읽기" in body and
+              page.locator(".today-mission-box .lv-chip, .today-mission-box .qp-chip").count() == 0)
+        plan_text = squash(page.inner_text(".tm-plan")) if page.locator(".tm-plan").count() else ""
+        check("오늘 미션 부제: 언제·어디서 깔끔한 텍스트 한 줄 (동그란 칩 없음)",
+              page.locator(".quest-card .tm-plan").count() == 1 and
+              page.locator(".quest-card .qp-chip").count() == 0 and
+              custom_when.replace(" ", "") in plan_text and custom_where.replace(" ", "") in plan_text and "·" in plan_text, plan_text)
         mission = page.evaluate("""() => {
           const box = document.querySelector('.today-mission-box'); if (!box) return null;
           const act = box.querySelector('.today-action'), cs = getComputedStyle(act), bs = getComputedStyle(box);
-          const lv = box.querySelector('.lv-chip'), lvs = lv ? getComputedStyle(lv) : null;
-          const chip = box.querySelector('.qp-chip'), chs = chip ? getComputedStyle(chip) : null;
           const range = document.createRange(); range.selectNodeContents(act);
           const lines = new Set(Array.from(range.getClientRects()).filter(x => x.width > 1).map(x => Math.round(x.top))).size;
-          return { chips: Array.from(box.querySelectorAll('.qp-chip')).map(c => c.textContent.trim()),
-                   action: act.textContent.trim(), fs: parseFloat(cs.fontSize), fw: parseInt(cs.fontWeight, 10),
-                   ls: cs.letterSpacing, lines: lines, radius: parseFloat(bs.borderRadius),
-                   leftBar: bs.borderLeftWidth, leftBarColor: bs.borderLeftColor, borderW: bs.borderTopWidth, borderColor: bs.borderTopColor,
-                   boxBg: bs.backgroundImage, lvFs: lvs ? parseFloat(lvs.fontSize) : 0, lvPad: lvs ? lvs.padding : '',
-                   chipPad: chs ? chs.padding : '',
-                   inBox: !!(box.compareDocumentPosition(box.querySelector('.quest-action')) & Node.DOCUMENT_POSITION_FOLLOWING) };
+          const timeEl = box.querySelector('.tm-time');
+          const kicker = box.querySelector('.tm-kicker'), kcs = kicker ? getComputedStyle(kicker) : null;
+          const planEl = box.querySelector('.tm-plan');
+          return { action: act.textContent.trim(), fs: parseFloat(cs.fontSize), fw: parseInt(cs.fontWeight, 10),
+                   lines: lines, radius: parseFloat(bs.borderRadius), borderW: bs.borderTopWidth,
+                   bg: bs.backgroundColor, lvChips: box.querySelectorAll('.lv-chip').length,
+                   kicker: kicker ? kicker.textContent.trim() : '', kickerColor: kcs ? kcs.color : '',
+                   time: timeEl ? timeEl.textContent.trim() : '',
+                   order: !!(kicker.compareDocumentPosition(planEl) & Node.DOCUMENT_POSITION_FOLLOWING) &&
+                          !!(planEl.compareDocumentPosition(act) & Node.DOCUMENT_POSITION_FOLLOWING) &&
+                          !!(act.compareDocumentPosition(timeEl) & Node.DOCUMENT_POSITION_FOLLOWING) };
         }""")
-        check("오늘 카드 미션 박스 (은은한 1px 테두리·틴트 + 언제·어디서 칩 + 19px/700 절제된 행동)",
-              bool(mission) and len(mission["chips"]) == 2 and custom_when in mission["chips"][0] and mission["chips"][1] == custom_where and
-              18.5 <= mission["fs"] <= 19.5 and 600 <= mission["fw"] <= 700 and mission["lines"] == 1 and
-              mission["radius"] >= 14 and mission["leftBar"] == "1px" and mission["leftBar"] == mission["borderW"] and
-              mission["leftBarColor"] == mission["borderColor"] and "gradient" in mission["boxBg"] and
-              mission["lvFs"] == 12 and mission["inBox"], str(mission))
+        check("오늘 미션 박스: 테두리 없는 옅은 틴트 면 + 21px/700 행동 + 예상 소요 시간",
+              bool(mission) and mission["action"] == "영어 1문장 소리 내 읽기" and
+              20 <= mission["fs"] <= 21.5 and 600 <= mission["fw"] <= 700 and mission["lines"] == 1 and
+              mission["radius"] >= 14 and mission["borderW"] == "0px" and (mission["bg"].startswith("rgb(") or mission["bg"].startswith("color(")) and
+              mission["bg"] != "rgba(0, 0, 0, 0)" and
+              mission["lvChips"] == 0 and mission["kicker"] == "LEVEL 1 · 오늘의 작은 행동" and
+              mission["time"] == "예상 소요 시간 2분" and mission["order"], str(mission))
         env_saved = page.evaluate("""() => { const h = window.TM.active(); return { envs: h.envs, checked: h.envChecked, env: h.environment }; }""")
         check("선택·수정한 환경 세팅이 습관 데이터에 저장",
               env_saved["checked"] == [True, False, True] and env_saved["envs"][2] == "거실 책상 위에 영어 책 펼쳐 두기" and
@@ -294,20 +322,30 @@ def main():
         tree_info = page.evaluate("""() => {
           const t = document.querySelector('#questCard .quest-tree');
           if (!t) return null;
-          const r = t.getBoundingClientRect();
+          const r = t.getBoundingClientRect(), cs = getComputedStyle(t);
           const btn = document.querySelector('#questCard .btn-game').getBoundingClientRect();
           const row = document.querySelector('#questCard .btn-row').getBoundingClientRect();
           const link = document.querySelector('#questCard .quest-link').getBoundingClientRect();
           const card = document.getElementById('questCard').getBoundingClientRect();
           const tab = document.getElementById('tabbar').getBoundingClientRect();
-          return { h: Math.round(r.height), svg: !!t.querySelector('svg'), stage: t.querySelector('.qt-stage').textContent.trim(),
-                   days: t.querySelector('.qt-days').textContent.trim(), btnBottom: Math.round(btn.bottom), rowBottom: Math.round(row.bottom),
+          const note = document.querySelector('#questCard .tree-note');
+          const days = document.querySelector('#questCard .stage-days');
+          return { h: Math.round(r.height), svg: !!t.querySelector('svg'), stageName: t.getAttribute('data-stage-name'),
+                   days: days ? days.textContent.trim() : '', note: note ? note.textContent.trim() : '',
+                   boxBorder: cs.borderTopWidth, boxBg: cs.backgroundColor,
+                   btnBottom: Math.round(btn.bottom), rowBottom: Math.round(row.bottom),
                    linkBottom: Math.round(link.bottom), cardBottom: Math.round(card.bottom), tabTop: Math.round(tab.top),
                    vh: window.innerHeight, docH: document.documentElement.scrollHeight, scrollY: window.scrollY, dataStage: t.getAttribute('data-stage') };
         }""")
-        check("오늘 카드에 현재 성장 나무 표시(높이 110~140px)",
-              bool(tree_info) and tree_info["svg"] and 110 <= tree_info["h"] <= 140, str(tree_info))
-        check("나무 단계·실천일 표시(처음은 씨앗 0일)", tree_info["stage"] == "씨앗" and "0일" in tree_info["days"] and tree_info["dataStage"] == "0", str(tree_info))
+        check("오늘 카드 성장 나무: 테두리·배경 박스 없이 SVG만 (높이 110~140px)",
+              bool(tree_info) and tree_info["svg"] and 110 <= tree_info["h"] <= 140 and
+              tree_info["boxBorder"] == "0px" and tree_info["boxBg"] == "rgba(0, 0, 0, 0)", str(tree_info))
+        check("성장 단계 헤드·실천일·나무 아래 한 줄 (씨앗 0일)",
+              tree_info["stageName"] == "씨앗" and tree_info["dataStage"] == "0" and
+              tree_info["days"].replace(" ", "") == "0일실천" and
+              tree_info["note"] == "작은 행동이 나를 키우고 있어요." and
+              "습관 성장 단계" in page.inner_text("#questCard .stage-head") and
+              page.locator("#questCard .qt-stage, #questCard .qt-days").count() == 0, str(tree_info))
         check("하단 2탭(오늘 / 모임) · 성장·긴 코치 화면 제거 · 상단 코치 버튼",
               page.locator("#tabbar .tab").count() == 2 and squash(page.inner_text("#tabbar")) == "오늘모임" and
               page.locator("#view-growth, #view-coach, .tree-tile, .stat-grid").count() == 0 and page.locator('[data-action="openCoach"]').count() == 1)
@@ -372,7 +410,8 @@ def main():
         check("클리어 뒤에도 상단 HUD 없음", page.locator(".quest-hud").count() == 0)
         check("완료 기록 표시", "완료했어요!" in body and "적당했어요" not in body)
         check("첫 클리어 후 나무가 씨앗 → 새싹으로 성장",
-              page.get_attribute("#questCard .quest-tree", "data-stage") == "1" and page.inner_text(".quest-tree .qt-stage").strip() == "새싹")
+              page.get_attribute("#questCard .quest-tree", "data-stage") == "1" and
+              page.get_attribute("#questCard .quest-tree", "data-stage-name") == "새싹")
         reward_got = page.inner_text(".quest-card .reward-got") if page.locator(".quest-card .reward-got").count() else ""
         check("클리어 후 카드에 🎁 보상 표시", squash(reward_got) == squash("🎁 보상: 좋아하는 커피 한 잔"), reward_got)
         page.click('[data-action="openHabitRecordSheet"]')
@@ -703,8 +742,8 @@ def main():
         check("누적 XP → LV 상승", lvl >= 6, f"LV={lvl}")
         qs = page.evaluate("() => window.TM.todayQuests()")
         check("오늘 퀘스트 클리어 요약 반영", qs["cleared"] >= 1 and qs["total"] >= 1, str(qs))
-        seeded_tree = page.evaluate("""() => { const t = document.querySelector('#questCard .quest-tree'); return t ? { stage: t.querySelector('.qt-stage').textContent.trim(), dataStage: t.getAttribute('data-stage'), days: t.querySelector('.qt-days').textContent.trim() } : null; }""")
-        check("30일 실천 후 오늘 카드 나무가 꽃과 열매 단계", bool(seeded_tree) and seeded_tree["stage"] == "꽃과 열매" and seeded_tree["dataStage"] == "4", str(seeded_tree))
+        seeded_tree = page.evaluate("""() => { const t = document.querySelector('#questCard .quest-tree'); const d = document.querySelector('#questCard .stage-days'); return t ? { stage: t.getAttribute('data-stage-name'), dataStage: t.getAttribute('data-stage'), days: d ? d.textContent.trim() : '' } : null; }""")
+        check("30일 실천 후 오늘 카드 나무가 꽃과 열매 단계", bool(seeded_tree) and seeded_tree["stage"] == "꽃과 열매" and seeded_tree["dataStage"] == "4" and seeded_tree["days"].endswith("일 실천") and int(seeded_tree["days"].split("일")[0].strip()) >= 20, str(seeded_tree))
         check("30일 기록 주입 후에도 상단 HUD 없음", page.locator(".quest-hud").count() == 0)
         page.click('[data-action="acceptSuggestion"]')
         page.wait_for_selector(".sheet h3")
@@ -726,14 +765,14 @@ def main():
         body = page.inner_text("#view-today")
         lv_now = page.evaluate("() => window.TM.active().currentLevel")
         check("동의 후 LV.2 시트 저장 → LEVEL 2 시작",
-              lv_now == 2 and "영어 3문장 따라 말하기" in body and "예상 5분" in body and "거실 소파에서" in body, f"level={lv_now}")
+              lv_now == 2 and "영어 3문장 따라 말하기" in body and "예상 소요 시간 5분" in body and "거실 소파에서" in body, f"level={lv_now}")
         lv2 = page.evaluate("() => { const h = window.TM.active(); return { lv2: h.levels[1], locked: h.levels.map(l => !!l.locked) }; }")
         check("LV.2 확정 저장 (언제·어디서·행동·보상) · LV.3~5는 잠김",
               lv2["lv2"]["when"] == custom_when and lv2["lv2"]["where"] == "거실 소파에서" and
               lv2["lv2"]["action"] == "영어 3문장 따라 말하기" and lv2["lv2"]["reward"] == "따뜻한 차 한 잔" and
               lv2["locked"] == [False, False, True, True, True], str(lv2))
         check("제안 수락 후 배너 정리", page.locator(".banner").count() == 0)
-        check("레벨업 후 LV.2 반영 (배지 없이 L2 칩)", page.locator(".quest-badge").count() == 0 and page.locator(".lv-chip").inner_text().strip() == "L2")
+        check("레벨업 후 LV.2 반영 (배지 없이 머리말 LEVEL 2)", page.locator(".quest-badge").count() == 0 and page.inner_text(".today-mission-box .tm-kicker").strip() == "LEVEL 2 · 오늘의 작은 행동")
         check("진행 바: LV.2는 5분으로 채워지고 LV.3~5는 잠김",
               [x.strip() for x in page.locator(".ladder-labels span").all_inner_texts()] == ["2분", "5분", "LV.3", "LV.4", "LV.5"],
               str([x.strip() for x in page.locator(".ladder-labels span").all_inner_texts()]))
@@ -771,7 +810,7 @@ def main():
         page.click('[data-action="closeSheet"]')
         page.wait_for_selector(".today-card")
         check("기부 후 오늘 나무·카드 유지", page.locator("#questCard .quest-tree").count() == 1)
-        check("기부해도 나무 단계 유지", page.inner_text("#questCard .qt-stage").strip() == "꽃과 열매")
+        check("기부해도 나무 단계 유지", page.get_attribute("#questCard .quest-tree", "data-stage-name") == "꽃과 열매")
         # 시드 후 코치 버튼도 간단 모달 그대로 동작
         page.click('[data-action="openCoach"]')
         page.wait_for_selector(".coach-overlay #coachText")
@@ -830,7 +869,7 @@ def main():
         page.wait_for_selector(".today-card", timeout=15000)
         page.wait_for_timeout(500)
         shot("29-legacy")
-        legacy_plan = squash(page.inner_text(".quest-plan")) if page.locator(".quest-plan").count() else ""
+        legacy_plan = squash(page.inner_text(".tm-plan")) if page.locator(".tm-plan").count() else ""
         legacy_body = squash(page.inner_text("#view-today"))
         check("구데이터도 오늘 카드에 언제·어디서 표시",
               "아침6시기상직후" in legacy_plan and "거실매트위에서" in legacy_plan and "스트레칭2분" in legacy_body, legacy_plan)

@@ -187,13 +187,14 @@ ul,ol{margin:0;padding:0;list-style:none}
 .today-meta b{font-weight:600;color:var(--sage-deep);font-variant-numeric:tabular-nums}
 .today-meta .sep{color:#CFC9BC}
 
-.ladder{display:flex;gap:6px;margin-top:18px}
-.ladder-seg{flex:1;height:5px;border-radius:999px;background:#EDE8DC;position:relative;overflow:hidden}
+.ladder{display:flex;gap:7px;margin-top:18px}
+.ladder-seg{flex:1;height:6px;border-radius:999px;background:#E9ECE2;position:relative;overflow:hidden}
 .ladder-seg.done{background:var(--sage)}
-.ladder-seg.current{background:var(--butter)}
-.ladder-labels{display:flex;justify-content:space-between;margin-top:7px;font-size:10.5px;color:var(--faint);font-variant-numeric:tabular-nums}
-.ladder-seg.locked{background:#EDE8DC;background-image:linear-gradient(90deg,rgba(154,160,150,.35) 0 4px,transparent 4px 8px);opacity:.75}
-.ladder-labels span.on{color:var(--sage-deep);font-weight:600}
+.ladder-seg.current{background:var(--sage)}
+.ladder-labels{display:flex;gap:7px;margin-top:7px;font-size:10.5px;color:var(--faint);font-variant-numeric:tabular-nums}
+.ladder-labels span{flex:1;text-align:center;white-space:nowrap}
+.ladder-seg.locked{background:#E9ECE2;opacity:.85}
+.ladder-labels span.on{color:var(--sage-deep);font-weight:700}
 .ladder-labels span.is-locked{color:#C2C7BD;font-weight:500}
 .goal-line{margin-top:14px;padding-top:14px;border-top:1px solid var(--line-soft);font-size:12.5px;color:var(--muted);word-break:keep-all}
 .goal-line b{color:var(--charcoal);font-weight:500}
@@ -664,72 +665,65 @@ ul,ol{margin:0;padding:0;list-style:none}
 
 /* ================= ⚔️ 퀘스트 게임 화면 (20261216-08) ================= */
 /* --- 퀘스트 카드 --- */
-.quest-card{overflow:hidden}
+.quest-card{overflow:hidden;padding-bottom:16px}
 .quest-card.is-cleared{border-color:var(--sage-line);box-shadow:var(--shadow-card),0 0 0 1px var(--sage-soft) inset}
 .quest-card.is-clearing{animation:cardPop .5s cubic-bezier(.2,1.3,.4,1)}
 @keyframes cardPop{0%{transform:scale(1)}35%{transform:scale(1.014)}100%{transform:scale(1)}}
-.quest-top{position:relative;display:flex;align-items:center;justify-content:flex-end;gap:7px}
-.quest-edit{padding:4px 9px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.75);font-size:10.5px;font-weight:600;color:var(--muted);letter-spacing:.01em}
-.quest-edit:active{background:var(--sage-soft);color:var(--sage-deep)}
-.quest-card .identity{margin:10px 2px 0}
-.quest-card .identity h1{font-size:17px;line-height:1.5;font-weight:500}
+.quest-top{position:relative;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.qt-label{font-size:12px;font-weight:500;color:var(--muted);letter-spacing:-.005em}
+.qt-topright{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:var(--faint);letter-spacing:.01em}
+.qt-topright .qt-sep{opacity:.65}
+.quest-edit{padding:6px 2px;margin:-6px -2px;border:0;border-radius:0;background:none;font-size:11.5px;font-weight:600;color:var(--muted);letter-spacing:.01em;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line)}
+.quest-edit:active{color:var(--sage-deep)}
+.quest-card .identity{margin:12px 0 0;text-align:center}
+.quest-card .identity h1{font-family:var(--sans);font-size:20px;line-height:1.42;font-weight:700;letter-spacing:-.025em;color:var(--charcoal)}
 /* '내가 되고 싶은 사람' 문장은 카드 폭에 맞춰 한 줄로 (app.js fitIdentityLine) */
 .quest-card .identity h1.id-fit-nowrap{white-space:nowrap}
 .quest-card .identity h1.id-fit-wrap{white-space:normal;line-height:1.42}
 .quest-card .identity h1.id-fit-clamp{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.quest-plan{display:flex;align-items:flex-start;gap:5px;margin:14px 2px 0;font-size:13px;font-weight:600;line-height:1.45;color:var(--sage-deep);letter-spacing:-.01em;word-break:keep-all}
-.quest-plan .qp-pin{flex:0 0 auto;font-size:12px;line-height:1.55}
-.quest-plan .qp-text{display:inline-flex;flex-wrap:wrap;align-items:baseline;column-gap:6px;row-gap:2px}
-.quest-plan .qp-sep{opacity:.45}
-.quest-plan + .quest-action{margin-top:6px}
-.quest-action{display:flex;align-items:flex-start;gap:9px;margin-top:14px}
-.lv-chip{
-  flex:0 0 auto;margin-top:5px;padding:2px 6px;border-radius:7px;
-  font-size:9.5px;font-weight:800;letter-spacing:.04em;
-  color:var(--sage-deep);background:var(--butter-soft);border:1px solid #EEDCAF;
-}
-.quest-action .today-action{margin-top:0;font-size:21px;line-height:1.42}
-.quest-card .ladder{margin-top:14px}
-/* --- 오늘의 미션 박스 (언제·어디서 칩 + 한 톤 낮춘 행동) --- */
+/* --- 오늘의 미션 박스 (테두리 없는 옅은 틴트 면) --- */
 .today-mission-box{
-  position:relative;margin:12px 0 0;padding:11px 13px 12px;
-  border-radius:16px;border:1px solid var(--sage-line);
-  background:linear-gradient(180deg,color-mix(in srgb,var(--sage-soft) 72%,#fff),rgba(255,255,255,.55));
+  position:relative;margin:14px 0 0;padding:13px 16px 14px;
+  border:0;border-radius:16px;
+  background:color-mix(in srgb,var(--sage-soft) 68%,#fff);
 }
-.today-mission-box .quest-plan{margin:0 0 7px;font-size:11.5px;line-height:1.4}
-.today-mission-box .qp-text{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
-.today-mission-box .qp-chip{
-  display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:999px;
-  background:rgba(255,255,255,.82);border:1px solid var(--sage-line);
-  font-size:11.5px;font-weight:600;line-height:1.5;color:var(--sage-deep);letter-spacing:-.01em;white-space:nowrap;
-}
-.today-mission-box .qp-pin{font-size:11px;line-height:1.4}
-.today-mission-box .quest-action{display:flex;align-items:center;gap:9px;margin-top:0}
-.today-mission-box .lv-chip{margin-top:0;padding:4px 8px;font-size:12px;line-height:1.2;font-weight:700;letter-spacing:.03em;background:#fff;border-color:var(--sage-line);color:var(--sage-deep)}
+.today-mission-box .tm-kicker{font-size:11.5px;font-weight:700;letter-spacing:.04em;line-height:1.4;color:var(--sage)}
+.today-mission-box .tm-plan{margin-top:6px;font-size:13.5px;font-weight:500;line-height:1.45;letter-spacing:-.01em;color:var(--charcoal);word-break:keep-all}
 .today-mission-box .today-action{
-  margin-top:0;font-family:var(--sans);font-size:19px;line-height:1.35;font-weight:700;
-  letter-spacing:-.02em;color:var(--charcoal);word-break:keep-all;
+  margin-top:6px;font-family:var(--sans);font-size:21px;line-height:1.32;font-weight:700;
+  letter-spacing:-.02em;color:var(--sage-deep);word-break:keep-all;
 }
+.today-mission-box .tm-time{margin-top:8px;font-size:12px;line-height:1.4;color:var(--muted);letter-spacing:-.005em}
 .lv-setup-plan{margin-top:12px}
 .sheet .stage-cell.stage-act,.sheet .stage-cell.stage-reward{margin-top:6px}
-/* 360px 좁은 화면에서도 미션 행동 제목이 한 줄에 들어오게 패딩·자간을 조정 */
-@media (max-width:380px){
-  .today-mission-box{padding:10px 11px 11px}
-  .today-mission-box .quest-action{gap:7px}
-  .today-mission-box .today-action{font-size:18.5px;letter-spacing:-.025em}
-  .today-mission-box .lv-chip{padding:3px 7px}
-}
-/* --- 첫 페이지 퀘스트 카드 안의 성장 나무 --- */
-.quest-tree{position:relative;margin:10px 0 2px;height:120px;border-radius:16px;border:1px solid var(--sage-line);background:radial-gradient(ellipse 70% 55% at 50% 100%,rgba(255,255,255,.9),rgba(255,255,255,0) 70%),linear-gradient(180deg,var(--sage-soft),rgba(255,255,255,.4));display:flex;align-items:flex-end;justify-content:center;overflow:hidden;transition:box-shadow .2s ease,border-color .2s ease}
-.qt-svg{height:112px;width:112px;display:flex;align-items:flex-end;justify-content:center;transform-origin:50% 85%}
+/* --- 습관 성장 단계 (헤드 + 5단 막대) --- */
+.stage-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px}
+.stage-k{font-size:12px;font-weight:500;color:var(--muted);letter-spacing:-.005em}
+.stage-days{font-size:11.5px;color:var(--muted);letter-spacing:.01em}
+.stage-days b{color:var(--sage-deep);font-weight:700}
+.quest-card .ladder{margin-top:8px}
+/* --- 첫 페이지 퀘스트 카드 안의 성장 나무 (박스 없이 타원 바닥 위에) --- */
+.quest-tree{position:relative;margin:10px 0 0;height:126px;border:0;border-radius:0;background:none;display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
+.quest-tree::before{content:"";position:absolute;left:50%;bottom:5px;width:156px;height:24px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(ellipse at 50% 50%,color-mix(in srgb,var(--sage-line) 62%,#fff) 0%,color-mix(in srgb,var(--sage-soft) 55%,transparent) 62%,transparent 100%);pointer-events:none}
+.qt-svg{position:relative;height:122px;width:122px;display:flex;align-items:flex-end;justify-content:center;transform-origin:50% 85%}
 .qt-svg svg{display:block;width:100%;height:100%}
-.qt-stage{position:absolute;right:9px;top:9px;padding:2px 8px;border-radius:999px;font-size:10px;font-weight:700;color:var(--sage-deep);background:rgba(255,255,255,.82);border:1px solid var(--sage-line);letter-spacing:.02em}
-.qt-days{position:absolute;left:11px;top:10px;font-size:10.5px;color:var(--muted);letter-spacing:.01em}
-.qt-days b{color:var(--sage-deep);font-weight:800}
-.qt-give{position:absolute;left:9px;bottom:9px;padding:5px 10px;border-radius:999px;border:1px solid var(--butter);background:rgba(255,255,255,.93);font-size:10.5px;font-weight:700;color:#6B5416;box-shadow:0 2px 7px -4px rgba(36,42,36,.45)}
+.qt-give{position:absolute;right:2px;bottom:6px;z-index:2;padding:5px 10px;border-radius:999px;border:1px solid var(--butter);background:rgba(255,255,255,.93);font-size:10.5px;font-weight:700;color:#6B5416;box-shadow:0 2px 7px -4px rgba(36,42,36,.45)}
 .qt-give:active{transform:translateY(1px)}
-.quest-tree.is-watering{border-color:var(--sage);box-shadow:0 0 0 3px var(--sage-soft),inset 0 -20px 26px -20px var(--sage-line)}
+.quest-tree.is-watering::before{background:radial-gradient(ellipse at 50% 50%,var(--sage-line) 0%,var(--sage-soft) 62%,transparent 100%)}
 .quest-tree.is-watering .qt-svg{animation:treeDrink 1s cubic-bezier(.2,.9,.3,1) both}
+.tree-note{margin-top:4px;text-align:center;font-size:12px;line-height:1.5;color:var(--muted);letter-spacing:-.005em}
+.quest-card .actions{margin-top:12px}
+.quest-card .quest-link{padding:4px 2px}
+@media (max-width:380px){
+  .today-mission-box{padding:11px 14px 12px}
+  .today-mission-box .today-action{font-size:20px}
+  .quest-card .identity{margin-top:10px}
+  .stage-head{margin-top:10px}
+  .quest-tree{height:112px;margin-top:8px}
+  .qt-svg{height:108px;width:108px}
+  .tree-note{margin-top:1px}
+  .quest-card .actions{margin-top:8px}
+}
 @keyframes treeDrink{0%{transform:scale(1) rotate(0)}30%{transform:scale(1.07) rotate(-1.6deg)}60%{transform:scale(1.04) rotate(1.4deg)}100%{transform:scale(1) rotate(0)}}
 .tree-fx{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .tree-drop{position:absolute;top:-16px;font-size:12px;line-height:1;opacity:0;animation:dropFall .95s ease-in forwards}

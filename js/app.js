@@ -201,7 +201,7 @@
     out += '<button type="button" class="chip chip-add" data-action="addHabit">+ ' + S.t('addHabit') + '</button>';
     return '<div class="chip-row">' + out + '</div>';
   }
-  function ladderHtml(h) {
+  function ladderHtml(h, days) {
     var segs = '', labels = '';
     h.levels.forEach(function (l, i) {
       var locked = i >= h.currentLevel && !!l.locked;
@@ -209,7 +209,9 @@
       segs += '<span class="ladder-seg ' + cls + '"></span>';
       labels += '<span class="' + (i === h.currentLevel - 1 ? 'on' : (locked ? 'is-locked' : '')) + '"' + (locked ? ' aria-label="LV.' + l.level + ' 잠김"' : '') + '>' + (locked ? 'LV.' + l.level : esc(l.label)) + '</span>';
     });
-    return '<div class="ladder">' + segs + '</div><div class="ladder-labels">' + labels + '</div>';
+    return '<div class="stage-head"><span class="stage-k">습관 성장 단계</span>' +
+      '<span class="stage-days"><b class="num">' + (days || 0) + '</b>일 실천</span></div>' +
+      '<div class="ladder">' + segs + '</div><div class="ladder-labels">' + labels + '</div>';
   }
   function bannerHtml(sg) {
     if (!sg) return '';
@@ -299,27 +301,21 @@
   function planLineHtml(lv) {
     var parts = [String(lv && lv.when || '').trim(), String(lv && lv.where || '').trim()].filter(function (x) { return !!x; });
     if (!parts.length) return '';
-    return '<div class="quest-plan"><span class="qp-text">' +
-      parts.map(function (p, i) {
-        return '<span class="qp-chip' + (i === 0 ? ' qp-when' : ' qp-where') + '">' +
-          (i === 0 ? '<span class="qp-pin" aria-hidden="true">📍</span>' : '') + esc(p) + '</span>';
-      }).join('') +
-      '</span></div>';
+    return '<div class="tm-plan">' + esc(parts.join(' · ')) + '</div>';
   }
   function questTreeHtml(h, st) {
     st = st || S.stage(h);
     var fi = S.fruitInfo(h);
-    return '<div class="quest-tree" id="questTree" data-stage="' + st.index + '">' +
-      '<span class="qt-stage">' + st.name + '</span>' +
-      '<span class="qt-days"><b class="num">' + st.successDays + '</b>일 실천</span>' +
+    return '<div class="quest-tree" id="questTree" data-stage="' + st.index + '" data-stage-name="' + esc(st.name) + '">' +
       '<div class="qt-svg">' + treeSvg(h, st.index) + '</div>' +
       (fi.available > 0 ? '<button type="button" class="qt-give" data-action="openDonate" data-id="' + h.id + '">🍎 열매 기부</button>' : '') +
-      '</div>';
+      '</div>' +
+      '<p class="tree-note">작은 행동이 나를 키우고 있어요.</p>';
   }
   /* 오늘 카드의 '내가 되고 싶은 사람' 문장을 카드 폭에 맞춰 한 줄로 만든다.
      - 기본 17px 에서 시작해, 한 줄에 들어갈 때까지 글자 크기를 줄인다(하한 12.5px).
      - 하한에서도 넘치면(아주 긴 직접 입력) 그때만 두 줄 허용, 세 줄이 넘으면 두 줄로 자른다. */
-  var ID_MAX_SIZE = 17, ID_MIN_SIZE = 12.5, ID_WRAP_SIZE = 13;
+  var ID_MAX_SIZE = 20, ID_MIN_SIZE = 13, ID_WRAP_SIZE = 13.5;
   function fitIdentityLine(el) {
     if (!el) return;
     el.classList.remove('id-fit-nowrap', 'id-fit-wrap', 'id-fit-clamp');
@@ -356,17 +352,19 @@
     var cleared = !!(log && S.isSuccess(log));
     return '<div class="card today-card quest-card' + (cleared ? ' is-cleared' : '') + '" id="questCard">' +
       '<div class="quest-top">' +
-        '<span class="date-label num">' + (h.maintain ? '유지 모드' : 'D+' + m.elapsed) + '</span>' +
-        '<button type="button" class="quest-edit" data-action="editHabit" data-id="' + h.id + '">' + S.t('edit') + '</button>' +
+        '<span class="qt-label">내가 되고 싶은 사람</span>' +
+        '<span class="qt-topright"><span class="date-label num">' + (h.maintain ? '유지 모드' : 'D+' + m.elapsed) + '</span>' +
+        '<span class="qt-sep" aria-hidden="true">·</span>' +
+        '<button type="button" class="quest-edit" data-action="editHabit" data-id="' + h.id + '">' + S.t('edit') + '</button></span>' +
       '</div>' +
       '<div class="identity"><h1>“' + esc(h.identity) + '”</h1></div>' +
-      '<div class="today-mission-box">' + planLineHtml(lv) +
-        '<div class="quest-action"><span class="lv-chip" aria-hidden="true">L' + h.currentLevel + '</span>' +
-        '<h2 class="today-action">' + esc(lv.action) + '</h2></div></div>' +
-      '<div class="today-meta"><span>' + S.t('expected') + ' <b>' + esc(lv.label) + '</b></span><span class="sep">·</span>' +
-      '<span><b class="num">' + m.successDays + '</b>' + S.t('days') + '</span><span class="sep">·</span>' +
-      '<span>' + S.t('thisWeek') + ' <b class="num">' + m.weekRate + '%</b></span></div>' +
-      ladderHtml(h) +
+      '<div class="today-mission-box">' +
+        '<div class="tm-kicker">LEVEL ' + h.currentLevel + ' · ' + esc(S.t('todayLabel')) + '</div>' +
+        planLineHtml(lv) +
+        '<h2 class="today-action">' + esc(lv.action) + '</h2>' +
+        '<div class="tm-time">예상 소요 시간 ' + esc(lv.label) + '</div>' +
+      '</div>' +
+      ladderHtml(h, m.successDays) +
       questTreeHtml(h, st) +
       (log ? questRecordHtml(h, log) : questActionsHtml()) +
       '</div>';

@@ -206,9 +206,9 @@ def main():
         check("퀘스트 카드로 표시 (상단 HUD·QUEST 배지 없음)", page.locator(".quest-card .quest-badge").count() == 0 and page.locator(".quest-hud").count() == 0 and page.locator(".quest-card .goal-line").count() == 0)
         check("오늘 카드 나무·수정 버튼 표시", page.locator("#questCard .quest-tree svg").count() == 1 and page.locator(".quest-top .quest-edit").count() == 1)
         check("오늘 화면에서 전날 밤 준비·이 습관의 설계 카드 제거", page.locator("#view-today .prep-card, #view-today .detail-list").count() == 0)
-        today_plan = squash(page.inner_text(".quest-plan")) if page.locator(".quest-plan").count() else ""
+        today_plan = squash(page.inner_text(".tm-plan")) if page.locator(".tm-plan").count() else ""
         check("오늘 카드에 AI 언제·어디서 표시",
-              squash(whens[0]) in today_plan and squash(wheres[0]) in today_plan and "📍" in today_plan, today_plan)
+              squash(whens[0]) in today_plan and squash(wheres[0]) in today_plan and "·" in today_plan, today_plan)
         ai_prep = (design_resp or {}).get("prep") or []
         saved_ai = page.evaluate("""() => { const h = window.TM.active(); return { prep: h.prep || [], envs: h.envs || [], envChecked: h.envChecked || [] }; }""")
         check("AI 전날 밤 준비 체크리스트가 습관 데이터에 저장", bool(ai_prep) and all(x in saved_ai["prep"] for x in ai_prep), str(saved_ai["prep"]))
@@ -295,7 +295,7 @@ def main():
         page.wait_for_selector(".today-card", timeout=20000)
         page.wait_for_timeout(500)
         shot("06-today-tree-ready")
-        check("꽃과 열매 단계", page.inner_text("#questCard .qt-stage").strip() == "꽃과 열매", page.inner_text("#questCard .qt-stage"))
+        check("꽃과 열매 단계", page.get_attribute("#questCard .quest-tree", "data-stage-name") == "꽃과 열매", str(page.get_attribute("#questCard .quest-tree", "data-stage-name")))
         check("기부할 열매 표시(오늘 나무 영역 기부 버튼)", page.locator("#questCard .qt-give").count() == 1 and "열매 기부" in page.inner_text("#questCard .qt-give"))
         page.click("#questCard .qt-give")
         page.wait_for_selector('[data-action="donateTo"]')
@@ -310,7 +310,7 @@ def main():
         page.click('[data-action="closeSheet"]')
         page.wait_for_selector(".today-card")
         page.wait_for_timeout(400)
-        check("기부 후에도 나무 단계 유지", page.inner_text("#questCard .qt-stage").strip() == "꽃과 열매")
+        check("기부 후에도 나무 단계 유지", page.get_attribute("#questCard .quest-tree", "data-stage-name") == "꽃과 열매")
         check("기부 후 열매 기부 버튼 정리", page.locator("#questCard .qt-give").count() == 0)
         state = page.evaluate("() => window.TM.get().donations.items")
         check("기부 기록 저장", len(state) == 1 and state[0]["theme"] == "tree", json.dumps(state, ensure_ascii=False)[:120])
