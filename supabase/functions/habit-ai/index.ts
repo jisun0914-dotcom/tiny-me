@@ -66,7 +66,8 @@ const DESIGN_SYSTEM = [
   "- levels[].where: 그 단계를 어디서 할지. 구체적인 장소 한 조각. 4~14자, '~에서'로 끝나는 형태.",
   "  좋은 예: '거실 매트 위에서', '내 방 책상에서', '회사 근처 카페에서'",
   "- 모든 레벨(LV.1~5)에 when·where·action을 반드시 채운다. '나는 [언제] [어디서] [어떤 행동]을 할 것이다' 문장이 자연스러워야 한다.",
-  "  단계가 커지면 when·where도 그 크기에 맞게 바꿀 수 있다. (예: LV.4~5는 헬스장·공원)",
+  "- levels[0]~levels[3](LV.1~LV.4)의 when과 where는 네 단계 모두 똑같은 값으로 쓴다. 매일 같은 때, 같은 공간에서 시작하는 습관이다.",
+  "  LV.5는 최종 단계이므로 필요하면 when·where를 조금 다르게 써도 된다. (예: LV.5만 주말 오전·공원)",
   "- 다섯 행동 문구는 서로 달라야 한다. 같은 문장을 반복하지 않는다.",
   "  예(unit 원): '지출 1줄 적고 1,000원 모으기' → '커피 참은 5,000원 통장에 넣기' → '예산 보고 15,000원 저축' → '무지출 데이 35,000원 이체' → '하루 67,000원 자동이체 확인'",
   "- levels[].amount: 1 이상의 정수(unit 기준). levels[].minutes: 그 단계에 드는 예상 시간(분, 정수). LEVEL1은 1~2.",
@@ -258,6 +259,11 @@ function cleanLevels(raw: AILevel[] | undefined, unitIn: unknown): {
       where,
     };
   });
+  // LV.1~4는 같은 '언제·어디서'로 통일한다. LV.5는 최종 단계라 그대로 둔다.
+  for (let i = 1; i < 4; i++) {
+    if (levels[0].when) levels[i].when = levels[0].when;
+    if (levels[0].where) levels[i].where = levels[0].where;
+  }
   const ok = levels.every((lv) =>
     lv.action.length >= MIN_ACTION_CHARS && lv.when.length >= MIN_PLAN_CHARS && lv.where.length >= MIN_PLAN_CHARS
   );

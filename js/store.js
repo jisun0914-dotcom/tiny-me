@@ -385,6 +385,11 @@ window.TM = (function () {
       };
     });
     if (levels.some(function (l) { return !l.action; })) return null;
+    /* LV.1~4는 같은 '언제·어디서'로 자동 통일합니다. LV.5는 최종 단계라 AI가 준 값을 살립니다. */
+    for (var li = 1; li < 4; li++) {
+      if (levels[0].when) levels[li].when = levels[0].when;
+      if (levels[0].where) levels[li].where = levels[0].where;
+    }
     var goalText2 = String(ai.goal || text).trim() || text;
     var title = goalTitle(goalText2, type);
     var identity = String(ai.identity || cfg.identity).trim();

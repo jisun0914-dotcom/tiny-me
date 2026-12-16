@@ -20,7 +20,7 @@ import sys
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-VERSION = "20261216-09"
+VERSION = "20261216-10"
 
 
 def main():
@@ -109,6 +109,13 @@ def main():
         check("AI 설계 LEVEL 5단계", all(sizes) and all(actions), f"{sizes} {actions}")
         check("행동 문구 18자 이내", all(len(a) <= 20 for a in actions), str([len(a) for a in actions]))
         check("LV.1~5 언제·어디서 모두 채워짐", all(whens) and all(wheres), f"{whens} / {wheres}")
+        check("AI 설계도 LV.1~4 언제·어디서 같은 값",
+              len(set(whens[:4])) == 1 and len(set(wheres[:4])) == 1, f"{whens} / {wheres}")
+        when_ph = [page.get_attribute(f"#fWhen{i}", "placeholder") for i in range(1, 6)]
+        where_ph = [page.get_attribute(f"#fWhere{i}", "placeholder") for i in range(1, 6)]
+        check("2단계 언제·어디서 예시 문구",
+              all(x == "매일 하는 습관(일) 뒤" for x in when_ph) and all(x == "한 공간 한 가지 일만" for x in where_ph),
+              f"{when_ph[0]} / {where_ph[0]}")
         check("언제·어디서 문구 길이 적정", all(len(x) <= 24 for x in whens + wheres), str([len(x) for x in whens + wheres]))
         check("다섯 단계 단위 통일", len(set(units)) == 1, str(units))
         check("저축 목표 → 하루 금액 단계", units[0].strip() == "원" and int(sizes[-1].replace(",", "")) >= 10000, str(sizes))

@@ -253,8 +253,7 @@
         '<span class="quest-badge">QUEST<span class="qb-dot">·</span>LV.<b class="num">' + h.currentLevel + '</b></span>' +
         '<span class="date-label num">' + (h.maintain ? '유지 모드' : 'D+' + m.elapsed) + '</span>' +
       '</div>' +
-      '<div class="identity"><span class="eyebrow">' + S.t('identity') + ' · ' + dateLabel(S.today()) + '</span>' +
-        '<h1>“' + esc(h.identity) + '”</h1></div>' +
+      '<div class="identity"><h1>“' + esc(h.identity) + '”</h1></div>' +
       planLineHtml(lv) +
       '<div class="quest-action"><span class="lv-chip" aria-hidden="true">L' + h.currentLevel + '</span>' +
         '<h2 class="today-action">' + esc(lv.action) + '</h2></div>' +
@@ -657,8 +656,8 @@
         '<span class="unit">' + unit + '</span></span>' +
         (hint ? '<span class="stage-hint">' + hint + '</span>' : '') + '</div>' +
         '<div class="stage-plan">' +
-          '<label class="stage-cell"><span class="sc-k">언제</span><input type="text" class="sc-input" id="fWhen' + l.level + '" value="' + esc(l.when || '') + '" maxlength="24" placeholder="예: 아침 6시 기상 직후" aria-label="LV.' + l.level + ' 언제" autocomplete="off"></label>' +
-          '<label class="stage-cell"><span class="sc-k">어디서</span><input type="text" class="sc-input" id="fWhere' + l.level + '" value="' + esc(l.where || '') + '" maxlength="24" placeholder="예: 거실 매트 위에서" aria-label="LV.' + l.level + ' 어디서" autocomplete="off"></label>' +
+          '<label class="stage-cell"><span class="sc-k">언제</span><input type="text" class="sc-input" id="fWhen' + l.level + '" value="' + esc(l.when || '') + '" maxlength="24" placeholder="매일 하는 습관(일) 뒤" aria-label="LV.' + l.level + ' 언제" autocomplete="off"' + (l.level === 1 ? ' data-sync-prev="' + esc(l.when || '') + '"' : '') + '></label>' +
+          '<label class="stage-cell"><span class="sc-k">어디서</span><input type="text" class="sc-input" id="fWhere' + l.level + '" value="' + esc(l.where || '') + '" maxlength="24" placeholder="한 공간 한 가지 일만" aria-label="LV.' + l.level + ' 어디서" autocomplete="off"' + (l.level === 1 ? ' data-sync-prev="' + esc(l.where || '') + '"' : '') + '></label>' +
         '</div>' +
         '<label class="stage-cell stage-act"><span class="sc-k">행동</span><input type="text" class="sc-input" id="fAct' + l.level + '" value="' + esc(l.action) + '" maxlength="30" placeholder="예: 스트레칭 2분" aria-label="LV.' + l.level + ' 행동" autocomplete="off"></label>' +
         '</div>';
@@ -667,7 +666,7 @@
       '<h1>LV.1부터 5까지<br>퀘스트 코스를 정해요</h1>' +
       '<p class="lead">작은 성공들로 스스로에게 증명해보세요. 각 단계마다 <b>언제 · 어디서 · 어떤 행동</b>을 할지 적어요.</p>' +
       '<div class="form-block"><div class="flabel">LV.1~5 퀘스트 코스</div>' +
-      '<p class="fhint">가이드라인을 참고해서 내 생활에 맞게 고쳐도 좋아요.</p>' +
+      '<p class="fhint">가이드라인을 참고해서 내 생활에 맞게 고쳐도 좋아요.<br>예) 언제 — 매일 하는 습관(일) 뒤 · 어디서 — 한 공간 한 가지 일만</p>' +
       '<div class="stage-path">' + rows + '</div></div>' +
       '</div>';
   }
@@ -1543,6 +1542,23 @@
       if (!fn) return;
       e.preventDefault();
       fn(el, e);
+    });
+    document.addEventListener('input', function (e) {
+      var t = e.target;
+      if (!t || !t.id) return;
+      /* LV.1의 언제·어디서를 고치면, 아직 손대지 않은 LV.2~4(직전 LV.1 값과 같거나 빈 칸)도 같이 맞춥니다. */
+      if (t.id === 'fWhen1' || t.id === 'fWhere1') {
+        var kind = t.id === 'fWhen1' ? 'When' : 'Where';
+        var prev = t.dataset.syncPrev;
+        if (prev == null) prev = '';
+        var v = t.value;
+        for (var i = 2; i <= 4; i++) {
+          var f = document.getElementById('f' + kind + i);
+          if (!f) continue;
+          if (!String(f.value).trim() || f.value === prev) f.value = v;
+        }
+        t.dataset.syncPrev = v;
+      }
     });
     document.addEventListener('change', function (e) {
       var t = e.target;

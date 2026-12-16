@@ -14,7 +14,7 @@ import sys
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-VERSION = "20261216-09"
+VERSION = "20261216-10"
 
 
 def main():
@@ -110,13 +110,39 @@ def main():
         check("단계별 행동 문구 생성", all(actions), str(actions))
         check("LV.1~5 언제 가이드라인 자동 채움", all(whens), str(whens))
         check("LV.1~5 어디서 가이드라인 자동 채움", all(wheres), str(wheres))
+        check("LV.1~4 언제·어디서 같은 값으로 자동 입력",
+              len(set(whens[:4])) == 1 and len(set(wheres[:4])) == 1, f"{whens} / {wheres}")
+        when_ph = [page.get_attribute(f"#fWhen{i}", "placeholder") for i in range(1, 6)]
+        where_ph = [page.get_attribute(f"#fWhere{i}", "placeholder") for i in range(1, 6)]
+        check("언제 예시 문구 반영", all(x == "매일 하는 습관(일) 뒤" for x in when_ph), str(when_ph))
+        check("어디서 예시 문구 반영", all(x == "한 공간 한 가지 일만" for x in where_ph), str(where_ph))
+        check("2단계 예시 안내 문구 표시",
+              "매일 하는 습관(일) 뒤" in design_text and "한 공간 한 가지 일만" in design_text)
         check("스테이지 카드 5개", page.locator(".stage-card").count() == 5)
         plan_inputs = page.locator(".stage-card .stage-plan .stage-cell").count()
         check("각 레벨 카드에 언제·어디서 입력칸", plan_inputs == 10 and page.locator(".stage-card .stage-act").count() == 5, str(plan_inputs))
         # 직접 수정: 사용자가 자기 생활에 맞게 고친다
         custom_when, custom_where = "아침 7시 기상 직후", "거실 창가에서"
+        lv5_when, lv5_where = whens[4], wheres[4]
         page.fill("#fWhen1", custom_when)
         page.fill("#fWhere1", custom_where)
+        synced_whens = [page.input_value(f"#fWhen{i}") for i in range(1, 6)]
+        synced_wheres = [page.input_value(f"#fWhere{i}") for i in range(1, 6)]
+        check("LV.1 언제 수정 → 손대지 않은 LV.2~4 자동 연동",
+              synced_whens == [custom_when] * 4 + [lv5_when], str(synced_whens))
+        check("LV.1 어디서 수정 → 손대지 않은 LV.2~4 자동 연동",
+              synced_wheres == [custom_where] * 4 + [lv5_where], str(synced_wheres))
+        # 개별 레벨을 직접 고치면 그 값은 LV.1 수정에 덮어쓰지 않는다
+        page.fill("#fWhen2", "저녁 8시 식사 후")
+        page.fill("#fWhen1", "아침 7시 30분")
+        indiv = [page.input_value(f"#fWhen{i}") for i in range(1, 6)]
+        check("직접 고친 LV.2 언제는 LV.1 수정에 덮어쓰지 않음",
+              indiv == ["아침 7시 30분", "저녁 8시 식사 후", "아침 7시 30분", "아침 7시 30분", lv5_when], str(indiv))
+        page.fill("#fWhen2", custom_when)
+        page.fill("#fWhen1", custom_when)
+        check("확정 전 LV.1~4 언제·어디서 맞춰짐",
+              [page.input_value(f"#fWhen{i}") for i in range(1, 5)] == [custom_when] * 4 and
+              [page.input_value(f"#fWhere{i}") for i in range(1, 5)] == [custom_where] * 4)
 
         # 1단계로 돌아가 캐릭터(색·정체성) 확인
         page.click('[data-action="obPrev"]')
@@ -174,9 +200,23 @@ def main():
         check("습관 칩 → 퀘스트 카드가 바로 이어짐", 0 <= order["gapTop"] <= 40 and 0 <= order["gapCard"] <= 40, str(order))
         badge = squash(page.inner_text(".quest-badge"))
         check("퀘스트 배지 QUEST · LV.1", "QUEST" in badge and "LV.1" in badge, badge)
-        check("오늘 화면에 '내가 되고 싶은 사람' 라벨과 문장 표시",
-              page.inner_text(".quest-card .identity .eyebrow").startswith("내가 되고 싶은 사람") and
+        quest_text = page.inner_text(".quest-card")
+        check("오늘 카드에 '내가 되고 싶은 사람 · 날짜' 줄 제거",
+              page.locator(".quest-card .eyebrow").count() == 0 and
+              "내가 되고 싶은 사람" not in quest_text and
+              "월 " not in quest_text and "요일" not in quest_text,
+              quest_text[:160])
+        check("오늘 카드에 되고 싶은 사람 문장 표시",
+              page.inner_text(".quest-card .identity h1").strip() == "“나는 매일 영어를 공부하는 사람이다.”" and
               "나는 매일 영어를 공부하는 사람이다" in body)
+        top_follow = page.evaluate("""() => {
+          const top = document.querySelector('.quest-card .quest-top');
+          const id = document.querySelector('.quest-card .identity');
+          const r = id.getBoundingClientRect(), t = top.getBoundingClientRect();
+          return {gap: Math.round(r.top - t.bottom), firstChildClass: id.firstElementChild.tagName};
+        }""")
+        check("QUEST 배지 바로 아래에 문장이 이어짐",
+              top_follow["firstChildClass"] == "H1" and -4 <= top_follow["gap"] <= 24, str(top_follow))
         check("현재 레벨 행동(L1) 표시", page.locator(".lv-chip").inner_text().strip() == "L1" and "영어 1문장 소리 내 읽기" in body)
         plan_text = squash(page.inner_text(".quest-plan")) if page.locator(".quest-plan").count() else ""
         check("오늘 퀘스트 카드에 현재 레벨 언제·어디서 표시",

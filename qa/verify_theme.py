@@ -11,7 +11,7 @@ import sys
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-VERSION = "20261216-09"
+VERSION = "20261216-10"
 
 
 def _lin(c):

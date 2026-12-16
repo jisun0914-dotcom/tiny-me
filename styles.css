@@ -616,8 +616,7 @@ ul,ol{margin:0;padding:0;list-style:none}
 }
 .quest-badge b{font-size:11px;letter-spacing:.02em;font-weight:800}
 .quest-badge .qb-dot{opacity:.55;letter-spacing:0}
-.quest-card .identity{margin:13px 2px 0}
-.quest-card .identity .eyebrow{display:block;margin-bottom:6px;font-size:10.5px;letter-spacing:.02em}
+.quest-card .identity{margin:14px 2px 0}
 .quest-card .identity h1{font-size:17px;line-height:1.5;font-weight:500}
 .quest-plan{display:flex;align-items:flex-start;gap:5px;margin:14px 2px 0;font-size:13px;font-weight:600;line-height:1.45;color:var(--sage-deep);letter-spacing:-.01em;word-break:keep-all}
 .quest-plan .qp-pin{flex:0 0 auto;font-size:12px;line-height:1.55}
