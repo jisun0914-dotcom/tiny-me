@@ -14,7 +14,7 @@ import sys
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-VERSION = "20261216-10"
+VERSION = "20261216-11"
 GOALS = [
     "매일 아침 6시 영어 공부 1시간",
     "매일 책 30페이지 읽기",
@@ -81,10 +81,16 @@ def main():
             page.wait_for_timeout(150)
 
         def goto_save():
-            """3단계로 넘어가 저장한다."""
-            for _ in range(2):
-                page.click('[data-action="obNext"]')
-                page.wait_for_timeout(220)
+            """2단계에서 LV.1 언제·어디서를 적고 3단계로 넘어가 저장한다."""
+            page.click('[data-action="obNext"]')
+            page.wait_for_selector("#fWhen1")
+            page.wait_for_timeout(180)
+            if not page.input_value("#fWhen1").strip():
+                page.fill("#fWhen1", "아침 7시 기상 직후")
+            if not page.input_value("#fWhere1").strip():
+                page.fill("#fWhere1", "거실 창가에서")
+            page.click('[data-action="obNext"]')
+            page.wait_for_timeout(220)
             page.wait_for_selector("#fGoal")
             page.click('[data-action="obSave"]')
 

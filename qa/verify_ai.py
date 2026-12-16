@@ -20,7 +20,7 @@ import sys
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-VERSION = "20261216-10"
+VERSION = "20261216-11"
 
 
 def main():
@@ -117,6 +117,16 @@ def main():
               all(x == "매일 하는 습관(일) 뒤" for x in when_ph) and all(x == "한 공간 한 가지 일만" for x in where_ph),
               f"{when_ph[0]} / {where_ph[0]}")
         check("언제·어디서 문구 길이 적정", all(len(x) <= 24 for x in whens + wheres), str([len(x) for x in whens + wheres]))
+        check("2단계 위쪽 라벨·가이드·예시 문구 제거",
+              all(x not in page.inner_text(".ob") for x in ["LV.1~5 퀘스트 코스", "가이드라인을 참고해서", "예) 언제"]) and
+              page.locator(".ob .fhint").count() == 0 and page.locator(".ob-overlay .ov-title").count() == 0)
+        check("단계 표시 숫자만", "코스" not in page.inner_text(".ob-steps") and "캐릭터" not in page.inner_text(".ob-steps") and
+              "2/3" in squash(page.inner_text(".ob-step-meta")), page.inner_text(".ob-steps"))
+        page.fill("#fWhen1", "저녁 8시 식사 후")
+        ai_sync = [page.input_value(f"#fWhen{i}") for i in range(2, 5)]
+        check("AI 설계에서도 LV.1 언제 수정 → LV.2~4 따라감", ai_sync == ["저녁 8시 식사 후"] * 3, str(ai_sync))
+        page.fill("#fWhen1", whens[0])
+        check("AI 설계 언제 원복", [page.input_value(f"#fWhen{i}") for i in range(1, 5)] == whens[:4])
         check("다섯 단계 단위 통일", len(set(units)) == 1, str(units))
         check("저축 목표 → 하루 금액 단계", units[0].strip() == "원" and int(sizes[-1].replace(",", "")) >= 10000, str(sizes))
 
@@ -133,7 +143,16 @@ def main():
         mn = page.input_value("#fMin")
         shot("01-design-step3")
         check("AI 설계 항목 채움 (정체성·최소 기준·목표)", all([ident, goal, mn]), f"{ident} / {goal} / {mn}")
-        check("3단계는 최소 성공 기준·최종 목표만", page.locator("#fSignal, #fEnv").count() == 0 and page.locator("#fMin").count() == 1 and page.locator("#fGoal").count() == 1)
+        field_order = page.evaluate("""() => Array.from(document.querySelectorAll('.ob .form-block .flabel')).map(el => el.textContent.trim())""")
+        check("3단계 순서: 최소 성공 기준 → 환경 세팅 → 최종 목표",
+              field_order == ["최소 성공 기준", "환경 세팅", "최종 목표"] and page.locator("#fSignal, #fEnv").count() == 0 and
+              page.locator("#fMin").count() == 1 and page.locator("#fGoal").count() == 1, str(field_order))
+        check("환경 세팅 안내 문구",
+              squash("어떤 습관을 삶의 큰 부분으로 만들고 싶다면 그와 관련된 신호를 자주 인지할 수 있는 환경을 만드세요.") in squash(page.inner_text(".ob")))
+        ai_envs = [page.input_value(f"#fEnv{i}") for i in range(1, 4)]
+        check("AI 설계 환경 세팅 예시 3개 + 체크박스 3개 기본 선택",
+              len(ai_envs) == 3 and all(len(x) >= 4 for x in ai_envs) and page.locator(".env-cb").count() == 3 and
+              all(page.is_checked(f"#envCb{i}") for i in range(3)), str(ai_envs))
 
         design_resp = next((b.get("design") for b in ai_payloads if b.get("design")), None)
         check("Gemini 응답 design 반환", bool(design_resp))
@@ -144,6 +163,8 @@ def main():
             check("AI 응답 언제·어디서가 화면과 일치",
                   [lv.get("when") for lv in design_resp["levels"]] == whens and [lv.get("where") for lv in design_resp["levels"]] == wheres,
                   f'{design_resp["levels"][0]} vs {whens[0]} / {wheres[0]}')
+            check("AI 응답 환경 세팅 3개가 화면과 일치",
+                  (design_resp.get("envs") or []) == ai_envs, f'{design_resp.get("envs")} vs {ai_envs}')
             check("저축 나무 유형", design_resp["type"] == "saving", design_resp["type"])
 
         page.click('[data-action="obSave"]')
@@ -159,6 +180,9 @@ def main():
         prep_text = page.inner_text(".prep-card")
         ai_prep = (design_resp or {}).get("prep") or []
         check("전날 밤 준비 = AI 체크리스트", bool(ai_prep) and all(x in prep_text for x in ai_prep), prep_text)
+        ai_design_box = page.inner_text(".detail-list") if page.locator(".detail-list").count() else ""
+        check("오늘 「이 습관의 설계」에 AI 환경 세팅 표시",
+              "환경 세팅" in ai_design_box and all(x in ai_design_box for x in ai_envs), ai_design_box)
 
         # ---------- 2) 목표가 다르면 설계도 다르게 ----------
         page.click('[data-action="openSettings"]')

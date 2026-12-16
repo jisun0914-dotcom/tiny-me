@@ -14,7 +14,7 @@ import sys
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-VERSION = "20261216-10"
+VERSION = "20261216-11"
 
 
 def main():
@@ -88,8 +88,13 @@ def main():
         page.wait_for_selector("#obGoal", timeout=15000)
         shot("01-onboarding")
         check("최초 실행 온보딩 표시", page.locator("#obGoal").is_visible())
-        check("3단계 스테이지 바 표시 (1 / 3)", ob_step(page) == 1 and "캐릭터 정하기" in page.inner_text(".ob-steps"))
+        check("상단 '퀘스트 설계' 제목 제거", page.locator(".ob-overlay .ov-title").count() == 0 and "퀘스트 설계" not in page.inner_text(".ob-overlay"))
+        check("3단계 스테이지 바 표시 (1 / 3, 단계 이름 없음)",
+              ob_step(page) == 1 and squash(page.inner_text(".ob-step-meta")) == "1/3" and
+              all(x not in page.inner_text(".ob-steps") for x in ["캐릭터 정하기", "퀘스트 코스", "최소 기준"]),
+              page.inner_text(".ob-steps"))
         check("1단계에는 '이전' 버튼 없음", page.locator('[data-action="obPrev"]').is_visible() is False)
+        theme_1 = page.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--sage').trim()")
 
         page.fill("#obGoal", "매일 아침 6시 영어 공부 1시간")
         page.click('[data-action="obDesign"]')
@@ -98,51 +103,54 @@ def main():
         # ---------- 2단계: LV.1~5 퀘스트 코스 ----------
         page.wait_for_timeout(250)
         shot("02-design-step2")
-        check("AI 설계 후 2단계로 이동 (2 / 3)", ob_step(page) == 2, str(ob_step(page)))
+        check("AI 설계 후 2단계로 이동 (2 / 3)", ob_step(page) == 2 and squash(page.inner_text(".ob-step-meta")) == "2/3", str(ob_step(page)))
+        theme_2 = page.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--sage').trim()")
+        check("1단계→2단계 이동 시 테마 색 유지", theme_1.lower() == theme_2.lower(), f"{theme_1} → {theme_2}")
         design_text = page.inner_text(".ob")
         check("2단계 안내 문구 유지", "작은 성공들로 스스로에게 증명해보세요." in design_text
               and "LEVEL 1은 2분 안에 끝나는 크기로." not in design_text)
+        check("2단계 위쪽 라벨·가이드·예시 문구 3줄 제거",
+              all(x not in design_text for x in ["LV.1~5 퀘스트 코스", "가이드라인을 참고해서", "예) 언제"])
+              and page.locator(".ob .fhint").count() == 0, design_text[:200])
         levels = [page.input_value(f"#fSize{i}") for i in range(1, 6)]
         actions = [page.input_value(f"#fAct{i}") for i in range(1, 6)]
         whens = [page.input_value(f"#fWhen{i}") for i in range(1, 6)]
         wheres = [page.input_value(f"#fWhere{i}") for i in range(1, 6)]
         check("LEVEL 1~5 단계 설계(2→60분)", levels == ["2", "5", "15", "30", "60"], str(levels))
         check("단계별 행동 문구 생성", all(actions), str(actions))
-        check("LV.1~5 언제 가이드라인 자동 채움", all(whens), str(whens))
-        check("LV.1~5 어디서 가이드라인 자동 채움", all(wheres), str(wheres))
-        check("LV.1~4 언제·어디서 같은 값으로 자동 입력",
-              len(set(whens[:4])) == 1 and len(set(wheres[:4])) == 1, f"{whens} / {wheres}")
+        check("기본 설계 LV.1~5 언제·어디서는 비워 둠", whens == [""] * 5 and wheres == [""] * 5, f"{whens} / {wheres}")
         when_ph = [page.get_attribute(f"#fWhen{i}", "placeholder") for i in range(1, 6)]
         where_ph = [page.get_attribute(f"#fWhere{i}", "placeholder") for i in range(1, 6)]
-        check("언제 예시 문구 반영", all(x == "매일 하는 습관(일) 뒤" for x in when_ph), str(when_ph))
-        check("어디서 예시 문구 반영", all(x == "한 공간 한 가지 일만" for x in where_ph), str(where_ph))
-        check("2단계 예시 안내 문구 표시",
-              "매일 하는 습관(일) 뒤" in design_text and "한 공간 한 가지 일만" in design_text)
+        check("언제 placeholder 예시 문구", all(x == "매일 하는 습관(일) 뒤" for x in when_ph), str(when_ph))
+        check("어디서 placeholder 예시 문구", all(x == "한 공간 한 가지 일만" for x in where_ph), str(where_ph))
         check("스테이지 카드 5개", page.locator(".stage-card").count() == 5)
         plan_inputs = page.locator(".stage-card .stage-plan .stage-cell").count()
         check("각 레벨 카드에 언제·어디서 입력칸", plan_inputs == 10 and page.locator(".stage-card .stage-act").count() == 5, str(plan_inputs))
-        # 직접 수정: 사용자가 자기 생활에 맞게 고친다
+        # 빈 채로 다음 → LV.1 입력 안내
+        page.click('[data-action="obNext"]')
+        page.wait_for_timeout(200)
+        check("언제·어디서 빈 채 다음 → LV.1 입력 안내",
+              ob_step(page) == 2 and "LV.1의 언제·어디서 칸을 채워 주세요" in page.inner_text("#toast"),
+              page.inner_text("#toast"))
+        # 직접 수정: LV.1에 적으면 나머지 레벨도 실시간 자동 입력
         custom_when, custom_where = "아침 7시 기상 직후", "거실 창가에서"
-        lv5_when, lv5_where = whens[4], wheres[4]
         page.fill("#fWhen1", custom_when)
         page.fill("#fWhere1", custom_where)
         synced_whens = [page.input_value(f"#fWhen{i}") for i in range(1, 6)]
         synced_wheres = [page.input_value(f"#fWhere{i}") for i in range(1, 6)]
-        check("LV.1 언제 수정 → 손대지 않은 LV.2~4 자동 연동",
-              synced_whens == [custom_when] * 4 + [lv5_when], str(synced_whens))
-        check("LV.1 어디서 수정 → 손대지 않은 LV.2~4 자동 연동",
-              synced_wheres == [custom_where] * 4 + [lv5_where], str(synced_wheres))
+        check("LV.1 언제 입력 → LV.2~5 자동 동기화", synced_whens == [custom_when] * 5, str(synced_whens))
+        check("LV.1 어디서 입력 → LV.2~5 자동 동기화", synced_wheres == [custom_where] * 5, str(synced_wheres))
         # 개별 레벨을 직접 고치면 그 값은 LV.1 수정에 덮어쓰지 않는다
         page.fill("#fWhen2", "저녁 8시 식사 후")
         page.fill("#fWhen1", "아침 7시 30분")
         indiv = [page.input_value(f"#fWhen{i}") for i in range(1, 6)]
         check("직접 고친 LV.2 언제는 LV.1 수정에 덮어쓰지 않음",
-              indiv == ["아침 7시 30분", "저녁 8시 식사 후", "아침 7시 30분", "아침 7시 30분", lv5_when], str(indiv))
+              indiv == ["아침 7시 30분", "저녁 8시 식사 후", "아침 7시 30분", "아침 7시 30분", "아침 7시 30분"], str(indiv))
         page.fill("#fWhen2", custom_when)
         page.fill("#fWhen1", custom_when)
-        check("확정 전 LV.1~4 언제·어디서 맞춰짐",
-              [page.input_value(f"#fWhen{i}") for i in range(1, 5)] == [custom_when] * 4 and
-              [page.input_value(f"#fWhere{i}") for i in range(1, 5)] == [custom_where] * 4)
+        check("확정 전 LV.1~5 언제·어디서 맞춰짐",
+              [page.input_value(f"#fWhen{i}") for i in range(1, 6)] == [custom_when] * 5 and
+              [page.input_value(f"#fWhere{i}") for i in range(1, 6)] == [custom_where] * 5)
 
         # 1단계로 돌아가 캐릭터(색·정체성) 확인
         page.click('[data-action="obPrev"]')
@@ -151,6 +159,8 @@ def main():
         ident = page.input_value("#fIdentity")
         page1_text = page.inner_text(".ob")
         shot("03-design-step1")
+        theme_back = page.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--sage').trim()")
+        check("2단계→1단계 돌아와도 테마 색 유지", theme_back.lower() == theme_1.lower(), f"{theme_1} → {theme_back}")
         check("설계 화면 라벨: 내가 되고 싶은 사람", "내가 되고 싶은 사람" in page1_text and "정체성" not in page1_text)
         check("1단계 색상 칩 6개", page.locator(".theme-chip").count() == 6, str(page.locator(".theme-chip").count()))
         check("1단계 캐릭터 문장 자동 설계", bool(ident), ident)
@@ -158,21 +168,45 @@ def main():
         page.click('[data-action="obNext"]')
         page.wait_for_selector("#fSize5")
         page.wait_for_timeout(200)
+        theme_2b = page.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--sage').trim()")
+        check("1단계→2단계 재이동 테마 색 유지", theme_2b.lower() == theme_1.lower(), f"{theme_1} → {theme_2b}")
         check("이전↔다음 이동해도 입력 유지",
               [page.input_value(f"#fSize{i}") for i in range(1, 6)] == levels and
               page.input_value("#fWhen1") == custom_when and page.input_value("#fWhere1") == custom_where)
 
-        # ---------- 3단계: 최소 기준·최종 목표 (단순화) ----------
+        # ---------- 3단계: 최소 기준·환경 세팅·최종 목표 ----------
         page.click('[data-action="obNext"]')
         page.wait_for_selector("#fGoal")
         page.wait_for_timeout(250)
         shot("04-design-step3")
+        theme_3 = page.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--sage').trim()")
+        check("2단계→3단계 이동 시 테마 색 유지", theme_3.lower() == theme_1.lower(), f"{theme_1} → {theme_3}")
+        check("3단계 단계 표시 3 / 3", squash(page.inner_text(".ob-step-meta")) == "3/3", page.inner_text(".ob-step-meta"))
         goal = page.input_value("#fGoal")
         mins = page.input_value("#fMin")
         field_order = page.evaluate("""() => Array.from(document.querySelectorAll('.ob .form-block .flabel'))
             .map(el => el.textContent.trim())""")
-        check("3단계 항목 순서 · 맨 마지막이 최종 목표", bool(field_order) and field_order[-1] == "최종 목표", str(field_order))
-        check("3단계는 최소 성공 기준·최종 목표만", field_order == ["최소 성공 기준", "최종 목표"] and page.locator("#fSignal, #fEnv").count() == 0, str(field_order))
+        check("3단계 항목 순서 · 맨 마지막이 최종 목표",
+              bool(field_order) and field_order[-1] == "최종 목표" and field_order == ["최소 성공 기준", "환경 세팅", "최종 목표"], str(field_order))
+        step3_text = squash(page.inner_text(".ob"))
+        check("환경 세팅 안내 문구",
+              squash("어떤 습관을 삶의 큰 부분으로 만들고 싶다면 그와 관련된 신호를 자주 인지할 수 있는 환경을 만드세요.") in step3_text)
+        env_texts = [page.input_value(f"#fEnv{i}") for i in range(1, 4)]
+        env_checked = [page.is_checked(f"#envCb{i}") for i in range(0, 3)]
+        check("영어 습관 환경 세팅 예시 3개", len(env_texts) == 3 and all(env_texts) and
+              "교재" in env_texts[0] and "영어 앱" in env_texts[1] and "영어 문장" in env_texts[2], str(env_texts))
+        check("환경 세팅 체크박스 3개 기본 선택", page.locator(".env-item .env-cb").count() == 3 and env_checked == [True, True, True], str(env_checked))
+        check("최종 목표 입력칸이 저장 버튼 바로 위", page.evaluate("""() => {
+          const blocks = Array.from(document.querySelectorAll('.ob .form-block'));
+          const last = blocks[blocks.length - 1];
+          const btn = document.querySelector('.ob [data-action="obSave"]');
+          return last.querySelector('#fGoal') !== null && !!(last.compareDocumentPosition(btn) & Node.DOCUMENT_POSITION_FOLLOWING);
+        }"""))
+        # 둘째 환경 세팅은 해제, 셋째는 문구 수정
+        page.click('label.env-box[for="envCb1"]')
+        page.fill("#fEnv3", "거실 책상 위에 영어 책 펼쳐 두기")
+        check("환경 세팅 체크 해제 시 행 스타일 반영",
+              "is-on" not in (page.locator(".env-item").nth(1).get_attribute("class") or ""))
         check("빠른 선택 칩 제공", page.locator(".quick-chip").count() >= 3, str(page.locator(".quick-chip").count()))
         check("3단계 항목 자동 설계", all([ident, goal, mins]), f"{ident} / {goal} / {mins}")
         page.click('[data-action="obQuick"][data-field="fMin"]')
@@ -224,6 +258,16 @@ def main():
               custom_when.replace(" ", "") in plan_text and custom_where.replace(" ", "") in plan_text, plan_text)
         design_box = page.inner_text(".detail-list") if page.locator(".detail-list").count() else ""
         check("이 습관의 설계에 언제·어디서 표시", "언제" in design_box and "어디서" in design_box and custom_when in design_box and custom_where in design_box)
+        env_saved = page.evaluate("""() => { const h = window.TM.active(); return { envs: h.envs, checked: h.envChecked, env: h.environment }; }""")
+        check("선택·수정한 환경 세팅이 습관 데이터에 저장",
+              env_saved["checked"] == [True, False, True] and env_saved["envs"][2] == "거실 책상 위에 영어 책 펼쳐 두기" and
+              env_saved["envs"][0] in env_saved["env"] and env_saved["envs"][2] in env_saved["env"] and env_saved["envs"][1] not in env_saved["env"],
+              str(env_saved))
+        check("오늘 화면 「이 습관의 설계」에 선택한 환경 세팅 표시",
+              "환경 세팅" in design_box and "책상 위에 교재와 이어폰 올려두기" in design_box and
+              "거실 책상 위에 영어 책 펼쳐 두기" in design_box and "휴대폰 첫 화면에 영어 앱 놓기" not in design_box,
+              design_box)
+        check("환경 세팅 예시가 유형별 11종에 모두 3개씩 존재", page.evaluate("""() => Object.values(window.TM_DATA.TYPES).every(t => Array.isArray(t.envs) && t.envs.length === 3 && t.envs.every(x => typeof x === 'string' && x.length >= 6))"""))
         check("실행 버튼 3개 (클리어/최소/쉬어가기)", page.locator("#view-today .actions .btn").count() == 3)
         btn_h = page.evaluate("() => { const b = document.querySelector('.btn-game'); const r = b.getBoundingClientRect(); return {h: Math.round(r.height), shadow: getComputedStyle(b).boxShadow}; }")
         check("게임 액션 버튼 입체감(높이·그림자)", btn_h["h"] >= 56 and "rgb" in btn_h["shadow"], str(btn_h))
@@ -369,10 +413,15 @@ def main():
         # ---------- 두 번째 습관 (3단계 흐름) ----------
         page.locator('.page-overlay [data-action="addHabit"]').click()
         page.wait_for_selector("#obGoal")
+        t_new_1 = page.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--sage').trim()")
         page.click('[data-action="obChip"][data-text="매일 책 30페이지 읽기"]')
         page.click('[data-action="obDesign"]')
         page.wait_for_selector("#fSize5")
+        t_new_2 = page.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--sage').trim()")
+        check("새 습관 모달 열 때 정한 색이 설계 후에도 유지", t_new_1.lower() == t_new_2.lower(), f"{t_new_1} → {t_new_2}")
         check("독서 목표 → 페이지 단위 설계", page.input_value("#fSize5") == "30" and "페이지" in page.inner_text(".stage-path"))
+        page.fill("#fWhen1", "잠들기 전 밤 10시")
+        page.fill("#fWhere1", "침대 옆 협탁에서")
         page.click('[data-action="obNext"]')
         page.wait_for_selector("#fGoal")
         page.click('[data-action="obSave"]')
@@ -434,6 +483,8 @@ def main():
         check("다이어트: 단계 행동이 다이어트용", all(x in " ".join(dact) for x in ["체중", "채소", "야식", "식단", "운동"]), str(dact))
         check("다이어트: 행동 문구 간결(24자 이내)", all(len(x) <= 24 for x in dact), str([len(x) for x in dact]))
         check("다이어트: 기본 문구(할 일 적기) 아님", "할 일 1개 적기" not in " ".join(dact))
+        page.fill("#fWhen1", "아침 7시 기상 직후")
+        page.fill("#fWhere1", "욕실 체중계 앞에서")
         page.click('[data-action="obPrev"]')
         page.wait_for_selector("#fIdentity")
         did = page.input_value("#fIdentity")
@@ -465,6 +516,12 @@ def main():
         check("저축: 월 200만원 → 하루 단위 금액", ssz == ["1000", "3000", "10000", "30000", "67000"], str(ssz))
         check("저축: 단계 행동이 오늘 할 수 있는 크기", all(x in " ".join(sact) for x in ["지출", "모으기", "예산", "무지출", "자동이체"]), str(sact))
         check("저축: 행동 문구 간결(24자 이내)", all(len(x) <= 24 for x in sact), str([len(x) for x in sact]))
+        check("저축: 기본 설계 LV.1~5 언제·어디서는 비어 있음", [page.input_value(f"#fWhen{i}") for i in range(1, 6)] == [""] * 5)
+        page.fill("#fWhen1", "아침 커피 마신 직후")
+        page.fill("#fWhere1", "주방 식탁에서")
+        check("저축: LV.1 입력 → LV.2~5 자동 동기화",
+              [page.input_value(f"#fWhen{i}") for i in range(1, 6)] == ["아침 커피 마신 직후"] * 5 and
+              [page.input_value(f"#fWhere{i}") for i in range(1, 6)] == ["주방 식탁에서"] * 5)
         ob_goto(page, 3)
         sgoal = page.input_value("#fGoal")
         check("저축: 최종 목표는 월간 목표 유지", "200만원" in sgoal, sgoal)

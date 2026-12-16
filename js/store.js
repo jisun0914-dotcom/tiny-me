@@ -98,6 +98,13 @@ window.TM = (function () {
     h.goal = h.goal || h.title;
     h.signal = h.signal || D.TYPES[type].signal;
     h.environment = h.environment || D.TYPES[type].environment;
+    /* 환경 세팅 예시 3개 — 없던 구데이터·백업은 유형별 예시로 채우고, 체크 상태는 기본 선택입니다. */
+    var envTpl = D.TYPES[type].envs || [];
+    var envSrc = Array.isArray(h.envs) ? h.envs : [];
+    h.envs = [];
+    for (var ei = 0; ei < 3; ei++) h.envs.push(String(envSrc[ei] || envTpl[ei] || '').replace(/\s+/g, ' ').trim().slice(0, 60));
+    var envCk = Array.isArray(h.envChecked) ? h.envChecked : [];
+    h.envChecked = h.envs.map(function (_, i) { return envCk[i] === undefined ? true : !!envCk[i]; });
     h.minSuccess = h.minSuccess || D.TYPES[type].minSuccess;
     h.levels = (Array.isArray(h.levels) && h.levels.length === 5) ? h.levels : designLevels(type, null);
     normalizeLevelPlans(h.levels, type);
@@ -309,13 +316,13 @@ window.TM = (function () {
       }
     }
     var mins = cfg.mins || [];
-    var whens = cfg.whens || [];
-    var wheres = cfg.wheres || [];
     return amounts.map(function (v, i) {
       var label = unit === '원' ? v.toLocaleString('ko-KR') + '원' : v + unit;
       var act = actionFor(type, v, unit)[i];
       var minutes = (typeof mins[i] === 'number') ? mins[i] : (unit === '분' ? v : (unit === '페이지' ? Math.max(2, Math.round(v * 1.5)) : 2));
-      return { level: i + 1, amount: v, unit: unit, label: label, minutes: minutes, action: act, when: whens[i] || '', where: wheres[i] || '' };
+      /* 언제·어디서는 미리 다른 문장으로 채우지 않고 비워 둔다. 칸 안 placeholder 예시를 보고
+         사용자가 LV.1에 적으면 LV.2~5가 같은 값으로 따라온다. */
+      return { level: i + 1, amount: v, unit: unit, label: label, minutes: minutes, action: act, when: '', where: '' };
     });
   }
   function goalTitle(text, type) {
@@ -352,6 +359,8 @@ window.TM = (function () {
       currentLevel: 1,
       signal: cfg.signal,
       environment: cfg.environment,
+      envs: (cfg.envs || []).slice(0, 3),
+      envChecked: [true, true, true],
       minSuccess: cfg.minSuccess,
       createdAt: dkey(today()),
       logs: {},
@@ -400,6 +409,14 @@ window.TM = (function () {
       .map(function (x) { return String(x || '').replace(/\s+/g, ' ').trim().slice(0, 40); })
       .filter(function (x) { return x.length >= 2; })
       .slice(0, 4);
+    /* 환경 세팅 예시 3개: AI가 주면 쓰고, 비거나 모자라면 유형별 예시로 채웁니다. */
+    var envTpl = cfg.envs || [];
+    var aiEnvs = (Array.isArray(ai.envs) ? ai.envs : [])
+      .map(function (x) { return String(x || '').replace(/\s+/g, ' ').trim().slice(0, 60); })
+      .filter(function (x) { return x.length >= 2; })
+      .slice(0, 3);
+    var envs = [];
+    for (var ei = 0; ei < 3; ei++) envs.push(aiEnvs[ei] || envTpl[ei] || '');
     return {
       id: null,
       type: type,
@@ -411,6 +428,8 @@ window.TM = (function () {
       currentLevel: 1,
       signal: signal,
       environment: environment,
+      envs: envs,
+      envChecked: [true, true, true],
       minSuccess: minSuccess,
       prep: prep.length >= 3 ? prep : null,
       createdAt: dkey(today()),

@@ -62,7 +62,10 @@
     if (meta) meta.setAttribute('content', th.vars['--ivory'] || '#FAF8F3');
   }
   function currentThemeKey() {
-    if (ui.ob && ui.ob.draft) return ui.ob.draft.theme || S.nextTheme(S.habits());
+    if (ui.ob) {
+      if (ui.ob.draft && ui.ob.draft.theme) return ui.ob.draft.theme;
+      return ui.ob.theme || S.nextTheme(S.habits());
+    }
     var h = S.active();
     return h ? (h.theme || S.nextTheme(S.habits())) : 'sage';
   }
@@ -286,16 +289,23 @@
           '</button>';
       }).join('') + '</div>';
   }
+  function selectedEnvs(h) {
+    var envs = Array.isArray(h.envs) ? h.envs : [];
+    var ck = Array.isArray(h.envChecked) ? h.envChecked : [];
+    return envs.filter(function (t, i) { return ck[i] !== false && !!String(t || '').trim(); });
+  }
   function designCardHtml(h) {
     var lv = h.levels[h.currentLevel - 1] || {};
     var when = String(lv.when || '').trim();
     var where = String(lv.where || '').trim();
+    var envSel = selectedEnvs(h);
     return '<div class="card">\n      <div class="card-head"><h2>이 습관의 설계</h2><span class="head-tools">\n        <button type="button" class="link-btn" data-action="editHabit" data-id="' + h.id + '">' + S.t('edit') + '</button>\n        <button type="button" class="link-btn danger" data-action="deleteHabit" data-id="' + h.id + '">삭제</button>\n      </span></div>' +
       '<div class="detail-list">' +
       '<div class="detail-item"><span class="k">언제</span><span class="v">' + esc(when || '—') + '</span></div>' +
       '<div class="detail-item"><span class="k">어디서</span><span class="v">' + esc(where || '—') + '</span></div>' +
       '<div class="detail-item"><span class="k">오늘 행동</span><span class="v">' + esc(lv.action || '—') + '</span></div>' +
       '<div class="detail-item"><span class="k">최소 성공</span><span class="v">' + esc(h.minSuccess) + '</span></div>' +
+      (envSel.length ? '<div class="detail-item"><span class="k">환경 세팅</span><span class="v">' + envSel.map(function (t) { return esc(t); }).join('<br>') + '</span></div>' : '') +
       '</div></div>';
   }
   function prepCardHtml(h) {
@@ -599,8 +609,6 @@
   }
 
   /* ---------------- onboarding / editor (3단계 퀘스트 생성기) ---------------- */
-  var OB_STEP_NAMES = ['캐릭터 정하기', '퀘스트 코스', '최소 기준·목표'];
-
   function scrollObTop() {
     var ov = overlayRoot.querySelector('.page-overlay');
     if (ov) ov.scrollTop = 0;
@@ -614,7 +622,7 @@
     return '<div class="ob-steps">' +
       '<button type="button" class="ob-step-btn" data-action="obPrev"' + (o.step === 1 ? ' hidden' : '') + '>이전</button>' +
       '<div class="ob-step-mid"><div class="ob-step-track">' + segs + '</div>' +
-      '<div class="ob-step-meta"><b class="num">' + o.step + ' / 3</b><span>' + OB_STEP_NAMES[o.step - 1] + '</span></div></div>' +
+      '<div class="ob-step-meta"><b class="num">' + o.step + ' / 3</b></div></div>' +
       '<button type="button" class="ob-step-btn is-next" data-action="obNext"' + (o.step === 3 ? ' hidden' : '') + '>다음</button>' +
       '</div>';
   }
@@ -665,10 +673,7 @@
     return '<div class="ob">' +
       '<h1>LV.1부터 5까지<br>퀘스트 코스를 정해요</h1>' +
       '<p class="lead">작은 성공들로 스스로에게 증명해보세요. 각 단계마다 <b>언제 · 어디서 · 어떤 행동</b>을 할지 적어요.</p>' +
-      '<div class="form-block"><div class="flabel">LV.1~5 퀘스트 코스</div>' +
-      '<p class="fhint">가이드라인을 참고해서 내 생활에 맞게 고쳐도 좋아요.<br>예) 언제 — 매일 하는 습관(일) 뒤 · 어디서 — 한 공간 한 가지 일만</p>' +
-      '<div class="stage-path">' + rows + '</div></div>' +
-      '</div>';
+      '<div class="stage-path">' + rows + '</div></div>';
   }
   function quickOptions(field, d) {
     var base = d.minSuccess;
@@ -690,13 +695,42 @@
       (chips ? '<div class="quick-chips">' + chips + '</div>' : '') +
       '<input type="text" class="field" id="' + id + '" value="' + esc(value) + '"></div>';
   }
+  var ENV_GUIDE = '어떤 습관을 삶의 큰 부분으로 만들고 싶다면 그와 관련된 신호를 자주 인지할 수 있는 환경을 만드세요.';
+  function envListOf(d) {
+    var cfg = D.TYPES[d.type] || D.TYPES.growth;
+    var tpl = cfg.envs || [];
+    var src = (Array.isArray(d.envs) && d.envs.length) ? d.envs : tpl;
+    var out = [];
+    for (var i = 0; i < 3; i++) out.push(String(src[i] || tpl[i] || '').trim());
+    return out;
+  }
+  function envCheckedOf(d) {
+    var envs = envListOf(d);
+    var ck = Array.isArray(d.envChecked) ? d.envChecked : [];
+    return envs.map(function (_, i) { return ck[i] === undefined ? true : !!ck[i]; });
+  }
+  function envBlockHtml(d) {
+    var envs = envListOf(d), cks = envCheckedOf(d);
+    var rows = envs.map(function (t, i) {
+      var on = cks[i];
+      return '<div class="env-item' + (on ? ' is-on' : '') + '">' +
+        '<input type="checkbox" class="env-cb" id="envCb' + i + '" data-env="' + i + '"' + (on ? ' checked' : '') + '>' +
+        '<label class="env-box" for="envCb' + i + '">' + CHECK + '</label>' +
+        '<input type="text" class="env-input" id="fEnv' + (i + 1) + '" value="' + esc(t) + '" maxlength="60" placeholder="환경 세팅 예시" aria-label="환경 세팅 ' + (i + 1) + '" autocomplete="off">' +
+        '</div>';
+    }).join('');
+    return '<div class="form-block env-block"><div class="flabel">환경 세팅</div>' +
+      '<p class="fhint env-guide">' + ENV_GUIDE + '</p>' +
+      '<div class="env-list">' + rows + '</div></div>';
+  }
   function obStep3Html() {
     var o = ui.ob, d = o.draft;
     if (!d) return obStep1Html();
     return '<div class="ob">' +
-      '<h1>못 하는 날의 최소선과<br>최종 목표를 정해요</h1>' +
-      '<p class="lead">모든 단계의 언제·어디서·행동은 2단계에서 정했어요. 여기서는 최소 기준과 목표만 적으면 돼요.</p>' +
+      '<h1>못 하는 날의 최소선과<br>환경, 최종 목표를 정해요</h1>' +
+      '<p class="lead">모든 단계의 언제·어디서·행동은 2단계에서 정했어요. 여기서는 최소 기준과 환경 세팅, 최종 목표만 정하면 돼요.</p>' +
       quickBlock('최소 성공 기준', '못 하는 날의 최소선', 'fMin', d.minSuccess, quickOptions('fMin', d)) +
+      envBlockHtml(d) +
       '<div class="form-block"><div class="flabel">최종 목표</div>' +
       '<p class="fhint">이 코스의 끝에서 도달할 목표</p>' +
       '<input type="text" class="field" id="fGoal" value="' + esc(d.goal) + '"></div>' +
@@ -734,7 +768,7 @@
       var where = String(whereEl ? whereEl.value : (prev.where || '')).replace(/\s+/g, ' ').trim();
       if ((!sizeRaw || !act || !when || !where) && !bad) {
         bad = i;
-        badPart = !sizeRaw ? '크기' : (!when ? '언제' : (!where ? '어디서' : '행동'));
+        badPart = (!when && !where) ? '언제·어디서' : (!sizeRaw ? '크기' : (!when ? '언제' : (!where ? '어디서' : '행동')));
       }
       var amount = Math.max(1, parseInt(sizeRaw, 10) || 1);
       var minutes = (typeof mins[i - 1] === 'number') ? mins[i - 1]
@@ -765,6 +799,18 @@
     var m = val('fMin'), g = val('fGoal');
     if (m) o.draft.minSuccess = m;
     if (g) o.draft.goal = g;
+    var envs = [], envChecked = [];
+    for (var i = 1; i <= 3; i++) {
+      var el = document.getElementById('fEnv' + i);
+      var cb = document.getElementById('envCb' + (i - 1));
+      var prevText = (o.draft.envs && o.draft.envs[i - 1]) || '';
+      envs.push(el ? String(el.value).replace(/\s+/g, ' ').trim() : prevText);
+      envChecked.push(cb ? !!cb.checked : true);
+    }
+    if (envs.some(function (x) { return !!x; })) {
+      o.draft.envs = envs;
+      o.draft.envChecked = envChecked;
+    }
   }
   function collectCurrentStep(strict) {
     var o = ui.ob;
@@ -779,7 +825,7 @@
     var editing = !!o.editingId;
     var canClose = S.habits().length > 0 && !o.busy;
     return '<div class="page-overlay ob-overlay" role="dialog" aria-label="' + (editing ? '습관 수정' : '습관 설계') + '">' +
-      '<div class="ov-head"><div class="ov-title">' + (editing ? '습관 수정' : '퀘스트 설계') + '</div>' +
+      '<div class="ov-head"><span></span>' +
       (canClose ? '<button type="button" class="ov-close" data-action="closeOb" aria-label="닫기">✕</button>' : '') + '</div>' +
       obStepsHtml() +
       (o.step === 1 ? obStep1Html() : (o.step === 2 ? obStep2Html() : obStep3Html())) +
@@ -1052,9 +1098,11 @@
       startEdit(el.dataset.id);
     },
     obTheme: function (el) {
-      if (!ui.ob || !ui.ob.draft) return;
+      if (!ui.ob) return;
       var key = el.dataset.theme;
       ui.ob.themeTouched = true;
+      ui.ob.theme = key;
+      if (!ui.ob.draft) return;
       ui.ob.draft.theme = key;
       applyTheme(key);
       var row = el.parentNode;
@@ -1075,10 +1123,13 @@
       ui.ob.busy = true;
       render();
       var startedAt = Date.now();
+      var keepTheme = (ui.ob.draft && ui.ob.draft.theme) || ui.ob.theme || S.nextTheme(S.habits());
       function settle(draft, source) {
         if (!ui.ob) return;
         if (!draft) { draft = S.design(g); source = 'local'; }
         draft.designBy = source;
+        if (keepTheme) draft.theme = keepTheme;
+        ui.ob.theme = draft.theme;
         ui.ob.draft = draft;
         ui.ob.themeTouched = false;
         ui.ob.busy = false;
@@ -1365,7 +1416,7 @@
   /* ---------------- onboarding start ---------------- */
   function startOb() {
     ui.settings = false;
-    ui.ob = { step: 1, goalText: '', draft: null, editingId: null, themeTouched: false, busy: false };
+    ui.ob = { step: 1, goalText: '', draft: null, editingId: null, themeTouched: false, busy: false, theme: S.nextTheme(S.habits()) };
     render();
   }
   function stepForField(focusId) {
@@ -1380,7 +1431,7 @@
     ui.settings = false;
     ui.ob = {
       step: stepForField(focusId), goalText: h.goal, draft: JSON.parse(JSON.stringify(h)),
-      editingId: h.id, themeTouched: false, busy: false
+      editingId: h.id, themeTouched: false, busy: false, theme: h.theme || S.nextTheme(S.habits(), h.id)
     };
     render();
     if (focusId) {
@@ -1414,15 +1465,19 @@
       return;
     }
     var theme = ob.editingId ? (d.theme || S.nextTheme(S.habits(), d.id))
-      : (ob.themeTouched && d.theme ? d.theme : S.nextTheme(S.habits()));
+      : (ob.themeTouched && d.theme ? d.theme : (ob.theme || d.theme || S.nextTheme(S.habits())));
     /* 시작 신호는 LV.1의 [언제]+[어디서]에서 만들어 코치·분석과 호환을 유지합니다. */
     var lv1 = d.levels[0] || {};
     var derivedSignal = [lv1.when, lv1.where].map(function (x) { return String(x || '').trim(); }).filter(Boolean).join(' ');
     var cfg = D.TYPES[d.type] || D.TYPES.growth;
+    var envs = envListOf(d);
+    var envChecked = envCheckedOf(d);
+    var envSelected = envs.filter(function (t, i) { return envChecked[i] && !!String(t || '').trim(); });
     var patch = {
       identity: d.identity, goal: d.goal,
       signal: derivedSignal || d.signal,
-      environment: d.environment || cfg.environment,
+      environment: envSelected.join(' · ') || d.environment || cfg.environment,
+      envs: envs, envChecked: envChecked,
       minSuccess: d.minSuccess, levels: d.levels, title: S.goalTitle(d.goal, d.type), theme: theme
     };
     if (ob.editingId) {
@@ -1447,7 +1502,7 @@
     var tabbar = document.getElementById('tabbar');
     if (tabbar) tabbar.hidden = !has || !!ui.ob;
     overlayRoot.innerHTML = ui.ob ? obHtml() : (ui.settings && has ? settingsHtml() : '');
-    if (!has && !ui.ob) { ui.ob = { step: 1, goalText: '', draft: null, editingId: null, themeTouched: false }; overlayRoot.innerHTML = obHtml(); }
+    if (!has && !ui.ob) { ui.ob = { step: 1, goalText: '', draft: null, editingId: null, themeTouched: false, theme: S.nextTheme(S.habits()) }; overlayRoot.innerHTML = obHtml(); }
 
     var todaySec = document.getElementById('view-today');
     var growthSec = document.getElementById('view-growth');
@@ -1546,13 +1601,13 @@
     document.addEventListener('input', function (e) {
       var t = e.target;
       if (!t || !t.id) return;
-      /* LV.1의 언제·어디서를 고치면, 아직 손대지 않은 LV.2~4(직전 LV.1 값과 같거나 빈 칸)도 같이 맞춥니다. */
+      /* LV.1의 언제·어디서를 고치면, 아직 손대지 않은 나머지 레벨(직전 LV.1 값과 같거나 빈 칸)도 같이 맞춥니다. */
       if (t.id === 'fWhen1' || t.id === 'fWhere1') {
         var kind = t.id === 'fWhen1' ? 'When' : 'Where';
         var prev = t.dataset.syncPrev;
         if (prev == null) prev = '';
         var v = t.value;
-        for (var i = 2; i <= 4; i++) {
+        for (var i = 2; i <= 5; i++) {
           var f = document.getElementById('f' + kind + i);
           if (!f) continue;
           if (!String(f.value).trim() || f.value === prev) f.value = v;
@@ -1562,6 +1617,11 @@
     });
     document.addEventListener('change', function (e) {
       var t = e.target;
+      if (t.matches && t.matches('[data-env]')) {
+        var row = t.closest('.env-item');
+        if (row) row.classList.toggle('is-on', t.checked);
+        return;
+      }
       if (t.matches && t.matches('[data-prep]')) {
         var h = S.active();
         if (h) {

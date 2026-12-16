@@ -74,6 +74,9 @@ const DESIGN_SYSTEM = [
   "- 저축·금액 목표는 월/연 목표라도 '오늘 하루' 금액으로 바꾼다. (예: 한 달 200만원 → 하루 67,000원)",
   "- signal: 이미 하던 행동 뒤에 붙이는 시작 신호. '~하면'으로 끝나는 한 문장.",
   "- environment: 눈에 보이게 미리 준비해 두는 것 한 문장.",
+  "- envs: 습관을 삶의 큰 부분으로 만들기 위해 주변 환경을 세팅하는 예시 정확히 3개. 각 12~26자, 눈에 보이게 배치하거나 준비해 두는 구체적인 행동.",
+  "  좋은 예: '운동화와 운동복을 현관에 꺼내 두기', '책상 위에 교재와 이어폰 올려두기', '간식은 보이지 않는 곳에 넣어 두기'",
+  "  나쁜 예: '환경을 잘 만들기', '습관을 자주 생각하기'(추상적)",
   "- minSuccess: 못 하는 날 지킬 최소선. LEVEL1과 같거나 더 작게, 한 문장.",
   "- prep: 전날 밤 준비 체크리스트 3~4개. 각 20자 이내, 바로 할 수 있는 행동.",
   "- type: 나무 종류 하나. diet(체중) saving(저축) english(영어) reading(독서) exercise(운동) meditation(명상) wake(기상·수면) water(물) writing(글쓰기) tidy(정리) growth(자기 성장)",
@@ -105,10 +108,11 @@ const DESIGN_SCHEMA = {
     },
     signal: { type: "STRING" },
     environment: { type: "STRING" },
+    envs: { type: "ARRAY", minItems: 3, maxItems: 3, items: { type: "STRING" } },
     minSuccess: { type: "STRING" },
     prep: { type: "ARRAY", minItems: 3, maxItems: 4, items: { type: "STRING" } },
   },
-  required: ["type", "identity", "goal", "unit", "levels", "signal", "environment", "minSuccess", "prep"],
+  required: ["type", "identity", "goal", "unit", "levels", "signal", "environment", "envs", "minSuccess", "prep"],
 };
 
 const COACH_SYSTEM = [
@@ -278,6 +282,7 @@ type DesignDraft = {
   levels: { level: number; amount: number; unit: string; label: string; minutes: number; action: string; when: string; where: string }[];
   signal: string;
   environment: string;
+  envs: string[];
   minSuccess: string;
   prep: string[];
 };
@@ -291,6 +296,7 @@ function readDesign(raw: string): DesignDraft | null {
     levels?: AILevel[];
     signal?: string;
     environment?: string;
+    envs?: string[];
     minSuccess?: string;
     prep?: string[];
   };
@@ -307,6 +313,10 @@ function readDesign(raw: string): DesignDraft | null {
     .map((p) => clip(p, 30))
     .filter((p) => p.length >= 2)
     .slice(0, 4);
+  const envs = (Array.isArray(parsed.envs) ? parsed.envs : [])
+    .map((p) => clip(p, 40))
+    .filter((p) => p.length >= 4)
+    .slice(0, 3);
 
   const draft: DesignDraft = {
     type: TREE_TYPES.includes(String(parsed.type)) ? String(parsed.type) : "growth",
@@ -316,6 +326,7 @@ function readDesign(raw: string): DesignDraft | null {
     levels: cleaned.levels,
     signal: clip(parsed.signal, 80),
     environment: clip(parsed.environment, 100),
+    envs: envs.length === 3 ? envs : [],
     minSuccess: clip(parsed.minSuccess, 50),
     prep: prep.length >= 3 ? prep : [],
   };

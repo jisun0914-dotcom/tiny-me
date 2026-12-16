@@ -254,6 +254,17 @@ ul,ol{margin:0;padding:0;list-style:none}
 .prep-item input:checked + .prep-box svg{opacity:1;transform:none}
 .prep-item span.label{font-size:13.5px;color:var(--charcoal);word-break:keep-all}
 .prep-item.checked span.label{color:var(--faint);text-decoration:line-through;text-decoration-color:#D8D2C4}
+/* --- 3단계 환경 세팅 체크박스 (20261216-11) --- */
+.env-list{display:flex;flex-direction:column;gap:7px;margin-top:10px}
+.env-item{display:flex;align-items:center;gap:9px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--ivory);transition:border-color .15s ease,background .15s ease}
+.env-item.is-on{border-color:var(--sage-line);background:#fff}
+.env-cb{position:absolute;opacity:0;width:0;height:0}
+.env-box{flex:0 0 auto;width:22px;height:22px;border-radius:7px;border:1.5px solid var(--line);background:#fff;display:grid;place-items:center;cursor:pointer;transition:all .15s ease}
+.env-box svg{opacity:0;transform:scale(.6);transition:all .16s ease}
+.env-cb:checked + .env-box{background:var(--sage);border-color:var(--sage)}
+.env-cb:checked + .env-box svg{opacity:1;transform:none}
+.env-input{flex:1;min-width:0;border:0;background:transparent;padding:6px 0;font:inherit;font-size:13px;line-height:1.45;color:var(--charcoal);outline:none;word-break:keep-all}
+.env-item:not(.is-on) .env-input{color:var(--faint)}
 .prep-add{display:flex;gap:8px;margin-top:12px}
 .prep-add input{
   flex:1;min-width:0;border:1px solid var(--line);border-radius:12px;background:#fff;
