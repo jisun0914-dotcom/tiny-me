@@ -31,9 +31,11 @@ window.TM = (function () {
     return {
       version: 1,
       habits: [],
+      archive: [],
       activeId: null,
       evening: { enabled: true, time: '21:00', plans: {}, notified: {} },
       donations: { items: [] },
+      coachMemo: { text: '', date: '' },
       lang: 'ko',
       dismissed: {},
       createdAt: dkey(today())
@@ -127,12 +129,14 @@ window.TM = (function () {
       var s = JSON.parse(raw);
       var b = blank();
       s.habits = Array.isArray(s.habits) ? s.habits.map(normalize).filter(Boolean) : [];
+      s.archive = Array.isArray(s.archive) ? s.archive : [];
       ensureThemes(s.habits);
       s.evening = Object.assign(b.evening, s.evening || {});
       s.evening.plans = (s.evening.plans && typeof s.evening.plans === 'object') ? s.evening.plans : {};
       s.evening.notified = (s.evening.notified && typeof s.evening.notified === 'object') ? s.evening.notified : {};
       s.dismissed = (s.dismissed && typeof s.dismissed === 'object') ? s.dismissed : {};
       s.donations = (s.donations && Array.isArray(s.donations.items)) ? s.donations : { items: [] };
+      s.coachMemo = (s.coachMemo && typeof s.coachMemo === 'object') ? { text: String(s.coachMemo.text || '').slice(0, 300), date: String(s.coachMemo.date || '') } : { text: '', date: '' };
       s.lang = s.lang === 'en' ? 'en' : 'ko';
       s.activeId = s.activeId || (s.habits[0] ? s.habits[0].id : null);
       if (s.activeId && !s.habits.some(function (h) { return h.id === s.activeId; })) s.activeId = s.habits[0] ? s.habits[0].id : null;
@@ -485,6 +489,19 @@ window.TM = (function () {
     if (state.activeId === id) state.activeId = state.habits[0] ? state.habits[0].id : null;
     save();
   }
+  /* 한 습관을 마치고 새 습관을 시작할 때: 현재 습관 기록을 보관함에 넣고 비웁니다. */
+  function archiveHabit(id) {
+    var h = habit(id);
+    if (!h) return null;
+    state.archive = Array.isArray(state.archive) ? state.archive : [];
+    var snap = JSON.parse(JSON.stringify(h));
+    state.archive.push({ habit: snap, archivedAt: dkey(today()) });
+    state.habits = state.habits.filter(function (x) { return x.id !== id; });
+    state.activeId = state.habits[0] ? state.habits[0].id : null;
+    save();
+    return snap;
+  }
+  function archivedHabits() { return state.archive || []; }
 
   /* ---------------- logs ---------------- */
   function logOf(id, dateKey) {
@@ -900,11 +917,13 @@ window.TM = (function () {
     if (!parsed || !Array.isArray(parsed.habits)) throw new Error('not tinyme data');
     var b = blank();
     parsed.habits = parsed.habits.map(normalize).filter(Boolean);
+    parsed.archive = Array.isArray(parsed.archive) ? parsed.archive : [];
     ensureThemes(parsed.habits);
     parsed.evening = Object.assign(b.evening, parsed.evening || {});
     parsed.evening.plans = parsed.evening.plans || {};
     parsed.dismissed = parsed.dismissed || {};
     parsed.donations = (parsed.donations && Array.isArray(parsed.donations.items)) ? parsed.donations : { items: [] };
+    parsed.coachMemo = (parsed.coachMemo && typeof parsed.coachMemo === 'object') ? { text: String(parsed.coachMemo.text || '').slice(0, 300), date: String(parsed.coachMemo.date || '') } : { text: '', date: '' };
     parsed.lang = parsed.lang === 'en' ? 'en' : 'ko';
     parsed.activeId = parsed.activeId || (parsed.habits[0] ? parsed.habits[0].id : null);
     state = parsed;
@@ -912,6 +931,13 @@ window.TM = (function () {
     return state;
   }
   function reset() { state = blank(); save(); }
+  /* AI 코치 한마디 저장함 */
+  function coachMemo() { return state.coachMemo || { text: '', date: '' }; }
+  function saveCoachMemo(text) {
+    state.coachMemo = { text: String(text || '').replace(/\s+/g, ' ').trim().slice(0, 300), date: dkey(today()) };
+    save();
+    return state.coachMemo;
+  }
 
   /* ---------------- i18n ---------------- */
   function t(key) {
@@ -938,6 +964,8 @@ window.TM = (function () {
     addHabit: addHabit,
     updateHabit: updateHabit,
     removeHabit: removeHabit,
+    archiveHabit: archiveHabit,
+    archivedHabits: archivedHabits,
     design: design,
     designFromAI: designFromAI,
     designLevels: designLevels,
@@ -973,6 +1001,8 @@ window.TM = (function () {
     setEvening: setEvening,
     exportJSON: exportJSON,
     importJSON: importJSON,
-    reset: reset
+    reset: reset,
+    coachMemo: coachMemo,
+    saveCoachMemo: saveCoachMemo
   };
 })();

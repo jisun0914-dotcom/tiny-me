@@ -7,11 +7,53 @@
   var DOW = ['일', '월', '화', '수', '목', '금', '토'];
   var CHECK = '<svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3L13 5"/></svg>';
   var LEAF = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M12 20v-6"/><path d="M12 14c0-3 2-5 5-5 0 3-2 5-5 5Z"/><path d="M12 16c0-2.4-1.6-4-4-4 0 2.4 1.6 4 4 4Z"/></svg>';
+  var COACH_CHAR = '<svg viewBox="0 0 120 120" role="img" aria-label="습관나무 코치 캐릭터">' +
+    '<ellipse cx="60" cy="105" rx="30" ry="6" fill="rgba(36,42,36,.08)"/>' +
+    '<path d="M60 40c0-9 6-14 15-14 0 9-6 14-15 14Z" fill="var(--sage)"/>' +
+    '<path d="M60 42c0-8-5-13-13-13 0 8 5 13 13 13Z" fill="var(--sage-line)"/>' +
+    '<circle cx="60" cy="70" r="31" fill="var(--sage-soft)" stroke="var(--sage)" stroke-width="2"/>' +
+    '<circle cx="49" cy="68" r="3.2" fill="#3B443C"/><circle cx="71" cy="68" r="3.2" fill="#3B443C"/>' +
+    '<circle cx="43" cy="77" r="4.5" fill="var(--butter)" opacity=".55"/><circle cx="77" cy="77" r="4.5" fill="var(--butter)" opacity=".55"/>' +
+    '<path d="M52 80c3 4.6 13 4.6 16 0" stroke="#3B443C" stroke-width="2.2" stroke-linecap="round" fill="none"/>' +
+    '</svg>';
 
+  var GROUPS = [
+    { key: 'exercise', label: '운동' }, { key: 'wake', label: '아침기상' }, { key: 'reading', label: '독서' },
+    { key: 'english', label: '영어' }, { key: 'saving', label: '저축' }, { key: 'diet', label: '식습관' },
+    { key: 'meditation', label: '마음챙김' }, { key: 'water', label: '물마시기' }, { key: 'writing', label: '기록' },
+    { key: 'tidy', label: '정리' }, { key: 'growth', label: '자기성장' }
+  ];
+  var GROUP_URL = 'https://ppiidimdbncxfkdbivzc.supabase.co/rest/v1/habit_group_cheers';
+  var GROUP_KEY = 'sb_publishable_nsPJV5jKD7VDn88GHfkSwA_gKpJ3aBg';
+  var GROUP_LOCAL = 'tinyme.groups.v1';
+  function groupLabel(key) {
+    for (var i = 0; i < GROUPS.length; i++) if (GROUPS[i].key === key) return GROUPS[i].label;
+    return '모임';
+  }
+  function anonNick() {
+    try { var v = localStorage.getItem('tinyme.nick.v1'); if (v) return v; } catch (e) {}
+    var A = ['용기있는', '따뜻한', '꾸준한', '반짝이는', '차분한', '씩씩한', '다정한', '성실한'];
+    var B = ['새싹', '나무', '산들바람', '햇살', '열매', '물방울', '잎사귀', '별'];
+    var n = A[Math.floor(Math.random() * A.length)] + ' ' + B[Math.floor(Math.random() * B.length)] + ' ' + (10 + Math.floor(Math.random() * 90));
+    try { localStorage.setItem('tinyme.nick.v1', n); } catch (e) {}
+    return n;
+  }
+  function localCheersAll() {
+    try { var a = JSON.parse(localStorage.getItem(GROUP_LOCAL) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; }
+  }
+  function localCheersSave(list) { try { localStorage.setItem(GROUP_LOCAL, JSON.stringify(list)); } catch (e) {} }
+  function localCheers(groupKey) {
+    return localCheersAll().filter(function (x) { return x && x.group_key === groupKey; })
+      .sort(function (a, b) { return String(b.created_at || '').localeCompare(String(a.created_at || '')); });
+  }
   var ui = {
     view: 'today',
     ob: null,
     settings: false,
+    coachOpen: false,
+    coachDraft: null,
+    coachPreferAI: false,
+    group: { filter: null, loadedKey: null, loading: false, items: [], offline: false, draft: '' },
     cal: null,
     confirm: null,
     coachAI: { key: null, loading: false, data: null, error: null },
@@ -262,15 +304,26 @@
       parts.map(function (p) { return '<span>' + esc(p) + '</span>'; }).join('<span class="qp-sep" aria-hidden="true">·</span>') +
       '</span></div>';
   }
+  function questTreeHtml(h, st) {
+    st = st || S.stage(h);
+    var fi = S.fruitInfo(h);
+    return '<div class="quest-tree" id="questTree" data-stage="' + st.index + '">' +
+      '<span class="qt-stage">' + st.name + '</span>' +
+      '<span class="qt-days"><b class="num">' + st.successDays + '</b>일 실천</span>' +
+      '<div class="qt-svg">' + treeSvg(h, st.index) + '</div>' +
+      (fi.available > 0 ? '<button type="button" class="qt-give" data-action="openDonate" data-id="' + h.id + '">🍎 열매 기부</button>' : '') +
+      '</div>';
+  }
   function questCardHtml(h) {
     var m = S.metrics(h);
+    var st = S.stage(h);
     var lv = h.levels[h.currentLevel - 1];
     var log = S.logOf(h.id, todayKey());
     var cleared = !!(log && S.isSuccess(log));
     return '<div class="card today-card quest-card' + (cleared ? ' is-cleared' : '') + '" id="questCard">' +
       '<div class="quest-top">' +
-        '<span class="quest-badge">QUEST<span class="qb-dot">·</span>LV.<b class="num">' + h.currentLevel + '</b></span>' +
         '<span class="date-label num">' + (h.maintain ? '유지 모드' : 'D+' + m.elapsed) + '</span>' +
+        '<button type="button" class="quest-edit" data-action="editHabit" data-id="' + h.id + '">' + S.t('edit') + '</button>' +
       '</div>' +
       '<div class="identity"><h1>“' + esc(h.identity) + '”</h1></div>' +
       planLineHtml(lv) +
@@ -280,7 +333,7 @@
       '<span><b class="num">' + m.successDays + '</b>' + S.t('days') + '</span><span class="sep">·</span>' +
       '<span>' + S.t('thisWeek') + ' <b class="num">' + m.weekRate + '%</b></span></div>' +
       ladderHtml(h) +
-      '<p class="goal-line">' + S.t('finalGoal') + ' · <b>' + esc(h.goal) + '</b></p>' +
+      questTreeHtml(h, st) +
       (log ? questRecordHtml(h, log) : questActionsHtml()) +
       '</div>';
   }
@@ -361,32 +414,105 @@
     var h = S.active();
     if (!h) return '';
     var sg = S.suggestion(h);
+    var st = S.stage(h);
+    var fi = S.fruitInfo(h);
+    var canRestart = st.index >= 4 || fi.donated > 0;
     var html = '';
-    html += chipsHtml(h.id);
     html += bannerHtml(sg);
     html += questCardHtml(h);
-    html += otherQuestsHtml(h);
-    html += prepCardHtml(h);
-    html += designCardHtml(h);
-    html += '<p class="empty center" style="margin-top:18px">이 기기에만 저장돼요 · <button type="button" class="link-btn" data-action="openSettings">설정</button></p>';
+    if (canRestart) {
+      html += '<button type="button" class="btn btn-butter restart-btn" data-action="resetHabit">🌱 새 습관 시작하기 (리셋)</button>';
+    }
     return html;
+  }
+
+  /* ---------------- 모임 · 응원 한 줄 ---------------- */
+  function cheerLikedMap() {
+    try { return JSON.parse(localStorage.getItem('tinyme.cheerLikes.v1') || '{}') || {}; } catch (e) { return {}; }
+  }
+  function ensureGroupLoad() {
+    var key = ui.group.filter || (S.active() ? S.active().type : 'growth');
+    if (ui.group.loadedKey === key && (ui.group.loading || ui.group.loaded)) return;
+    ui.group.loadedKey = key; ui.group.loading = true; ui.group.loaded = false; ui.group.offline = false;
+    var url = GROUP_URL + '?select=id,group_key,nickname,message,cheers,days,streak,created_at&group_key=eq.' + encodeURIComponent(key) + '&order=created_at.desc&limit=20';
+    fetch(url, { headers: { apikey: GROUP_KEY, Authorization: 'Bearer ' + GROUP_KEY } }).then(function (r) {
+      if (!r.ok) throw new Error('http ' + r.status);
+      return r.json();
+    }).then(function (rows) {
+      if (ui.group.loadedKey !== key) return;
+      ui.group.items = Array.isArray(rows) ? rows : [];
+      ui.group.loading = false; ui.group.loaded = true; ui.group.offline = false;
+      render();
+    }).catch(function () {
+      if (ui.group.loadedKey !== key) return;
+      ui.group.items = localCheers(key);
+      ui.group.loading = false; ui.group.loaded = true; ui.group.offline = true;
+      render();
+    });
+  }
+  function cheerBadge(it) {
+    var days = parseInt(it && it.days, 10) || 0;
+    var streak = parseInt(it && it.streak, 10) || 0;
+    if (streak >= 21) return '🔥 ' + streak + '일 연속';
+    if (days >= 30) return '🍎 ' + days + '일 완주';
+    if (days > 0) return '🌳 ' + days + '일째 실천 중';
+    return '🌱 오늘 시작한 새싹';
+  }
+  function viewGroupHtml() {
+    if (!ui.group.filter) ui.group.filter = S.active() ? S.active().type : 'growth';
+    var key = ui.group.filter;
+    var chips = GROUPS.map(function (g) {
+      return '<button type="button" class="group-chip' + (g.key === key ? ' is-on' : '') + '" data-action="groupFilter" data-group="' + g.key + '">' + g.label + '</button>';
+    }).join('');
+    var liked = cheerLikedMap();
+    var items = ui.group.items || [];
+    var list = ui.group.loading ? '<p class="empty center">한마디를 불러오는 중…</p>' : (items.length ? items.map(function (it) {
+      var id = String(it.id);
+      return '<div class="cheer-card" data-cheer-id="' + esc(id) + '">' +
+        '<div class="cheer-head"><span class="cheer-who"><span class="cheer-nick">' + esc(it.nickname || '익명') + '</span>' +
+        '<span class="cheer-badge">' + cheerBadge(it) + '</span></span>' +
+        '<button type="button" class="cheer-like' + (liked[id] ? ' is-on' : '') + '" data-action="likeCheer" data-id="' + esc(id) + '">👏 응원해요 <b class="num">' + (parseInt(it.cheers, 10) || 0) + '</b></button></div>' +
+        '<p class="cheer-msg">' + esc(it.message) + '</p></div>';
+    }).join('') : '<p class="empty center">아직 한마디가 없어요. 첫 한마디를 남겨 보세요.</p>');
+    var note = ui.group.offline ? '<p class="group-offline">지금은 서버에 연결하지 못해 이 기기에만 저장·표시되고 있어요.</p>' : '';
+    var h = S.active();
+    var myLine = '';
+    if (h && h.type === key) {
+      var m = S.metrics(h);
+      myLine = '<p class="group-me">나의 실천 · <b>' + cheerBadge({ days: m.successDays, streak: S.comboOf(h) }) + '</b></p>';
+    }
+    return '<div class="page-head"><h1>이미 해내고 있는 사람들의 모임</h1><p>내가 닮고 싶은 습관을 가진 사람들의 한마디를 보며 동기부여 받아요.</p></div>' +
+      '<div class="group-chips">' + chips + '</div>' + myLine + note +
+      '<div class="card group-card"><div class="card-head"><h2>' + groupLabel(key) + ' 잘하는 사람들</h2><span class="pill-note">한마디 ' + items.length + '개</span></div>' +
+        '<div class="group-list">' + list + '</div>' +
+        '<div class="group-write"><input type="text" id="groupInput" class="field group-input" maxlength="60" placeholder="오늘의 응원 한 줄을 남겨 보세요" value="' + esc(ui.group.draft || '') + '" autocomplete="off">' +
+        '<button type="button" class="btn btn-primary" data-action="submitCheer">응원 남기기</button></div>' +
+      '</div>';
   }
 
   /* ---------------- 열매 기부 (성장 정원) ---------------- */
   function donationSummaryHtml() {
     var total = S.totalDonated();
-    var ready = 0;
-    S.habits().forEach(function (x) { ready += S.fruitInfo(x).available; });
-    if (!total && !ready) return '';
+    var readyList = [];
+    S.habits().forEach(function (x) {
+      var fi = S.fruitInfo(x);
+      if (fi.available > 0) readyList.push({ h: x, fi: fi });
+    });
+    var ready = readyList.reduce(function (n, r) { return n + r.fi.available; }, 0);
     var items = S.donationItems().slice().sort(function (a, b) { return (b.at || 0) - (a.at || 0); });
     var list = items.length ? '<div class="donate-records">' + items.slice(0, 4).map(function (d) {
       return '<div class="donate-rec"><span class="dt">' + esc(d.themeLabel) + '</span><span class="dd num">' + esc(d.date) + '</span></div>';
     }).join('') + '</div>' : '';
+    var readyHtml = readyList.length ? '<div class="donate-ready">' + readyList.map(function (r) {
+      return '<div class="donate-ready-row"><span class="dr-body"><span class="dr-name">' + esc(r.h.title) + '</span><span class="dr-fruit">열매 ' + r.fi.available + '개</span></span>' +
+        '<button type="button" class="btn btn-butter" data-action="openDonate" data-id="' + r.h.id + '">수확하고 기부하기</button></div>';
+    }).join('') + '</div>' : '';
     return '<div class="card donate-card">' +
       '<div class="card-head"><h2>열매 기부</h2>' + (ready ? '<span class="pill-note">수확 가능 ' + ready + '개</span>' : '') + '</div>' +
+      readyHtml +
       '<div class="donate-total"><b class="num">' + total + '</b><span>개 기부했어요</span></div>' +
       list +
-      '<p class="donate-note">기부해도 나무는 그대로 자라요. 실제 단체 후원 연결은 제휴 뒤에 열려요.</p>' +
+      '<p class="donate-note">' + (ready ? '꽃과 열매 단계 나무에서 열매를 수확해 기부할 수 있어요. ' : '열매는 꽃과 열매 단계(누적 30일 실천)부터 맺혀요. ') + '기부해도 나무는 그대로 자라요. 실제 단체 후원 연결은 제휴 뒤에 열려요.</p>' +
       '</div>';
   }
   function donateSheetHtml(h) {
@@ -468,32 +594,13 @@
   function viewGrowthHtml() {
     var h = S.active();
     if (!h) return '';
-    var m = S.metrics(h);
     var html = '<div class="page-head"><h1>' + S.t('growth') + '</h1><p>실패해도 나무는 작아지지 않아요.</p></div>';
     html += S.habits().length > 1 ? '<div class="mini-select">' + S.habits().map(function (x) {
       return '<button type="button" class="mini-chip' + (x.id === h.id ? ' is-active' : '') + '" data-action="pickHabit" data-id="' + x.id + '">' + esc(x.title) + '</button>';
     }).join('') + '</div>' : '';
-    html += '<div class="stat-grid">' +
-      '<div class="stat"><div class="k">누적 실천</div><div class="v">' + m.successDays + '<small>일</small></div></div>' +
-      '<div class="stat"><div class="k">누적 실행 시간</div><div class="v">' + (m.totalMinutes >= 60 ? Math.floor(m.totalMinutes / 60) + '<small>시간</small> ' + (m.totalMinutes % 60 ? (m.totalMinutes % 60) + '<small>분</small>' : '') : m.totalMinutes + '<small>분</small>') + '</div></div>' +
-      '<div class="stat"><div class="k">이번 주 실행률</div><div class="v">' + m.weekRate + '<small>%</small></div></div>' +
-      '<div class="stat"><div class="k">현재 레벨</div><div class="v">' + h.currentLevel + '<small>/ 5</small></div></div>' +
-      '</div>';
     html += donationSummaryHtml();
-    html += '<div class="card"><div class="card-head"><h2>' + S.t('garden') + '</h2></div>' +
-      '<div class="garden-grid' + (S.habits().length === 1 ? ' single' : '') + '">' + S.habits().map(function (x) {
-        var st = S.stage(x);
-        var fi = S.fruitInfo(x);
-        return '<button type="button" class="tree-tile" data-action="openHabitSheet" data-id="' + x.id + '">' +
-          '<span class="t-stage">' + st.name + '</span>' +
-          (fi.available > 0 ? '<span class="t-fruit">열매 ' + fi.available + '</span>' : '') + treeSvg(x, st.index) +
-          '<span class="t-body"><span class="t-name">' + esc(x.title) + '</span>' +
-          '<span class="t-meta">' + st.successDays + '일 실천 · ' + S.metrics(x).totalMinutes.toLocaleString('ko-KR') + '분</span></span>' +
-          '</button>';
-      }).join('') + '</div>' +
-      '<p class="garden-note">씨앗 → 새싹 → 어린나무 → 큰 나무 → 꽃과 열매 · 꽃과 열매 나무는 열매를 기부할 수 있어요</p></div>';
     html += '<div class="card"><div class="card-head"><h2>' + S.t('records') + '</h2><span class="sub" style="margin:0">' + esc(h.title) + '</span></div>' +
-      calendarHtml(h) + recordTableHtml(h) + '</div>';
+      calendarHtml(h) + '</div>';
     return html;
   }
 
@@ -509,6 +616,32 @@
       (st.data.nextAction ? '<div class="ai-next"><span class="k">다음 액션</span><p>' + esc(st.data.nextAction) + '</p></div>' : '');
     else body = '<p class="empty">기록을 읽고 코칭을 준비하고 있어요.</p>';
     return '<div class="card ai-card">' + head + body + '</div>';
+  }
+  function coachOverlayHtml() {
+    var h = S.active();
+    if (!h) return '';
+    var st = ui.coachAI || {};
+    var memo = S.coachMemo ? S.coachMemo() : { text: '', date: '' };
+    var aiLine = (st.data && st.data.line) ? String(st.data.line).trim() : '';
+    var value = '';
+    if (ui.coachDraft != null) value = ui.coachDraft;
+    else if (ui.coachPreferAI && aiLine) value = aiLine;
+    else if (memo.text) value = memo.text;
+    else if (aiLine) value = aiLine;
+    var status = '';
+    if (st.loading) status = '코치가 한마디를 생각하고 있어요…';
+    else if (st.error) status = '지금은 AI 연결이 어려워요. 직접 적어도 좋아요.';
+    var placeholder = st.loading && !value ? '잠시만 기다려 주세요…' : '오늘의 한마디를 적어보세요';
+    return '<div class="page-overlay coach-overlay" role="dialog" aria-label="AI 코치">' +
+      '<div class="ov-head"><span></span><button type="button" class="ov-close" data-action="closeCoach" aria-label="닫기">✕</button></div>' +
+      '<div class="coach-simple">' +
+        '<div class="coach-char" aria-hidden="true">' + COACH_CHAR + '</div>' +
+        '<textarea id="coachText" class="coach-text" rows="3" maxlength="200" placeholder="' + esc(placeholder) + '">' + esc(value) + '</textarea>' +
+        '<div class="coach-tools"><button type="button" class="link-btn" data-action="refreshCoachAI">✨ AI 한마디 새로 받기</button>' +
+          (status ? '<span class="coach-status">' + esc(status) + '</span>' : '') + '</div>' +
+        '<button type="button" class="btn btn-primary btn-game" data-action="saveCoachNote">저장하기</button>' +
+        (memo.text ? '<p class="coach-saved">최근 저장' + (memo.date ? ' · ' + esc(memo.date) : '') + ' — ' + esc(memo.text) + '</p>' : '') +
+      '</div></div>';
   }
   function viewCoachHtml() {
     var h = S.active();
@@ -615,12 +748,12 @@
       st.loading = false;
       st.data = res;
       st.error = null;
-      if (ui.view === 'coach') render();
+      if (ui.coachOpen) render();
     }).catch(function () {
       st.loading = false;
       st.data = null;
       st.error = 'fail';
-      if (ui.view === 'coach') render();
+      if (ui.coachOpen) render();
     });
   }
 
@@ -668,29 +801,39 @@
       (ob.draft ? characterCardHtml(ob.draft) : '') +
       '</div>';
   }
+  function stageCardHtml(l, unit, currentLevel) {
+    var hint = l.level === 1 ? '2분 안에 끝나는 크기' : (l.level === 5 ? '최종 크기' : '');
+    return '<div class="stage-card' + (l.level === (currentLevel || 1) ? ' is-current' : '') + '">' +
+      '<div class="stage-head"><span class="stage-lv">LV.' + l.level + '</span>' +
+      '<span class="stage-size"><input type="text" inputmode="numeric" class="field small size' + (unit === '원' ? ' money' : '') + '" id="fSize' + l.level + '" value="' + esc(unit === '원' ? l.amount.toLocaleString('ko-KR') : l.amount) + '" aria-label="LV.' + l.level + ' 크기">' +
+      '<span class="unit">' + unit + '</span></span>' +
+      (hint ? '<span class="stage-hint">' + hint + '</span>' : '') + '</div>' +
+      '<div class="stage-plan">' +
+        '<label class="stage-cell"><span class="sc-k">언제</span><input type="text" class="sc-input" id="fWhen' + l.level + '" value="' + esc(l.when || '') + '" maxlength="24" placeholder="매일 하는 습관(일) 뒤" aria-label="LV.' + l.level + ' 언제" autocomplete="off"' + (l.level === 1 ? ' data-sync-prev="' + esc(l.when || '') + '"' : '') + '></label>' +
+        '<label class="stage-cell"><span class="sc-k">어디서</span><input type="text" class="sc-input" id="fWhere' + l.level + '" value="' + esc(l.where || '') + '" maxlength="24" placeholder="한 공간 한 가지 일만" aria-label="LV.' + l.level + ' 어디서" autocomplete="off"' + (l.level === 1 ? ' data-sync-prev="' + esc(l.where || '') + '"' : '') + '></label>' +
+      '</div>' +
+      '<label class="stage-cell stage-act"><span class="sc-k">행동</span><input type="text" class="sc-input" id="fAct' + l.level + '" value="' + esc(l.action) + '" maxlength="30" placeholder="예: 스트레칭 2분" aria-label="LV.' + l.level + ' 행동" autocomplete="off"></label>' +
+      '<label class="stage-cell stage-reward"><span class="sc-k sc-k-reward">🎁 보상</span><input type="text" class="sc-input" id="fReward' + l.level + '" value="' + esc(l.reward || '') + '" maxlength="40" placeholder="내가 하고 싶은 일" aria-label="LV.' + l.level + ' 보상" autocomplete="off"></label>' +
+      '</div>';
+  }
   function obStep2Html() {
-    var d = ui.ob.draft;
+    var o = ui.ob, d = o.draft;
     if (!d) return obStep1Html();
     var unit = d.levels[0].unit;
-    var rows = d.levels.map(function (l) {
-      var hint = l.level === 1 ? '2분 안에 끝나는 크기' : (l.level === 5 ? '최종 크기' : '');
-      return '<div class="stage-card' + (l.level === (d.currentLevel || 1) ? ' is-current' : '') + '">' +
-        '<div class="stage-head"><span class="stage-lv">LV.' + l.level + '</span>' +
-        '<span class="stage-size"><input type="text" inputmode="numeric" class="field small size' + (unit === '원' ? ' money' : '') + '" id="fSize' + l.level + '" value="' + esc(unit === '원' ? l.amount.toLocaleString('ko-KR') : l.amount) + '" aria-label="LV.' + l.level + ' 크기">' +
-        '<span class="unit">' + unit + '</span></span>' +
-        (hint ? '<span class="stage-hint">' + hint + '</span>' : '') + '</div>' +
-        '<div class="stage-plan">' +
-          '<label class="stage-cell"><span class="sc-k">언제</span><input type="text" class="sc-input" id="fWhen' + l.level + '" value="' + esc(l.when || '') + '" maxlength="24" placeholder="매일 하는 습관(일) 뒤" aria-label="LV.' + l.level + ' 언제" autocomplete="off"' + (l.level === 1 ? ' data-sync-prev="' + esc(l.when || '') + '"' : '') + '></label>' +
-          '<label class="stage-cell"><span class="sc-k">어디서</span><input type="text" class="sc-input" id="fWhere' + l.level + '" value="' + esc(l.where || '') + '" maxlength="24" placeholder="한 공간 한 가지 일만" aria-label="LV.' + l.level + ' 어디서" autocomplete="off"' + (l.level === 1 ? ' data-sync-prev="' + esc(l.where || '') + '"' : '') + '></label>' +
-        '</div>' +
-        '<label class="stage-cell stage-act"><span class="sc-k">행동</span><input type="text" class="sc-input" id="fAct' + l.level + '" value="' + esc(l.action) + '" maxlength="30" placeholder="예: 스트레칭 2분" aria-label="LV.' + l.level + ' 행동" autocomplete="off"></label>' +
-        '<label class="stage-cell stage-reward"><span class="sc-k sc-k-reward">🎁 보상</span><input type="text" class="sc-input" id="fReward' + l.level + '" value="' + esc(l.reward || '') + '" maxlength="40" placeholder="내가 하고 싶은 일" aria-label="LV.' + l.level + ' 보상" autocomplete="off"></label>' +
-        '</div>';
-    }).join('');
+    var cur = Math.min(5, Math.max(1, parseInt(o.stageLevel, 10) || 1));
+    o.stageLevel = cur;
+    var maxVisited = Math.min(5, Math.max(cur, parseInt(o.maxStage, 10) || cur));
+    var tabs = '';
+    for (var i = 1; i <= 5; i++) {
+      var cls = i === cur ? 'is-current' : (i < cur ? 'is-done' : '');
+      tabs += '<button type="button" role="tab" aria-selected="' + (i === cur ? 'true' : 'false') + '" class="stage-tab ' + cls + '" data-action="obStage" data-level="' + i + '"' + (i > maxVisited ? ' disabled' : '') + '>LV.' + i + '</button>';
+    }
+    var l = d.levels[cur - 1];
     return '<div class="ob">' +
       '<h1>LV.1부터 5까지<br>퀘스트 코스를 정해요</h1>' +
       '<p class="lead">작은 성공들로 스스로에게 증명해보세요. 각 단계마다 <b>언제 · 어디서 · 어떤 행동</b>을 할지 적어요.</p>' +
-      '<div class="stage-path">' + rows + '</div></div>';
+      '<div class="stage-tabs" role="tablist" aria-label="레벨 선택">' + tabs + '</div>' +
+      '<div class="stage-path">' + stageCardHtml(l, unit, d.currentLevel || 1) + '</div></div>';
   }
   function quickOptions(field, d) {
     var base = d.minSuccess;
@@ -860,7 +1003,8 @@
   }
   function settingsHtml() {
     var st = S.get();
-    var habitRows = S.habits().map(function (h) {
+    var cur = S.active();
+    var habitRows = cur ? [cur].map(function (h) {
       var m = S.metrics(h);
       return '<div class="habit-row">' +
         '<span class="hdot" style="background:' + (S.themeOf(h.theme).vars['--sage'] || (D.TYPES[h.type] || D.TYPES.growth).tone) + '"></span>' +
@@ -868,7 +1012,7 @@
         '<span class="hmeta">L' + h.currentLevel + ' · ' + m.successDays + '일</span>' +
         '<button type="button" class="hedit" data-action="editHabit" data-id="' + h.id + '">수정</button>' +
         '</div>';
-    }).join('');
+    }).join('') : '';
     var perm = ('Notification' in window) ? Notification.permission : 'unsupported';
     var permText = perm === 'granted' ? '허용됨' : (perm === 'denied' ? '차단됨' : (perm === 'unsupported' ? '지원 안 함' : '아직 요청 안 함'));
     return '<div class="page-overlay" role="dialog" aria-label="설정">' +
@@ -877,7 +1021,7 @@
 
       '<div class="set-section"><div class="set-title">습관</div><div class="set-card">' +
       (habitRows || '<div class="set-row"><span class="rk">아직 습관이 없어요</span></div>') +
-      '<button type="button" class="set-btn" data-action="addHabit">+ 새 습관 만들기 <span class="arrow">›</span></button>' +
+      '<button type="button" class="set-btn" data-action="resetHabit">🌱 이 습관 초기화하고 새로 만들기 <span class="arrow">›</span></button>' +
       '</div></div>' +
 
       '<div class="set-section"><div class="set-title">전날 밤 준비</div><div class="set-card">' +
@@ -1099,6 +1243,32 @@
       s.style.fontSize = (8 + (i % 3) * 3) + 'px';
       layer.appendChild(s);
     }
+    /* 나무 주변 물주기 + 반짝임 — 클리어 순간 나무가 물을 머금고 반짝입니다. */
+    var treeBox = card.querySelector('.quest-tree');
+    if (treeBox) {
+      treeBox.classList.add('is-watering');
+      var tfx = document.createElement('div');
+      tfx.className = 'tree-fx';
+      tfx.setAttribute('aria-hidden', 'true');
+      [16, 33, 50, 67, 84].forEach(function (x, i2) {
+        var d = document.createElement('span');
+        d.className = 'tree-drop';
+        d.textContent = '💧';
+        d.style.left = x + '%';
+        d.style.animationDelay = (i2 * 70) + 'ms';
+        tfx.appendChild(d);
+      });
+      [[22, 24], [78, 22], [12, 60], [88, 56], [50, 12], [64, 30]].forEach(function (p, i3) {
+        var sp = document.createElement('span');
+        sp.className = 'tree-spark';
+        sp.textContent = i3 % 3 === 2 ? '✿' : '✦';
+        sp.style.left = p[0] + '%';
+        sp.style.top = p[1] + '%';
+        sp.style.animationDelay = (120 + i3 * 55) + 'ms';
+        tfx.appendChild(sp);
+      });
+      treeBox.appendChild(tfx);
+    }
     /* 상단 HUD가 없어졌어도 연출은 카드 안에서만 동작한다. (게이지 DOM 의존 없음) */
     setTimeout(function () { render(); }, 1050);
   }
@@ -1106,13 +1276,98 @@
   /* ---------------- actions ---------------- */
   var actions = {
     setView: function (el) {
-      ui.view = el.dataset.view || 'today';
+      var v = el.dataset.view === 'group' ? 'group' : 'today';
+      ui.view = v;
       render();
       window.scrollTo(0, 0);
     },
-    goToday: function () { ui.view = 'today'; render(); window.scrollTo(0, 0); },
-    openSettings: function () { ui.settings = true; render(); },
+    goToday: function () { ui.view = 'today'; ui.coachOpen = false; ui.settings = false; render(); window.scrollTo(0, 0); },
+    groupFilter: function (el) {
+      var key = el.dataset.group || 'growth';
+      if (ui.group.filter === key && ui.group.loadedKey === key) return;
+      ui.group.filter = key;
+      ui.group.loadedKey = null;
+      ui.group.loaded = false;
+      ui.group.loading = false;
+      ui.group.items = [];
+      ui.group.draft = '';
+      render();
+    },
+    submitCheer: function () {
+      var key = ui.group.filter || (S.active() ? S.active().type : 'growth');
+      var el = document.getElementById('groupInput');
+      var msg = String(el ? el.value : '').replace(/\s+/g, ' ').trim();
+      if (msg.length < 2) { toast('응원 한 줄을 적어 주세요.'); if (el) el.focus(); return; }
+      if (msg.length > 60) msg = msg.slice(0, 60);
+      var curHabit = S.active();
+      var curMetrics = curHabit ? S.metrics(curHabit) : { successDays: 0 };
+      var payload = { group_key: key, nickname: anonNick(), message: msg, cheers: 0, days: curMetrics.successDays || 0, streak: curHabit ? S.comboOf(curHabit) : 0 };
+      fetch(GROUP_URL, {
+        method: 'POST',
+        headers: { apikey: GROUP_KEY, Authorization: 'Bearer ' + GROUP_KEY, 'Content-Type': 'application/json', Prefer: 'return=representation' },
+        body: JSON.stringify(payload)
+      }).then(function (r) {
+        if (!r.ok) throw new Error('http ' + r.status);
+        return r.json();
+      }).then(function (rows) {
+        var rec = (Array.isArray(rows) && rows[0]) ? rows[0] : Object.assign({ id: 'l' + Date.now(), created_at: new Date().toISOString() }, payload);
+        if (ui.group.loadedKey !== key) return;
+        ui.group.items.unshift(rec);
+        ui.group.draft = ''; ui.group.offline = false;
+        render();
+        toast('응원 한 줄을 남겼어요.');
+      }).catch(function () {
+        var all = localCheersAll();
+        var rec = Object.assign({ id: 'l' + Date.now(), created_at: new Date().toISOString() }, payload);
+        all.push(rec); localCheersSave(all);
+        if (ui.group.loadedKey !== key) return;
+        ui.group.items = localCheers(key);
+        ui.group.draft = ''; ui.group.offline = true;
+        render();
+        toast('지금은 서버에 연결되지 않아 이 기기에만 저장했어요.');
+      });
+    },
+    likeCheer: function (el) {
+      var id = el.dataset.id;
+      if (!id) return;
+      var item = (ui.group.items || []).filter(function (x) { return String(x.id) === String(id); })[0];
+      if (!item) return;
+      var liked = cheerLikedMap();
+      if (liked[id]) { toast('이미 응원했어요 👏'); return; }
+      var next = (parseInt(item.cheers, 10) || 0) + 1;
+      item.cheers = next; liked[id] = true;
+      try { localStorage.setItem('tinyme.cheerLikes.v1', JSON.stringify(liked)); } catch (e) {}
+      render();
+      if (String(id).indexOf('l') === 0) {
+        var all = localCheersAll();
+        all.forEach(function (x) { if (String(x.id) === String(id)) x.cheers = next; });
+        localCheersSave(all);
+        return;
+      }
+      fetch(GROUP_URL + '?id=eq.' + encodeURIComponent(id), {
+        method: 'PATCH',
+        headers: { apikey: GROUP_KEY, Authorization: 'Bearer ' + GROUP_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+        body: JSON.stringify({ cheers: next })
+      }).catch(function () {});
+    },
+    resetHabit: function () {
+      var h = S.active();
+      if (!h) return;
+      var done = S.stage(h).index >= 4 || S.fruitInfo(h).donated > 0;
+      var title = done ? '「' + h.title + '」 습관을 완성했어요' : '이 습관을 초기화할까요?';
+      var desc = done ? '완료 기록을 보관하고 새 습관을 시작해요.' : '지금까지의 기록을 보관하고 새 습관을 처음부터 설계해요.';
+      askConfirm(title, desc, '새 습관 시작', false, function () {
+        S.archiveHabit(h.id);
+        closeSheet();
+        ui.settings = false; ui.coachOpen = false; ui.view = 'today';
+        startOb();
+        toast(done ? '새 습관을 시작해요! 🌱' : '습관을 초기화했어요. 새로 설계해요.');
+      });
+    },
+    openSettings: function () { ui.settings = true; ui.coachOpen = false; render(); },
     closeSettings: function () { ui.settings = false; render(); },
+    openCoach: function () { ui.coachOpen = true; ui.settings = false; ui.coachDraft = null; ui.coachPreferAI = false; render(); },
+    closeCoach: function () { ui.coachOpen = false; ui.coachDraft = null; render(); },
     pickHabit: function (el) {
       S.setActive(el.dataset.id);
       ui.cal = null;
@@ -1161,6 +1416,8 @@
         ui.ob.themeTouched = false;
         ui.ob.busy = false;
         ui.ob.step = 2;
+        ui.ob.stageLevel = 1;
+        ui.ob.maxStage = 1;
         render();
       }
       /* 로딩이 너무 빨리 사라지면 깜박이므로 최소 500ms 는 보여 줍니다. */
@@ -1178,10 +1435,29 @@
       });
     },
     obBack: function () { actions.obPrev(); },
+    obStage: function (el) {
+      var o = ui.ob;
+      if (!o || o.step !== 2 || o.busy) return;
+      var n = parseInt(el.dataset.level, 10) || 0;
+      if (!n || n < 1 || n > 5) return;
+      if (n > Math.min(5, Math.max(o.stageLevel || 1, parseInt(o.maxStage, 10) || 1))) return;
+      collectStep2(false);
+      o.stageLevel = n;
+      render();
+      scrollObTop();
+    },
     obPrev: function () {
       var o = ui.ob;
       if (!o || o.step <= 1 || o.busy) return;
+      if (o.step === 2 && (parseInt(o.stageLevel, 10) || 1) > 1) {
+        collectStep2(false);
+        o.stageLevel = (parseInt(o.stageLevel, 10) || 1) - 1;
+        render();
+        scrollObTop();
+        return;
+      }
       collectCurrentStep(false);
+      if (o.step === 3) o.stageLevel = 5;
       o.step -= 1;
       render();
       scrollObTop();
@@ -1192,12 +1468,22 @@
       if (o.step === 1) {
         if (!collectStep1()) { toast('먼저 ✨ Gemini AI 설계를 눌러 주세요.'); return; }
         o.step = 2;
+        o.stageLevel = 1;
+        o.maxStage = 1;
         render();
         scrollObTop();
         return;
       }
       if (o.step === 2) {
         if (!collectStep2(true)) return;
+        var cur = parseInt(o.stageLevel, 10) || 1;
+        if (cur < 5) {
+          o.stageLevel = cur + 1;
+          o.maxStage = Math.min(5, Math.max(parseInt(o.maxStage, 10) || 1, o.stageLevel));
+          render();
+          scrollObTop();
+          return;
+        }
         o.step = 3;
         render();
         scrollObTop();
@@ -1373,8 +1659,7 @@
     },
     openHabitRecords: function (el) {
       S.setActive(el.dataset.id);
-      ui.cal = null;
-      ui.view = 'growth';
+      ui.view = 'today';
       closeSheet();
       render();
     },
@@ -1390,13 +1675,24 @@
       if (!h) return;
       var res = S.donate(h.id, el.dataset.theme);
       if (!res) { toast('지금은 기부할 열매가 없어요.'); closeSheet(); render(); return; }
-      ui.view = 'growth';
       render();
       openSheet(donateDoneSheetHtml(res));
     },
     refreshCoachAI: function () {
+      ui.coachDraft = null;
+      ui.coachPreferAI = true;
       var h = S.active();
       if (h) ensureCoachAI(h, true);
+    },
+    saveCoachNote: function () {
+      var el = document.getElementById('coachText');
+      var txt = String(el ? el.value : '').trim();
+      if (!txt) { toast('한마디를 적어 주세요.'); if (el) el.focus(); return; }
+      S.saveCoachMemo(txt);
+      ui.coachDraft = null;
+      ui.coachPreferAI = false;
+      render();
+      toast('코치 한마디를 저장했어요.');
     },
     setLang: function (el) {
       S.setLang(el.dataset.lang);
@@ -1443,22 +1739,25 @@
   /* ---------------- onboarding start ---------------- */
   function startOb() {
     ui.settings = false;
-    ui.ob = { step: 1, goalText: '', draft: null, editingId: null, themeTouched: false, busy: false, theme: S.nextTheme(S.habits()) };
+    ui.ob = { step: 1, goalText: '', draft: null, editingId: null, themeTouched: false, busy: false, theme: S.nextTheme(S.habits()), stageLevel: 1, maxStage: 1 };
     render();
   }
   function stepForField(focusId) {
     if (!focusId) return 1;
     if (focusId === 'fIdentity') return 1;
-    if (/^f(Size|Act|When|Where)/.test(focusId)) return 2;
+    if (/^f(Size|Act|When|Where|Reward)/.test(focusId)) return 2;
     return 3;
   }
   function startEdit(id, focusId) {
     var h = S.habit(id);
     if (!h) return;
     ui.settings = false;
+    var fm = focusId && focusId.match(/^f(?:Size|Act|When|Where|Reward)(\d)$/);
+    var stLv = fm ? Math.min(5, Math.max(1, parseInt(fm[1], 10))) : 1;
     ui.ob = {
       step: stepForField(focusId), goalText: h.goal, draft: JSON.parse(JSON.stringify(h)),
-      editingId: h.id, themeTouched: false, busy: false, theme: h.theme || S.nextTheme(S.habits(), h.id)
+      editingId: h.id, themeTouched: false, busy: false, theme: h.theme || S.nextTheme(S.habits(), h.id),
+      stageLevel: stLv, maxStage: 5
     };
     render();
     if (focusId) {
@@ -1526,34 +1825,30 @@
     var st = S.get();
     var has = st.habits.length > 0;
     document.documentElement.lang = st.lang;
+    var todaySec = document.getElementById('view-today');
+    var groupSec = document.getElementById('view-group');
     var tabbar = document.getElementById('tabbar');
     if (tabbar) tabbar.hidden = !has || !!ui.ob;
-    overlayRoot.innerHTML = ui.ob ? obHtml() : (ui.settings && has ? settingsHtml() : '');
-    if (!has && !ui.ob) { ui.ob = { step: 1, goalText: '', draft: null, editingId: null, themeTouched: false, theme: S.nextTheme(S.habits()) }; overlayRoot.innerHTML = obHtml(); }
-
-    var todaySec = document.getElementById('view-today');
-    var growthSec = document.getElementById('view-growth');
-    var coachSec = document.getElementById('view-coach');
+    if (!has && !ui.ob) ui.ob = { step: 1, goalText: '', draft: null, editingId: null, themeTouched: false, theme: S.nextTheme(S.habits()), stageLevel: 1, maxStage: 1 };
+    overlayRoot.innerHTML = ui.ob ? obHtml() : (ui.coachOpen && has ? coachOverlayHtml() : (ui.settings && has ? settingsHtml() : ''));
+    if (ui.view !== 'group') ui.view = 'today';
     todaySec.hidden = ui.view !== 'today';
-    growthSec.hidden = ui.view !== 'growth';
-    coachSec.hidden = ui.view !== 'coach';
-    if (!todaySec.hidden) todaySec.innerHTML = viewTodayHtml();
-    if (!growthSec.hidden) growthSec.innerHTML = viewGrowthHtml();
-    if (!coachSec.hidden) coachSec.innerHTML = viewCoachHtml();
-    if (!coachSec.hidden) {
+    groupSec.hidden = ui.view !== 'group';
+    if (ui.view === 'today') todaySec.innerHTML = viewTodayHtml();
+    if (ui.view === 'group') {
+      if (!ui.group.filter) ui.group.filter = S.active() ? S.active().type : 'growth';
+      ensureGroupLoad();
+      groupSec.innerHTML = viewGroupHtml();
+    }
+    if (ui.coachOpen && has) {
       var ch = S.active();
       if (ch) ensureCoachAI(ch, false);
     }
-
     var tabs = document.querySelectorAll('.tab');
     for (var i = 0; i < tabs.length; i++) {
       var t = tabs[i];
-      var isOn = t.getAttribute('data-view') === ui.view;
-      t.classList.toggle('is-active', isOn);
-      var label = t.querySelector('span');
-      if (label) label.textContent = S.t(t.getAttribute('data-view'));
+      t.classList.toggle('is-active', t.getAttribute('data-view') === ui.view);
     }
-    setTabbarLabels();
     applyTheme(currentThemeKey());
     var chipRow = document.querySelector('#view-today .chip-row');
     if (chipRow) {
@@ -1567,7 +1862,7 @@
     for (var i = 0; i < tabs.length; i++) {
       var v = tabs[i].getAttribute('data-view');
       if (v === 'today') tabs[i].querySelector('span').textContent = S.t('today');
-      if (v === 'growth') tabs[i].querySelector('span').textContent = S.t('growth');
+      if (v === 'group') tabs[i].querySelector('span').textContent = S.t('group');
       if (v === 'coach') tabs[i].querySelector('span').textContent = S.t('coach');
     }
   }
@@ -1628,12 +1923,25 @@
     document.addEventListener('input', function (e) {
       var t = e.target;
       if (!t || !t.id) return;
+      if (t.id === 'coachText') { ui.coachDraft = t.value; return; }
+      if (t.id === 'groupInput') { ui.group.draft = t.value; return; }
       /* LV.1의 언제·어디서를 고치면, 아직 손대지 않은 나머지 레벨(직전 LV.1 값과 같거나 빈 칸)도 같이 맞춥니다. */
       if (t.id === 'fWhen1' || t.id === 'fWhere1') {
         var kind = t.id === 'fWhen1' ? 'When' : 'Where';
+        var prop = kind.toLowerCase();
         var prev = t.dataset.syncPrev;
         if (prev == null) prev = '';
         var v = t.value;
+        /* 단계별 화면이라 LV.2~5 입력칸은 DOM에 없으므로 draft를 바로 갱신한다. */
+        if (ui.ob && ui.ob.draft && Array.isArray(ui.ob.draft.levels)) {
+          if (ui.ob.draft.levels[0]) ui.ob.draft.levels[0][prop] = v;
+          for (var li = 1; li <= 4; li++) {
+            var lv = ui.ob.draft.levels[li];
+            if (!lv) continue;
+            var cur = String(lv[prop] || '');
+            if (!cur.trim() || cur === prev) lv[prop] = v;
+          }
+        }
         for (var i = 2; i <= 5; i++) {
           var f = document.getElementById('f' + kind + i);
           if (!f) continue;

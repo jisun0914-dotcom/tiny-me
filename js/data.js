@@ -341,7 +341,7 @@ window.TM_DATA = (function () {
 
   var I18N = {
     ko: {
-      today: '오늘', growth: '성장', coach: 'AI 코치',
+      today: '오늘', growth: '성장', coach: 'AI 코치', group: '모임',
       settings: '설정', close: '닫기', save: '저장', cancel: '취소',
       todayLabel: '오늘의 작은 행동', expected: '예상', days: '일', thisWeek: '이번 주',
       done: '완료했어요!', partial: '조금만 했어요.', missed: '오늘은 못 했어요.',
@@ -353,7 +353,7 @@ window.TM_DATA = (function () {
       level: 'LEVEL'
     },
     en: {
-      today: 'Today', growth: 'Growth', coach: 'AI Coach',
+      today: 'Today', growth: 'Growth', coach: 'AI Coach', group: 'Group',
       settings: 'Settings', close: 'Close', save: 'Save', cancel: 'Cancel',
       todayLabel: "Today's tiny action", expected: 'About', days: 'days', thisWeek: 'This week',
       done: 'Done!', partial: 'Just a little.', missed: 'Not today.',
@@ -367,7 +367,7 @@ window.TM_DATA = (function () {
   };
 
   return {
-    APP: { name: '습관나무', slogan: '작은 행동이 만드는 새로운 나.', version: '20261216-12' },
+    APP: { name: '습관나무', slogan: '작은 행동이 만드는 새로운 나.', version: '20261216-13' },
     TYPES: TYPES,
     THEMES: THEMES,
     CHIPS: CHIPS,
