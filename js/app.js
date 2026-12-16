@@ -313,9 +313,9 @@
       '<p class="tree-note">작은 행동이 나를 키우고 있어요.</p>';
   }
   /* 오늘 카드의 '내가 되고 싶은 사람' 문장을 카드 폭에 맞춰 한 줄로 만든다.
-     - 기본 17px 에서 시작해, 한 줄에 들어갈 때까지 글자 크기를 줄인다(하한 12.5px).
+     - 기본 20px 에서 시작해, 한 줄에 들어갈 때까지 글자 크기를 줄인다(하한 12px, 세리프 500 기준).
      - 하한에서도 넘치면(아주 긴 직접 입력) 그때만 두 줄 허용, 세 줄이 넘으면 두 줄로 자른다. */
-  var ID_MAX_SIZE = 20, ID_MIN_SIZE = 13, ID_WRAP_SIZE = 13.5;
+  var ID_MAX_SIZE = 20, ID_MIN_SIZE = 12, ID_WRAP_SIZE = 13.5;
   function fitIdentityLine(el) {
     if (!el) return;
     el.classList.remove('id-fit-nowrap', 'id-fit-wrap', 'id-fit-clamp');
@@ -1143,15 +1143,17 @@
     }, 260);
   }
   function recordSheetHtml() {
-    var h = S.active();
-    var lv = h.levels[h.currentLevel - 1];
+    var h = S.active() || {};
+    var levels = Array.isArray(h.levels) ? h.levels : [];
+    var lv = levels[(parseInt(h.currentLevel, 10) || 1) - 1] || {};
+    var desc = [lv.label, lv.action].filter(function (v) { return v != null && String(v).trim() !== ''; }).map(esc).join(' · ');
     return '<div class="sheet-grip"></div><button type="button" class="icon-btn sheet-close" data-action="closeSheet" aria-label="닫기">✕</button>' +
       '<p class="sheet-kicker">오늘의 기록</p><h3>오늘은 어땠어요?</h3>' +
       '<p class="sheet-desc">그대로 남기면 내일 난이도를 맞춰 드려요.</p>' +
       '<div class="choice-list">' +
-      '<button type="button" class="choice" data-action="pickDone"><span>' + S.t('done') + '<span class="desc">' + esc(lv.label) + ' · ' + esc(lv.action) + '</span></span><span class="arrow">›</span></button>' +
+      '<button type="button" class="choice" data-action="pickDone"><span>' + S.t('done') + (desc ? '<span class="desc">' + desc + '</span>' : '') + '</span><span class="arrow">›</span></button>' +
       '<button type="button" class="choice" data-action="pickPartial"><span>' + S.t('partial') + '<span class="desc">최소 기준만</span></span><span class="arrow">›</span></button>' +
-      '<button type="button" class="choice" data-action="pickMissed"><span>' + S.t('missed') + '<span class="desc">이유 남기기</span></span><span class="arrow">›</span></button>' + +
+      '<button type="button" class="choice" data-action="pickMissed"><span>' + S.t('missed') + '<span class="desc">이유 남기기</span></span><span class="arrow">›</span></button>' +
       '</div><button type="button" class="sheet-link" data-action="closeSheet">닫기</button>';
   }
   function difficultySheetHtml() {
@@ -1164,15 +1166,17 @@
       }).join('') + '</div><button type="button" class="sheet-link" data-action="closeSheet">건너뛰기</button>';
   }
   function partialSheetHtml() {
-    var h = S.active();
-    var lv = h.levels[h.currentLevel - 1];
+    var h = S.active() || {};
+    var levels = Array.isArray(h.levels) ? h.levels : [];
+    var lv = levels[(parseInt(h.currentLevel, 10) || 1) - 1] || {};
+    var lvMinutes = Math.max(1, parseInt(lv.minutes, 10) || 2);
     return '<div class="sheet-grip"></div><button type="button" class="icon-btn sheet-close" data-action="closeSheet" aria-label="닫기">✕</button>' +
       '<p class="sheet-kicker">조금 했어요</p><h3>어디까지 했나요?</h3>' +
       '<p class="sheet-desc">최소 기준을 채우면 오늘은 성공이에요.</p>' +
       '<label class="min-check"><input type="checkbox" id="partialMet"><span class="box">' + CHECK + '</span>' +
       '<span class="txt"><b>최소 성공 기준</b>' + esc(h.minSuccess) + '</span></label>' +
       '<div class="minute-row"><label for="partialMin">실제 실행 시간</label><div class="minute-field">' +
-      '<input type="number" id="partialMin" min="1" max="600" inputmode="numeric" value="' + lv.minutes + '"><span class="unit">분</span></div></div>' +
+      '<input type="number" id="partialMin" min="1" max="600" inputmode="numeric" value="' + lvMinutes + '"><span class="unit">분</span></div></div>' +
       '<div class="sheet-foot"><button type="button" class="btn btn-primary" data-action="savePartial">기록 저장</button></div>';
   }
   function missedSheetHtml() {

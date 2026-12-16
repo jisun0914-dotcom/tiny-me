@@ -15,7 +15,7 @@ import time
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-VERSION = "20261216-16"
+VERSION = "20261216-17"
 
 
 def main():
@@ -265,10 +265,11 @@ def main():
                    weight: parseInt(cs.fontWeight, 10), family: cs.fontFamily,
                    centerDelta: Math.round((rect.left + rect.right) / 2 - (card.left + card.right) / 2) };
         }""")
-        check("오늘 카드에 되고 싶은 사람 문장 표시 (가운데 정렬·굵은 고딕·읽기 좋은 크기)",
+        check("오늘 카드에 되고 싶은 사람 문장 표시 (가운데 정렬·세리프 500·읽기 좋은 크기)",
               bool(ident_info) and ident_info["text"] == "“나는 매일 영어를 공부하는 사람이다”" and
               "나는 매일 영어를 공부하는 사람이다" in body and ident_info["align"] == "center" and
-              ident_info["weight"] >= 600 and 16 <= ident_info["font"] <= 20.5 and
+              ident_info["weight"] == 500 and "Noto Serif KR" in ident_info["family"] and
+              16 <= ident_info["font"] <= 20.5 and
               abs(ident_info["centerDelta"]) <= 2, str(ident_info))
         top_follow = page.evaluate("""() => {
           const top = document.querySelector('.quest-card .quest-top');
@@ -449,8 +450,28 @@ def main():
               page.locator(".xp-got").count() == 0 and page.locator(".btn-bonus").count() == 0 and "XP" not in page.inner_text("#view-today"))
         check("보너스 배지 유지", "BONUS!" in page.inner_text(".quest-card .quest-stamp"))
 
-        # 다시 기록 → 조금만 (최소 기준 달성) : 보너스 표시는 초기화
+        # 다시 기록 → 오늘의 기록 시트 → 조금만 (최소 기준 달성) : 보너스 표시는 초기화
         page.click('[data-action="openRecord"]')
+        page.wait_for_selector(".sheet h3")
+        page.wait_for_timeout(320)
+        rec_sheet = page.inner_text(".sheet")
+        rec_style = page.evaluate("""() => {
+          const h1 = document.querySelector('#questCard .identity h1');
+          const h3 = document.querySelector('.sheet h3');
+          const a = getComputedStyle(h1), b = getComputedStyle(h3);
+          return { sheetTitle: h3.textContent.trim(), idFamily: a.fontFamily, idWeight: parseInt(a.fontWeight, 10),
+                   sheetFamily: b.fontFamily, sheetWeight: parseInt(b.fontWeight, 10),
+                   linkText: (document.querySelector('.sheet .sheet-link') || {}).textContent || '' };
+        }""")
+        shot("09b-record-sheet")
+        check("오늘의 기록 시트: NaN·undefined 없이 선택지 3개와 닫기 버튼 표시",
+              rec_style["sheetTitle"] == "오늘은 어땠어요?" and "NaN" not in rec_sheet and "undefined" not in rec_sheet and
+              page.locator(".sheet .choice").count() == 3 and rec_style["linkText"].strip() == "닫기" and
+              "완료했어요!" in rec_sheet and "조금만 했어요." in rec_sheet and "오늘은 못 했어요." in rec_sheet, rec_sheet[:240])
+        check("정체성 문구 글씨체·굵기 = '오늘은 어땠어요?' 시트 제목과 동일 (Noto Serif KR · 500)",
+              rec_style["idFamily"] == rec_style["sheetFamily"] and
+              rec_style["idWeight"] == rec_style["sheetWeight"] == 500 and
+              "Noto Serif KR" in rec_style["idFamily"], str(rec_style))
         page.click('[data-action="pickPartial"]')
         page.wait_for_selector("#partialMin")
         page.wait_for_timeout(300)

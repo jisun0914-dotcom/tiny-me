@@ -91,6 +91,16 @@ window.TM = (function () {
       lv.when = String(lv.when || '').replace(/\s+/g, ' ').trim() || whens[i] || '';
       lv.where = String(lv.where || '').replace(/\s+/g, ' ').trim() || wheres[i] || '';
       lv.reward = String(lv.reward || '').replace(/\s+/g, ' ').trim().slice(0, 40);
+      /* 구버전·손상된 저장값에 숫자 필드가 없거나 NaN이어도 화면에 NaN이 나오지 않게 맞춥니다. */
+      var lvMinutes = parseInt(lv.minutes, 10);
+      if (!(lvMinutes > 0)) {
+        var mins = cfg.mins || [];
+        var lvAmount = parseInt(lv.amount, 10);
+        lvMinutes = (typeof mins[i] === 'number' && mins[i] > 0) ? mins[i] : (cfg.unit === '분' && lvAmount > 0 ? lvAmount : 2);
+      }
+      lv.minutes = Math.min(600, lvMinutes);
+      if (lv.amount == null || isNaN(Number(lv.amount))) lv.amount = 0;
+      lv.label = (lv.label == null || String(lv.label).trim() === '') ? (lv.amount ? lv.amount + (lv.unit || cfg.unit || '') : '') : String(lv.label);
     });
     return levels;
   }
@@ -589,7 +599,11 @@ window.TM = (function () {
   function elapsedDays(h, ref) {
     ref = ref || today();
     var start = parseKey(h.createdAt || dkey(ref));
-    return Math.max(1, daysBetween(start, ref) + 1);
+    /* 날짜가 비어 있거나 망가진 옛 저장값이면 NaN 대신 오늘부터 1일째로 계산합니다. */
+    if (!isFinite(start.getTime())) start = new Date(ref.getFullYear(), ref.getMonth(), ref.getDate());
+    var diff = daysBetween(start, ref);
+    if (!isFinite(diff)) return 1;
+    return Math.max(1, diff + 1);
   }
   function metrics(h, ref) {
     ref = ref || today();

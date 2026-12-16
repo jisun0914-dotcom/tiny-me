@@ -8,7 +8,7 @@ import argparse, json, pathlib, sys
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-VERSION = "20261216-16"
+VERSION = "20261216-17"
 
 CASES = [
     ("짧음", "나는 매일 물을 마시는 사람"),
@@ -54,6 +54,9 @@ MEASURE = """() => {
   return {
     text: h1.textContent,
     font: parseFloat(cs.fontSize),
+    family: cs.fontFamily,
+    weight: parseInt(cs.fontWeight, 10),
+    align: cs.textAlign,
     lineHeight: lh,
     height: Math.round(r.height * 10) / 10,
     linesByRect: lines,
@@ -95,10 +98,14 @@ def main():
                 m["viewport"] = f"{w}x{h}"
                 rows.append(m)
                 one_line = m["linesByRect"] == 1 and not m["overflowX"]
+                style_ok = (m["align"] == "center" and m["weight"] == 500 and "Noto Serif KR" in m["family"])
                 print(f"{w}x{h} {label:12s} font={m['font']:>5.1f}px lines={m['linesByRect']} "
-                      f"h={m['height']:>5.1f} client={m['clientWidth']} scroll={m['scrollWidth']} ok={one_line}")
+                      f"h={m['height']:>5.1f} client={m['clientWidth']} scroll={m['scrollWidth']} "
+                      f"weight={m['weight']} ok={one_line} style={style_ok}")
                 if label != "아주김" and not one_line:
                     fails.append(f"{w}x{h} {label} not one line (lines={m['linesByRect']}, overflowX={m['overflowX']})")
+                if not style_ok:
+                    fails.append(f"{w}x{h} {label} style mismatch (align={m['align']}, weight={m['weight']}, family={m['family']})")
                 if m["bodyScroll"] > 1:
                     fails.append(f"{w}x{h} {label} page scroll {m['bodyScroll']}px")
             page.screenshot(path=str(out / f"identity-{w}.png"))

@@ -1,0 +1,162 @@
+[
+  {
+    "name": "390x844 new: 오늘 화면에 NaN·undefined 없음",
+    "ok": true,
+    "extra": "[] / 습관나무\n✨\n코치\n내가 되고 싶은 사람\nD+16\n·\n수정\n“나는 매일 일찍 일어나는 사람이다”\nLEVEL 1 · 오늘의 작은 행동\n아침 6시 기상 직후 · 내 방 책상에서\n영어 1문장 소리 내 읽기\n예상 소요 시간 2분\n습관 성장 단계\n1일 실천\n2분\nLV.2\nLV.3\nLV.4\nLV.5\n\n작은 행동이 나를 키우고 있어요.\n\n✓\n완료했어요!\nCLEAR!\n\nL"
+  },
+  {
+    "name": "390x844 new: 오늘 기록 자세히 시트에 NaN·undefined 없음",
+    "ok": true,
+    "extra": "✕\n\n오늘 기록\n\n12월 16일 수요일\n상태\n완료\n레벨\nLEVEL 1\n실행 시간\n2분\n체감 난이도\n기록 안 함\n다시 기록하기"
+  },
+  {
+    "name": "390x844 new: '오늘은 어땠어요?' 시트에 NaN 없이 선택지 3개·닫기 버튼",
+    "ok": true,
+    "extra": "{\"sheetText\": \"✕\\n\\n오늘의 기록\\n\\n오늘은 어땠어요?\\n\\n그대로 남기면 내일 난이도를 맞춰 드려요.\\n\\n완료했어요!\\n2분 · 영어 1문장 소리 내 읽기\\n›\\n조금만 했어요.\\n최소 기준만\\n›\\n오늘은 못 했어요.\\n이유 남기기\\n›\\n닫기\", \"title\": \"오늘은 어땠어요?\", \"choices\": 3, \"linkText\": \"닫기\", \"idFamily\": \"\\\"Noto Serif KR\\\", \\\"Nanum Myeongjo\\\", Georgia, serif\", \"idWeight\": 500, \"sheetFam"
+  },
+  {
+    "name": "390x844 new: 정체성 문구 글씨체·굵기 = 시트 제목과 동일",
+    "ok": true,
+    "extra": "{\"sheetText\": \"✕\\n\\n오늘의 기록\\n\\n오늘은 어땠어요?\\n\\n그대로 남기면 내일 난이도를 맞춰 드려요.\\n\\n완료했어요!\\n2분 · 영어 1문장 소리 내 읽기\\n›\\n조금만 했어요.\\n최소 기준만\\n›\\n오늘은 못 했어요.\\n이유 남기기\\n›\\n닫기\", \"title\": \"오늘은 어땠어요?\", \"choices\": 3, \"linkText\": \"닫기\", \"idFamily\": \"\\\"Noto Serif KR\\\", \\\"Nanum Myeongjo\\\", Georgia, serif\", \"idWeight\": 500, \"sheetFam"
+  },
+  {
+    "name": "390x844 new: '조금 했어요' 시트에 NaN·undefined 없음",
+    "ok": true,
+    "extra": "✕\n\n조금 했어요\n\n어디까지 했나요?\n\n최소 기준을 채우면 오늘은 성공이에요.\n\n최소 성공 기준\n영어 1문장 소리 내 읽기\n실제 실행 시간\n분\n기록 저장"
+  },
+  {
+    "name": "390x844 legacy: 오늘 화면에 NaN·undefined 없음",
+    "ok": true,
+    "extra": "[] / 습관나무\n✨\n코치\n내가 되고 싶은 사람\nD+27\n·\n수정\n“나는 매일 몸을 가볍고 건강하게 돌보는 사람이다.”\nLEVEL 1 · 오늘의 작은 행동\n아침 6시 기상 직후 · 거실 매트 위에서\n스트레칭 2분\n예상 소요 시간\n습관 성장 단계\n3일 실천\n\n작은 행동이 나를 키우고 있어요.\n\n✓\n완료했어요!\nCLEAR!\n\nLEVEL 1 · 0분\n\n오늘 어땠어요?\n가"
+  },
+  {
+    "name": "390x844 legacy: 오늘 기록 자세히 시트에 NaN·undefined 없음",
+    "ok": true,
+    "extra": "✕\n\n오늘 기록\n\n12월 16일 수요일\n상태\n완료\n레벨\nLEVEL 1\n실행 시간\n0분\n체감 난이도\n기록 안 함\n다시 기록하기"
+  },
+  {
+    "name": "390x844 legacy: '오늘은 어땠어요?' 시트에 NaN 없이 선택지 3개·닫기 버튼",
+    "ok": true,
+    "extra": "{\"sheetText\": \"✕\\n\\n오늘의 기록\\n\\n오늘은 어땠어요?\\n\\n그대로 남기면 내일 난이도를 맞춰 드려요.\\n\\n완료했어요!\\n스트레칭 2분\\n›\\n조금만 했어요.\\n최소 기준만\\n›\\n오늘은 못 했어요.\\n이유 남기기\\n›\\n닫기\", \"title\": \"오늘은 어땠어요?\", \"choices\": 3, \"linkText\": \"닫기\", \"idFamily\": \"\\\"Noto Serif KR\\\", \\\"Nanum Myeongjo\\\", Georgia, serif\", \"idWeight\": 500, \"sheetFamily\": \"\\\"Not"
+  },
+  {
+    "name": "390x844 legacy: 정체성 문구 글씨체·굵기 = 시트 제목과 동일",
+    "ok": true,
+    "extra": "{\"sheetText\": \"✕\\n\\n오늘의 기록\\n\\n오늘은 어땠어요?\\n\\n그대로 남기면 내일 난이도를 맞춰 드려요.\\n\\n완료했어요!\\n스트레칭 2분\\n›\\n조금만 했어요.\\n최소 기준만\\n›\\n오늘은 못 했어요.\\n이유 남기기\\n›\\n닫기\", \"title\": \"오늘은 어땠어요?\", \"choices\": 3, \"linkText\": \"닫기\", \"idFamily\": \"\\\"Noto Serif KR\\\", \\\"Nanum Myeongjo\\\", Georgia, serif\", \"idWeight\": 500, \"sheetFamily\": \"\\\"Not"
+  },
+  {
+    "name": "390x844 legacy: '조금 했어요' 시트에 NaN·undefined 없음",
+    "ok": true,
+    "extra": "✕\n\n조금 했어요\n\n어디까지 했나요?\n\n최소 기준을 채우면 오늘은 성공이에요.\n\n최소 성공 기준\n스트레칭 2분\n실제 실행 시간\n분\n기록 저장"
+  },
+  {
+    "name": "390x844 corrupt: 오늘 화면에 NaN·undefined 없음",
+    "ok": true,
+    "extra": "[] / 습관나무\n✨\n코치\n내가 되고 싶은 사람\nD+1\n·\n수정\n“나는 매일 꾸준히 운동하고 건강한 식사를 챙기는 단단한 사람이다.”\nLEVEL 1 · 오늘의 작은 행동\n아침 6시 기상 직후 · 내 방 책상에서\n영어 1문장\n예상 소요 시간\n습관 성장 단계\n2일 실천\n\n작은 행동이 나를 키우고 있어요.\n\n✓\n완료했어요!\nCLEAR!\n\nLEVEL x · 0분\n\n오늘 어"
+  },
+  {
+    "name": "390x844 corrupt: 오늘 기록 자세히 시트에 NaN·undefined 없음",
+    "ok": true,
+    "extra": "✕\n\n오늘 기록\n\n12월 16일 수요일\n상태\n완료\n레벨\nLEVEL x\n실행 시간\nabc분\n체감 난이도\n기록 안 함\n다시 기록하기"
+  },
+  {
+    "name": "390x844 corrupt: '오늘은 어땠어요?' 시트에 NaN 없이 선택지 3개·닫기 버튼",
+    "ok": true,
+    "extra": "{\"sheetText\": \"✕\\n\\n오늘의 기록\\n\\n오늘은 어땠어요?\\n\\n그대로 남기면 내일 난이도를 맞춰 드려요.\\n\\n완료했어요!\\n영어 1문장\\n›\\n조금만 했어요.\\n최소 기준만\\n›\\n오늘은 못 했어요.\\n이유 남기기\\n›\\n닫기\", \"title\": \"오늘은 어땠어요?\", \"choices\": 3, \"linkText\": \"닫기\", \"idFamily\": \"\\\"Noto Serif KR\\\", \\\"Nanum Myeongjo\\\", Georgia, serif\", \"idWeight\": 500, \"sheetFamily\": \"\\\"Noto"
+  },
+  {
+    "name": "390x844 corrupt: 정체성 문구 글씨체·굵기 = 시트 제목과 동일",
+    "ok": true,
+    "extra": "{\"sheetText\": \"✕\\n\\n오늘의 기록\\n\\n오늘은 어땠어요?\\n\\n그대로 남기면 내일 난이도를 맞춰 드려요.\\n\\n완료했어요!\\n영어 1문장\\n›\\n조금만 했어요.\\n최소 기준만\\n›\\n오늘은 못 했어요.\\n이유 남기기\\n›\\n닫기\", \"title\": \"오늘은 어땠어요?\", \"choices\": 3, \"linkText\": \"닫기\", \"idFamily\": \"\\\"Noto Serif KR\\\", \\\"Nanum Myeongjo\\\", Georgia, serif\", \"idWeight\": 500, \"sheetFamily\": \"\\\"Noto"
+  },
+  {
+    "name": "390x844 corrupt: '조금 했어요' 시트에 NaN·undefined 없음",
+    "ok": true,
+    "extra": "✕\n\n조금 했어요\n\n어디까지 했나요?\n\n최소 기준을 채우면 오늘은 성공이에요.\n\n최소 성공 기준\n1문장\n실제 실행 시간\n분\n기록 저장"
+  },
+  {
+    "name": "390x844: 콘솔·페이지 에러 0건",
+    "ok": true,
+    "extra": "[]"
+  },
+  {
+    "name": "360x780 new: 오늘 화면에 NaN·undefined 없음",
+    "ok": true,
+    "extra": "[] / 습관나무\n✨\n코치\n내가 되고 싶은 사람\nD+16\n·\n수정\n“나는 매일 일찍 일어나는 사람이다”\nLEVEL 1 · 오늘의 작은 행동\n아침 6시 기상 직후 · 내 방 책상에서\n영어 1문장 소리 내 읽기\n예상 소요 시간 2분\n습관 성장 단계\n1일 실천\n2분\nLV.2\nLV.3\nLV.4\nLV.5\n\n작은 행동이 나를 키우고 있어요.\n\n✓\n완료했어요!\nCLEAR!\n\nL"
+  },
+  {
+    "name": "360x780 new: 오늘 기록 자세히 시트에 NaN·undefined 없음",
+    "ok": true,
+    "extra": "✕\n\n오늘 기록\n\n12월 16일 수요일\n상태\n완료\n레벨\nLEVEL 1\n실행 시간\n2분\n체감 난이도\n기록 안 함\n다시 기록하기"
+  },
+  {
+    "name": "360x780 new: '오늘은 어땠어요?' 시트에 NaN 없이 선택지 3개·닫기 버튼",
+    "ok": true,
+    "extra": "{\"sheetText\": \"✕\\n\\n오늘의 기록\\n\\n오늘은 어땠어요?\\n\\n그대로 남기면 내일 난이도를 맞춰 드려요.\\n\\n완료했어요!\\n2분 · 영어 1문장 소리 내 읽기\\n›\\n조금만 했어요.\\n최소 기준만\\n›\\n오늘은 못 했어요.\\n이유 남기기\\n›\\n닫기\", \"title\": \"오늘은 어땠어요?\", \"choices\": 3, \"linkText\": \"닫기\", \"idFamily\": \"\\\"Noto Serif KR\\\", \\\"Nanum Myeongjo\\\", Georgia, serif\", \"idWeight\": 500, \"sheetFam"
+  },
+  {
+    "name": "360x780 new: 정체성 문구 글씨체·굵기 = 시트 제목과 동일",
+    "ok": true,
+    "extra": "{\"sheetText\": \"✕\\n\\n오늘의 기록\\n\\n오늘은 어땠어요?\\n\\n그대로 남기면 내일 난이도를 맞춰 드려요.\\n\\n완료했어요!\\n2분 · 영어 1문장 소리 내 읽기\\n›\\n조금만 했어요.\\n최소 기준만\\n›\\n오늘은 못 했어요.\\n이유 남기기\\n›\\n닫기\", \"title\": \"오늘은 어땠어요?\", \"choices\": 3, \"linkText\": \"닫기\", \"idFamily\": \"\\\"Noto Serif KR\\\", \\\"Nanum Myeongjo\\\", Georgia, serif\", \"idWeight\": 500, \"sheetFam"
+  },
+  {
+    "name": "360x780 new: '조금 했어요' 시트에 NaN·undefined 없음",
+    "ok": true,
+    "extra": "✕\n\n조금 했어요\n\n어디까지 했나요?\n\n최소 기준을 채우면 오늘은 성공이에요.\n\n최소 성공 기준\n영어 1문장 소리 내 읽기\n실제 실행 시간\n분\n기록 저장"
+  },
+  {
+    "name": "360x780 legacy: 오늘 화면에 NaN·undefined 없음",
+    "ok": true,
+    "extra": "[] / 습관나무\n✨\n코치\n내가 되고 싶은 사람\nD+27\n·\n수정\n“나는 매일 몸을 가볍고 건강하게 돌보는 사람이다.”\nLEVEL 1 · 오늘의 작은 행동\n아침 6시 기상 직후 · 거실 매트 위에서\n스트레칭 2분\n예상 소요 시간\n습관 성장 단계\n3일 실천\n\n작은 행동이 나를 키우고 있어요.\n\n✓\n완료했어요!\nCLEAR!\n\nLEVEL 1 · 0분\n\n오늘 어땠어요?\n가"
+  },
+  {
+    "name": "360x780 legacy: 오늘 기록 자세히 시트에 NaN·undefined 없음",
+    "ok": true,
+    "extra": "✕\n\n오늘 기록\n\n12월 16일 수요일\n상태\n완료\n레벨\nLEVEL 1\n실행 시간\n0분\n체감 난이도\n기록 안 함\n다시 기록하기"
+  },
+  {
+    "name": "360x780 legacy: '오늘은 어땠어요?' 시트에 NaN 없이 선택지 3개·닫기 버튼",
+    "ok": true,
+    "extra": "{\"sheetText\": \"✕\\n\\n오늘의 기록\\n\\n오늘은 어땠어요?\\n\\n그대로 남기면 내일 난이도를 맞춰 드려요.\\n\\n완료했어요!\\n스트레칭 2분\\n›\\n조금만 했어요.\\n최소 기준만\\n›\\n오늘은 못 했어요.\\n이유 남기기\\n›\\n닫기\", \"title\": \"오늘은 어땠어요?\", \"choices\": 3, \"linkText\": \"닫기\", \"idFamily\": \"\\\"Noto Serif KR\\\", \\\"Nanum Myeongjo\\\", Georgia, serif\", \"idWeight\": 500, \"sheetFamily\": \"\\\"Not"
+  },
+  {
+    "name": "360x780 legacy: 정체성 문구 글씨체·굵기 = 시트 제목과 동일",
+    "ok": true,
+    "extra": "{\"sheetText\": \"✕\\n\\n오늘의 기록\\n\\n오늘은 어땠어요?\\n\\n그대로 남기면 내일 난이도를 맞춰 드려요.\\n\\n완료했어요!\\n스트레칭 2분\\n›\\n조금만 했어요.\\n최소 기준만\\n›\\n오늘은 못 했어요.\\n이유 남기기\\n›\\n닫기\", \"title\": \"오늘은 어땠어요?\", \"choices\": 3, \"linkText\": \"닫기\", \"idFamily\": \"\\\"Noto Serif KR\\\", \\\"Nanum Myeongjo\\\", Georgia, serif\", \"idWeight\": 500, \"sheetFamily\": \"\\\"Not"
+  },
+  {
+    "name": "360x780 legacy: '조금 했어요' 시트에 NaN·undefined 없음",
+    "ok": true,
+    "extra": "✕\n\n조금 했어요\n\n어디까지 했나요?\n\n최소 기준을 채우면 오늘은 성공이에요.\n\n최소 성공 기준\n스트레칭 2분\n실제 실행 시간\n분\n기록 저장"
+  },
+  {
+    "name": "360x780 corrupt: 오늘 화면에 NaN·undefined 없음",
+    "ok": true,
+    "extra": "[] / 습관나무\n✨\n코치\n내가 되고 싶은 사람\nD+1\n·\n수정\n“나는 매일 꾸준히 운동하고 건강한 식사를 챙기는 단단한 사람이다.”\nLEVEL 1 · 오늘의 작은 행동\n아침 6시 기상 직후 · 내 방 책상에서\n영어 1문장\n예상 소요 시간\n습관 성장 단계\n2일 실천\n\n작은 행동이 나를 키우고 있어요.\n\n✓\n완료했어요!\nCLEAR!\n\nLEVEL x · 0분\n\n오늘 어"
+  },
+  {
+    "name": "360x780 corrupt: 오늘 기록 자세히 시트에 NaN·undefined 없음",
+    "ok": true,
+    "extra": "✕\n\n오늘 기록\n\n12월 16일 수요일\n상태\n완료\n레벨\nLEVEL x\n실행 시간\nabc분\n체감 난이도\n기록 안 함\n다시 기록하기"
+  },
+  {
+    "name": "360x780 corrupt: '오늘은 어땠어요?' 시트에 NaN 없이 선택지 3개·닫기 버튼",
+    "ok": true,
+    "extra": "{\"sheetText\": \"✕\\n\\n오늘의 기록\\n\\n오늘은 어땠어요?\\n\\n그대로 남기면 내일 난이도를 맞춰 드려요.\\n\\n완료했어요!\\n영어 1문장\\n›\\n조금만 했어요.\\n최소 기준만\\n›\\n오늘은 못 했어요.\\n이유 남기기\\n›\\n닫기\", \"title\": \"오늘은 어땠어요?\", \"choices\": 3, \"linkText\": \"닫기\", \"idFamily\": \"\\\"Noto Serif KR\\\", \\\"Nanum Myeongjo\\\", Georgia, serif\", \"idWeight\": 500, \"sheetFamily\": \"\\\"Noto"
+  },
+  {
+    "name": "360x780 corrupt: 정체성 문구 글씨체·굵기 = 시트 제목과 동일",
+    "ok": true,
+    "extra": "{\"sheetText\": \"✕\\n\\n오늘의 기록\\n\\n오늘은 어땠어요?\\n\\n그대로 남기면 내일 난이도를 맞춰 드려요.\\n\\n완료했어요!\\n영어 1문장\\n›\\n조금만 했어요.\\n최소 기준만\\n›\\n오늘은 못 했어요.\\n이유 남기기\\n›\\n닫기\", \"title\": \"오늘은 어땠어요?\", \"choices\": 3, \"linkText\": \"닫기\", \"idFamily\": \"\\\"Noto Serif KR\\\", \\\"Nanum Myeongjo\\\", Georgia, serif\", \"idWeight\": 500, \"sheetFamily\": \"\\\"Noto"
+  },
+  {
+    "name": "360x780 corrupt: '조금 했어요' 시트에 NaN·undefined 없음",
+    "ok": true,
+    "extra": "✕\n\n조금 했어요\n\n어디까지 했나요?\n\n최소 기준을 채우면 오늘은 성공이에요.\n\n최소 성공 기준\n1문장\n실제 실행 시간\n분\n기록 저장"
+  },
+  {
+    "name": "360x780: 콘솔·페이지 에러 0건",
+    "ok": true,
+    "extra": "[]"
+  }
+]
