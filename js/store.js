@@ -44,29 +44,32 @@ window.TM = (function () {
     for (var i = 0; i < D.THEMES.length; i++) if (D.THEMES[i].key === key) return D.THEMES[i];
     return D.THEMES[0];
   }
-  function usedThemes(list, exceptId) {
-    var used = {};
+  function themeCounts(list, exceptId) {
+    var counts = {};
+    D.THEMES.forEach(function (t) { counts[t.key] = 0; });
     (list || []).forEach(function (h) {
       if (exceptId && h.id === exceptId) return;
-      if (h.theme) used[h.theme] = true;
+      if (h.theme && Object.prototype.hasOwnProperty.call(counts, h.theme)) counts[h.theme]++;
     });
-    return used;
+    return counts;
   }
-  /* 새로운 습관에는 아직 안 쓴 색을 준다. 다 쓰였으면 순서대로 다시. */
+  /* 새 습관에는 아직 안 쓴 색을 순서대로 준다.
+     여섯 색을 다 썼으면 가장 적게 쓴 색(같으면 순서상 앞선 색)을 다시 준다. */
   function nextTheme(list, exceptId) {
-    var used = usedThemes(list, exceptId);
-    for (var i = 0; i < D.THEMES.length; i++) if (!used[D.THEMES[i].key]) return D.THEMES[i].key;
-    return D.THEMES[(list || []).length % D.THEMES.length].key;
+    var counts = themeCounts(list, exceptId);
+    var best = D.THEMES[0].key;
+    var min = Infinity;
+    for (var i = 0; i < D.THEMES.length; i++) {
+      var key = D.THEMES[i].key;
+      if (counts[key] < min) { min = counts[key]; best = key; }
+    }
+    return best;
   }
+  /* 저장된 예전 데이터에 색이 없거나 잘못된 경우에만 빈 색을 채운다.
+     사용자가 직접 고른 유효한 색은 그대로 둔다. */
   function ensureThemes(list) {
-    var used = {};
-    list.forEach(function (h) {
-      if (h.theme && !used[h.theme] && themeOf(h.theme).key === h.theme) { used[h.theme] = true; return; }
-      h.theme = nextTheme(list, null);
-      if (used[h.theme]) {
-        for (var i = 0; i < D.THEMES.length; i++) if (!used[D.THEMES[i].key]) { h.theme = D.THEMES[i].key; break; }
-      }
-      used[h.theme] = true;
+    (list || []).forEach(function (h) {
+      if (!h.theme || themeOf(h.theme).key !== h.theme) h.theme = nextTheme(list);
     });
     return list;
   }

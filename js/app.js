@@ -575,10 +575,10 @@
       '<p class="lead">작게 시작할수록 오래가요.</p>' +
       '<span class="design-src">' + (d.designBy === 'ai' ? 'Gemini AI 설계' : (editing ? '직접 수정' : '기본 설계')) + '</span>' +
       '<div class="form-block"><div class="flabel">색</div>' + themeRowHtml(d.theme || S.nextTheme(S.habits(), d.id)) + '</div>' +
-      block('정체성', '', 'fIdentity', d.identity) +
+      block(S.t('identity'), '', 'fIdentity', d.identity) +
       block('최종 목표', '', 'fGoal', d.goal) +
       '<div class="form-block"><div class="flabel">LEVEL 1~5</div>' +
-      '<p class="fhint">LEVEL 1은 2분 안에 끝나는 크기로.</p>' +
+      '<p class="fhint">작은 성공들로 스스로에게 증명해보세요.</p>' +
       '<div class="level-rows">' + rows + '</div></div>' +
       block('시작 신호', '이미 하던 행동 뒤에 붙이기', 'fSignal', d.signal) +
       block('환경 설정', '눈에 보이게 준비해 두기', 'fEnv', d.environment) +
@@ -818,6 +818,7 @@
     obTheme: function (el) {
       if (!ui.ob || !ui.ob.draft) return;
       var key = el.dataset.theme;
+      ui.ob.themeTouched = true;
       ui.ob.draft.theme = key;
       applyTheme(key);
       var row = el.parentNode;
@@ -843,6 +844,7 @@
         if (!draft) { draft = S.design(g); source = 'local'; }
         draft.designBy = source;
         ui.ob.draft = draft;
+        ui.ob.themeTouched = false;
         ui.ob.busy = false;
         ui.ob.step = 2;
         render();
@@ -1073,14 +1075,14 @@
   /* ---------------- onboarding start ---------------- */
   function startOb() {
     ui.settings = false;
-    ui.ob = { step: 1, goalText: '', draft: null, editingId: null };
+    ui.ob = { step: 1, goalText: '', draft: null, editingId: null, themeTouched: false };
     render();
   }
   function startEdit(id, focusId) {
     var h = S.habit(id);
     if (!h) return;
     ui.settings = false;
-    ui.ob = { step: 2, goalText: h.goal, draft: JSON.parse(JSON.stringify(h)), editingId: h.id };
+    ui.ob = { step: 2, goalText: h.goal, draft: JSON.parse(JSON.stringify(h)), editingId: h.id, themeTouched: false };
     render();
     if (focusId) {
       setTimeout(function () {
@@ -1110,7 +1112,9 @@
         minutes: minutes, action: act
       });
     }
-    var patch = { identity: identity, goal: goal, signal: signal, environment: env, minSuccess: minv, levels: levels, title: S.goalTitle(goal, d.type), theme: d.theme || S.nextTheme(S.habits(), d.id) };
+    var theme = ob.editingId ? (d.theme || S.nextTheme(S.habits(), d.id))
+      : (ob.themeTouched && d.theme ? d.theme : S.nextTheme(S.habits()));
+    var patch = { identity: identity, goal: goal, signal: signal, environment: env, minSuccess: minv, levels: levels, title: S.goalTitle(goal, d.type), theme: theme };
     if (ob.editingId) {
       S.updateHabit(ob.editingId, patch);
       toast('습관을 저장했어요.');
@@ -1133,7 +1137,7 @@
     var tabbar = document.getElementById('tabbar');
     if (tabbar) tabbar.hidden = !has || !!ui.ob;
     overlayRoot.innerHTML = ui.ob ? obHtml() : (ui.settings && has ? settingsHtml() : '');
-    if (!has && !ui.ob) { ui.ob = { step: 1, goalText: '', draft: null, editingId: null }; overlayRoot.innerHTML = obHtml(); }
+    if (!has && !ui.ob) { ui.ob = { step: 1, goalText: '', draft: null, editingId: null, themeTouched: false }; overlayRoot.innerHTML = obHtml(); }
 
     var todaySec = document.getElementById('view-today');
     var growthSec = document.getElementById('view-growth');

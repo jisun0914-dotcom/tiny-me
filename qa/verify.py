@@ -20,7 +20,7 @@ def main():
 
     out = (ROOT / args.out)
     out.mkdir(parents=True, exist_ok=True)
-    base = args.base.rstrip("/") + "/?v=20261216-05"
+    base = args.base.rstrip("/") + "/?v=20261216-06"
     errors, pageerrors, failed = [], [], []
     checks = []
 
@@ -73,6 +73,11 @@ def main():
         levels = [page.input_value(f"#fSize{i}") for i in range(1, 6)]
         actions = [page.input_value(f"#fAct{i}") for i in range(1, 6)]
         shot("02-design")
+        design_text = page.inner_text(".ob")
+        check("설계 화면 라벨: 내가 되고 싶은 사람", "내가 되고 싶은 사람" in design_text and "정체성" not in design_text)
+        check("설계 화면 LEVEL 안내 문구",
+              "작은 성공들로 스스로에게 증명해보세요." in design_text and
+              "LEVEL 1은 2분 안에 끝나는 크기로." not in design_text)
         check("6가지 항목 자동 설계", all([ident, goal, signal, env, mins]), f"{ident} / {goal}")
         check("LEVEL 1~5 단계 설계(2→60분)", levels == ["2", "5", "15", "30", "60"], str(levels))
         check("단계별 행동 문구 생성", all(actions), str(actions))
@@ -82,7 +87,9 @@ def main():
         page.wait_for_timeout(400)
         shot("03-today")
         body = page.inner_text("#view-today")
-        check("정체성 표시", "나는 매일 영어를 공부하는 사람이다" in body)
+        check("오늘 화면에 '내가 되고 싶은 사람' 라벨과 문장 표시",
+              page.inner_text(".identity .eyebrow").startswith("내가 되고 싶은 사람") and
+              "나는 매일 영어를 공부하는 사람이다" in body)
         check("오늘의 작은 행동 표시", "영어 1문장 소리 내 읽기" in body)
         check("실행 버튼 3개", page.locator("#view-today .actions .btn").count() == 3)
 

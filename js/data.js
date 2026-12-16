@@ -312,7 +312,7 @@ window.TM_DATA = (function () {
       settings: '설정', close: '닫기', save: '저장', cancel: '취소',
       todayLabel: '오늘의 작은 행동', expected: '예상', days: '일', thisWeek: '이번 주',
       done: '완료했어요!', partial: '조금만 했어요.', missed: '오늘은 못 했어요.',
-      finalGoal: '최종 목표', identity: '나의 정체성', slogan: '작은 행동이 만드는 새로운 나.',
+      finalGoal: '최종 목표', identity: '내가 되고 싶은 사람', slogan: '작은 행동이 만드는 새로운 나.',
       garden: '나의 성장 정원', records: '성장 기록', report: '이번 주 리포트',
       evening: '전날 밤 준비', eveningTitle: '내일의 작은 성공을 준비해요.',
       addHabit: '새 습관', edit: '수정', delete: '삭제',
@@ -323,7 +323,7 @@ window.TM_DATA = (function () {
       settings: 'Settings', close: 'Close', save: 'Save', cancel: 'Cancel',
       todayLabel: "Today's tiny action", expected: 'About', days: 'days', thisWeek: 'This week',
       done: 'Done!', partial: 'Just a little.', missed: 'Not today.',
-      finalGoal: 'Final goal', identity: 'My identity', slogan: 'Small actions make a new me.',
+      finalGoal: 'Final goal', identity: 'Who I want to be', slogan: 'Small actions make a new me.',
       garden: 'My growth garden', records: 'Growth record', report: 'Weekly report',
       evening: 'Night before', eveningTitle: "Let's prepare tomorrow's small win.",
       addHabit: 'New habit', edit: 'Edit', delete: 'Delete',
@@ -332,7 +332,7 @@ window.TM_DATA = (function () {
   };
 
   return {
-    APP: { name: '습관나무', slogan: '작은 행동이 만드는 새로운 나.', version: '20261216-05' },
+    APP: { name: '습관나무', slogan: '작은 행동이 만드는 새로운 나.', version: '20261216-06' },
     TYPES: TYPES,
     THEMES: THEMES,
     CHIPS: CHIPS,
