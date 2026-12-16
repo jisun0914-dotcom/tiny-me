@@ -122,6 +122,14 @@ window.TM = (function () {
     for (var ei = 0; ei < 3; ei++) h.envs.push(String(envSrc[ei] || envTpl[ei] || '').replace(/\s+/g, ' ').trim().slice(0, 60));
     var envCk = Array.isArray(h.envChecked) ? h.envChecked : [];
     h.envChecked = h.envs.map(function (_, i) { return envCk[i] === undefined ? true : !!envCk[i]; });
+    /* '습관을 위한 환경 만들기' 카드의 날짜별 체크 상태 — 최근 14일만 보관합니다. */
+    var envDoneSrc = (h.envDone && typeof h.envDone === 'object' && !Array.isArray(h.envDone)) ? h.envDone : {};
+    var envDone = {};
+    Object.keys(envDoneSrc).sort().slice(-14).forEach(function (k) {
+      var v = envDoneSrc[k];
+      if (Array.isArray(v)) envDone[k] = [!!v[0], !!v[1], !!v[2]];
+    });
+    h.envDone = envDone;
     h.minSuccess = h.minSuccess || D.TYPES[type].minSuccess;
     h.levels = (Array.isArray(h.levels) && h.levels.length === 5) ? h.levels : designLevels(type, null);
     normalizeLevelPlans(h.levels, type);

@@ -1,0 +1,155 @@
+"""완료(CLEAR) 화면 하단 디자인 QA — ?v=20261216-18 시안.
+
+확인 항목
+  1. CLEAR 도장 제거 · 가운데 정렬 완료 패널 (✓ 오늘도 해냈어요! / 요약 한 줄 / 보상 / 난이도 칩 / 내일 안내 / 오늘 기록 보기)
+  2. '다시 기록하기'는 카드 밖에서 사라지고 '오늘 기록 보기' 시트 안에만 있음
+  3. 보너스 도전은 '가뿐해요'를 고른 때만 노출
+  4. 내일 안내 문구가 난이도 선택에 따라 바뀜
+  5. 390×844에서 완료 블록이 탭바 위 한 화면에 들어오는지(360×780은 참고 수치 보고)
+
+사용: python3 qa/complete_layout.py --base http://127.0.0.1:8765
+"""
+import argparse, json, pathlib, sys
+from playwright.sync_api import sync_playwright
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+VERSION = "20261216-18"
+
+INJECT = """(state) => {
+  const s = { version: 1, habits: [], activeId: null, lang: 'ko', dismissed: {},
+    evening: {enabled: true, time: '21:00', plans: {}, notified: {}},
+    donations: {items: []}, archive: [], createdAt: '2026-12-01' };
+  const h = window.TM.design('매일 아침 6시 영어 공부 1시간');
+  h.id = 'h1'; h.theme = 'sage'; h.identity = '나는 매일 꾸준히 운동하는 건강한 사람이다';
+  h.currentLevel = 1; h.createdAt = '2026-12-15';
+  h.levels[0].reward = '따뜻한 물 한 모금';
+  const pad = n => String(n).padStart(2, '0');
+  const now = new Date();
+  const k = now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate());
+  h.logs = {};
+  if (state === 'hard') h.logs[k] = { status: 'done', met: true, minutes: h.levels[0].minutes, level: 1, at: Date.now(), difficulty: 'hard' };
+  if (state === 'ok') h.logs[k] = { status: 'done', met: true, minutes: h.levels[0].minutes, level: 1, at: Date.now(), difficulty: 'ok' };
+  if (state === 'easy') h.logs[k] = { status: 'done', met: true, minutes: h.levels[0].minutes, level: 1, at: Date.now(), difficulty: 'easy' };
+  if (state === 'nodiff') h.logs[k] = { status: 'done', met: true, minutes: h.levels[0].minutes, level: 1, at: Date.now() };
+  if (state === 'bonus') h.logs[k] = { status: 'done', met: true, minutes: h.levels[0].minutes, level: 1, at: Date.now(), bonus: true, difficulty: 'easy' };
+  if (state === 'missed') h.logs[k] = { status: 'missed', reason: '바빠서' };
+  s.habits.push(h); s.activeId = h.id;
+  localStorage.setItem('tinyme.v1', JSON.stringify(s));
+  location.reload();
+}"""
+
+MEASURE = """() => {
+  const q = s => document.querySelector(s);
+  const box = s => { const el = q(s); if (!el) return null; const r = el.getBoundingClientRect(); return { top: Math.round(r.top), bottom: Math.round(r.bottom), h: Math.round(r.height) }; };
+  const card = q('#questCard'), tab = q('#tabbar');
+  const panel = q('.record-panel');
+  return {
+    cardBottom: Math.round(card.getBoundingClientRect().bottom),
+    tabTop: Math.round(tab.getBoundingClientRect().top),
+    scrollY: window.scrollY,
+    panelAlign: panel ? getComputedStyle(panel).textAlign : '',
+    stamp: document.querySelectorAll('#questCard .quest-stamp').length,
+    headLine: q('.rp-head .rp-line') ? q('.rp-head .rp-line').textContent.trim() : '',
+    sub: q('.record-sub') ? q('.record-sub').textContent.trim() : '',
+    reward: q('.reward-got') ? q('.reward-got').textContent.replace(/\\s+/g, ' ').trim() : '',
+    diffLabel: q('.diff-k') ? q('.diff-k').textContent.trim() : '',
+    chips: document.querySelectorAll('.diff-chip').length,
+    chipsOn: q('.diff-chip.is-on') ? q('.diff-chip.is-on').textContent.trim() : '',
+    next: q('.rp-next') ? q('.rp-next').textContent.trim() : '',
+    bonusMini: document.querySelectorAll('.bonus-mini').length,
+    bonusText: q('.bonus-mini') ? q('.bonus-mini').textContent.replace(/\\s+/g, ' ').trim() : '',
+    oldBonus: document.querySelectorAll('.btn-bonus').length,
+    linkText: q('.rp-link') ? q('.rp-link').textContent.trim() : '',
+    cardActions: document.querySelectorAll('#questCard [data-action="openRecord"]').length,
+    panel: box('.record-panel')
+  };
+}"""
+
+EXPECT_NEXT = {
+    "easy": "내일은 한 단계 더 올려 봐도 좋겠어요. ✨",
+    "ok": "지금 속도가 딱 좋아요. 내일도 이어가요! 🌿",
+    "hard": "내일도 2분부터 가볍게 시작해요. 🌱",
+    "nodiff": "오늘의 느낌을 눌러 주시면 내일 난이도를 맞춰 드려요.",
+    "bonus": "내일은 한 단계 더 올려 봐도 좋겠어요. ✨",
+    "missed": "내일은 2분부터 다시 시작해요. 🌱",
+}
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--base", default="http://127.0.0.1:8765")
+    ap.add_argument("--version", default=VERSION)
+    ap.add_argument("--out", default="qa/shots")
+    args = ap.parse_args()
+    out = ROOT / args.out
+    out.mkdir(parents=True, exist_ok=True)
+    rows, fails = [], []
+
+    def check(name, cond, extra=""):
+        rows.append({"name": name, "ok": bool(cond), "extra": str(extra)[:400]})
+        print(("PASS  " if cond else "FAIL  ") + name + (("  — " + str(extra)[:300]) if not cond else ""))
+        if not cond:
+            fails.append(name)
+
+    with sync_playwright() as p:
+        b = p.chromium.launch(args=["--no-sandbox"])
+        for w, h in ((390, 844), (360, 780)):
+            ctx = b.new_context(viewport={"width": w, "height": h}, device_scale_factor=2,
+                                locale="ko-KR", timezone_id="Asia/Seoul", is_mobile=True, has_touch=True)
+            page = ctx.new_page()
+            errs = []
+            page.on("pageerror", lambda e: errs.append(str(e)))
+            page.on("console", lambda m: errs.append(m.text) if m.type == "error" else None)
+            page.route("**/functions/v1/habit-ai", lambda r: r.fulfill(status=503, content_type="application/json", body='{"ok":false}'))
+            url = f"{args.base.rstrip('/')}/?v={args.version}"
+
+            for state in ("hard", "ok", "easy", "nodiff", "bonus", "missed"):
+                page.goto(url, wait_until="networkidle")
+                page.evaluate(INJECT, state)
+                page.wait_for_selector("#questCard", timeout=15000)
+                page.wait_for_timeout(700)
+                m = page.evaluate(MEASURE)
+                m["state"] = state
+                m["viewport"] = f"{w}x{h}"
+                rows.append(m)
+                tag = f"{w}x{h} {state}"
+                pan = m["panel"] or {}
+                if state != "missed":
+                    check(f"{tag}: CLEAR 도장 없음", m["stamp"] == 0, m["stamp"])
+                    check(f"{tag}: 카드에 '다시 기록하기' 없음 (시트에만)", m["cardActions"] == 0, m["cardActions"])
+                    check(f"{tag}: 완료 패널 가운데 정렬 + 요약 한 줄",
+                          m["panelAlign"] == "center" and m["headLine"] == "오늘도 해냈어요!" and
+                          ((m["sub"].startswith("LEVEL 1") and m["sub"].endswith("실천 완료")) or m["sub"].startswith("BONUS")), m)
+                    check(f"{tag}: 보상 한 줄", m["reward"].startswith("🎁 나를 위한 보상 · 따뜻한 물 한 모금"), m["reward"])
+                    check(f"{tag}: 난이도 칩 3개 · 질문 문구", m["chips"] == 3 and m["diffLabel"] == "오늘의 실천은 어땠나요?", m)
+                    check(f"{tag}: 내일 안내 문구(난이도별)", m["next"] == EXPECT_NEXT[state], m["next"])
+                    check(f"{tag}: '오늘 기록 보기' 링크", m["linkText"].startswith("오늘 기록 보기"), m["linkText"])
+                check(f"{tag}: 보너스 도전 노출 조건", m["bonusMini"] == (1 if state == "easy" else 0) and m["oldBonus"] == 0, m)
+                if w == 390:
+                    check(f"{tag}: 390×844 완료 블록이 탭바 위 (스크롤 없이)", m["cardBottom"] <= m["tabTop"], m)
+                page.screenshot(path=str(out / f"complete-{state}-{w}x{h}.png"))
+                # 난이도 칩을 눌렀을 때 문구·보너스가 즉시 바뀌는지
+                if state == "nodiff":
+                    page.click('[data-action="pickDifficulty"][data-value="easy"]')
+                    page.wait_for_timeout(350)
+                    after = page.evaluate(MEASURE)
+                    check(f"{tag}: '가뿐해요' 누르면 안내 문구·보너스가 즉시 바뀜",
+                          after["chipsOn"] == "가뿐해요" and after["next"] == EXPECT_NEXT["easy"] and after["bonusMini"] == 1, after)
+                    page.click('[data-action="pickDifficulty"][data-value="ok"]')
+                    page.wait_for_timeout(350)
+                    after2 = page.evaluate(MEASURE)
+                    check(f"{tag}: '딱 좋아요'를 고르면 보너스 숨김", after2["chipsOn"] == "딱 좋아요" and after2["bonusMini"] == 0, after2)
+            check(f"{w}x{h}: 콘솔·페이지 에러 0건", not errs, str(errs[:2]))
+            ctx.close()
+        b.close()
+
+    (ROOT / "qa" / "complete-layout.json").write_text(json.dumps(rows, ensure_ascii=False, indent=2), encoding="utf-8")
+    ok = sum(1 for r in rows if "ok" in r and r["ok"])
+    total = sum(1 for r in rows if "ok" in r)
+    print(f"\n{ok}/{total} checks passed")
+    print("FAILS:", fails if fails else "none")
+    return 1 if fails else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

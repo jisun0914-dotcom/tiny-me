@@ -59,7 +59,8 @@
     coachAI: { key: null, loading: false, data: null, error: null },
     donate: null,
     closeTimer: null,
-    notifTimer: null
+    notifTimer: null,
+    envOpen: false
   };
 
   var sheetRoot, overlayRoot, scrim, toastEl;
@@ -236,17 +237,58 @@
       '</div>';
   }
   function diffChipsHtml(log) {
-    return '<div class="diff-pick"><span class="diff-k">오늘 어땠어요?</span><div class="diff-chips">' +
+    return '<div class="diff-pick"><span class="diff-k">오늘의 실천은 어땠나요?</span><div class="diff-chips">' +
       D.DIFFICULTY.map(function (d) {
         return '<button type="button" class="diff-chip' + (log && log.difficulty === d.key ? ' is-on' : '') + '" data-action="pickDifficulty" data-value="' + d.key + '">' + esc(d.short || d.label) + '</button>';
       }).join('') + '</div></div>';
   }
   function bonusHtml(h) {
+    /* 보너스 도전 박스는 화면에서 내렸습니다(데이터·동작 호환용으로만 남겨 둡니다). */
     var next = h.levels[h.currentLevel];
     if (!next) return '';
     return '<button type="button" class="btn-bonus" data-action="bonusChallenge">' +
       '<span class="bb-top"><span class="bb-k">보너스 도전</span><span class="bb-tag">한 단계 더!</span></span>' +
       '<span class="bb-d">LV.' + next.level + ' · ' + esc(next.label) + ' · ' + esc(next.action) + '</span></button>';
+  }
+  /* ---------------- 습관을 위한 환경 만들기 (접기·펼치기) ---------------- */
+  /* 오늘 하루 체크 상태는 habit.envDone[todayKey] = [bool, bool, bool] 로 보관합니다.
+     설계(3단계)의 환경 세팅 문구·선택 상태(envs / envChecked)와 같은 데이터를 씁니다. */
+  function envDoneOf(h, k) {
+    var envs = envListOf(h);
+    var map = (h && h.envDone && typeof h.envDone === 'object' && !Array.isArray(h.envDone)) ? h.envDone : {};
+    var arr = Array.isArray(map[k]) ? map[k] : [];
+    return envs.map(function (t, i) { return !!String(t || '').trim() && arr[i] === true; });
+  }
+  function envCardHtml(h) {
+    var envs = envListOf(h), k = todayKey();
+    var done = envDoneOf(h, k);
+    var total = 0, count = 0, rows = '';
+    envs.forEach(function (t, i) {
+      var text = String(t || '').trim();
+      if (!text) return;
+      total++;
+      var on = !!done[i];
+      if (on) count++;
+      rows += '<button type="button" class="env-row' + (on ? ' is-on' : '') + '" data-action="toggleEnvItem" data-idx="' + i + '" aria-pressed="' + (on ? 'true' : 'false') + '">' +
+        '<span class="env-dot" aria-hidden="true">' + CHECK + '</span>' +
+        '<span class="env-t">' + esc(text) + '</span></button>';
+    });
+    var pct = total ? Math.round(count / total * 100) : 0;
+    var open = !!ui.envOpen;
+    return '<div class="env-card' + (open ? ' is-open' : '') + '">' +
+      '<button type="button" class="env-head" data-action="toggleEnv" aria-expanded="' + (open ? 'true' : 'false') + '">' +
+        '<span class="env-ico" aria-hidden="true">🌿</span>' +
+        '<span class="env-k">습관을 위한 환경 만들기</span>' +
+        '<span class="env-count num">' + count + '/' + total + '</span>' +
+        '<svg class="env-caret" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>' +
+      '</button>' +
+      (open ? '<div class="env-body">' +
+        '<div class="env-bar" role="presentation"><span style="width:' + pct + '%"></span></div>' +
+        '<div class="env-list">' + rows + '</div>' +
+        '<div class="env-foot"><span class="env-note">의지보다 환경이 좋은 습관을 만들어요.</span>' +
+        '<button type="button" class="env-edit" data-action="editEnvItems" data-id="' + h.id + '">수정</button></div>' +
+      '</div>' : '') +
+    '</div>';
   }
   function rewardOf(h, levelNum) {
     if (!h || !h.levels) return '';
@@ -256,47 +298,72 @@
   function rewardHtml(reward) {
     var r = String(reward || '').trim();
     if (!r) return '';
-    return '<p class="reward-got"><span class="rw-ico" aria-hidden="true">🎁</span> 보상: <b>' + esc(r) + '</b></p>';
+    return '<p class="reward-got"><span class="rw-ico" aria-hidden="true">🎁</span> 나를 위한 보상 · <b>' + esc(r) + '</b></p>';
   }
   function questRecordHtml(h, log) {
     var cleared = S.isSuccess(log);
     var bonus = !!log.bonus;
     var diff = log.difficulty ? ((D.DIFFICULTY.filter(function (d) { return d.key === log.difficulty; })[0] || {}).label || '') : '';
-    var line = '', sub = '', cls = '', mark = '✓';
+    var line = '', sub = '', missed = false, mark = '✓';
+    var lvNow = h.levels[Math.min(5, Math.max(1, parseInt(h.currentLevel, 10) || 1)) - 1] || {};
+    var sizeLabel = String(lvNow.label || '').trim();
     if (log.status === 'done') {
-      line = '완료했어요!';
-      sub = (bonus ? 'BONUS · LV.' + Math.min(5, h.currentLevel + 1) + '까지 해냈어요' : 'LEVEL ' + (log.level || h.currentLevel) + ' · ' + fmtMinutes(log.minutes)) + (diff ? ' · ' + diff : '');
+      line = '오늘도 해냈어요!';
+      sub = bonus
+        ? 'BONUS · LV.' + Math.min(5, h.currentLevel + 1) + '까지 해냈어요'
+        : 'LEVEL ' + (log.level || h.currentLevel) + ' · ' + fmtMinutes(log.minutes) + ' 실천 완료';
     } else if (log.status === 'partial' && log.met) {
       line = '최소 습관 달성';
-      sub = fmtMinutes(log.minutes) + ' 실행' + (diff ? ' · ' + diff : '');
+      sub = 'LEVEL ' + (log.level || h.currentLevel) + ' · ' + fmtMinutes(log.minutes) + ' 실천 완료';
     } else if (log.status === 'partial') {
       line = '조금 했어요';
       sub = fmtMinutes(log.minutes) + ' 실행 · 최소 기준엔 못 미쳤어요';
-      cls = 'is-missed'; mark = '·';
+      missed = true; mark = '·';
     } else if (log.status === 'rest') {
-      line = '휴식';
+      line = '오늘은 쉬어가요';
       sub = '계획된 휴식이에요. 나무는 그대로예요.';
-      cls = 'is-missed'; mark = '–';
+      missed = true; mark = '–';
     } else {
       line = '오늘은 못 했어요';
       sub = log.reason ? '이유 · ' + esc(log.reason) : '이유를 남겨 주세요.';
-      cls = 'is-missed'; mark = '–';
+      missed = true; mark = '–';
     }
     var reward = '';
     if (cleared) {
       var baseLv = log.level || h.currentLevel;
       reward = bonus ? (rewardOf(h, Math.min(5, baseLv + 1)) || rewardOf(h, baseLv)) : rewardOf(h, baseLv);
     }
-    return '<div class="clear-row">' +
-        '<span class="record-status ' + cls + '"><span class="mark">' + mark + '</span>' + line + '</span>' +
-        (cleared ? '<span class="quest-stamp">' + (bonus ? 'BONUS!' : 'CLEAR!') + '</span>' : '') +
-      '</div>' +
-      '<p class="record-sub">' + sub + '</p>' +
-      (reward ? rewardHtml(reward) : '') +
-      (cleared ? diffChipsHtml(log) : '') +
-      '<div class="record-actions"><button type="button" class="link-btn" data-action="openRecord">다시 기록하기</button>' +
-      '<button type="button" class="link-btn" data-action="openHabitRecordSheet">오늘 기록 자세히</button></div>' +
-      (cleared && !bonus && h.currentLevel < 5 ? bonusHtml(h) : '');
+    var nextLine = '';
+    var dk = log.difficulty || '';
+    if (cleared) {
+      /* 난이도 평가에 따라 내일 안내를 바꿔요. */
+      if (dk === 'easy') nextLine = '내일은 한 단계 더 올려 봐도 좋겠어요. ✨';
+      else if (dk === 'ok') nextLine = '지금 속도가 딱 좋아요. 내일도 이어가요! 🌿';
+      else if (dk === 'hard') nextLine = '내일도 ' + (sizeLabel || '가볍게') + '부터 가볍게 시작해요. 🌱';
+      else nextLine = '오늘의 느낌을 눌러 주시면 내일 난이도를 맞춰 드려요.';
+    } else if (log.status !== 'rest') {
+      nextLine = '내일은 ' + (sizeLabel || '가볍게') + '부터 다시 시작해요. 🌱';
+    }
+    /* 보너스 도전은 '가뿐해요'를 고른 날에만 살짝 권합니다. */
+    var bonusAsk = (cleared && dk === 'easy' && !bonus && h.currentLevel < 5) ? bonusMiniHtml(h) : '';
+    return '<div class="record-panel' + (missed ? ' is-missed' : '') + (cleared ? ' is-cleared' : '') + '">' +
+        '<div class="rp-head"><span class="mark" aria-hidden="true">' + mark + '</span><span class="rp-line">' + line + '</span></div>' +
+        '<p class="record-sub">' + sub + '</p>' +
+        (reward ? rewardHtml(reward) : '') +
+        (cleared ? diffChipsHtml(log) : '') +
+        (nextLine ? '<p class="rp-next">' + nextLine + '</p>' : '') +
+        bonusAsk +
+        '<button type="button" class="rp-link" data-action="openHabitRecordSheet">오늘 기록 보기 <span aria-hidden="true">›</span></button>' +
+      '</div>';
+  }
+  function bonusMiniHtml(h) {
+    var next = h.levels[h.currentLevel];
+    if (!next) return '';
+    return '<button type="button" class="bonus-mini" data-action="bonusChallenge">' +
+        '<span class="bm-ico" aria-hidden="true">✨</span>' +
+        '<span class="bm-k">한 단계 더 도전해 볼까요?</span>' +
+        '<span class="bm-d">LV.' + next.level + ' · ' + esc(next.label) + '</span>' +
+        '<span class="bm-go" aria-hidden="true">›</span></button>';
   }
   function planLineHtml(lv) {
     var parts = [String(lv && lv.when || '').trim(), String(lv && lv.where || '').trim()].filter(function (x) { return !!x; });
@@ -364,6 +431,7 @@
         '<h2 class="today-action">' + esc(lv.action) + '</h2>' +
         '<div class="tm-time">예상 소요 시간 ' + esc(lv.label) + '</div>' +
       '</div>' +
+      envCardHtml(h) +
       ladderHtml(h, m.successDays) +
       questTreeHtml(h, st) +
       (log ? questRecordHtml(h, log) : questActionsHtml()) +
@@ -1470,6 +1538,29 @@
       closeSheet();
       ui.settings = false;
       startEdit(el.dataset.id);
+    },
+    toggleEnv: function () {
+      ui.envOpen = !ui.envOpen;
+      render();
+    },
+    toggleEnvItem: function (el) {
+      var h = S.active();
+      if (!h) return;
+      var idx = parseInt(el.dataset.idx, 10);
+      var k = todayKey();
+      var done = envDoneOf(h, k).slice();
+      if (!(idx >= 0 && idx < done.length)) return;
+      if (!String(envListOf(h)[idx] || '').trim()) return;
+      done[idx] = !done[idx];
+      var map = {};
+      var src = (h.envDone && typeof h.envDone === 'object' && !Array.isArray(h.envDone)) ? h.envDone : {};
+      Object.keys(src).forEach(function (key) { map[key] = src[key]; });
+      map[k] = done;
+      S.updateHabit(h.id, { envDone: map });
+      render();
+    },
+    editEnvItems: function (el) {
+      startEdit(el.dataset.id, 'fEnv1');
     },
     obTheme: function (el) {
       if (!ui.ob) return;

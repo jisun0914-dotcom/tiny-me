@@ -15,7 +15,7 @@ import time
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-VERSION = "20261216-17"
+VERSION = "20261216-18"
 
 
 def main():
@@ -338,8 +338,8 @@ def main():
                    linkBottom: Math.round(link.bottom), cardBottom: Math.round(card.bottom), tabTop: Math.round(tab.top),
                    vh: window.innerHeight, docH: document.documentElement.scrollHeight, scrollY: window.scrollY, dataStage: t.getAttribute('data-stage') };
         }""")
-        check("오늘 카드 성장 나무: 테두리·배경 박스 없이 SVG만 (높이 110~140px)",
-              bool(tree_info) and tree_info["svg"] and 110 <= tree_info["h"] <= 140 and
+        check("오늘 카드 성장 나무: 테두리·배경 박스 없이 SVG만 (높이 88~120px)",
+              bool(tree_info) and tree_info["svg"] and 88 <= tree_info["h"] <= 120 and
               tree_info["boxBorder"] == "0px" and tree_info["boxBg"] == "rgba(0, 0, 0, 0)", str(tree_info))
         check("성장 단계 헤드·실천일·나무 아래 한 줄 (씨앗 0일)",
               tree_info["stageName"] == "씨앗" and tree_info["dataStage"] == "0" and
@@ -383,6 +383,95 @@ def main():
         page.set_viewport_size({"width": 390, "height": 844})
         page.wait_for_timeout(250)
 
+        # ---------- 습관을 위한 환경 만들기 (접기·펼치기 카드) ----------
+        env_closed = page.evaluate("""() => {
+          const c = document.querySelector('#questCard .env-card');
+          if (!c) return null;
+          const r = c.getBoundingClientRect();
+          const head = c.querySelector('.env-head');
+          const m = document.querySelector('#questCard .today-mission-box').getBoundingClientRect();
+          const s = document.querySelector('#questCard .stage-head').getBoundingClientRect();
+          return { h: Math.round(r.height), open: c.classList.contains('is-open'),
+                   hasBody: !!c.querySelector('.env-body'), expanded: head.getAttribute('aria-expanded'),
+                   count: (c.querySelector('.env-count') || {}).textContent || '',
+                   title: (c.querySelector('.env-k') || {}).textContent || '',
+                   between: Math.round(r.top) >= Math.round(m.bottom) && Math.round(r.bottom) <= Math.round(s.top),
+                   docH: document.documentElement.scrollHeight, vh: innerHeight };
+        }""")
+        check("환경 만들기 카드: 미션 박스와 성장 단계 사이 · 기본은 접힘(한 줄)",
+              bool(env_closed) and env_closed["title"] == "습관을 위한 환경 만들기" and env_closed["between"] and
+              not env_closed["open"] and not env_closed["hasBody"] and env_closed["expanded"] == "false" and
+              env_closed["count"] == "0/3" and env_closed["h"] <= 40 and env_closed["docH"] <= env_closed["vh"] + 1,
+              str(env_closed))
+        page.click('[data-action="toggleEnv"]')
+        page.wait_for_timeout(280)
+        env_open = page.evaluate("""() => {
+          const c = document.querySelector('#questCard .env-card');
+          const head = c.querySelector('.env-head');
+          const bar = c.querySelector('.env-bar span');
+          return { open: c.classList.contains('is-open'), expanded: head.getAttribute('aria-expanded'),
+                   rows: c.querySelectorAll('.env-row').length,
+                   first: (c.querySelector('.env-row .env-t') || {}).textContent || '',
+                   note: (c.querySelector('.env-note') || {}).textContent || '',
+                   hasEdit: !!c.querySelector('.env-edit'),
+                   barW: bar ? bar.style.width : '',
+                   h: Math.round(c.getBoundingClientRect().height) };
+        }""")
+        check("환경 카드 펼침: 진행률 바 + 3개 체크 항목 + 안내 문구 + 수정 버튼",
+              env_open["open"] and env_open["expanded"] == "true" and env_open["rows"] == 3 and
+              env_open["note"] == "의지보다 환경이 좋은 습관을 만들어요." and env_open["hasEdit"] and
+              env_open["barW"] == "0%" and env_open["h"] > 120, str(env_open))
+        page.click('.env-row[data-idx="0"]')
+        page.wait_for_timeout(300)
+        env_checked = page.evaluate("""() => {
+          const c = document.querySelector('#questCard .env-card');
+          const h = window.TM.active();
+          const k = window.TM.dkey(window.TM.today());
+          const bar = c.querySelector('.env-bar span');
+          return { count: (c.querySelector('.env-count') || {}).textContent || '',
+                   on: c.querySelectorAll('.env-row.is-on').length,
+                   barW: bar ? bar.style.width : '',
+                   done: h.envDone ? h.envDone[k] : null,
+                   pressed: c.querySelector('.env-row[data-idx="0"]').getAttribute('aria-pressed') };
+        }""")
+        check("환경 항목 체크 → 오늘 날짜로 저장(1/3 · 33% · 취소선)",
+              env_checked["count"] == "1/3" and env_checked["on"] == 1 and env_checked["barW"].startswith("33") and
+              env_checked["done"] == [True, False, False] and env_checked["pressed"] == "true", str(env_checked))
+        shot("13c-env-open")
+        page.reload(wait_until="networkidle")
+        page.wait_for_selector("#questCard", timeout=15000)
+        page.wait_for_timeout(400)
+        env_reload = page.evaluate("""() => {
+          const c = document.querySelector('#questCard .env-card');
+          const k = window.TM.dkey(window.TM.today());
+          const h = window.TM.active();
+          return { count: (c.querySelector('.env-count') || {}).textContent || '',
+                   open: c.classList.contains('is-open'), done: h.envDone ? h.envDone[k] : null };
+        }""")
+        check("새로고침 뒤에도 오늘 환경 체크 유지 · 카드는 기본 접힘",
+              env_reload["count"] == "1/3" and not env_reload["open"] and env_reload["done"] == [True, False, False], str(env_reload))
+        # 설계(3단계)의 환경 세팅과 같은 데이터를 쓰는지 — 수정으로 문구를 바꾸면 카드에도 반영
+        page.click('[data-action="toggleEnv"]')
+        page.wait_for_timeout(220)
+        old_env_text = page.inner_text('.env-row[data-idx="0"] .env-t')
+        page.click('.env-edit')
+        page.wait_for_selector("#fEnv1", timeout=8000)
+        check("환경 카드 수정 → 3단계 설계의 환경 세팅 칸이 기존 문구로 열림",
+              ob_step(page) == 3 and page.input_value("#fEnv1") == old_env_text, old_env_text + " / " + page.input_value("#fEnv1"))
+        page.fill("#fEnv1", "책상 위에 영어 책과 이어폰 놓아 두기")
+        page.click('[data-action="obSave"]')
+        page.wait_for_selector("#questCard", timeout=8000)
+        page.wait_for_timeout(400)
+        env_synced = page.evaluate("""() => ({ env0: window.TM.active().envs[0], card: document.querySelector('#questCard .env-card').innerText }) """)
+        check("환경 문구 수정이 카드·데이터에 함께 반영",
+              env_synced["env0"] == "책상 위에 영어 책과 이어폰 놓아 두기" and "책상 위에 영어 책과 이어폰 놓아 두기" in env_synced["card"], str(env_synced)[:200])
+        if page.locator('.env-card.is-open').count():
+            page.click('[data-action="toggleEnv"]')
+            page.wait_for_timeout(220)
+        check("접기 → 다시 한 줄로", page.evaluate("() => !document.querySelector('#questCard .env-card').classList.contains('is-open')") and
+              page.evaluate("() => Math.round(document.querySelector('#questCard .env-card').getBoundingClientRect().height) <= 40"))
+        page.wait_for_timeout(200)
+
         # ---------- 클리어 연출 ----------
         xp_before = xp_of(page)
         page.click('[data-action="recordDone"]')
@@ -398,43 +487,78 @@ def main():
         check("클리어 즉시 나무 물주기·반짝임 연출",
               page.locator(".quest-tree.is-watering").count() == 1 and page.locator(".tree-drop").count() >= 3 and page.locator(".tree-spark").count() >= 3)
         check("반짝임 연출", sparks >= 8, str(sparks))
-        page.wait_for_selector(".quest-card.is-cleared .quest-stamp", timeout=6000)
+        page.wait_for_selector(".quest-card.is-cleared .record-panel", timeout=6000)
         page.wait_for_timeout(350)
         shot("07-cleared")
+        clear_fit = page.evaluate("""() => {
+          const c = document.getElementById('questCard').getBoundingClientRect();
+          const t = document.getElementById('tabbar').getBoundingClientRect();
+          return { cardBottom: Math.round(c.bottom), tabTop: Math.round(t.top), scrollY: window.scrollY };
+        }""")
+        check("390×844 완료 화면: 완료 블록·오늘 기록 보기가 탭바 위 한 화면에",
+              clear_fit["cardBottom"] <= clear_fit["tabTop"] and clear_fit["scrollY"] == 0, str(clear_fit))
+        page.set_viewport_size({"width": 360, "height": 780})
+        page.wait_for_timeout(320)
+        clear_fit360 = page.evaluate("""() => {
+          const c = document.getElementById('questCard').getBoundingClientRect();
+          const t = document.getElementById('tabbar').getBoundingClientRect();
+          return { cardBottom: Math.round(c.bottom), tabTop: Math.round(t.top), scrollY: window.scrollY };
+        }""")
+        check("360×780 완료 화면: 완료 블록이 탭바 위에 들어옴",
+              clear_fit360["cardBottom"] <= clear_fit360["tabTop"], str(clear_fit360))
+        page.set_viewport_size({"width": 390, "height": 844})
+        page.wait_for_timeout(260)
         xp_after = xp_of(page)
         body = page.inner_text("#view-today")
-        check("클리어 후 카드에 CLEAR 배지 유지", page.locator(".quest-card.is-cleared .quest-stamp").count() == 1)
+        check("클리어 후 카드에 완료 패널 유지 · CLEAR 도장 없음",
+              page.locator(".quest-card.is-cleared .record-panel").count() == 1 and
+              page.locator(".quest-card .quest-stamp, .quest-card.is-cleared .quest-stamp").count() == 0)
         check("내부 XP 계산 유지 (+20)", xp_after - xp_before == 20, f"{xp_before} → {xp_after}")
         check("완료 화면에 XP 숫자 표시 없음", page.locator(".xp-got").count() == 0 and "XP" not in body, body[:200])
         qs1 = page.evaluate("() => window.TM.todayQuests()")
         check("오늘 퀘스트 1/1 클리어 (데이터)", qs1["cleared"] == 1 and qs1["total"] == 1, str(qs1))
         check("클리어 뒤에도 상단 HUD 없음", page.locator(".quest-hud").count() == 0)
-        check("완료 기록 표시", "완료했어요!" in body and "적당했어요" not in body)
+        check("완료 기록 표시 (가운데 정렬 · 오늘도 해냈어요!)",
+              "오늘도 해냈어요!" in body and "LEVEL 1 · 2분 실천 완료" in body and "적당했어요" not in body and
+              page.evaluate("() => getComputedStyle(document.querySelector('.record-panel')).textAlign") == "center")
         check("첫 클리어 후 나무가 씨앗 → 새싹으로 성장",
               page.get_attribute("#questCard .quest-tree", "data-stage") == "1" and
               page.get_attribute("#questCard .quest-tree", "data-stage-name") == "새싹")
         reward_got = page.inner_text(".quest-card .reward-got") if page.locator(".quest-card .reward-got").count() else ""
-        check("클리어 후 카드에 🎁 보상 표시", squash(reward_got) == squash("🎁 보상: 좋아하는 커피 한 잔"), reward_got)
+        check("클리어 후 카드에 🎁 나를 위한 보상 한 줄", squash(reward_got) == squash("🎁 나를 위한 보상 · 좋아하는 커피 한 잔"), reward_got)
         page.click('[data-action="openHabitRecordSheet"]')
         page.wait_for_selector(".sheet")
         sheet_txt = page.inner_text(".sheet")
         check("오늘 기록 자세히에 보상 표시", "🎁 보상" in sheet_txt and "좋아하는 커피 한 잔" in sheet_txt, sheet_txt[:120])
+        check("오늘 기록 보기 시트 안에 '다시 기록하기' · 카드에는 링크 없음",
+              page.locator('.sheet [data-action="openRecord"]').count() == 1 and
+              page.locator('#questCard [data-action="openRecord"]').count() == 0 and
+              page.locator('#questCard .rp-link').count() == 1)
         page.click('[data-action="closeSheet"]')
         page.wait_for_timeout(200)
 
         # 체감 난이도 인라인 칩
         check("체감 난이도 인라인 칩 3개", page.locator(".diff-chip").count() == 3)
+        check("난이도 미선택: 보너스 도전 숨김 · 기본 안내 문구",
+              page.locator(".bonus-mini").count() == 0 and
+              "오늘의 느낌을 눌러 주시면 내일 난이도를 맞춰 드려요." in page.inner_text(".rp-next"))
         page.click('[data-action="pickDifficulty"][data-value="ok"]')
         page.wait_for_timeout(300)
         check("난이도 저장 (인라인 칩)",
-              page.evaluate("() => window.TM.logOf(window.TM.active().id, window.TM.dkey(window.TM.today())).difficulty") == "ok" and
-              "적당했어요" in page.inner_text("#view-today"))
+              page.evaluate("() => window.TM.logOf(window.TM.active().id, window.TM.dkey(window.TM.today())).difficulty") == "ok")
+        check("'딱 좋아요' → 내일 안내 '지금 속도가 딱 좋아요' · 보너스 숨김",
+              "지금 속도가 딱 좋아요. 내일도 이어가요! 🌿" in page.inner_text(".rp-next") and page.locator(".bonus-mini").count() == 0,
+              page.inner_text(".rp-next"))
         shot("08-difficulty")
 
-        # ---------- 보너스 도전 ----------
-        check("보너스 도전 버튼 노출", page.locator(".btn-bonus").count() == 1)
-        bonus_txt = page.inner_text(".btn-bonus")
-        check("보너스 도전 버튼에 XP 숫자 없음 · '한 단계 더!'", "XP" not in bonus_txt and "한 단계 더!" in bonus_txt, bonus_txt)
+        # ---------- 보너스 도전 (가볍해요를 고른 날에만) ----------
+        page.click('[data-action="pickDifficulty"][data-value="easy"]')
+        page.wait_for_timeout(320)
+        check("'가벼해요' → 보너스 도전 한 줄 노출",
+              page.locator(".bonus-mini").count() == 1 and "내일은 한 단계 더 올려 봐도 좋겠어요. ✨" in page.inner_text(".rp-next"),
+              page.inner_text("#questCard")[:400])
+        bonus_txt = page.inner_text(".bonus-mini")
+        check("보너스 도전 버튼에 XP 숫자 없음 · LV.2 예고", "XP" not in bonus_txt and "LV.2" in bonus_txt, bonus_txt)
         xp_before = xp_of(page)
         page.click('[data-action="bonusChallenge"]')
         page.wait_for_selector(".fx-layer .quest-stamp", timeout=4000)
@@ -447,11 +571,13 @@ def main():
         log = page.evaluate("() => window.TM.logOf(window.TM.active().id, window.TM.dkey(window.TM.today()))")
         check("보너스 도전 기록 · 내부 XP +10", log.get("bonus") is True and xp_of(page) - xp_before == 10, str(log.get("bonus")))
         check("보너스 완료 화면에도 XP 숫자 · 보너스 버튼 없음",
-              page.locator(".xp-got").count() == 0 and page.locator(".btn-bonus").count() == 0 and "XP" not in page.inner_text("#view-today"))
-        check("보너스 배지 유지", "BONUS!" in page.inner_text(".quest-card .quest-stamp"))
+              page.locator(".xp-got").count() == 0 and page.locator(".bonus-mini, .btn-bonus").count() == 0 and "XP" not in page.inner_text("#view-today"))
+        check("보너스 기록은 요약줄에 BONUS로 남음", "BONUS" in page.inner_text(".quest-card .record-sub"), page.inner_text(".quest-card .record-sub"))
 
-        # 다시 기록 → 오늘의 기록 시트 → 조금만 (최소 기준 달성) : 보너스 표시는 초기화
-        page.click('[data-action="openRecord"]')
+        # 다시 기록 → 오늘 기록 보기 시트 → 다시 기록하기 → 오늘의 기록 시트 → 조금만 (최소 기준 달성)
+        page.click('[data-action="openHabitRecordSheet"]')
+        page.wait_for_selector('.sheet [data-action="openRecord"]')
+        page.click('.sheet [data-action="openRecord"]')
         page.wait_for_selector(".sheet h3")
         page.wait_for_timeout(320)
         rec_sheet = page.inner_text(".sheet")
@@ -478,17 +604,20 @@ def main():
         page.locator('.min-check').click()
         page.fill("#partialMin", "2")
         page.click('[data-action="savePartial"]')
-        page.wait_for_selector('.quest-card .record-status:has-text("최소 습관 달성")', timeout=8000)
+        page.wait_for_selector('.quest-card .rp-head:has-text("최소 습관 달성")', timeout=8000)
         page.wait_for_timeout(300)
         body = page.inner_text("#view-today")
         log = page.evaluate("() => window.TM.logOf(window.TM.active().id, window.TM.dkey(window.TM.today()))")
         check("최소 성공 기준 달성 인정", "최소 습관 달성" in body)
         check("다시 기록하면 보너스 표시 초기화", log.get("bonus") is False, str(log))
-        check("최소 달성 = CLEAR 배지 유지", "CLEAR!" in body)
+        check("최소 달성도 완료 패널로 표시 (CLEAR 도장 없음)",
+              page.locator(".record-panel.is-cleared").count() == 1 and "CLEAR!" not in body)
         shot("10-partial")
 
         # ---------- 실패 원인 분석 ----------
-        page.click('[data-action="openRecord"]')
+        page.click('[data-action="openHabitRecordSheet"]')
+        page.wait_for_selector('.sheet [data-action="openRecord"]')
+        page.click('.sheet [data-action="openRecord"]')
         page.click('[data-action="pickMissed"]')
         page.wait_for_selector('[data-action="pickReason"]')
         shot("11-reasons")
@@ -667,7 +796,7 @@ def main():
         page.wait_for_timeout(400)
         check("localStorage 영속 저장(습관 1개)", page.evaluate("() => window.TM.habits().length") == 1)
         body = page.inner_text("#view-today")
-        check("기록/준비 체크 영속", "최소 습관 달성" in body or "완료했어요" in body or "오늘은 못 했어요" in body)
+        check("기록/준비 체크 영속", any(x in body for x in ["최소 습관 달성", "오늘도 해냈어요!", "완료했어요", "오늘은 못 했어요"]))
         xp_now = page.evaluate("() => window.TM.xpOf(window.TM.active())")
         check("XP도 새로고침 뒤 유지", xp_now == xp_before_reload, f"{xp_before_reload} → {xp_now}")
         page.click('.tab[data-view="group"]')
