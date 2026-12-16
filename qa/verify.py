@@ -20,7 +20,7 @@ def main():
 
     out = (ROOT / args.out)
     out.mkdir(parents=True, exist_ok=True)
-    base = args.base.rstrip("/") + "/?v=20261216-06"
+    base = args.base.rstrip("/") + "/?v=20261216-07"
     errors, pageerrors, failed = [], [], []
     checks = []
 
@@ -78,6 +78,11 @@ def main():
         check("설계 화면 LEVEL 안내 문구",
               "작은 성공들로 스스로에게 증명해보세요." in design_text and
               "LEVEL 1은 2분 안에 끝나는 크기로." not in design_text)
+        field_order = page.evaluate("""() => Array.from(document.querySelectorAll('.ob .form-block .flabel'))
+            .map(el => el.textContent.trim())""")
+        check("설계 항목 맨 마지막: 최종 목표",
+              bool(field_order) and field_order[-1] == "최종 목표" and
+              field_order.index("LEVEL 1~5") < field_order.index("최종 목표"), str(field_order))
         check("6가지 항목 자동 설계", all([ident, goal, signal, env, mins]), f"{ident} / {goal}")
         check("LEVEL 1~5 단계 설계(2→60분)", levels == ["2", "5", "15", "30", "60"], str(levels))
         check("단계별 행동 문구 생성", all(actions), str(actions))

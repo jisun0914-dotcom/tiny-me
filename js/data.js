@@ -332,7 +332,7 @@ window.TM_DATA = (function () {
   };
 
   return {
-    APP: { name: '습관나무', slogan: '작은 행동이 만드는 새로운 나.', version: '20261216-06' },
+    APP: { name: '습관나무', slogan: '작은 행동이 만드는 새로운 나.', version: '20261216-07' },
     TYPES: TYPES,
     THEMES: THEMES,
     CHIPS: CHIPS,

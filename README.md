@@ -2,7 +2,7 @@
 
 작은 행동이 만드는 새로운 나. 제임스 클리어의 《아주 작은 습관의 힘》 원리를 적용한 성인용 습관 코칭 모바일 웹앱입니다.
 
-- 라이브: https://jisun0914-dotcom.github.io/tiny-me/?v=20261216-06
+- 라이브: https://jisun0914-dotcom.github.io/tiny-me/?v=20261216-07
 - 모바일 390×844 기준, 하단 3탭(오늘 · 성장 · AI 코치)
 - 기록은 브라우저 `localStorage`에만 저장됩니다. AI 설계·코칭만 Gemini(서버)로 다녀옵니다.
 

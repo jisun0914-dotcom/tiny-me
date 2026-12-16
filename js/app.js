@@ -576,13 +576,13 @@
       '<span class="design-src">' + (d.designBy === 'ai' ? 'Gemini AI 설계' : (editing ? '직접 수정' : '기본 설계')) + '</span>' +
       '<div class="form-block"><div class="flabel">색</div>' + themeRowHtml(d.theme || S.nextTheme(S.habits(), d.id)) + '</div>' +
       block(S.t('identity'), '', 'fIdentity', d.identity) +
-      block('최종 목표', '', 'fGoal', d.goal) +
       '<div class="form-block"><div class="flabel">LEVEL 1~5</div>' +
       '<p class="fhint">작은 성공들로 스스로에게 증명해보세요.</p>' +
       '<div class="level-rows">' + rows + '</div></div>' +
       block('시작 신호', '이미 하던 행동 뒤에 붙이기', 'fSignal', d.signal) +
       block('환경 설정', '눈에 보이게 준비해 두기', 'fEnv', d.environment) +
       block('최소 성공 기준', '못 하는 날의 최소선', 'fMin', d.minSuccess) +
+      block('최종 목표', '', 'fGoal', d.goal) +
       '<div class="form-actions"><button type="button" class="btn btn-primary" data-action="obSave">' + (editing ? '저장하기' : '저장하고 시작하기') + '</button>' +
       (editing ? '' : '<button type="button" class="btn btn-quiet" data-action="obBack">이전 단계로</button>') +
       '</div>' +
