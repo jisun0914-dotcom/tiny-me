@@ -673,6 +673,10 @@ ul,ol{margin:0;padding:0;list-style:none}
 .quest-edit:active{background:var(--sage-soft);color:var(--sage-deep)}
 .quest-card .identity{margin:10px 2px 0}
 .quest-card .identity h1{font-size:17px;line-height:1.5;font-weight:500}
+/* '내가 되고 싶은 사람' 문장은 카드 폭에 맞춰 한 줄로 (app.js fitIdentityLine) */
+.quest-card .identity h1.id-fit-nowrap{white-space:nowrap}
+.quest-card .identity h1.id-fit-wrap{white-space:normal;line-height:1.42}
+.quest-card .identity h1.id-fit-clamp{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .quest-plan{display:flex;align-items:flex-start;gap:5px;margin:14px 2px 0;font-size:13px;font-weight:600;line-height:1.45;color:var(--sage-deep);letter-spacing:-.01em;word-break:keep-all}
 .quest-plan .qp-pin{flex:0 0 auto;font-size:12px;line-height:1.55}
 .quest-plan .qp-text{display:inline-flex;flex-wrap:wrap;align-items:baseline;column-gap:6px;row-gap:2px}

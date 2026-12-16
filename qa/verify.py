@@ -15,7 +15,7 @@ import time
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-VERSION = "20261216-14"
+VERSION = "20261216-15"
 
 
 def main():
@@ -247,7 +247,7 @@ def main():
               quest_text[:160])
         check("오늘 카드에서 최종 목표 줄 제거", page.locator(".quest-card .goal-line").count() == 0 and "최종 목표" not in quest_text, quest_text[:200])
         check("오늘 카드에 되고 싶은 사람 문장 표시",
-              page.inner_text(".quest-card .identity h1").strip() == "“나는 매일 영어를 공부하는 사람이다.”" and
+              page.inner_text(".quest-card .identity h1").strip() == "“나는 매일 영어를 공부하는 사람이다”" and
               "나는 매일 영어를 공부하는 사람이다" in body)
         top_follow = page.evaluate("""() => {
           const top = document.querySelector('.quest-card .quest-top');
@@ -615,7 +615,7 @@ def main():
         dr = designs["reading"]; dd = designs["diet"]; ds = designs["saving"]
         check("독서 목표 → 페이지 단위 설계", dr["type"] == "reading" and dr["sizes"] == ["1페이지", "2페이지", "5페이지", "10페이지", "30페이지"], str(dr["sizes"]))
         check("다이어트: LEVEL 1·5·15·30·45분 설계", dd["type"] == "diet" and dd["sizes"] == ["1분", "5분", "15분", "30분", "45분"], str(dd["sizes"]))
-        check("다이어트: 단계 행동이 다이어트용", all(x in " ".join(dd["acts"]) for x in ["체중", "채소", "야식", "식단", "운동"]) and "가볍고" in dd["ident"], str(dd["acts"]))
+        check("다이어트: 단계 행동이 다이어트용", all(x in " ".join(dd["acts"]) for x in ["체중", "채소", "야식", "식단", "운동"]) and "가벼운" in dd["ident"], str(dd["acts"]))
         check("저축: 월 200만원 → 하루 단위 금액", ds["type"] == "saving" and ds["sizes"] == ["1,000원", "3,000원", "10,000원", "30,000원", "67,000원"], str(ds["sizes"]))
         check("저축: 단계 행동이 오늘 할 수 있는 크기", all(x in " ".join(ds["acts"]) for x in ["지출", "모으기", "예산", "무지출", "자동이체"]), str(ds["acts"]))
         check("기본 설계 언제·어디서는 모두 비워 둠", all(x == "" for x in dr["whens"] + dr["wheres"] + dd["whens"] + dd["wheres"] + ds["whens"] + ds["wheres"]))

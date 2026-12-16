@@ -51,7 +51,9 @@ const DESIGN_SYSTEM = [
   "사용자가 이루고 싶은 목표 한 문장을 주면, '오늘 하루 바로 실천할 수 있는' 5단계 습관으로 설계한다.",
   "",
   "규칙:",
-  "- identity: 목표가 아니라 정체성 한 문장. '나는 ~하는 사람이다.' (24자~34자)",
+  "- identity: 목표가 아니라 정체성 한 문장. '나는 ~하는 사람이다' 형태 한 줄. 공백 포함 12~17자 내외(최대 20자), 문장 부호 없이.",
+  "  좋은 예: '나는 매일 몸을 움직이는 사람이다', '나는 매일 책을 읽는 사람이다', '나는 가벼운 몸을 만드는 사람이다'",
+  "  나쁜 예: '나는 매일 꾸준히 운동하는 건강한 사람이다'(카드에서 두 줄로 넘침), '나는 매일 미래를 위해 저축하는 사람이다'(길다)",
   "- goal: 최종 목표를 담백한 한 문장으로. 사용자가 적은 수치(kg, 금액, 분, 페이지 등)는 그대로 살린다. (30자 이내)",
   "- unit: 이 습관의 숫자 단위 하나('분'|'페이지'|'잔'|'원'|'회'). 다섯 단계가 모두 이 단위로 커진다.",
   "- levels: 정확히 5개. 한 가지 행동을 조금씩 키우는 계단이다. 종류가 다른 행동을 섞지 않는다.",
@@ -327,7 +329,7 @@ function readDesign(raw: string): DesignDraft | null {
   const draft: DesignDraft = {
     type: TREE_TYPES.includes(String(parsed.type)) ? String(parsed.type) : "growth",
     unit: cleaned.levels[0]?.unit || "분",
-    identity: clip(parsed.identity, 60),
+    identity: clip(parsed.identity, 60).replace(/[.。]\s*$/, "").trim(),
     goal: clip(parsed.goal, 60),
     levels: cleaned.levels,
     signal: clip(parsed.signal, 80),
@@ -346,6 +348,7 @@ function designIssues(d: DesignDraft): string[] {
   const actions = d.levels.map((lv) => lv.action);
   if (new Set(actions).size < actions.length) issues.push("다섯 행동 문구 중 똑같은 문장이 있습니다. 단계마다 다른 문장으로 쓰세요.");
   if (actions.some((a) => a.length > 20)) issues.push("행동 문구가 18자를 넘는 단계가 있습니다. 더 짧게 줄이세요.");
+  if (d.identity.length > 22) issues.push("정체성(identity) 문장이 너무 깁니다. 17자 내외(최대 20자) '나는 ~하는 사람이다' 한 줄로 줄이세요.");
   if (d.levels.some((lv) => lv.when.length > 16)) issues.push("언제 문구가 14자를 넘는 단계가 있습니다. 더 짧게 줄이세요.");
   if (d.levels.some((lv) => lv.where.length > 16)) issues.push("어디서 문구가 14자를 넘는 단계가 있습니다. 더 짧게 줄이세요.");
   if (d.levels[4] && d.levels[0] && d.levels[4].minutes <= d.levels[0].minutes) {

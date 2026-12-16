@@ -5,3 +5,4 @@ qa/*-backup.json
 .DS_Store
 
 supabase/.temp/
+qa/identity-line.json

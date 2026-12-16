@@ -20,6 +20,10 @@ window.TM = (function () {
     return x;
   }
   function today() { return new Date(); }
+  /* 정체성 문장 — 카드에서 한 줄로 보이도록 중복 공백과 끝 마침표만 정리합니다. */
+  function cleanIdentity(value) {
+    return String(value || '').replace(/\s+/g, ' ').trim().replace(/[.。]\s*$/, '').trim();
+  }
   function daysBetween(a, b) {
     var x = new Date(a.getFullYear(), a.getMonth(), a.getDate()).getTime();
     var y = new Date(b.getFullYear(), b.getMonth(), b.getDate()).getTime();
@@ -415,7 +419,7 @@ window.TM = (function () {
     }
     var goalText2 = String(ai.goal || text).trim() || text;
     var title = goalTitle(goalText2, type);
-    var identity = String(ai.identity || cfg.identity).trim();
+    var identity = cleanIdentity(ai.identity || cfg.identity);
     var signal = String(ai.signal || cfg.signal).trim();
     var environment = String(ai.environment || cfg.environment).trim();
     var minSuccess = String(ai.minSuccess || cfg.minSuccess).trim();

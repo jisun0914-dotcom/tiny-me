@@ -7,7 +7,7 @@ window.TM_DATA = (function () {
       tree: '배움의 나무',
       tone: '#6E8A6B',
       leafTone: '#8CA487',
-      identity: '나는 매일 영어를 공부하는 사람이다.',
+      identity: '나는 매일 영어를 공부하는 사람이다',
       unit: '분',
       base: [2, 5, 15, 30, 60],
       actions: [
@@ -31,7 +31,7 @@ window.TM_DATA = (function () {
       tree: '지혜의 나무',
       tone: '#5F7D6C',
       leafTone: '#7F9A88',
-      identity: '나는 매일 책을 읽는 사람이다.',
+      identity: '나는 매일 책을 읽는 사람이다',
       unit: '페이지',
       base: [1, 2, 5, 10, 30],
       actions: [
@@ -55,7 +55,7 @@ window.TM_DATA = (function () {
       tree: '건강의 나무',
       tone: '#7A8C5E',
       leafTone: '#96A67A',
-      identity: '나는 매일 몸을 움직이는 사람이다.',
+      identity: '나는 매일 몸을 움직이는 사람이다',
       unit: '분',
       base: [2, 5, 15, 30, 60],
       actions: [
@@ -79,7 +79,7 @@ window.TM_DATA = (function () {
       tree: '풍요의 나무',
       tone: '#8C8A5F',
       leafTone: '#A7A479',
-      identity: '나는 매일 미래를 위해 저축하는 사람이다.',
+      identity: '나는 매일 미래를 준비하는 사람이다',
       unit: '원',
       // 금액은 모두 '오늘 하루' 기준. 월간 목표는 30으로 나눠 하루 금액으로 바꾼다.
       base: [1000, 3000, 10000, 30000],
@@ -105,7 +105,7 @@ window.TM_DATA = (function () {
       tree: '건강의 나무',
       tone: '#6F8B6C',
       leafTone: '#8DA98A',
-      identity: '나는 매일 몸을 가볍고 건강하게 돌보는 사람이다.',
+      identity: '나는 가벼운 몸을 만드는 사람이다',
       unit: '분',
       base: [1, 5, 15, 30, 45],
       actions: [
@@ -129,7 +129,7 @@ window.TM_DATA = (function () {
       tree: '하루의 나무',
       tone: '#8A8460',
       leafTone: '#A8A17C',
-      identity: '나는 매일 아침을 내 힘으로 시작하는 사람이다.',
+      identity: '나는 매일 아침을 여는 사람이다',
       unit: '분',
       base: [1, 3, 10, 20, 30],
       actions: [
@@ -153,7 +153,7 @@ window.TM_DATA = (function () {
       tree: '활력의 나무',
       tone: '#5F8890',
       leafTone: '#7FA6AD',
-      identity: '나는 매일 물을 챙겨 마시는 사람이다.',
+      identity: '나는 매일 물을 마시는 사람이다',
       unit: '잔',
       base: [1, 2, 4, 6, 8],
       mins: [1, 2, 3, 4, 5],
@@ -178,7 +178,7 @@ window.TM_DATA = (function () {
       tree: '기록의 나무',
       tone: '#6F7B8C',
       leafTone: '#8C97A6',
-      identity: '나는 매일 내 생각을 기록하는 사람이다.',
+      identity: '나는 매일 기록하는 사람이다',
       unit: '분',
       base: [1, 3, 10, 20, 30],
       actions: [
@@ -202,7 +202,7 @@ window.TM_DATA = (function () {
       tree: '정돈의 나무',
       tone: '#877B6C',
       leafTone: '#A3988B',
-      identity: '나는 매일 주변을 가볍게 정돈하는 사람이다.',
+      identity: '나는 매일 가볍게 정돈하는 사람이다',
       unit: '분',
       base: [1, 3, 10, 20, 30],
       actions: [
@@ -226,7 +226,7 @@ window.TM_DATA = (function () {
       tree: '평온의 나무',
       tone: '#66807A',
       leafTone: '#829B95',
-      identity: '나는 매일 마음을 돌보는 사람이다.',
+      identity: '나는 매일 마음을 돌보는 사람이다',
       unit: '분',
       base: [1, 2, 5, 10, 15],
       actions: [
@@ -250,7 +250,7 @@ window.TM_DATA = (function () {
       tree: '성장의 나무',
       tone: '#708060',
       leafTone: '#8D9C7B',
-      identity: '나는 매일 조금씩 성장하는 사람이다.',
+      identity: '나는 매일 조금씩 성장하는 사람이다',
       unit: '분',
       base: [1, 2, 5, 10, 15],
       actions: [
@@ -367,7 +367,7 @@ window.TM_DATA = (function () {
   };
 
   return {
-    APP: { name: '습관나무', slogan: '작은 행동이 만드는 새로운 나.', version: '20261216-14' },
+    APP: { name: '습관나무', slogan: '작은 행동이 만드는 새로운 나.', version: '20261216-15' },
     TYPES: TYPES,
     THEMES: THEMES,
     CHIPS: CHIPS,

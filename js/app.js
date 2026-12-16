@@ -316,6 +316,38 @@
       (fi.available > 0 ? '<button type="button" class="qt-give" data-action="openDonate" data-id="' + h.id + '">🍎 열매 기부</button>' : '') +
       '</div>';
   }
+  /* 오늘 카드의 '내가 되고 싶은 사람' 문장을 카드 폭에 맞춰 한 줄로 만든다.
+     - 기본 17px 에서 시작해, 한 줄에 들어갈 때까지 글자 크기를 줄인다(하한 12.5px).
+     - 하한에서도 넘치면(아주 긴 직접 입력) 그때만 두 줄 허용, 세 줄이 넘으면 두 줄로 자른다. */
+  var ID_MAX_SIZE = 17, ID_MIN_SIZE = 12.5, ID_WRAP_SIZE = 13;
+  function fitIdentityLine(el) {
+    if (!el) return;
+    el.classList.remove('id-fit-nowrap', 'id-fit-wrap', 'id-fit-clamp');
+    el.style.fontSize = '';
+    el.style.whiteSpace = 'nowrap';
+    var avail = el.clientWidth;
+    if (!avail) { el.style.whiteSpace = ''; return; }
+    var size = ID_MAX_SIZE;
+    el.style.fontSize = size + 'px';
+    var w = el.scrollWidth;
+    for (var i = 0; i < 16 && w > avail + 0.5 && size > ID_MIN_SIZE; i++) {
+      var next = Math.floor((size * avail / w) * 100) / 100 - 0.05;
+      if (!(next < size - 0.05)) next = size - 0.5;
+      size = Math.max(ID_MIN_SIZE, next);
+      el.style.fontSize = size + 'px';
+      w = el.scrollWidth;
+    }
+    if (w <= avail + 0.5) { el.classList.add('id-fit-nowrap'); return; }
+    el.classList.add('id-fit-wrap');
+    el.style.whiteSpace = '';
+    el.style.fontSize = ID_WRAP_SIZE + 'px';
+    var lh = parseFloat(getComputedStyle(el).lineHeight) || ID_WRAP_SIZE * 1.42;
+    if (el.scrollHeight / lh > 2.2) el.classList.add('id-fit-clamp');
+  }
+  function fitIdentityLines() {
+    var els = document.querySelectorAll('.quest-card .identity h1');
+    for (var i = 0; i < els.length; i++) fitIdentityLine(els[i]);
+  }
   function questCardHtml(h) {
     var m = S.metrics(h);
     var st = S.stage(h);
@@ -1919,6 +1951,7 @@
     todaySec.hidden = ui.view !== 'today';
     groupSec.hidden = ui.view !== 'group';
     if (ui.view === 'today') todaySec.innerHTML = viewTodayHtml();
+    if (ui.view === 'today') fitIdentityLines();
     if (ui.view === 'group') {
       if (!ui.group.filter) ui.group.filter = S.active() ? S.active().type : 'growth';
       ensureGroupLoad();
@@ -2085,6 +2118,9 @@
     scrim = document.getElementById('scrim');
     toastEl = document.getElementById('toast');
     bind();
+    window.addEventListener('resize', fitIdentityLines);
+    window.addEventListener('orientationchange', function () { setTimeout(fitIdentityLines, 120); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitIdentityLines);
     if (!S.habits().length) {
       startOb();
     } else {
