@@ -297,11 +297,6 @@
     var lv = h.levels[Math.min(5, Math.max(1, parseInt(levelNum, 10) || h.currentLevel || 1)) - 1];
     return String(lv && lv.reward || '').trim();
   }
-  function rewardHtml(reward) {
-    var r = String(reward || '').trim();
-    if (!r) return '';
-    return '<p class="reward-got"><span class="rw-ico" aria-hidden="true">🎁</span> 나를 위한 보상 · <b>' + esc(r) + '</b></p>';
-  }
   function questRecordHtml(h, log) {
     var cleared = S.isSuccess(log);
     var bonus = !!log.bonus;
@@ -330,11 +325,8 @@
       sub = log.reason ? '이유 · ' + esc(log.reason) : '이유를 남겨 주세요.';
       missed = true; mark = '–';
     }
-    var reward = '';
-    if (cleared) {
-      var baseLv = log.level || h.currentLevel;
-      reward = bonus ? (rewardOf(h, Math.min(5, baseLv + 1)) || rewardOf(h, baseLv)) : rewardOf(h, baseLv);
-    }
+    /* 보상은 완료 순간 선물상자(v20261217-19)와 '오늘 기록 보기' 시트에서만 보여 줍니다.
+       카드 완료 영역의 '🎁 나를 위한 보상' 한 줄은 중복이라 없앴습니다(v20261218-20). */
     var nextLine = '';
     var dk = log.difficulty || '';
     if (cleared) {
@@ -351,7 +343,6 @@
     return '<div class="record-panel' + (missed ? ' is-missed' : '') + (cleared ? ' is-cleared' : '') + '">' +
         '<div class="rp-head"><span class="mark" aria-hidden="true">' + mark + '</span><span class="rp-line">' + line + '</span></div>' +
         '<p class="record-sub">' + sub + '</p>' +
-        (reward ? rewardHtml(reward) : '') +
         (cleared ? diffChipsHtml(log) : '') +
         (nextLine ? '<p class="rp-next">' + nextLine + '</p>' : '') +
         bonusAsk +

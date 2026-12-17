@@ -1,7 +1,8 @@
-"""완료(CLEAR) 화면 하단 디자인 QA — ?v=20261217-19 시안.
+"""완료(CLEAR) 화면 하단 디자인 QA — ?v=20261218-20 시안.
 
 확인 항목
-  1. CLEAR 도장 제거 · 가운데 정렬 완료 패널 (✓ 오늘도 해냈어요! / 요약 한 줄 / 보상 / 난이도 칩 / 내일 안내 / 오늘 기록 보기)
+  0. 카드 완료 영역에 '🎁 나를 위한 보상' 한 줄(알약)이 없음(v20261218-20에서 제거) · 선물상자 연출은 유지
+  1. CLEAR 도장 제거 · 가운데 정렬 완료 패널 (✓ 오늘도 해냈어요! / 요약 한 줄 / 난이도 칩 / 내일 안내 / 오늘 기록 보기)
   2. '다시 기록하기'는 카드 밖에서 사라지고 '오늘 기록 보기' 시트 안에만 있음
   3. 보너스 도전은 '가뿐해요'를 고른 때만 노출
   4. 내일 안내 문구가 난이도 선택에 따라 바뀜
@@ -13,7 +14,7 @@ import argparse, json, pathlib, sys
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-VERSION = "20261217-19"
+VERSION = "20261218-20"
 
 INJECT = """(state) => {
   const s = { version: 1, habits: [], activeId: null, lang: 'ko', dismissed: {},
@@ -126,7 +127,7 @@ def main():
                     check(f"{tag}: 완료 패널 가운데 정렬 + 요약 한 줄",
                           m["panelAlign"] == "center" and m["headLine"] == "오늘도 해냈어요!" and
                           ((m["sub"].startswith("LEVEL 1") and m["sub"].endswith("실천 완료")) or m["sub"].startswith("BONUS")), m)
-                    check(f"{tag}: 보상 한 줄", m["reward"].startswith("🎁 나를 위한 보상 · 따뜻한 물 한 모금"), m["reward"])
+                    check(f"{tag}: 카드 완료 영역에 보상 알약 없음", m["reward"] == "", m["reward"])
                     check(f"{tag}: 난이도 칩 3개 · 질문 문구", m["chips"] == 3 and m["diffLabel"] == "오늘의 실천은 어땠나요?", m)
                     check(f"{tag}: 내일 안내 문구(난이도별)", m["next"] == EXPECT_NEXT[state], m["next"])
                     check(f"{tag}: '오늘 기록 보기' 링크", m["linkText"].startswith("오늘 기록 보기"), m["linkText"])

@@ -15,7 +15,7 @@ import time
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-VERSION = "20261217-19"
+VERSION = "20261218-20"
 
 
 def main():
@@ -621,7 +621,8 @@ def main():
               page.get_attribute("#questCard .quest-tree", "data-stage") == "1" and
               page.get_attribute("#questCard .quest-tree", "data-stage-name") == "새싹")
         reward_got = page.inner_text(".quest-card .reward-got") if page.locator(".quest-card .reward-got").count() else ""
-        check("클리어 후 카드에 🎁 나를 위한 보상 한 줄", squash(reward_got) == squash("🎁 나를 위한 보상 · 좋아하는 커피 한 잔"), reward_got)
+        check("클리어 후 카드 완료 영역에 🎁 보상 알약 없음 (v20261218-20 제거)",
+              page.locator(".quest-card .reward-got").count() == 0 and reward_got == "", reward_got)
         page.click('[data-action="openHabitRecordSheet"]')
         page.wait_for_selector(".sheet")
         sheet_txt = page.inner_text(".sheet")
