@@ -244,14 +244,6 @@
         return '<button type="button" class="diff-chip' + (log && log.difficulty === d.key ? ' is-on' : '') + '" data-action="pickDifficulty" data-value="' + d.key + '">' + esc(d.short || d.label) + '</button>';
       }).join('') + '</div></div>';
   }
-  function bonusHtml(h) {
-    /* 보너스 도전 박스는 화면에서 내렸습니다(데이터·동작 호환용으로만 남겨 둡니다). */
-    var next = h.levels[h.currentLevel];
-    if (!next) return '';
-    return '<button type="button" class="btn-bonus" data-action="bonusChallenge">' +
-      '<span class="bb-top"><span class="bb-k">보너스 도전</span><span class="bb-tag">한 단계 더!</span></span>' +
-      '<span class="bb-d">LV.' + next.level + ' · ' + esc(next.label) + ' · ' + esc(next.action) + '</span></button>';
-  }
   /* ---------------- 습관을 위한 환경 만들기 (접기·펼치기) ---------------- */
   /* 오늘 하루 체크 상태는 habit.envDone[todayKey] = [bool, bool, bool] 로 보관합니다.
      설계(3단계)의 환경 세팅 문구·선택 상태(envs / envChecked)와 같은 데이터를 씁니다. */
@@ -299,16 +291,13 @@
   }
   function questRecordHtml(h, log) {
     var cleared = S.isSuccess(log);
-    var bonus = !!log.bonus;
     var diff = log.difficulty ? ((D.DIFFICULTY.filter(function (d) { return d.key === log.difficulty; })[0] || {}).label || '') : '';
     var line = '', sub = '', missed = false, mark = '✓';
     var lvNow = h.levels[Math.min(5, Math.max(1, parseInt(h.currentLevel, 10) || 1)) - 1] || {};
     var sizeLabel = String(lvNow.label || '').trim();
     if (log.status === 'done') {
       line = '오늘도 해냈어요!';
-      sub = bonus
-        ? 'BONUS · LV.' + Math.min(5, h.currentLevel + 1) + '까지 해냈어요'
-        : 'LEVEL ' + (log.level || h.currentLevel) + ' · ' + fmtMinutes(log.minutes) + ' 실천 완료';
+      sub = 'LEVEL ' + (log.level || h.currentLevel) + ' · ' + fmtMinutes(log.minutes) + ' 실천 완료';
     } else if (log.status === 'partial' && log.met) {
       line = '최소 습관 달성';
       sub = 'LEVEL ' + (log.level || h.currentLevel) + ' · ' + fmtMinutes(log.minutes) + ' 실천 완료';
@@ -338,25 +327,13 @@
     } else if (log.status !== 'rest') {
       nextLine = '내일은 ' + (sizeLabel || '가볍게') + '부터 다시 시작해요. 🌱';
     }
-    /* 보너스 도전은 '가뿐해요'를 고른 날에만 살짝 권합니다. */
-    var bonusAsk = (cleared && dk === 'easy' && !bonus && h.currentLevel < 5) ? bonusMiniHtml(h) : '';
     return '<div class="record-panel' + (missed ? ' is-missed' : '') + (cleared ? ' is-cleared' : '') + '">' +
         '<div class="rp-head"><span class="mark" aria-hidden="true">' + mark + '</span><span class="rp-line">' + line + '</span></div>' +
         '<p class="record-sub">' + sub + '</p>' +
         (cleared ? diffChipsHtml(log) : '') +
         (nextLine ? '<p class="rp-next">' + nextLine + '</p>' : '') +
-        bonusAsk +
         '<button type="button" class="rp-link" data-action="openHabitRecordSheet">오늘 기록 보기 <span aria-hidden="true">›</span></button>' +
       '</div>';
-  }
-  function bonusMiniHtml(h) {
-    var next = h.levels[h.currentLevel];
-    if (!next) return '';
-    return '<button type="button" class="bonus-mini" data-action="bonusChallenge">' +
-        '<span class="bm-ico" aria-hidden="true">✨</span>' +
-        '<span class="bm-k">한 단계 더 도전해 볼까요?</span>' +
-        '<span class="bm-d">LV.' + next.level + ' · ' + esc(next.label) + '</span>' +
-        '<span class="bm-go" aria-hidden="true">›</span></button>';
   }
   function planLineHtml(lv) {
     var parts = [String(lv && lv.when || '').trim(), String(lv && lv.where || '').trim()].filter(function (x) { return !!x; });
@@ -1347,7 +1324,7 @@
     var afterXp = S.xpOf(h);
     var gain = Math.max(0, afterXp - beforeXp);
     var card = document.getElementById('questCard');
-    var msg = opts.toast || (opts.bonus ? '보너스 도전 성공! 한 단계 더!' : '작은 성공!');
+    var msg = opts.toast || '작은 성공!';
     toast(msg);
     if (!card) { render(); return; }
     card.classList.add('is-clearing');
@@ -1356,16 +1333,16 @@
     card.appendChild(layer);
     var stamp = document.createElement('span');
     stamp.className = 'quest-stamp is-pop';
-    stamp.textContent = opts.bonus ? 'BONUS!' : 'CLEAR!';
+    stamp.textContent = 'CLEAR!';
     layer.appendChild(stamp);
-    var floatTxt = opts.floatText !== undefined ? opts.floatText : (opts.bonus ? '한 단계 더!' : '작은 성공!');
+    var floatTxt = opts.floatText !== undefined ? opts.floatText : '작은 성공!';
     if (gain > 0 && floatTxt) {
       var f = document.createElement('span');
       f.className = 'fx-float';
       f.textContent = floatTxt;
       layer.appendChild(f);
     }
-    var fxReward = opts.bonus ? (rewardOf(h, Math.min(5, h.currentLevel + 1)) || rewardOf(h, h.currentLevel)) : rewardOf(h, h.currentLevel);
+    var fxReward = rewardOf(h, h.currentLevel);
     /* 선물상자 연출이 뒤따르는 경우에는 보상 알약을 띄우지 않습니다(같은 보상이 두 번 보이지 않도록). */
     if (fxReward && !opts.giftFollow) {
       var rf = document.createElement('span');
@@ -1418,16 +1395,13 @@
   }
 
   /* ---------------- 보상 선물상자 연출 (v20261217-19) ----------------
-     오늘 완료·보너스 도전 성공 순간, 선물상자가 톡 튀어나와 뚜껑이 열리고
+     오늘 완료 순간, 선물상자가 톡 튀어나와 뚜껑이 열리고
      설정해 둔 보상 문구가 반짝이며 나타납니다. 보상이 비어 있으면 응원 문구로 대신합니다.
      확인을 누르거나 바깥을 누르면 닫히고, 이미 바뀐 완료 화면이 그대로 이어집니다. */
   var giftEl = null;
-  function giftRewardOf(h, opts) {
+  function giftRewardOf(h) {
     if (!h) return '';
-    var r = opts && opts.bonus
-      ? (rewardOf(h, Math.min(5, h.currentLevel + 1)) || rewardOf(h, h.currentLevel))
-      : rewardOf(h, h.currentLevel);
-    return String(r || '').trim();
+    return String(rewardOf(h, h.currentLevel) || '').trim();
   }
   function giftFallbackLine(h) {
     var lv = (h && h.levels && h.levels[Math.min(5, Math.max(1, parseInt(h.currentLevel, 10) || 1)) - 1]) || {};
@@ -1442,11 +1416,10 @@
     el.classList.add('is-closing');
     setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 220);
   }
-  function showGift(h, opts) {
-    opts = opts || {};
+  function showGift(h) {
     closeGift();
     if (!h) return;
-    var reward = giftRewardOf(h, opts);
+    var reward = giftRewardOf(h);
     var hasReward = !!reward;
     var el = document.createElement('div');
     el.className = 'gift-layer';
@@ -1781,7 +1754,7 @@
       closeSheet();
       S.setLog(h.id, todayKey(), { status: 'done', met: true, minutes: lv.minutes, level: h.currentLevel });
       playClearFx(h, before, { giftFollow: true });
-      setTimeout(function () { showGift(S.active(), {}); }, 620);
+      setTimeout(function () { showGift(S.active()); }, 620);
     },
     closeGift: function () { closeGift(); },
     recordPartial: function () { openSheet(partialSheetHtml()); },
@@ -1810,22 +1783,6 @@
       closeSheet();
       render();
       toast('난이도 \'' + label + '\' 기록했어요.');
-    },
-    bonusChallenge: function () {
-      var h = S.active();
-      if (!h) return;
-      if (h.currentLevel >= 5) { toast('이미 최종 단계예요. 유지 모드로 이어가요.'); return; }
-      var log = S.logOf(h.id, todayKey());
-      if (!log || !S.isSuccess(log)) { toast('오늘 퀘스트를 클리어한 뒤에 도전할 수 있어요.'); return; }
-      if (log.bonus) { toast('오늘 보너스 도전은 이미 완료했어요.'); return; }
-      var next = h.levels[h.currentLevel];
-      var before = S.xpOf(h);
-      S.setLog(h.id, todayKey(), {
-        status: 'done', met: true, bonus: true, level: h.currentLevel,
-        minutes: (parseInt(log.minutes, 10) || 0) + (next.minutes || 0)
-      });
-      playClearFx(h, before, { bonus: true, giftFollow: true });
-      setTimeout(function () { showGift(S.active(), { bonus: true }); }, 620);
     },
     pickReason: function (el) {
       var h = S.active();

@@ -4,7 +4,7 @@
 콘솔 에러 0건과 핵심 플로우를 실제 클릭으로 확인한다.
   · 3단계 퀘스트 생성기 (1 캐릭터 → 2 퀘스트 코스 → 3 출발 신호)
   · 퀘스트 카드 (QUEST · LV, 게임 액션 버튼) — 상단 HUD 카드 제거 확인
-  · 클리어 연출 (CLEAR 도장 · '작은 성공!' 플로팅 · 보상 플로팅 · XP 숫자 미표시) · 보너스 도전
+  · 클리어 연출 (CLEAR 도장 · '작은 성공!' 플로팅 · 보상 플로팅 · XP 숫자 미표시) · 보너스 도전 없음(v20261218-21)
   · 기존 기능 회귀 (기록·난이도·실패 분석·정원·달력·코치·설정·백업·삭제·PWA)
 """
 import argparse
@@ -15,7 +15,7 @@ import time
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-VERSION = "20261218-20"
+VERSION = "20261218-21"
 
 
 def main():
@@ -636,53 +636,35 @@ def main():
 
         # 체감 난이도 인라인 칩
         check("체감 난이도 인라인 칩 3개", page.locator(".diff-chip").count() == 3)
-        check("난이도 미선택: 보너스 도전 숨김 · 기본 안내 문구",
+        check("난이도 미선택: 보너스 줄 없음 · 기본 안내 문구",
               page.locator(".bonus-mini").count() == 0 and
               "오늘의 느낌을 눌러 주시면 내일 난이도를 맞춰 드려요." in page.inner_text(".rp-next"))
         page.click('[data-action="pickDifficulty"][data-value="ok"]')
         page.wait_for_timeout(300)
         check("난이도 저장 (인라인 칩)",
               page.evaluate("() => window.TM.logOf(window.TM.active().id, window.TM.dkey(window.TM.today())).difficulty") == "ok")
-        check("'딱 좋아요' → 내일 안내 '지금 속도가 딱 좋아요' · 보너스 숨김",
+        check("'딱 좋아요' → 내일 안내 '지금 속도가 딱 좋아요' · 보너스 줄 없음",
               "지금 속도가 딱 좋아요. 내일도 이어가요! 🌿" in page.inner_text(".rp-next") and page.locator(".bonus-mini").count() == 0,
               page.inner_text(".rp-next"))
         shot("08-difficulty")
 
-        # ---------- 보너스 도전 (가볍해요를 고른 날에만) ----------
+        # ---------- 보너스 도전 제거 확인 (v20261218-21) ----------
+        # '가뿐해요'를 골라도 보너스 줄·버튼이 없고, 내일 안내 한 줄만 남습니다.
         page.click('[data-action="pickDifficulty"][data-value="easy"]')
         page.wait_for_timeout(320)
-        check("'가벼해요' → 보너스 도전 한 줄 노출",
-              page.locator(".bonus-mini").count() == 1 and "내일은 한 단계 더 올려 봐도 좋겠어요. ✨" in page.inner_text(".rp-next"),
-              page.inner_text("#questCard")[:400])
-        bonus_txt = page.inner_text(".bonus-mini")
-        check("보너스 도전 버튼에 XP 숫자 없음 · LV.2 예고", "XP" not in bonus_txt and "LV.2" in bonus_txt, bonus_txt)
-        xp_before = xp_of(page)
-        page.click('[data-action="bonusChallenge"]')
-        page.wait_for_selector(".fx-layer .quest-stamp", timeout=4000)
-        check("보너스 도전 연출", "BONUS!" in page.inner_text(".fx-layer .quest-stamp"))
-        bonus_float = page.inner_text(".fx-layer .fx-float") if page.locator(".fx-layer .fx-float").count() else ""
-        check("보너스 도전 플로팅 문구 '한 단계 더!'", bonus_float.strip() == "한 단계 더!", bonus_float)
-        page.wait_for_selector('.quest-card .record-sub:has-text("BONUS")', timeout=8000)
-        page.wait_for_timeout(300)
-        shot("09-bonus")
+        easy_txt = page.inner_text("#questCard")
+        check("'가뿐해요' → 내일 안내 한 줄만 (보너스 도전 줄·버튼 없음)",
+              "내일은 한 단계 더 올려 봐도 좋겠어요. ✨" in page.inner_text(".rp-next") and
+              page.locator(".bonus-mini, .btn-bonus, [data-action=\"bonusChallenge\"]").count() == 0,
+              easy_txt[:400])
+        check("보너스 문구가 화면 어디에도 남지 않음",
+              "보너스" not in easy_txt and "한 단계 더 도전해" not in easy_txt and "LV.2 · " not in easy_txt,
+              easy_txt[:400])
+        check("완료 요약줄은 일반 완료 문구", "LEVEL 1 · 2분 실천 완료" in page.inner_text(".quest-card .record-sub"),
+              page.inner_text(".quest-card .record-sub"))
+        shot("09-easy-no-bonus")
         log = page.evaluate("() => window.TM.logOf(window.TM.active().id, window.TM.dkey(window.TM.today()))")
-        check("보너스 도전 기록 · 내부 XP +10", log.get("bonus") is True and xp_of(page) - xp_before == 10, str(log.get("bonus")))
-        check("보너스 완료 화면에도 XP 숫자 · 보너스 버튼 없음",
-              page.locator(".xp-got").count() == 0 and page.locator(".bonus-mini, .btn-bonus").count() == 0 and "XP" not in page.inner_text("#view-today"))
-        check("보너스 기록은 요약줄에 BONUS로 남음", "BONUS" in page.inner_text(".quest-card .record-sub"), page.inner_text(".quest-card .record-sub"))
-        # 보너스 도전도 보상 선물상자로 이어짐 (LV.2 보상이 비어 있으면 지금 레벨 보상 → 둘 다 없으면 응원 문구)
-        page.wait_for_selector(".gift-layer .gift-box", timeout=4000)
-        page.wait_for_timeout(1200)
-        bonus_gift = page.evaluate("""() => {
-          const l = document.querySelector('.gift-layer');
-          if (!l) return null;
-          return { open: l.classList.contains('is-open'), reward: (l.querySelector('.gift-reward') || {}).textContent || '',
-                   k: (l.querySelector('.gift-k') || {}).textContent || '' };
-        }""")
-        check("보너스 도전 성공도 선물상자로 보상(또는 응원 문구)을 보여 줌",
-              bool(bonus_gift) and bonus_gift["open"] and bool(bonus_gift["reward"]), str(bonus_gift))
-        page.click(".gift-ok")
-        page.wait_for_timeout(400)
+        check("가뿐해요 기록에 bonus 표시 없음", not log.get("bonus"), str(log))
 
         # 다시 기록 → 오늘 기록 보기 시트 → 다시 기록하기 → 오늘의 기록 시트 → 조금만 (최소 기준 달성)
         page.click('[data-action="openHabitRecordSheet"]')
@@ -719,7 +701,7 @@ def main():
         body = page.inner_text("#view-today")
         log = page.evaluate("() => window.TM.logOf(window.TM.active().id, window.TM.dkey(window.TM.today()))")
         check("최소 성공 기준 달성 인정", "최소 습관 달성" in body)
-        check("다시 기록하면 보너스 표시 초기화", log.get("bonus") is False, str(log))
+        check("다시 기록해도 bonus 표시 없음 (v20261218-21)", "bonus" not in log, str(log))
         check("최소 달성도 완료 패널로 표시 (CLEAR 도장 없음)",
               page.locator(".record-panel.is-cleared").count() == 1 and "CLEAR!" not in body)
         shot("10-partial")

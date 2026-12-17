@@ -544,8 +544,9 @@ window.TM = (function () {
     if (!h) return null;
     var prev = h.logs[dateKey] || {};
     var next = Object.assign({}, prev, data, { at: Date.now() });
-    /* 상태를 새로 기록하면 그날의 '보너스 도전' 표시는 함께 초기화합니다. */
-    if (data && data.status && data.bonus === undefined) next.bonus = false;
+    /* 보너스 도전은 v20261218-21에서 없앴습니다. 예전 기록에 남은 bonus 표시는
+       상태를 다시 기록할 때 함께 지웁니다. */
+    if (data && data.status) delete next.bonus;
     h.logs[dateKey] = next;
     if (!h.logs[dateKey].level) h.logs[dateKey].level = h.currentLevel;
     save();
@@ -555,11 +556,11 @@ window.TM = (function () {
   /* ---------------- XP · 콤보 (퀘스트 화면) ----------------
      새로 저장하는 값은 없습니다. 기록(logs)에서 그때그때 계산하므로
      기존 localStorage 데이터와 100% 호환됩니다. */
-  var XP_GAIN = { done: 20, bonus: 10, partialMet: 12, partial: 6, rest: 4 };
+  var XP_GAIN = { done: 20, partialMet: 12, partial: 6, rest: 4 };
   var XP_STEP = 100;
   function xpForLog(l) {
     if (!l) return 0;
-    if (l.status === 'done') return XP_GAIN.done + (l.bonus ? XP_GAIN.bonus : 0);
+    if (l.status === 'done') return XP_GAIN.done;
     if (l.status === 'partial') return l.met ? XP_GAIN.partialMet : XP_GAIN.partial;
     if (l.status === 'rest') return XP_GAIN.rest;
     return 0;

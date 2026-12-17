@@ -847,25 +847,6 @@ ul,ol{margin:0;padding:0;list-style:none}
 }
 .diff-chip:active{transform:translateY(1px)}
 
-/* --- 보너스 도전 (가벼운 한 줄 · 난이도록 '가벼해요'일 때만) --- */
-.bonus-mini{display:flex;align-items:center;gap:6px;width:100%;margin-top:5px;padding:4px 11px;border:1px dashed color-mix(in srgb,var(--butter) 82%,#fff);border-radius:10px;background:color-mix(in srgb,var(--butter-soft) 74%,#fff);text-align:left}
-.bonus-mini:active{transform:translateY(1px)}
-.bm-ico{flex:0 0 auto;font-size:11.5px;line-height:1}
-.bm-k{flex:1;min-width:0;font-size:11.5px;font-weight:700;color:#6E5A1E;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.bm-d{flex:0 0 auto;font-size:10.5px;color:#7C6A33;letter-spacing:.01em}
-.bm-go{flex:0 0 auto;font-size:12px;color:#9A8A5E}
-.btn-bonus{
-  display:block;width:100%;margin-top:13px;padding:11px 13px;text-align:left;
-  border:1px dashed var(--sage-line);border-radius:14px;
-  background:linear-gradient(180deg,var(--butter-soft),rgba(255,255,255,.55));
-  transition:transform .14s ease;
-}
-.btn-bonus:active{transform:translateY(1px)}
-.bb-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.bb-k{font-size:12px;font-weight:800;letter-spacing:.01em;color:#7A6420}
-.bb-tag{font-size:10.5px;font-weight:800;color:#8A6E2A;background:rgba(255,255,255,.7);border-radius:999px;padding:2px 7px}
-.bb-d{display:block;margin-top:4px;font-size:11.5px;line-height:1.5;color:#6E6350;word-break:keep-all}
-
 /* --- 오늘의 다른 퀘스트 (퀘스트 보드) --- */
 .other-quests{padding:16px 18px 8px}
 .other-quests .card-head{margin-bottom:4px}
