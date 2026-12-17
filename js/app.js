@@ -60,7 +60,9 @@
     donate: null,
     closeTimer: null,
     notifTimer: null,
-    envOpen: false
+    /* '습관을 위한 환경 만들기'는 접어 두지 않고 늘 펼쳐서 시작합니다(v20261217-19).
+       접기/펼치기 버튼은 그대로 남아 있어, 사용자가 직접 접으면 이번 화면에서는 접힌 채로 둡니다. */
+    envOpen: true
   };
 
   var sheetRoot, overlayRoot, scrim, toastEl;
@@ -1373,7 +1375,8 @@
       layer.appendChild(f);
     }
     var fxReward = opts.bonus ? (rewardOf(h, Math.min(5, h.currentLevel + 1)) || rewardOf(h, h.currentLevel)) : rewardOf(h, h.currentLevel);
-    if (fxReward) {
+    /* 선물상자 연출이 뒤따르는 경우에는 보상 알약을 띄우지 않습니다(같은 보상이 두 번 보이지 않도록). */
+    if (fxReward && !opts.giftFollow) {
       var rf = document.createElement('span');
       rf.className = 'reward-float';
       rf.textContent = '🎁 보상: ' + fxReward;
@@ -1421,6 +1424,83 @@
     }
     /* 상단 HUD가 없어졌어도 연출은 카드 안에서만 동작한다. (게이지 DOM 의존 없음) */
     setTimeout(function () { render(); }, 1050);
+  }
+
+  /* ---------------- 보상 선물상자 연출 (v20261217-19) ----------------
+     오늘 완료·보너스 도전 성공 순간, 선물상자가 톡 튀어나와 뚜껑이 열리고
+     설정해 둔 보상 문구가 반짝이며 나타납니다. 보상이 비어 있으면 응원 문구로 대신합니다.
+     확인을 누르거나 바깥을 누르면 닫히고, 이미 바뀐 완료 화면이 그대로 이어집니다. */
+  var giftEl = null;
+  function giftRewardOf(h, opts) {
+    if (!h) return '';
+    var r = opts && opts.bonus
+      ? (rewardOf(h, Math.min(5, h.currentLevel + 1)) || rewardOf(h, h.currentLevel))
+      : rewardOf(h, h.currentLevel);
+    return String(r || '').trim();
+  }
+  function giftFallbackLine(h) {
+    var lv = (h && h.levels && h.levels[Math.min(5, Math.max(1, parseInt(h.currentLevel, 10) || 1)) - 1]) || {};
+    var label = String(lv.label || '').trim();
+    return label ? '오늘의 ' + label + ', 해냈어요!' : '오늘의 작은 성공, 해냈어요!';
+  }
+  function closeGift() {
+    var el = giftEl;
+    giftEl = null;
+    document.body.classList.remove('gift-open');
+    if (!el) return;
+    el.classList.add('is-closing');
+    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 220);
+  }
+  function showGift(h, opts) {
+    opts = opts || {};
+    closeGift();
+    if (!h) return;
+    var reward = giftRewardOf(h, opts);
+    var hasReward = !!reward;
+    var el = document.createElement('div');
+    el.className = 'gift-layer';
+    el.setAttribute('role', 'dialog');
+    el.setAttribute('aria-modal', 'true');
+    el.setAttribute('aria-label', hasReward ? '오늘의 보상 선물상자' : '오늘의 작은 성공');
+    el.innerHTML =
+      '<div class="gift-scrim" data-action="closeGift"></div>' +
+      '<div class="gift-wrap">' +
+        '<div class="gift-stage">' +
+          '<div class="gift-glow" aria-hidden="true"></div>' +
+          '<div class="gift-box" aria-hidden="true">' +
+            '<div class="gift-beam"></div>' +
+            '<div class="gift-lid"><span class="gift-bow"></span></div>' +
+            '<div class="gift-body"><span class="gift-ribbon"></span></div>' +
+          '</div>' +
+          '<div class="gift-sparks" aria-hidden="true"></div>' +
+          '<div class="gift-card">' +
+            '<p class="gift-k">' + (hasReward ? '오늘의 보상' : '오늘의 작은 성공') + '</p>' +
+            '<p class="gift-reward">' + esc(hasReward ? reward : giftFallbackLine(h)) + '</p>' +
+            '<p class="gift-sub">' + (hasReward ? '스스로에게 주는 선물이에요.' : '작은 행동이 나를 키우고 있어요.') + '</p>' +
+          '</div>' +
+        '</div>' +
+        '<button type="button" class="gift-ok" data-action="closeGift">확인</button>' +
+      '</div>';
+    document.body.appendChild(el);
+    document.body.classList.add('gift-open');
+    giftEl = el;
+    var sparks = el.querySelector('.gift-sparks');
+    var glyphs = ['✦', '✧', '★', '✿', '❋', '·'];
+    for (var i = 0; i < 16; i++) {
+      var s = document.createElement('i');
+      s.className = 'gift-spark';
+      s.textContent = glyphs[i % glyphs.length];
+      var ang = (Math.PI * 2 * i) / 16 + (i % 4) * 0.18;
+      var dist = 56 + (i % 5) * 18;
+      s.style.setProperty('--gx', Math.round(Math.cos(ang) * dist) + 'px');
+      s.style.setProperty('--gy', Math.round(Math.sin(ang) * dist - 26) + 'px');
+      s.style.animationDelay = (480 + (i % 6) * 45) + 'ms';
+      s.style.fontSize = (9 + (i % 4) * 3) + 'px';
+      sparks.appendChild(s);
+    }
+    /* 톡 튀어나온 뒤(약 0.5초) 뚜껑이 열리고, 그다음 보상 카드와 확인 버튼이 나타납니다. */
+    setTimeout(function () { if (giftEl === el) el.classList.add('is-open'); }, 520);
+    setTimeout(function () { if (giftEl === el) el.classList.add('is-ready'); }, 980);
   }
 
   /* ---------------- actions ---------------- */
@@ -1709,8 +1789,10 @@
       var before = S.xpOf(h);
       closeSheet();
       S.setLog(h.id, todayKey(), { status: 'done', met: true, minutes: lv.minutes, level: h.currentLevel });
-      playClearFx(h, before, {});
+      playClearFx(h, before, { giftFollow: true });
+      setTimeout(function () { showGift(S.active(), {}); }, 620);
     },
+    closeGift: function () { closeGift(); },
     recordPartial: function () { openSheet(partialSheetHtml()); },
     recordMissed: function () { openSheet(missedSheetHtml()); },
     openRecord: function () { openSheet(recordSheetHtml()); },
@@ -1751,7 +1833,8 @@
         status: 'done', met: true, bonus: true, level: h.currentLevel,
         minutes: (parseInt(log.minutes, 10) || 0) + (next.minutes || 0)
       });
-      playClearFx(h, before, { bonus: true });
+      playClearFx(h, before, { bonus: true, giftFollow: true });
+      setTimeout(function () { showGift(S.active(), { bonus: true }); }, 620);
     },
     pickReason: function (el) {
       var h = S.active();

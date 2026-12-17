@@ -1,5 +1,10 @@
 [
   {
+    "name": "390x844 hard: 환경 카드 기본 펼침",
+    "ok": true,
+    "extra": "True"
+  },
+  {
     "cardBottom": 742,
     "tabTop": 779,
     "scrollY": 0,
@@ -69,6 +74,11 @@
     "name": "390x844 hard: 390×844 완료 블록이 탭바 위 (스크롤 없이)",
     "ok": true,
     "extra": "{'cardBottom': 742, 'tabTop': 779, 'scrollY': 0, 'panelAlign': 'center', 'stamp': 0, 'headLine': '오늘도 해냈어요!', 'sub': 'LEVEL 1 · 2분 실천 완료', 'reward': '🎁 나를 위한 보상 · 따뜻한 물 한 모금', 'diffLabel': '오늘의 실천은 어땠나요?', 'chips': 3, 'chipsOn': '좀 버거워요', 'next': '내일도 2분부터 가볍게 시작해요. 🌱', 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보기 ›', 'cardActions': 0, 'panel': {'top': 507, 'bottom': 725, "
+  },
+  {
+    "name": "390x844 ok: 환경 카드 기본 펼침",
+    "ok": true,
+    "extra": "True"
   },
   {
     "cardBottom": 742,
@@ -142,6 +152,11 @@
     "extra": "{'cardBottom': 742, 'tabTop': 779, 'scrollY': 0, 'panelAlign': 'center', 'stamp': 0, 'headLine': '오늘도 해냈어요!', 'sub': 'LEVEL 1 · 2분 실천 완료', 'reward': '🎁 나를 위한 보상 · 따뜻한 물 한 모금', 'diffLabel': '오늘의 실천은 어땠나요?', 'chips': 3, 'chipsOn': '딱 좋아요', 'next': '지금 속도가 딱 좋아요. 내일도 이어가요! 🌿', 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보기 ›', 'cardActions': 0, 'panel': {'top': 507, 'bottom': 7"
   },
   {
+    "name": "390x844 easy: 환경 카드 기본 펼침",
+    "ok": true,
+    "extra": "True"
+  },
+  {
     "cardBottom": 771,
     "tabTop": 779,
     "scrollY": 0,
@@ -211,6 +226,11 @@
     "name": "390x844 easy: 390×844 완료 블록이 탭바 위 (스크롤 없이)",
     "ok": true,
     "extra": "{'cardBottom': 771, 'tabTop': 779, 'scrollY': 0, 'panelAlign': 'center', 'stamp': 0, 'headLine': '오늘도 해냈어요!', 'sub': 'LEVEL 1 · 2분 실천 완료', 'reward': '🎁 나를 위한 보상 · 따뜻한 물 한 모금', 'diffLabel': '오늘의 실천은 어땠나요?', 'chips': 3, 'chipsOn': '가뿐해요', 'next': '내일은 한 단계 더 올려 봐도 좋겠어요. ✨', 'bonusMini': 1, 'bonusText': '✨한 단계 더 도전해 볼까요?LV.2 · 5분›', 'oldBonus': 0, 'linkText': '오늘 기록 보기 ›', 'cardActions': 0, 'panel': "
+  },
+  {
+    "name": "390x844 nodiff: 환경 카드 기본 펼침",
+    "ok": true,
+    "extra": "True"
   },
   {
     "cardBottom": 742,
@@ -294,6 +314,11 @@
     "extra": "{'cardBottom': 742, 'tabTop': 779, 'scrollY': 0, 'panelAlign': 'center', 'stamp': 0, 'headLine': '오늘도 해냈어요!', 'sub': 'LEVEL 1 · 2분 실천 완료', 'reward': '🎁 나를 위한 보상 · 따뜻한 물 한 모금', 'diffLabel': '오늘의 실천은 어땠나요?', 'chips': 3, 'chipsOn': '딱 좋아요', 'next': '지금 속도가 딱 좋아요. 내일도 이어가요! 🌿', 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보기 ›', 'cardActions': 0, 'panel': {'top': 507, 'bottom': 7"
   },
   {
+    "name": "390x844 bonus: 환경 카드 기본 펼침",
+    "ok": true,
+    "extra": "True"
+  },
+  {
     "cardBottom": 742,
     "tabTop": 779,
     "scrollY": 0,
@@ -365,6 +390,11 @@
     "extra": "{'cardBottom': 742, 'tabTop': 779, 'scrollY': 0, 'panelAlign': 'center', 'stamp': 0, 'headLine': '오늘도 해냈어요!', 'sub': 'BONUS · LV.2까지 해냈어요', 'reward': '🎁 나를 위한 보상 · 따뜻한 물 한 모금', 'diffLabel': '오늘의 실천은 어땠나요?', 'chips': 3, 'chipsOn': '가뿐해요', 'next': '내일은 한 단계 더 올려 봐도 좋겠어요. ✨', 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보기 ›', 'cardActions': 0, 'panel': {'top': 507, 'bottom': 72"
   },
   {
+    "name": "390x844 missed: 환경 카드 기본 펼침",
+    "ok": true,
+    "extra": "True"
+  },
+  {
     "cardBottom": 640,
     "tabTop": 779,
     "scrollY": 0,
@@ -404,6 +434,11 @@
     "name": "390x844: 콘솔·페이지 에러 0건",
     "ok": true,
     "extra": "[]"
+  },
+  {
+    "name": "360x780 hard: 환경 카드 기본 펼침",
+    "ok": true,
+    "extra": "True"
   },
   {
     "cardBottom": 703,
@@ -472,9 +507,14 @@
     "extra": "{'cardBottom': 703, 'tabTop': 715, 'scrollY': 0, 'panelAlign': 'center', 'stamp': 0, 'headLine': '오늘도 해냈어요!', 'sub': 'LEVEL 1 · 2분 실천 완료', 'reward': '🎁 나를 위한 보상 · 따뜻한 물 한 모금', 'diffLabel': '오늘의 실천은 어땠나요?', 'chips': 3, 'chipsOn': '좀 버거워요', 'next': '내일도 2분부터 가볍게 시작해요. 🌱', 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보기 ›', 'cardActions': 0, 'panel': {'top': 476, 'bottom': 694, "
   },
   {
-    "cardBottom": 701,
+    "name": "360x780 ok: 환경 카드 기본 펼침",
+    "ok": true,
+    "extra": "True"
+  },
+  {
+    "cardBottom": 703,
     "tabTop": 715,
-    "scrollY": 2,
+    "scrollY": 0,
     "panelAlign": "center",
     "stamp": 0,
     "headLine": "오늘도 해냈어요!",
@@ -490,8 +530,8 @@
     "linkText": "오늘 기록 보기 ›",
     "cardActions": 0,
     "panel": {
-      "top": 474,
-      "bottom": 692,
+      "top": 476,
+      "bottom": 694,
       "h": 218
     },
     "state": "ok",
@@ -510,7 +550,7 @@
   {
     "name": "360x780 ok: 완료 패널 가운데 정렬 + 요약 한 줄",
     "ok": true,
-    "extra": "{'cardBottom': 701, 'tabTop': 715, 'scrollY': 2, 'panelAlign': 'center', 'stamp': 0, 'headLine': '오늘도 해냈어요!', 'sub': 'LEVEL 1 · 2분 실천 완료', 'reward': '🎁 나를 위한 보상 · 따뜻한 물 한 모금', 'diffLabel': '오늘의 실천은 어땠나요?', 'chips': 3, 'chipsOn': '딱 좋아요', 'next': '지금 속도가 딱 좋아요. 내일도 이어가요! 🌿', 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보기 ›', 'cardActions': 0, 'panel': {'top': 474, 'bottom': 6"
+    "extra": "{'cardBottom': 703, 'tabTop': 715, 'scrollY': 0, 'panelAlign': 'center', 'stamp': 0, 'headLine': '오늘도 해냈어요!', 'sub': 'LEVEL 1 · 2분 실천 완료', 'reward': '🎁 나를 위한 보상 · 따뜻한 물 한 모금', 'diffLabel': '오늘의 실천은 어땠나요?', 'chips': 3, 'chipsOn': '딱 좋아요', 'next': '지금 속도가 딱 좋아요. 내일도 이어가요! 🌿', 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보기 ›', 'cardActions': 0, 'panel': {'top': 476, 'bottom': 6"
   },
   {
     "name": "360x780 ok: 보상 한 줄",
@@ -520,7 +560,7 @@
   {
     "name": "360x780 ok: 난이도 칩 3개 · 질문 문구",
     "ok": true,
-    "extra": "{'cardBottom': 701, 'tabTop': 715, 'scrollY': 2, 'panelAlign': 'center', 'stamp': 0, 'headLine': '오늘도 해냈어요!', 'sub': 'LEVEL 1 · 2분 실천 완료', 'reward': '🎁 나를 위한 보상 · 따뜻한 물 한 모금', 'diffLabel': '오늘의 실천은 어땠나요?', 'chips': 3, 'chipsOn': '딱 좋아요', 'next': '지금 속도가 딱 좋아요. 내일도 이어가요! 🌿', 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보기 ›', 'cardActions': 0, 'panel': {'top': 474, 'bottom': 6"
+    "extra": "{'cardBottom': 703, 'tabTop': 715, 'scrollY': 0, 'panelAlign': 'center', 'stamp': 0, 'headLine': '오늘도 해냈어요!', 'sub': 'LEVEL 1 · 2분 실천 완료', 'reward': '🎁 나를 위한 보상 · 따뜻한 물 한 모금', 'diffLabel': '오늘의 실천은 어땠나요?', 'chips': 3, 'chipsOn': '딱 좋아요', 'next': '지금 속도가 딱 좋아요. 내일도 이어가요! 🌿', 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보기 ›', 'cardActions': 0, 'panel': {'top': 476, 'bottom': 6"
   },
   {
     "name": "360x780 ok: 내일 안내 문구(난이도별)",
@@ -535,12 +575,17 @@
   {
     "name": "360x780 ok: 보너스 도전 노출 조건",
     "ok": true,
-    "extra": "{'cardBottom': 701, 'tabTop': 715, 'scrollY': 2, 'panelAlign': 'center', 'stamp': 0, 'headLine': '오늘도 해냈어요!', 'sub': 'LEVEL 1 · 2분 실천 완료', 'reward': '🎁 나를 위한 보상 · 따뜻한 물 한 모금', 'diffLabel': '오늘의 실천은 어땠나요?', 'chips': 3, 'chipsOn': '딱 좋아요', 'next': '지금 속도가 딱 좋아요. 내일도 이어가요! 🌿', 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보기 ›', 'cardActions': 0, 'panel': {'top': 474, 'bottom': 6"
+    "extra": "{'cardBottom': 703, 'tabTop': 715, 'scrollY': 0, 'panelAlign': 'center', 'stamp': 0, 'headLine': '오늘도 해냈어요!', 'sub': 'LEVEL 1 · 2분 실천 완료', 'reward': '🎁 나를 위한 보상 · 따뜻한 물 한 모금', 'diffLabel': '오늘의 실천은 어땠나요?', 'chips': 3, 'chipsOn': '딱 좋아요', 'next': '지금 속도가 딱 좋아요. 내일도 이어가요! 🌿', 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보기 ›', 'cardActions': 0, 'panel': {'top': 476, 'bottom': 6"
   },
   {
-    "cardBottom": 730,
+    "name": "360x780 easy: 환경 카드 기본 펼침",
+    "ok": true,
+    "extra": "True"
+  },
+  {
+    "cardBottom": 732,
     "tabTop": 715,
-    "scrollY": 2,
+    "scrollY": 0,
     "panelAlign": "center",
     "stamp": 0,
     "headLine": "오늘도 해냈어요!",
@@ -556,8 +601,8 @@
     "linkText": "오늘 기록 보기 ›",
     "cardActions": 0,
     "panel": {
-      "top": 474,
-      "bottom": 721,
+      "top": 476,
+      "bottom": 723,
       "h": 247
     },
     "state": "easy",
@@ -576,7 +621,7 @@
   {
     "name": "360x780 easy: 완료 패널 가운데 정렬 + 요약 한 줄",
     "ok": true,
-    "extra": "{'cardBottom': 730, 'tabTop': 715, 'scrollY': 2, 'panelAlign': 'center', 'stamp': 0, 'headLine': '오늘도 해냈어요!', 'sub': 'LEVEL 1 · 2분 실천 완료', 'reward': '🎁 나를 위한 보상 · 따뜻한 물 한 모금', 'diffLabel': '오늘의 실천은 어땠나요?', 'chips': 3, 'chipsOn': '가뿐해요', 'next': '내일은 한 단계 더 올려 봐도 좋겠어요. ✨', 'bonusMini': 1, 'bonusText': '✨한 단계 더 도전해 볼까요?LV.2 · 5분›', 'oldBonus': 0, 'linkText': '오늘 기록 보기 ›', 'cardActions': 0, 'panel': "
+    "extra": "{'cardBottom': 732, 'tabTop': 715, 'scrollY': 0, 'panelAlign': 'center', 'stamp': 0, 'headLine': '오늘도 해냈어요!', 'sub': 'LEVEL 1 · 2분 실천 완료', 'reward': '🎁 나를 위한 보상 · 따뜻한 물 한 모금', 'diffLabel': '오늘의 실천은 어땠나요?', 'chips': 3, 'chipsOn': '가뿐해요', 'next': '내일은 한 단계 더 올려 봐도 좋겠어요. ✨', 'bonusMini': 1, 'bonusText': '✨한 단계 더 도전해 볼까요?LV.2 · 5분›', 'oldBonus': 0, 'linkText': '오늘 기록 보기 ›', 'cardActions': 0, 'panel': "
   },
   {
     "name": "360x780 easy: 보상 한 줄",
@@ -586,7 +631,7 @@
   {
     "name": "360x780 easy: 난이도 칩 3개 · 질문 문구",
     "ok": true,
-    "extra": "{'cardBottom': 730, 'tabTop': 715, 'scrollY': 2, 'panelAlign': 'center', 'stamp': 0, 'headLine': '오늘도 해냈어요!', 'sub': 'LEVEL 1 · 2분 실천 완료', 'reward': '🎁 나를 위한 보상 · 따뜻한 물 한 모금', 'diffLabel': '오늘의 실천은 어땠나요?', 'chips': 3, 'chipsOn': '가뿐해요', 'next': '내일은 한 단계 더 올려 봐도 좋겠어요. ✨', 'bonusMini': 1, 'bonusText': '✨한 단계 더 도전해 볼까요?LV.2 · 5분›', 'oldBonus': 0, 'linkText': '오늘 기록 보기 ›', 'cardActions': 0, 'panel': "
+    "extra": "{'cardBottom': 732, 'tabTop': 715, 'scrollY': 0, 'panelAlign': 'center', 'stamp': 0, 'headLine': '오늘도 해냈어요!', 'sub': 'LEVEL 1 · 2분 실천 완료', 'reward': '🎁 나를 위한 보상 · 따뜻한 물 한 모금', 'diffLabel': '오늘의 실천은 어땠나요?', 'chips': 3, 'chipsOn': '가뿐해요', 'next': '내일은 한 단계 더 올려 봐도 좋겠어요. ✨', 'bonusMini': 1, 'bonusText': '✨한 단계 더 도전해 볼까요?LV.2 · 5분›', 'oldBonus': 0, 'linkText': '오늘 기록 보기 ›', 'cardActions': 0, 'panel': "
   },
   {
     "name": "360x780 easy: 내일 안내 문구(난이도별)",
@@ -601,12 +646,17 @@
   {
     "name": "360x780 easy: 보너스 도전 노출 조건",
     "ok": true,
-    "extra": "{'cardBottom': 730, 'tabTop': 715, 'scrollY': 2, 'panelAlign': 'center', 'stamp': 0, 'headLine': '오늘도 해냈어요!', 'sub': 'LEVEL 1 · 2분 실천 완료', 'reward': '🎁 나를 위한 보상 · 따뜻한 물 한 모금', 'diffLabel': '오늘의 실천은 어땠나요?', 'chips': 3, 'chipsOn': '가뿐해요', 'next': '내일은 한 단계 더 올려 봐도 좋겠어요. ✨', 'bonusMini': 1, 'bonusText': '✨한 단계 더 도전해 볼까요?LV.2 · 5분›', 'oldBonus': 0, 'linkText': '오늘 기록 보기 ›', 'cardActions': 0, 'panel': "
+    "extra": "{'cardBottom': 732, 'tabTop': 715, 'scrollY': 0, 'panelAlign': 'center', 'stamp': 0, 'headLine': '오늘도 해냈어요!', 'sub': 'LEVEL 1 · 2분 실천 완료', 'reward': '🎁 나를 위한 보상 · 따뜻한 물 한 모금', 'diffLabel': '오늘의 실천은 어땠나요?', 'chips': 3, 'chipsOn': '가뿐해요', 'next': '내일은 한 단계 더 올려 봐도 좋겠어요. ✨', 'bonusMini': 1, 'bonusText': '✨한 단계 더 도전해 볼까요?LV.2 · 5분›', 'oldBonus': 0, 'linkText': '오늘 기록 보기 ›', 'cardActions': 0, 'panel': "
   },
   {
-    "cardBottom": 701,
+    "name": "360x780 nodiff: 환경 카드 기본 펼침",
+    "ok": true,
+    "extra": "True"
+  },
+  {
+    "cardBottom": 703,
     "tabTop": 715,
-    "scrollY": 2,
+    "scrollY": 0,
     "panelAlign": "center",
     "stamp": 0,
     "headLine": "오늘도 해냈어요!",
@@ -622,8 +672,8 @@
     "linkText": "오늘 기록 보기 ›",
     "cardActions": 0,
     "panel": {
-      "top": 474,
-      "bottom": 692,
+      "top": 476,
+      "bottom": 694,
       "h": 218
     },
     "state": "nodiff",
@@ -642,7 +692,7 @@
   {
     "name": "360x780 nodiff: 완료 패널 가운데 정렬 + 요약 한 줄",
     "ok": true,
-    "extra": "{'cardBottom': 701, 'tabTop': 715, 'scrollY': 2, 'panelAlign': 'center', 'stamp': 0, 'headLine': '오늘도 해냈어요!', 'sub': 'LEVEL 1 · 2분 실천 완료', 'reward': '🎁 나를 위한 보상 · 따뜻한 물 한 모금', 'diffLabel': '오늘의 실천은 어땠나요?', 'chips': 3, 'chipsOn': '', 'next': '오늘의 느낌을 눌러 주시면 내일 난이도를 맞춰 드려요.', 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보기 ›', 'cardActions': 0, 'panel': {'top': 474, 'bottom': 6"
+    "extra": "{'cardBottom': 703, 'tabTop': 715, 'scrollY': 0, 'panelAlign': 'center', 'stamp': 0, 'headLine': '오늘도 해냈어요!', 'sub': 'LEVEL 1 · 2분 실천 완료', 'reward': '🎁 나를 위한 보상 · 따뜻한 물 한 모금', 'diffLabel': '오늘의 실천은 어땠나요?', 'chips': 3, 'chipsOn': '', 'next': '오늘의 느낌을 눌러 주시면 내일 난이도를 맞춰 드려요.', 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보기 ›', 'cardActions': 0, 'panel': {'top': 476, 'bottom': 6"
   },
   {
     "name": "360x780 nodiff: 보상 한 줄",
@@ -652,7 +702,7 @@
   {
     "name": "360x780 nodiff: 난이도 칩 3개 · 질문 문구",
     "ok": true,
-    "extra": "{'cardBottom': 701, 'tabTop': 715, 'scrollY': 2, 'panelAlign': 'center', 'stamp': 0, 'headLine': '오늘도 해냈어요!', 'sub': 'LEVEL 1 · 2분 실천 완료', 'reward': '🎁 나를 위한 보상 · 따뜻한 물 한 모금', 'diffLabel': '오늘의 실천은 어땠나요?', 'chips': 3, 'chipsOn': '', 'next': '오늘의 느낌을 눌러 주시면 내일 난이도를 맞춰 드려요.', 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보기 ›', 'cardActions': 0, 'panel': {'top': 474, 'bottom': 6"
+    "extra": "{'cardBottom': 703, 'tabTop': 715, 'scrollY': 0, 'panelAlign': 'center', 'stamp': 0, 'headLine': '오늘도 해냈어요!', 'sub': 'LEVEL 1 · 2분 실천 완료', 'reward': '🎁 나를 위한 보상 · 따뜻한 물 한 모금', 'diffLabel': '오늘의 실천은 어땠나요?', 'chips': 3, 'chipsOn': '', 'next': '오늘의 느낌을 눌러 주시면 내일 난이도를 맞춰 드려요.', 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보기 ›', 'cardActions': 0, 'panel': {'top': 476, 'bottom': 6"
   },
   {
     "name": "360x780 nodiff: 내일 안내 문구(난이도별)",
@@ -667,22 +717,27 @@
   {
     "name": "360x780 nodiff: 보너스 도전 노출 조건",
     "ok": true,
-    "extra": "{'cardBottom': 701, 'tabTop': 715, 'scrollY': 2, 'panelAlign': 'center', 'stamp': 0, 'headLine': '오늘도 해냈어요!', 'sub': 'LEVEL 1 · 2분 실천 완료', 'reward': '🎁 나를 위한 보상 · 따뜻한 물 한 모금', 'diffLabel': '오늘의 실천은 어땠나요?', 'chips': 3, 'chipsOn': '', 'next': '오늘의 느낌을 눌러 주시면 내일 난이도를 맞춰 드려요.', 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보기 ›', 'cardActions': 0, 'panel': {'top': 474, 'bottom': 6"
+    "extra": "{'cardBottom': 703, 'tabTop': 715, 'scrollY': 0, 'panelAlign': 'center', 'stamp': 0, 'headLine': '오늘도 해냈어요!', 'sub': 'LEVEL 1 · 2분 실천 완료', 'reward': '🎁 나를 위한 보상 · 따뜻한 물 한 모금', 'diffLabel': '오늘의 실천은 어땠나요?', 'chips': 3, 'chipsOn': '', 'next': '오늘의 느낌을 눌러 주시면 내일 난이도를 맞춰 드려요.', 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보기 ›', 'cardActions': 0, 'panel': {'top': 476, 'bottom': 6"
   },
   {
     "name": "360x780 nodiff: '가뿐해요' 누르면 안내 문구·보너스가 즉시 바뀜",
     "ok": true,
-    "extra": "{'cardBottom': 730, 'tabTop': 715, 'scrollY': 2, 'panelAlign': 'center', 'stamp': 0, 'headLine': '오늘도 해냈어요!', 'sub': 'LEVEL 1 · 2분 실천 완료', 'reward': '🎁 나를 위한 보상 · 따뜻한 물 한 모금', 'diffLabel': '오늘의 실천은 어땠나요?', 'chips': 3, 'chipsOn': '가뿐해요', 'next': '내일은 한 단계 더 올려 봐도 좋겠어요. ✨', 'bonusMini': 1, 'bonusText': '✨한 단계 더 도전해 볼까요?LV.2 · 5분›', 'oldBonus': 0, 'linkText': '오늘 기록 보기 ›', 'cardActions': 0, 'panel': "
+    "extra": "{'cardBottom': 732, 'tabTop': 715, 'scrollY': 0, 'panelAlign': 'center', 'stamp': 0, 'headLine': '오늘도 해냈어요!', 'sub': 'LEVEL 1 · 2분 실천 완료', 'reward': '🎁 나를 위한 보상 · 따뜻한 물 한 모금', 'diffLabel': '오늘의 실천은 어땠나요?', 'chips': 3, 'chipsOn': '가뿐해요', 'next': '내일은 한 단계 더 올려 봐도 좋겠어요. ✨', 'bonusMini': 1, 'bonusText': '✨한 단계 더 도전해 볼까요?LV.2 · 5분›', 'oldBonus': 0, 'linkText': '오늘 기록 보기 ›', 'cardActions': 0, 'panel': "
   },
   {
     "name": "360x780 nodiff: '딱 좋아요'를 고르면 보너스 숨김",
     "ok": true,
-    "extra": "{'cardBottom': 701, 'tabTop': 715, 'scrollY': 2, 'panelAlign': 'center', 'stamp': 0, 'headLine': '오늘도 해냈어요!', 'sub': 'LEVEL 1 · 2분 실천 완료', 'reward': '🎁 나를 위한 보상 · 따뜻한 물 한 모금', 'diffLabel': '오늘의 실천은 어땠나요?', 'chips': 3, 'chipsOn': '딱 좋아요', 'next': '지금 속도가 딱 좋아요. 내일도 이어가요! 🌿', 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보기 ›', 'cardActions': 0, 'panel': {'top': 474, 'bottom': 6"
+    "extra": "{'cardBottom': 703, 'tabTop': 715, 'scrollY': 0, 'panelAlign': 'center', 'stamp': 0, 'headLine': '오늘도 해냈어요!', 'sub': 'LEVEL 1 · 2분 실천 완료', 'reward': '🎁 나를 위한 보상 · 따뜻한 물 한 모금', 'diffLabel': '오늘의 실천은 어땠나요?', 'chips': 3, 'chipsOn': '딱 좋아요', 'next': '지금 속도가 딱 좋아요. 내일도 이어가요! 🌿', 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보기 ›', 'cardActions': 0, 'panel': {'top': 476, 'bottom': 6"
   },
   {
-    "cardBottom": 700,
+    "name": "360x780 bonus: 환경 카드 기본 펼침",
+    "ok": true,
+    "extra": "True"
+  },
+  {
+    "cardBottom": 703,
     "tabTop": 715,
-    "scrollY": 3,
+    "scrollY": 0,
     "panelAlign": "center",
     "stamp": 0,
     "headLine": "오늘도 해냈어요!",
@@ -698,8 +753,8 @@
     "linkText": "오늘 기록 보기 ›",
     "cardActions": 0,
     "panel": {
-      "top": 473,
-      "bottom": 691,
+      "top": 476,
+      "bottom": 694,
       "h": 218
     },
     "state": "bonus",
@@ -718,7 +773,7 @@
   {
     "name": "360x780 bonus: 완료 패널 가운데 정렬 + 요약 한 줄",
     "ok": true,
-    "extra": "{'cardBottom': 700, 'tabTop': 715, 'scrollY': 3, 'panelAlign': 'center', 'stamp': 0, 'headLine': '오늘도 해냈어요!', 'sub': 'BONUS · LV.2까지 해냈어요', 'reward': '🎁 나를 위한 보상 · 따뜻한 물 한 모금', 'diffLabel': '오늘의 실천은 어땠나요?', 'chips': 3, 'chipsOn': '가뿐해요', 'next': '내일은 한 단계 더 올려 봐도 좋겠어요. ✨', 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보기 ›', 'cardActions': 0, 'panel': {'top': 473, 'bottom': 69"
+    "extra": "{'cardBottom': 703, 'tabTop': 715, 'scrollY': 0, 'panelAlign': 'center', 'stamp': 0, 'headLine': '오늘도 해냈어요!', 'sub': 'BONUS · LV.2까지 해냈어요', 'reward': '🎁 나를 위한 보상 · 따뜻한 물 한 모금', 'diffLabel': '오늘의 실천은 어땠나요?', 'chips': 3, 'chipsOn': '가뿐해요', 'next': '내일은 한 단계 더 올려 봐도 좋겠어요. ✨', 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보기 ›', 'cardActions': 0, 'panel': {'top': 476, 'bottom': 69"
   },
   {
     "name": "360x780 bonus: 보상 한 줄",
@@ -728,7 +783,7 @@
   {
     "name": "360x780 bonus: 난이도 칩 3개 · 질문 문구",
     "ok": true,
-    "extra": "{'cardBottom': 700, 'tabTop': 715, 'scrollY': 3, 'panelAlign': 'center', 'stamp': 0, 'headLine': '오늘도 해냈어요!', 'sub': 'BONUS · LV.2까지 해냈어요', 'reward': '🎁 나를 위한 보상 · 따뜻한 물 한 모금', 'diffLabel': '오늘의 실천은 어땠나요?', 'chips': 3, 'chipsOn': '가뿐해요', 'next': '내일은 한 단계 더 올려 봐도 좋겠어요. ✨', 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보기 ›', 'cardActions': 0, 'panel': {'top': 473, 'bottom': 69"
+    "extra": "{'cardBottom': 703, 'tabTop': 715, 'scrollY': 0, 'panelAlign': 'center', 'stamp': 0, 'headLine': '오늘도 해냈어요!', 'sub': 'BONUS · LV.2까지 해냈어요', 'reward': '🎁 나를 위한 보상 · 따뜻한 물 한 모금', 'diffLabel': '오늘의 실천은 어땠나요?', 'chips': 3, 'chipsOn': '가뿐해요', 'next': '내일은 한 단계 더 올려 봐도 좋겠어요. ✨', 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보기 ›', 'cardActions': 0, 'panel': {'top': 476, 'bottom': 69"
   },
   {
     "name": "360x780 bonus: 내일 안내 문구(난이도별)",
@@ -743,7 +798,12 @@
   {
     "name": "360x780 bonus: 보너스 도전 노출 조건",
     "ok": true,
-    "extra": "{'cardBottom': 700, 'tabTop': 715, 'scrollY': 3, 'panelAlign': 'center', 'stamp': 0, 'headLine': '오늘도 해냈어요!', 'sub': 'BONUS · LV.2까지 해냈어요', 'reward': '🎁 나를 위한 보상 · 따뜻한 물 한 모금', 'diffLabel': '오늘의 실천은 어땠나요?', 'chips': 3, 'chipsOn': '가뿐해요', 'next': '내일은 한 단계 더 올려 봐도 좋겠어요. ✨', 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보기 ›', 'cardActions': 0, 'panel': {'top': 473, 'bottom': 69"
+    "extra": "{'cardBottom': 703, 'tabTop': 715, 'scrollY': 0, 'panelAlign': 'center', 'stamp': 0, 'headLine': '오늘도 해냈어요!', 'sub': 'BONUS · LV.2까지 해냈어요', 'reward': '🎁 나를 위한 보상 · 따뜻한 물 한 모금', 'diffLabel': '오늘의 실천은 어땠나요?', 'chips': 3, 'chipsOn': '가뿐해요', 'next': '내일은 한 단계 더 올려 봐도 좋겠어요. ✨', 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보기 ›', 'cardActions': 0, 'panel': {'top': 476, 'bottom': 69"
+  },
+  {
+    "name": "360x780 missed: 환경 카드 기본 펼침",
+    "ok": true,
+    "extra": "True"
   },
   {
     "cardBottom": 602,

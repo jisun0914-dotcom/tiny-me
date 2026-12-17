@@ -8,7 +8,7 @@ import argparse, json, pathlib, sys
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-VERSION = "20261216-18"
+VERSION = "20261217-19"
 
 CASES = [
     ("짧음", "나는 매일 물을 마시는 사람"),
@@ -93,6 +93,10 @@ def main():
                 page.evaluate(INJECT, identity)
                 page.wait_for_selector("#questCard .identity h1", timeout=15000)
                 page.wait_for_timeout(450)
+                # 환경 카드가 기본 펼침(v20261217-19)이라, 페이지 스크롤 없음 검증은 접은 상태에서 본다.
+                if page.locator('#questCard .env-card.is-open').count():
+                    page.click('[data-action="toggleEnv"]')
+                    page.wait_for_timeout(260)
                 m = page.evaluate(MEASURE)
                 m["case"] = label
                 m["viewport"] = f"{w}x{h}"

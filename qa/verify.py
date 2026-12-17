@@ -15,7 +15,7 @@ import time
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-VERSION = "20261216-18"
+VERSION = "20261217-19"
 
 
 def main():
@@ -320,6 +320,16 @@ def main():
         check("오늘 화면에서 「전날 밤 준비」·「이 습관의 설계」 카드 제거",
               page.locator("#view-today .prep-card, #view-today .detail-list").count() == 0 and
               "이 습관의 설계" not in body and "전날 밤 준비" not in body and "환경 세팅" not in body, body[:200])
+        def env_is_open():
+            return page.evaluate("() => !!document.querySelector('#questCard .env-card.is-open')")
+
+        def set_env(want):
+            if env_is_open() != want:
+                page.click('[data-action="toggleEnv"]')
+                page.wait_for_timeout(280)
+
+        # 환경 카드는 기본 펼침(v20261217-19)이라, '한 화면에' 검증은 접은 상태에서 본다.
+        set_env(False)
         tree_info = page.evaluate("""() => {
           const t = document.querySelector('#questCard .quest-tree');
           if (!t) return null;
@@ -352,6 +362,23 @@ def main():
               page.locator("#view-growth, #view-coach, .tree-tile, .stat-grid").count() == 0 and page.locator('[data-action="openCoach"]').count() == 1)
         check("390×844 첫 화면: 카드·버튼·링크가 탭바 위 한 화면에",
               tree_info["linkBottom"] <= tree_info["tabTop"] and tree_info["docH"] <= tree_info["vh"] + 1 and tree_info["scrollY"] == 0, str(tree_info))
+        set_env(True)
+        env390 = page.evaluate("""() => {
+          const c = document.querySelector('#questCard .env-card');
+          const m = document.querySelector('#questCard .today-mission-box').getBoundingClientRect();
+          const s = document.querySelector('#questCard .stage-head').getBoundingClientRect();
+          const cr = c.getBoundingClientRect();
+          return { open: c.classList.contains('is-open'), rows: c.querySelectorAll('.env-row').length,
+                   between: Math.round(cr.top) >= Math.round(m.bottom) && Math.round(cr.bottom) <= Math.round(s.top),
+                   overflowX: document.documentElement.scrollWidth > innerWidth,
+                   cardOverflow: c.scrollWidth > c.clientWidth + 1,
+                   rowH: Math.round(c.querySelector('.env-row').getBoundingClientRect().height),
+                   hasEdit: !!c.querySelector('.env-edit') };
+        }""")
+        check("390×844 환경 카드 펼침: 미션 박스 아래·성장 단계 위 · 3개 항목 · 가로 넘침 없음",
+              env390["open"] and env390["rows"] == 3 and env390["between"] and not env390["overflowX"] and
+              not env390["cardOverflow"] and env390["rowH"] >= 28 and env390["hasEdit"], str(env390))
+        set_env(False)
         saved_rewards = page.evaluate("() => window.TM.active().levels.map(l => l.reward || '')")
         check("레벨별 보상 저장 (LV.1 입력, LV.2~5 빈 칸 허용)",
               saved_rewards == ["좋아하는 커피 한 잔", "", "", "", ""], str(saved_rewards))
@@ -380,47 +407,77 @@ def main():
         check("360×780 첫 화면: 나무·버튼·링크까지 탭바 위 스크롤 없이 들어옴",
               bool(fit360) and fit360["link"] is not None and fit360["link"] <= fit360["tab"] and fit360["tab"] <= fit360["vh"] and
               fit360["docH"] <= fit360["vh"] + 1 and fit360["scrollY"] == 0, str(fit360))
+        set_env(True)
+        env360 = page.evaluate("""() => {
+          const c = document.querySelector('#questCard .env-card');
+          const row = c.querySelector('.env-row');
+          return { open: c.classList.contains('is-open'), rows: c.querySelectorAll('.env-row').length,
+                   overflowX: document.documentElement.scrollWidth > innerWidth,
+                   cardOverflow: c.scrollWidth > c.clientWidth + 1,
+                   rowH: Math.round(row.getBoundingClientRect().height),
+                   textW: Math.round(row.querySelector('.env-t').getBoundingClientRect().width) };
+        }""")
+        check("360×780 환경 카드 펼침: 3개 항목 · 글이 잘리지 않고 가로 넘침 없음",
+              env360["open"] and env360["rows"] == 3 and not env360["overflowX"] and not env360["cardOverflow"] and
+              env360["rowH"] >= 28 and env360["textW"] >= 150, str(env360))
+        set_env(False)
         page.set_viewport_size({"width": 390, "height": 844})
         page.wait_for_timeout(250)
 
-        # ---------- 습관을 위한 환경 만들기 (접기·펼치기 카드) ----------
-        env_closed = page.evaluate("""() => {
+        # ---------- 습관을 위한 환경 만들기 (기본 펼침 · 접기/펼치기 토글) ----------
+        # v20261217-19: 접어 두지 않고 처음부터 펼쳐서 보여 줍니다(새로고침·완료 화면 포함).
+        page.reload(wait_until="networkidle")
+        page.wait_for_selector("#questCard", timeout=15000)
+        page.wait_for_timeout(450)
+        env_default = page.evaluate("""() => {
           const c = document.querySelector('#questCard .env-card');
           if (!c) return null;
           const r = c.getBoundingClientRect();
           const head = c.querySelector('.env-head');
+          const bar = c.querySelector('.env-bar span');
           const m = document.querySelector('#questCard .today-mission-box').getBoundingClientRect();
           const s = document.querySelector('#questCard .stage-head').getBoundingClientRect();
           return { h: Math.round(r.height), open: c.classList.contains('is-open'),
                    hasBody: !!c.querySelector('.env-body'), expanded: head.getAttribute('aria-expanded'),
                    count: (c.querySelector('.env-count') || {}).textContent || '',
                    title: (c.querySelector('.env-k') || {}).textContent || '',
-                   between: Math.round(r.top) >= Math.round(m.bottom) && Math.round(r.bottom) <= Math.round(s.top),
-                   docH: document.documentElement.scrollHeight, vh: innerHeight };
+                   rows: c.querySelectorAll('.env-row').length,
+                   note: (c.querySelector('.env-note') || {}).textContent || '',
+                   hasEdit: !!c.querySelector('.env-edit'),
+                   barW: bar ? bar.style.width : '',
+                   between: Math.round(r.top) >= Math.round(m.bottom) && Math.round(r.bottom) <= Math.round(s.top) };
         }""")
-        check("환경 만들기 카드: 미션 박스와 성장 단계 사이 · 기본은 접힘(한 줄)",
-              bool(env_closed) and env_closed["title"] == "습관을 위한 환경 만들기" and env_closed["between"] and
-              not env_closed["open"] and not env_closed["hasBody"] and env_closed["expanded"] == "false" and
-              env_closed["count"] == "0/3" and env_closed["h"] <= 40 and env_closed["docH"] <= env_closed["vh"] + 1,
-              str(env_closed))
+        check("환경 만들기 카드: 미션 박스와 성장 단계 사이 · 첫 진입부터 펼침",
+              bool(env_default) and env_default["title"] == "습관을 위한 환경 만들기" and env_default["between"] and
+              env_default["open"] and env_default["hasBody"] and env_default["expanded"] == "true" and
+              env_default["rows"] == 3 and env_default["count"] == "0/3" and env_default["barW"] == "0%" and
+              env_default["note"] == "의지보다 환경이 좋은 습관을 만들어요." and env_default["hasEdit"] and
+              env_default["h"] > 120, str(env_default))
+        page.click('[data-action="toggleEnv"]')
+        page.wait_for_timeout(280)
+        env_folded = page.evaluate("""() => {
+          const c = document.querySelector('#questCard .env-card');
+          const head = c.querySelector('.env-head');
+          return { open: c.classList.contains('is-open'), hasBody: !!c.querySelector('.env-body'),
+                   expanded: head.getAttribute('aria-expanded'),
+                   h: Math.round(c.getBoundingClientRect().height) };
+        }""")
+        check("접기 버튼: 한 줄로 접히고 aria-expanded=false", 
+              not env_folded["open"] and not env_folded["hasBody"] and env_folded["expanded"] == "false" and
+              env_folded["h"] <= 40, str(env_folded))
         page.click('[data-action="toggleEnv"]')
         page.wait_for_timeout(280)
         env_open = page.evaluate("""() => {
           const c = document.querySelector('#questCard .env-card');
           const head = c.querySelector('.env-head');
-          const bar = c.querySelector('.env-bar span');
           return { open: c.classList.contains('is-open'), expanded: head.getAttribute('aria-expanded'),
                    rows: c.querySelectorAll('.env-row').length,
-                   first: (c.querySelector('.env-row .env-t') || {}).textContent || '',
-                   note: (c.querySelector('.env-note') || {}).textContent || '',
-                   hasEdit: !!c.querySelector('.env-edit'),
-                   barW: bar ? bar.style.width : '',
                    h: Math.round(c.getBoundingClientRect().height) };
         }""")
-        check("환경 카드 펼침: 진행률 바 + 3개 체크 항목 + 안내 문구 + 수정 버튼",
+        check("다시 펼치기: 진행률 바 + 3개 체크 항목 + 안내 문구 + 수정 버튼",
               env_open["open"] and env_open["expanded"] == "true" and env_open["rows"] == 3 and
-              env_open["note"] == "의지보다 환경이 좋은 습관을 만들어요." and env_open["hasEdit"] and
-              env_open["barW"] == "0%" and env_open["h"] > 120, str(env_open))
+              env_open["h"] > 120 and page.locator('.env-card .env-note').count() == 1 and
+              page.locator('.env-card .env-edit').count() == 1, str(env_open))
         page.click('.env-row[data-idx="0"]')
         page.wait_for_timeout(300)
         env_checked = page.evaluate("""() => {
@@ -448,11 +505,9 @@ def main():
           return { count: (c.querySelector('.env-count') || {}).textContent || '',
                    open: c.classList.contains('is-open'), done: h.envDone ? h.envDone[k] : null };
         }""")
-        check("새로고침 뒤에도 오늘 환경 체크 유지 · 카드는 기본 접힘",
-              env_reload["count"] == "1/3" and not env_reload["open"] and env_reload["done"] == [True, False, False], str(env_reload))
+        check("새로고침 뒤에도 오늘 환경 체크 유지 · 카드는 기본 펼침",
+              env_reload["count"] == "1/3" and env_reload["open"] and env_reload["done"] == [True, False, False], str(env_reload))
         # 설계(3단계)의 환경 세팅과 같은 데이터를 쓰는지 — 수정으로 문구를 바꾸면 카드에도 반영
-        page.click('[data-action="toggleEnv"]')
-        page.wait_for_timeout(220)
         old_env_text = page.inner_text('.env-row[data-idx="0"] .env-t')
         page.click('.env-edit')
         page.wait_for_selector("#fEnv1", timeout=8000)
@@ -465,11 +520,8 @@ def main():
         env_synced = page.evaluate("""() => ({ env0: window.TM.active().envs[0], card: document.querySelector('#questCard .env-card').innerText }) """)
         check("환경 문구 수정이 카드·데이터에 함께 반영",
               env_synced["env0"] == "책상 위에 영어 책과 이어폰 놓아 두기" and "책상 위에 영어 책과 이어폰 놓아 두기" in env_synced["card"], str(env_synced)[:200])
-        if page.locator('.env-card.is-open').count():
-            page.click('[data-action="toggleEnv"]')
-            page.wait_for_timeout(220)
-        check("접기 → 다시 한 줄로", page.evaluate("() => !document.querySelector('#questCard .env-card').classList.contains('is-open')") and
-              page.evaluate("() => Math.round(document.querySelector('#questCard .env-card').getBoundingClientRect().height) <= 40"))
+        check("설계 저장 뒤에도 카드는 펼친 상태 유지",
+              page.evaluate("() => !!document.querySelector('#questCard .env-card.is-open')"))
         page.wait_for_timeout(200)
 
         # ---------- 클리어 연출 ----------
@@ -482,20 +534,63 @@ def main():
         shot("06-clear-fx")
         check("클리어 즉시 CLEAR 도장", stamp_now.strip() == "CLEAR!", stamp_now)
         check("클리어 플로팅 문구 '작은 성공!' (XP 숫자 없음)", has_float and page.inner_text(".fx-float").strip() == "작은 성공!", page.inner_text(".fx-float") if has_float else "")
-        fx_reward = page.inner_text(".fx-layer .reward-float") if page.locator(".fx-layer .reward-float").count() else ""
-        check("클리어 즉시 보상 플로팅", squash(fx_reward) == squash("🎁 보상: 좋아하는 커피 한 잔"), fx_reward)
         check("클리어 즉시 나무 물주기·반짝임 연출",
               page.locator(".quest-tree.is-watering").count() == 1 and page.locator(".tree-drop").count() >= 3 and page.locator(".tree-spark").count() >= 3)
         check("반짝임 연출", sparks >= 8, str(sparks))
+        # ---------- 보상 선물상자 연출 (v20261217-19) ----------
+        page.wait_for_selector(".gift-layer .gift-box", timeout=4000)
+        gift_pop = page.evaluate("""() => {
+          const l = document.querySelector('.gift-layer');
+          const r = l.querySelector('.gift-box').getBoundingClientRect();
+          return { layer: !!l, open: l.classList.contains('is-open'),
+                   boxW: Math.round(r.width), boxH: Math.round(r.height),
+                   rewardFloat: document.querySelectorAll('.fx-layer .reward-float').length };
+        }""")
+        check("완료 순간 보상 선물상자가 톡 튀어나옴(카드 안 보상 알약은 대신 숨김)",
+              bool(gift_pop) and gift_pop["boxW"] > 60 and gift_pop["boxH"] > 50 and gift_pop["rewardFloat"] == 0, str(gift_pop))
+        shot("06b-gift-pop")
+        page.wait_for_timeout(1150)
+        gift_open = page.evaluate("""() => {
+          const l = document.querySelector('.gift-layer');
+          const lid = l.querySelector('.gift-lid');
+          const card = l.querySelector('.gift-card');
+          const ok = l.querySelector('.gift-ok');
+          const title = l.querySelector('.gift-reward');
+          return { open: l.classList.contains('is-open'), ready: l.classList.contains('is-ready'),
+                   lidOpen: getComputedStyle(lid).transform !== 'none',
+                   k: (l.querySelector('.gift-k') || {}).textContent || '',
+                   reward: (title || {}).textContent || '',
+                   sub: (l.querySelector('.gift-sub') || {}).textContent || '',
+                   cardShown: parseFloat(getComputedStyle(card).opacity) > .9,
+                   okShown: parseFloat(getComputedStyle(ok).opacity) > .9 && getComputedStyle(ok).pointerEvents === 'auto',
+                   sparks: l.querySelectorAll('.gift-spark').length,
+                   bodyLock: getComputedStyle(document.body).overflow };
+        }""")
+        check("선물상자 뚜껑이 열리고 설정한 보상이 반짝이며 나타남 + 확인 버튼",
+              gift_open["open"] and gift_open["ready"] and gift_open["lidOpen"] and
+              gift_open["k"] == "오늘의 보상" and gift_open["reward"] == "좋아하는 커피 한 잔" and
+              gift_open["cardShown"] and gift_open["okShown"] and gift_open["sparks"] >= 12 and
+              gift_open["bodyLock"] == "hidden", str(gift_open))
+        shot("06c-gift-open")
+        page.click(".gift-ok")
+        page.wait_for_timeout(420)
+        gift_closed = page.evaluate("""() => ({ layers: document.querySelectorAll('.gift-layer').length,
+          overflow: getComputedStyle(document.body).overflow,
+          cleared: !!document.querySelector('.quest-card.is-cleared') })""")
+        check("확인을 누르면 선물상자가 닫히고 완료 화면으로 이어짐",
+              gift_closed["layers"] == 0 and gift_closed["overflow"] == "visible" and gift_closed["cleared"], str(gift_closed))
         page.wait_for_selector(".quest-card.is-cleared .record-panel", timeout=6000)
         page.wait_for_timeout(350)
         shot("07-cleared")
+        env_open_clear = page.evaluate("() => !!document.querySelector('#questCard .env-card.is-open')")
+        check("완료 화면에서도 환경 카드는 펼친 기본 상태", env_open_clear)
+        set_env(False)   # 완료 블록 자체의 '한 화면' 검증은 환경 카드를 접고 본다
         clear_fit = page.evaluate("""() => {
           const c = document.getElementById('questCard').getBoundingClientRect();
           const t = document.getElementById('tabbar').getBoundingClientRect();
           return { cardBottom: Math.round(c.bottom), tabTop: Math.round(t.top), scrollY: window.scrollY };
         }""")
-        check("390×844 완료 화면: 완료 블록·오늘 기록 보기가 탭바 위 한 화면에",
+        check("390×844 완료 화면: 완료 블록·오늘 기록 보기가 탭바 위 한 화면에(환경 카드 접음)",
               clear_fit["cardBottom"] <= clear_fit["tabTop"] and clear_fit["scrollY"] == 0, str(clear_fit))
         page.set_viewport_size({"width": 360, "height": 780})
         page.wait_for_timeout(320)
@@ -504,8 +599,9 @@ def main():
           const t = document.getElementById('tabbar').getBoundingClientRect();
           return { cardBottom: Math.round(c.bottom), tabTop: Math.round(t.top), scrollY: window.scrollY };
         }""")
-        check("360×780 완료 화면: 완료 블록이 탭바 위에 들어옴",
+        check("360×780 완료 화면: 완료 블록이 탭바 위에 들어옴(환경 카드 접음)",
               clear_fit360["cardBottom"] <= clear_fit360["tabTop"], str(clear_fit360))
+        set_env(True)
         page.set_viewport_size({"width": 390, "height": 844})
         page.wait_for_timeout(260)
         xp_after = xp_of(page)
@@ -573,6 +669,19 @@ def main():
         check("보너스 완료 화면에도 XP 숫자 · 보너스 버튼 없음",
               page.locator(".xp-got").count() == 0 and page.locator(".bonus-mini, .btn-bonus").count() == 0 and "XP" not in page.inner_text("#view-today"))
         check("보너스 기록은 요약줄에 BONUS로 남음", "BONUS" in page.inner_text(".quest-card .record-sub"), page.inner_text(".quest-card .record-sub"))
+        # 보너스 도전도 보상 선물상자로 이어짐 (LV.2 보상이 비어 있으면 지금 레벨 보상 → 둘 다 없으면 응원 문구)
+        page.wait_for_selector(".gift-layer .gift-box", timeout=4000)
+        page.wait_for_timeout(1200)
+        bonus_gift = page.evaluate("""() => {
+          const l = document.querySelector('.gift-layer');
+          if (!l) return null;
+          return { open: l.classList.contains('is-open'), reward: (l.querySelector('.gift-reward') || {}).textContent || '',
+                   k: (l.querySelector('.gift-k') || {}).textContent || '' };
+        }""")
+        check("보너스 도전 성공도 선물상자로 보상(또는 응원 문구)을 보여 줌",
+              bool(bonus_gift) and bonus_gift["open"] and bool(bonus_gift["reward"]), str(bonus_gift))
+        page.click(".gift-ok")
+        page.wait_for_timeout(400)
 
         # 다시 기록 → 오늘 기록 보기 시트 → 다시 기록하기 → 오늘의 기록 시트 → 조금만 (최소 기준 달성)
         page.click('[data-action="openHabitRecordSheet"]')

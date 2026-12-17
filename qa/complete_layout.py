@@ -1,4 +1,4 @@
-"""완료(CLEAR) 화면 하단 디자인 QA — ?v=20261216-18 시안.
+"""완료(CLEAR) 화면 하단 디자인 QA — ?v=20261217-19 시안.
 
 확인 항목
   1. CLEAR 도장 제거 · 가운데 정렬 완료 패널 (✓ 오늘도 해냈어요! / 요약 한 줄 / 보상 / 난이도 칩 / 내일 안내 / 오늘 기록 보기)
@@ -13,7 +13,7 @@ import argparse, json, pathlib, sys
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-VERSION = "20261216-18"
+VERSION = "20261217-19"
 
 INJECT = """(state) => {
   const s = { version: 1, habits: [], activeId: null, lang: 'ko', dismissed: {},
@@ -108,6 +108,12 @@ def main():
                 page.evaluate(INJECT, state)
                 page.wait_for_selector("#questCard", timeout=15000)
                 page.wait_for_timeout(700)
+                env_default = page.evaluate("() => { const c = document.querySelector('#questCard .env-card'); return c ? c.classList.contains('is-open') : null; }")
+                check(f"{w}x{h} {state}: 환경 카드 기본 펼침", env_default is True, env_default)
+                if env_default:
+                    # 완료 블록의 '탭바 위 한 화면' 검증은 환경 카드를 접고 본다(v20261217-19 기본 펼침).
+                    page.click('[data-action="toggleEnv"]')
+                    page.wait_for_timeout(260)
                 m = page.evaluate(MEASURE)
                 m["state"] = state
                 m["viewport"] = f"{w}x{h}"

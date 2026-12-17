@@ -1,0 +1,112 @@
+[
+  {
+    "name": "390x844 보상 있음: 환경 카드는 기본 펼침",
+    "ok": true,
+    "extra": ""
+  },
+  {
+    "name": "390x844 보상 있음: 완료 순간 선물상자가 나타남(카드 보상 알약은 숨김)",
+    "ok": true,
+    "extra": "{'boxW': 124, 'rewardFloat': 0}"
+  },
+  {
+    "name": "390x844 보상 있음: 뚜껑이 열리고 '따뜻한 아메리카노 한 잔' 문구가 반짝이며 나타남 + 확인 버튼",
+    "ok": true,
+    "extra": "{'open': True, 'ready': True, 'lidOpen': True, 'k': '오늘의 보상', 'reward': '따뜻한 아메리카노 한 잔', 'sub': '스스로에게 주는 선물이에요.', 'cardShown': True, 'okShown': True, 'sparks': 16, 'boxW': 112, 'bodyLock': 'hidden', 'overflowX': False, 'cardFits': True, 'rewardFloat': 0}"
+  },
+  {
+    "name": "390x844 보상 있음: 보상 카드가 화면 안에 들어옴 · 가로 넘침 없음",
+    "ok": true,
+    "extra": "{'open': True, 'ready': True, 'lidOpen': True, 'k': '오늘의 보상', 'reward': '따뜻한 아메리카노 한 잔', 'sub': '스스로에게 주는 선물이에요.', 'cardShown': True, 'okShown': True, 'sparks': 16, 'boxW': 112, 'bodyLock': 'hidden', "
+  },
+  {
+    "name": "390x844 보상 있음: 확인을 누르면 닫히고 완료 화면·환경 카드 펼침이 그대로 이어짐",
+    "ok": true,
+    "extra": "{'layers': 0, 'overflow': 'visible', 'cleared': True, 'envOpen': True}"
+  },
+  {
+    "name": "390x844 보상 없음: 환경 카드는 기본 펼침",
+    "ok": true,
+    "extra": ""
+  },
+  {
+    "name": "390x844 보상 없음: 완료 순간 선물상자가 나타남(카드 보상 알약은 숨김)",
+    "ok": true,
+    "extra": "{'boxW': 124, 'rewardFloat': 0}"
+  },
+  {
+    "name": "390x844 보상 없음: 뚜껑이 열리고 '오늘의 2분, 해냈어요!' 문구가 반짝이며 나타남 + 확인 버튼",
+    "ok": true,
+    "extra": "{'open': True, 'ready': True, 'lidOpen': True, 'k': '오늘의 작은 성공', 'reward': '오늘의 2분, 해냈어요!', 'sub': '작은 행동이 나를 키우고 있어요.', 'cardShown': True, 'okShown': True, 'sparks': 16, 'boxW': 112, 'bodyLock': 'hidden', 'overflowX': False, 'cardFits': True, 'rewardFloat': 0"
+  },
+  {
+    "name": "390x844 보상 없음: 보상 카드가 화면 안에 들어옴 · 가로 넘침 없음",
+    "ok": true,
+    "extra": "{'open': True, 'ready': True, 'lidOpen': True, 'k': '오늘의 작은 성공', 'reward': '오늘의 2분, 해냈어요!', 'sub': '작은 행동이 나를 키우고 있어요.', 'cardShown': True, 'okShown': True, 'sparks': 16, 'boxW': 112, 'bodyLock': 'hid"
+  },
+  {
+    "name": "390x844 보상 없음: 확인을 누르면 닫히고 완료 화면·환경 카드 펼침이 그대로 이어짐",
+    "ok": true,
+    "extra": "{'layers': 0, 'overflow': 'visible', 'cleared': True, 'envOpen': True}"
+  },
+  {
+    "name": "390x844: 콘솔·페이지 에러 0건",
+    "ok": true,
+    "extra": "[]"
+  },
+  {
+    "name": "360x780 보상 있음: 환경 카드는 기본 펼침",
+    "ok": true,
+    "extra": ""
+  },
+  {
+    "name": "360x780 보상 있음: 완료 순간 선물상자가 나타남(카드 보상 알약은 숨김)",
+    "ok": true,
+    "extra": "{'boxW': 124, 'rewardFloat': 0}"
+  },
+  {
+    "name": "360x780 보상 있음: 뚜껑이 열리고 '따뜻한 아메리카노 한 잔' 문구가 반짝이며 나타남 + 확인 버튼",
+    "ok": true,
+    "extra": "{'open': True, 'ready': True, 'lidOpen': True, 'k': '오늘의 보상', 'reward': '따뜻한 아메리카노 한 잔', 'sub': '스스로에게 주는 선물이에요.', 'cardShown': True, 'okShown': True, 'sparks': 16, 'boxW': 112, 'bodyLock': 'hidden', 'overflowX': False, 'cardFits': True, 'rewardFloat': 0}"
+  },
+  {
+    "name": "360x780 보상 있음: 보상 카드가 화면 안에 들어옴 · 가로 넘침 없음",
+    "ok": true,
+    "extra": "{'open': True, 'ready': True, 'lidOpen': True, 'k': '오늘의 보상', 'reward': '따뜻한 아메리카노 한 잔', 'sub': '스스로에게 주는 선물이에요.', 'cardShown': True, 'okShown': True, 'sparks': 16, 'boxW': 112, 'bodyLock': 'hidden', "
+  },
+  {
+    "name": "360x780 보상 있음: 확인을 누르면 닫히고 완료 화면·환경 카드 펼침이 그대로 이어짐",
+    "ok": true,
+    "extra": "{'layers': 0, 'overflow': 'visible', 'cleared': True, 'envOpen': True}"
+  },
+  {
+    "name": "360x780 보상 없음: 환경 카드는 기본 펼침",
+    "ok": true,
+    "extra": ""
+  },
+  {
+    "name": "360x780 보상 없음: 완료 순간 선물상자가 나타남(카드 보상 알약은 숨김)",
+    "ok": true,
+    "extra": "{'boxW': 124, 'rewardFloat': 0}"
+  },
+  {
+    "name": "360x780 보상 없음: 뚜껑이 열리고 '오늘의 2분, 해냈어요!' 문구가 반짝이며 나타남 + 확인 버튼",
+    "ok": true,
+    "extra": "{'open': True, 'ready': True, 'lidOpen': True, 'k': '오늘의 작은 성공', 'reward': '오늘의 2분, 해냈어요!', 'sub': '작은 행동이 나를 키우고 있어요.', 'cardShown': True, 'okShown': True, 'sparks': 16, 'boxW': 112, 'bodyLock': 'hidden', 'overflowX': False, 'cardFits': True, 'rewardFloat': 0"
+  },
+  {
+    "name": "360x780 보상 없음: 보상 카드가 화면 안에 들어옴 · 가로 넘침 없음",
+    "ok": true,
+    "extra": "{'open': True, 'ready': True, 'lidOpen': True, 'k': '오늘의 작은 성공', 'reward': '오늘의 2분, 해냈어요!', 'sub': '작은 행동이 나를 키우고 있어요.', 'cardShown': True, 'okShown': True, 'sparks': 16, 'boxW': 112, 'bodyLock': 'hid"
+  },
+  {
+    "name": "360x780 보상 없음: 확인을 누르면 닫히고 완료 화면·환경 카드 펼침이 그대로 이어짐",
+    "ok": true,
+    "extra": "{'layers': 0, 'overflow': 'visible', 'cleared': True, 'envOpen': True}"
+  },
+  {
+    "name": "360x780: 콘솔·페이지 에러 0건",
+    "ok": true,
+    "extra": "[]"
+  }
+]
