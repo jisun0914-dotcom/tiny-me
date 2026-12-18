@@ -15,7 +15,7 @@ import time
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-VERSION = "20261218-30"
+VERSION = "20261218-31"
 
 
 def main():
@@ -108,7 +108,7 @@ def main():
         theme_2 = page.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--sage').trim()")
         check("1단계→2단계 이동 시 테마 색 유지", theme_1.lower() == theme_2.lower(), f"{theme_1} → {theme_2}")
         design_text = page.inner_text(".ob")
-        check("2단계 제목 'LV.1 퀘스트를 정해요'", page.inner_text(".ob h1").strip() == "LV.1 퀘스트를 정해요", page.inner_text(".ob h1"))
+        check("2단계 제목 '1단계 퀘스트를 정해요'", page.inner_text(".ob h1").strip() == "1단계 퀘스트를 정해요", page.inner_text(".ob h1"))
         check("2단계 안내 문구 유지", "작은 성공들로 스스로에게 증명해보세요." in design_text
               and "LEVEL 1은 2분 안에 끝나는 크기로." not in design_text)
         lead_lines = [x.strip() for x in page.inner_text(".ob .lead").split("\n") if x.strip()]
@@ -119,7 +119,7 @@ def main():
         check("2단계 위쪽 라벨·가이드·예시 문구 3줄 제거",
               all(x not in design_text for x in ["LV.1~5 퀘스트 코스", "가이드라인을 참고해서", "예) 언제"])
               and page.locator(".ob .fhint").count() == 0, design_text[:200])
-        check("2단계 LV.1~5 탭 제거 · LV.1 카드 1개만 표시",
+        check("2단계 1~5단계 탭 제거 · 1단계 카드 1개만 표시",
               page.locator(".stage-tabs, .stage-tab").count() == 0 and
               page.locator(".stage-card").count() == 1 and page.locator("#fSize1").count() == 1 and page.locator("#fSize2, #fSize5").count() == 0,
               str(page.locator(".stage-card").count()))
@@ -128,22 +128,22 @@ def main():
         when1_0 = page.input_value("#fWhen1")
         where1_0 = page.input_value("#fWhere1")
         reward1_0 = page.input_value("#fReward1")
-        check("LEVEL 1 단계 설계(2분)", lv1_size == "2" and bool(lv1_act), f"{lv1_size} / {lv1_act}")
-        check("기본 설계 LV.1 언제·어디서는 비워 둠", when1_0 == "" and where1_0 == "", f"{when1_0} / {where1_0}")
+        check("1단계 설계(2분)", lv1_size == "2" and bool(lv1_act), f"{lv1_size} / {lv1_act}")
+        check("기본 설계 1단계 언제·어디서는 비워 둠", when1_0 == "" and where1_0 == "", f"{when1_0} / {where1_0}")
         check("언제 placeholder 예시 문구", page.get_attribute("#fWhen1", "placeholder") == "매일 하는 습관(일) 뒤", str(page.get_attribute("#fWhen1", "placeholder")))
         check("어디서 placeholder 예시 문구", page.get_attribute("#fWhere1", "placeholder") == "한 공간 한 가지 일만", str(page.get_attribute("#fWhere1", "placeholder")))
         plan_inputs = page.locator(".stage-card .stage-plan .stage-cell").count()
-        check("LV.1 카드에 언제·어디서 입력칸", plan_inputs == 2 and page.locator(".stage-card .stage-act").count() == 1, str(plan_inputs))
+        check("1단계 카드에 언제·어디서 입력칸", plan_inputs == 2 and page.locator(".stage-card .stage-act").count() == 1, str(plan_inputs))
         check("행동 아래 보상 입력칸",
               page.locator(".stage-card .stage-reward").count() == 1 and page.locator("#fReward1").count() == 1 and
               page.evaluate("() => { const a = document.querySelector('.stage-act'), r = document.querySelector('.stage-reward'); return !!(a && r && (a.compareDocumentPosition(r) & Node.DOCUMENT_POSITION_FOLLOWING)); }"))
         check("보상은 선택 입력 · 기본 설계에서는 빈 칸", reward1_0 == "", reward1_0)
-        check("보상 placeholder 예시 문구", page.get_attribute("#fReward1", "placeholder") == "내가 하고 싶은 일", str(page.get_attribute("#fReward1", "placeholder")))
+        check("보상 placeholder: 자신을 위한 즉시적인 보상 (v20261218-31)", page.get_attribute("#fReward1", "placeholder") == "자신을 위한 즉시적인 보상", str(page.get_attribute("#fReward1", "placeholder")))
         # 빈 채로 다음 → LV.1 입력 안내
         page.click('[data-action="obNext"]')
         page.wait_for_timeout(200)
-        check("언제·어디서 빈 채 다음 → LV.1 입력 안내",
-              ob_step(page) == 2 and page.locator("#fSize1").count() == 1 and "LV.1의 언제·어디서 칸을 채워 주세요" in page.inner_text("#toast"),
+        check("언제·어디서 빈 채 다음 → 1단계 입력 안내",
+              ob_step(page) == 2 and page.locator("#fSize1").count() == 1 and "1단계의 언제·어디서 칸을 채워 주세요" in page.inner_text("#toast"),
               page.inner_text("#toast"))
         # LV.1 입력
         custom_when, custom_where = "아침 7시 기상 직후", "거실 창가에서"
@@ -151,18 +151,35 @@ def main():
         page.fill("#fWhere1", custom_where)
         page.fill("#fReward1", "좋아하는 커피 한 잔")
 
-        # 1단계로 돌아가 캐릭터(색·정체성) 확인 후 다시 2단계로
+        # 1단계로 돌아가 색 선택 위치·'내가 되고 싶은 사람' 입력칸 제거 확인 후 다시 2단계로 (v20261218-31)
         page.click('[data-action="obPrev"]')
-        page.wait_for_selector("#fIdentity")
+        page.wait_for_selector("#obGoal")
         page.wait_for_timeout(200)
-        ident = page.input_value("#fIdentity")
+        ident = page.evaluate("() => window.TM_DATA.TYPES.english.identity")
+        step1_layout = page.evaluate("""() => {
+          const bar = document.querySelector('.ob-steps').getBoundingClientRect();
+          const theme = document.querySelector('.ob .theme-row');
+          const goal = document.querySelector('#obGoal');
+          const tr = theme ? theme.getBoundingClientRect() : null, gr = goal ? goal.getBoundingClientRect() : null;
+          return { barBottom: Math.round(bar.bottom), themeTop: tr ? Math.round(tr.top) : -1,
+                   themeAboveGoal: !!(tr && gr && tr.bottom <= gr.top + 1),
+                   nearBar: !!(tr && tr.top >= bar.bottom && tr.top - bar.bottom <= 24),
+                   hasIdentityInput: !!document.querySelector('#fIdentity'),
+                   hasCharCard: !!document.querySelector('.char-card') };
+        }""")
         page1_text = page.inner_text(".ob")
         shot("03-design-step1")
         theme_back = page.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--sage').trim()")
         check("2단계→1단계 돌아와도 테마 색 유지", theme_back.lower() == theme_1.lower(), f"{theme_1} → {theme_back}")
-        check("설계 화면 라벨: 내가 되고 싶은 사람", "내가 되고 싶은 사람" in page1_text and "정체성" not in page1_text)
+        check("설계 1단계: 색 선택 칩이 진행 바 바로 아래 · 목표 입력칸 위로 이동 (v20261218-31)",
+              step1_layout["themeAboveGoal"] and step1_layout["nearBar"] and
+              step1_layout["hasIdentityInput"] is False and step1_layout["hasCharCard"] is False, str(step1_layout))
+        check("설계 1단계: '내가 되고 싶은 사람' 입력칸·내 캐릭터 점선 박스 제거",
+              "내가 되고 싶은 사람" not in page1_text and "내 캐릭터" not in page1_text and "정체성" not in page1_text)
+        check("설계 1단계 리드: 목표를 구체적으로 작게 나눠야 실천하기 쉬워요.",
+              "목표를 구체적으로 작게 나눠야 실천하기 쉬워요." in page.inner_text(".ob .lead"), page.inner_text(".ob .lead"))
         check("1단계 색상 칩 6개", page.locator(".theme-chip").count() == 6, str(page.locator(".theme-chip").count()))
-        check("1단계 캐릭터 문장 자동 설계", bool(ident), ident)
+        check("정체성 문장은 유형/설계 결과로 자동 유지", bool(ident), ident)
         page.click('[data-action="obNext"]')
         page.wait_for_selector("#fSize1")
         page.wait_for_timeout(200)
@@ -183,13 +200,17 @@ def main():
               squash(page.inner_text(".ob-step-meta")) == "3/3" and page.locator("#fSize2, #fSize5, .stage-tab").count() == 0,
               page.inner_text(".ob-step-meta"))
 
-        # ---------- 3단계: 최소 기준·환경 세팅·최종 목표 ----------
+        # ---------- 3단계: 환경 세팅·최종 목표 (최소 성공 기준은 1단계 행동 자동) ----------
         goal = page.input_value("#fGoal")
-        mins = page.input_value("#fMin")
         field_order = page.evaluate("""() => Array.from(document.querySelectorAll('.ob .form-block .flabel'))
             .map(el => el.textContent.trim())""")
         check("3단계 항목 순서 · 맨 마지막이 최종 목표",
-              bool(field_order) and field_order[-1] == "최종 목표" and field_order == ["최소 성공 기준", "환경 세팅", "최종 목표"], str(field_order))
+              bool(field_order) and field_order[-1] == "최종 목표" and field_order == ["환경 세팅", "최종 목표"], str(field_order))
+        check("3단계 제목: 환경과 최종 목표를 정해요",
+              squash(page.inner_text(".ob h1")) == "환경과최종목표를정해요", page.inner_text(".ob h1"))
+        check("3단계 최소 성공 기준 입력칸·빠른 선택 칩 제거 · (1단계) 안내",
+              page.locator("#fMin, .quick-chip").count() == 0 and
+              "최소성공기준(1단계)" in squash(page.inner_text(".ob .lead")), page.inner_text(".ob .lead")[:120])
         step3_text = squash(page.inner_text(".ob"))
         check("환경 세팅 안내 문구",
               squash("어떤 습관을 삶의 큰 부분으로 만들고 싶다면 그와 관련된 신호를 자주 인지할 수 있는 환경을 만드세요.") in step3_text)
@@ -209,12 +230,7 @@ def main():
         page.fill("#fEnv3", "거실 책상 위에 영어 책 펼쳐 두기")
         check("환경 세팅 체크 해제 시 행 스타일 반영",
               "is-on" not in (page.locator(".env-item").nth(1).get_attribute("class") or ""))
-        check("빠른 선택 칩 제공", page.locator(".quick-chip").count() >= 3, str(page.locator(".quick-chip").count()))
-        check("3단계 항목 자동 설계", all([ident, goal, mins]), f"{ident} / {goal} / {mins}")
-        page.click('[data-action="obQuick"][data-field="fMin"]')
-        page.wait_for_timeout(150)
-        check("빠른 선택 칩 → 입력값 반영", page.input_value("#fMin") != "" )
-        page.fill("#fMin", mins)
+        check("3단계 항목 자동 설계", all([ident, goal, lv1_act]), f"{ident} / {goal} / {lv1_act}")
 
         page.click('[data-action="obSave"]')
         page.wait_for_selector(".today-card")
@@ -282,8 +298,8 @@ def main():
         }""")
         check("상단 라벨 아래에 문장이 이어짐",
               top_follow["firstChildClass"] == "H1" and -4 <= top_follow["gap"] <= 24, str(top_follow))
-        check("오늘 미션 머리말: LEVEL 1 · 오늘의 작은 행동 (칩 배지 없음)",
-              page.inner_text(".today-mission-box .tm-kicker").strip() == "LEVEL 1 · 오늘의 작은 행동" and
+        check("오늘 미션 머리말: 1단계 · 오늘의 작은 행동 (칩 배지 없음)",
+              page.inner_text(".today-mission-box .tm-kicker").strip() == "1단계 · 오늘의 작은 행동" and
               "영어 1문장 소리 내 읽기" in body and
               page.locator(".today-mission-box .lv-chip, .today-mission-box .qp-chip").count() == 0)
         plan_text = squash(page.inner_text(".tm-plan")) if page.locator(".tm-plan").count() else ""
@@ -317,7 +333,7 @@ def main():
               20 <= mission["fs"] <= 21.5 and 600 <= mission["fw"] <= 700 and mission["lines"] == 1 and
               mission["radius"] >= 14 and mission["borderW"] == "0px" and (mission["bg"].startswith("rgb(") or mission["bg"].startswith("color(")) and
               mission["bg"] != "rgba(0, 0, 0, 0)" and
-              mission["lvChips"] == 0 and mission["kicker"] == "LEVEL 1 · 오늘의 작은 행동" and
+              mission["lvChips"] == 0 and mission["kicker"] == "1단계 · 오늘의 작은 행동" and
               mission["timeCount"] == 0 and mission["time"] == "" and "예상 소요 시간" not in mission["boxText"] and mission["order"], str(mission))
         check("오늘 미션 박스 3줄 간격 넓힘(v20261218-24): 라벨→언제/어디서 ≥6px · →행동 ≥8px · 행동 줄간격 ≥1.4 · 위아래 여백",
               bool(mission) and mission["gapKP"] >= 6 and mission["gapPA"] >= 8 and mission["actLH"] >= 1.38 and
@@ -391,14 +407,15 @@ def main():
               not env390["cardOverflow"] and env390["rowH"] >= 28 and env390["hasEdit"], str(env390))
         set_env(False)
         saved_rewards = page.evaluate("() => window.TM.active().levels.map(l => l.reward || '')")
-        check("레벨별 보상 저장 (LV.1 입력, LV.2~5 빈 칸 허용)",
+        check("레벨별 보상 저장 (1단계 입력, 2~5단계 빈 칸 허용)",
               saved_rewards == ["좋아하는 커피 한 잔", "", "", "", ""], str(saved_rewards))
         saved_levels = page.evaluate("() => window.TM.active().levels.map(l => ({label: l.label, locked: !!l.locked, action: l.action, when: l.when, where: l.where}))")
-        check("LV.2~5는 잠김 상태로 추천값 보관",
+        check("2~5단계는 잠김 상태로 추천값 보관",
               [x["locked"] for x in saved_levels] == [False, True, True, True, True] and
               [x["label"] for x in saved_levels] == ["2분", "5분", "15분", "30분", "60분"] and all(x["action"] for x in saved_levels), str(saved_levels))
-        check("오늘 카드 진행 바: LV.1은 구체 크기 · 미래 LV.2~5는 LV.n 잠김",
-              [x.strip() for x in page.locator(".ladder-labels span").all_inner_texts()] == ["2분", "LV.2", "LV.3", "LV.4", "LV.5"],
+        check("최소 성공 기준은 1단계 행동 자동 저장", page.evaluate("() => { const h = window.TM.active(); return h.minSuccess === h.levels[0].action && h.minSuccess === '" + lv1_act + "'; }"), str(page.evaluate("() => ({min: window.TM.active().minSuccess, act: window.TM.active().levels[0].action})")))
+        check("오늘 카드 진행 바: 1단계는 구체 크기 · 미래 2~5단계는 n단계 잠김",
+              [x.strip() for x in page.locator(".ladder-labels span").all_inner_texts()] == ["2분", "2단계", "3단계", "4단계", "5단계"],
               str([x.strip() for x in page.locator(".ladder-labels span").all_inner_texts()]))
         check("환경 세팅 예시가 유형별 11종에 모두 3개씩 존재", page.evaluate("""() => Object.values(window.TM_DATA.TYPES).every(t => Array.isArray(t.envs) && t.envs.length === 3 && t.envs.every(x => typeof x === 'string' && x.length >= 6))"""))
         check("실행 버튼 3개 (클리어/최소/쉬어가기)", page.locator("#view-today .actions .btn").count() == 3)
@@ -649,9 +666,10 @@ def main():
         page.wait_for_selector(".sheet")
         sheet_txt = page.inner_text(".sheet")
         check("오늘 기록 자세히에 보상 표시", "🎁 보상" in sheet_txt and "좋아하는 커피 한 잔" in sheet_txt, sheet_txt[:120])
-        check("오늘 기록 보기 시트: 상태·레벨·실행 시간·보상만 · 체감 난이도·이유 행 없음 (v20261218-29)",
+        check("오늘 기록 보기 시트: 상태·단계·실행 시간·보상만 · 체감 난이도·이유 행 없음 (v20261218-29)",
               "체감 난이도" not in sheet_txt and "아주 쉬웠어요" not in sheet_txt and "이유" not in sheet_txt and
-              all(x in sheet_txt for x in ["상태", "레벨", "실행 시간", "🎁 보상"]), sheet_txt[:240])
+              "레벨" not in sheet_txt and "LEVEL" not in sheet_txt and "1단계" in sheet_txt and
+              all(x in sheet_txt for x in ["상태", "단계", "실행 시간", "🎁 보상"]), sheet_txt[:240])
         check("오늘 기록 보기 시트 안에 '다시 기록하기' · 카드에는 링크 없음",
               page.locator('.sheet [data-action="openRecord"]').count() == 1 and
               page.locator('#questCard [data-action="openRecord"]').count() == 0 and
@@ -747,7 +765,7 @@ def main():
               page.locator("#view-today .prep-card, #view-today .detail-list").count() == 0)
         page.click('#view-today .quest-edit')
         page.wait_for_selector("#obGoal")
-        check("퀘스트 카드 수정 버튼 → 습관 수정 열림", page.locator(".ob-overlay").count() == 1 and page.input_value("#fIdentity") == ident)
+        check("퀘스트 카드 수정 버튼 → 습관 수정 열림", page.locator(".ob-overlay").count() == 1 and page.input_value("#obGoal") == goal)
         page.click('[data-action="closeOb"]')
         page.wait_for_selector(".today-card")
         check("수정 닫으면 오늘 카드 유지", page.locator(".quest-tree").count() == 1)
@@ -973,19 +991,41 @@ def main():
         page.click(f'[data-action="editHabit"][data-id="{eng_id}"]')
         page.wait_for_selector(".theme-row")
         check("설계 화면에 6가지 색상 칩 (1단계)", page.locator(".theme-chip").count() == 6, str(page.locator(".theme-chip").count()))
-        keep_identity = page.input_value("#fIdentity")
+        keep_goal = page.input_value("#obGoal")
         page.click('.theme-chip[data-theme="lavender"]')
         page.wait_for_timeout(300)
         sage3 = page.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--sage').trim()")
         shot("23-theme-picker")
         check("색상 칩으로 직접 변경 (미리보기 적용)", sage3.lower() == palette["lavender"].lower(), f"{sage3} vs {palette['lavender']}")
-        check("색 변경 시 입력 내용 유지", page.input_value("#fIdentity") == keep_identity)
+        check("색 변경 시 입력 내용 유지", page.input_value("#obGoal") == keep_goal)
         ob_goto(page, 3)
         page.click('[data-action="obSave"]')
         page.wait_for_selector(".today-card")
         page.wait_for_timeout(350)
         saved_theme = page.evaluate("() => window.TM.active().theme")
         check("바꾼 색이 습관에 저장됨", saved_theme == "lavender", saved_theme)
+        keep_state = page.evaluate("() => { const h = window.TM.active(); return { logs: Object.keys(h.logs).length, createdAt: h.createdAt }; }")
+        check("색·문구만 고친 수정은 기존 기록 유지", keep_state["logs"] >= 1, str(keep_state))
+
+        # ---------- 목표를 바꿔 수정하면 새 목표로 오늘부터 다시 시작 (v20261218-31) ----------
+        page.click(f'[data-action="editHabit"][data-id="{eng_id}"]')
+        page.wait_for_selector("#obGoal")
+        page.click('[data-action="obNext"]')
+        page.wait_for_selector("#fSize1")
+        page.click('[data-action="obNext"]')
+        page.wait_for_selector("#fGoal")
+        check("수정 3단계 최종 목표는 기존 목표 유지", page.input_value("#fGoal") == goal, page.input_value("#fGoal"))
+        page.fill("#fGoal", "매일 저녁 10분 요가하기")
+        page.click('[data-action="obSave"]')
+        page.wait_for_selector(".today-card")
+        page.wait_for_timeout(350)
+        reset_h = page.evaluate("""() => { const h = window.TM.active(); const k = window.TM.dkey(window.TM.today()); return { goal: h.goal, createdAt: h.createdAt, logs: h.logs, levelHistory: h.levelHistory, currentLevel: h.currentLevel, envDone: h.envDone, maintain: h.maintain, min: h.minSuccess, act: h.levels[0].action, locked: h.levels.map(l => !!l.locked), todayKey: k, toast: (document.getElementById('toast')||{}).textContent || '', top: (document.querySelector('.quest-card .date-label')||{}).textContent || '' }; }""")
+        check("목표를 바꿔 수정 저장 → 오늘 날짜로 createdAt 재설정", reset_h["goal"] == "매일 저녁 10분 요가하기" and reset_h["createdAt"] == reset_h["todayKey"], str(reset_h))
+        check("새 목표 저장 → logs·levelHistory·envDone·maintain 초기화 · 1단계부터 · 2~5단계 잠김",
+              reset_h["logs"] == {} and reset_h["levelHistory"] == [] and reset_h["envDone"] == {} and reset_h["maintain"] is False and
+              reset_h["currentLevel"] == 1 and reset_h["locked"] == [False, True, True, True, True], str(reset_h))
+        check("새 목표 저장 → '성공 0일째' · 토스트 안내 · 최소 성공 기준 1단계 자동",
+              reset_h["top"].startswith("성공 0일째") and "새 목표로 오늘부터 다시 시작해요." in reset_h["toast"] and reset_h["min"] == reset_h["act"], str(reset_h))
 
         # ---------- PWA ----------
         pwa = page.evaluate("""async () => {
@@ -1043,10 +1083,10 @@ def main():
         page.wait_for_selector(".sheet h3")
         page.wait_for_timeout(250)
         sheet_lv = page.inner_text(".sheet")
-        check("난이도 상향 제안 수락 → LV.2 정하기 시트",
-              "LV.2 퀘스트를 정해요" in sheet_lv and page.locator("#lvWhen, #lvWhere, #lvAction, #lvReward").count() == 4, sheet_lv[:160])
+        check("난이도 상향 제안 수락 → 2단계 정하기 시트",
+              "2단계 퀘스트를 정해요" in sheet_lv and page.locator("#lvWhen, #lvWhere, #lvAction, #lvReward").count() == 4, sheet_lv[:160])
         check("시트에서 저장하기 전에는 레벨이 바뀌지 않음", page.evaluate("() => window.TM.active().currentLevel") == 1)
-        check("LV.2 시트 기본값: 이전 LV.1 언제·어디서 + 추천 행동",
+        check("2단계 시트 기본값: 이전 1단계 언제·어디서 + 추천 행동",
               page.input_value("#lvWhen") == custom_when and page.input_value("#lvWhere") == custom_where and
               page.input_value("#lvAction") == "영어 3문장 따라 말하기" and page.input_value("#lvReward") == "",
               f'{page.input_value("#lvWhen")} / {page.input_value("#lvWhere")} / {page.input_value("#lvAction")}')
@@ -1067,9 +1107,9 @@ def main():
               lv2["lv2"]["action"] == "영어 3문장 따라 말하기" and lv2["lv2"]["reward"] == "따뜻한 차 한 잔" and
               lv2["locked"] == [False, False, True, True, True], str(lv2))
         check("제안 수락 후 배너 정리", page.locator(".banner").count() == 0)
-        check("레벨업 후 LV.2 반영 (배지 없이 머리말 LEVEL 2)", page.locator(".quest-badge").count() == 0 and page.inner_text(".today-mission-box .tm-kicker").strip() == "LEVEL 2 · 오늘의 작은 행동")
-        check("진행 바: LV.2는 5분으로 채워지고 LV.3~5는 잠김",
-              [x.strip() for x in page.locator(".ladder-labels span").all_inner_texts()] == ["2분", "5분", "LV.3", "LV.4", "LV.5"],
+        check("레벨업 후 2단계 반영 (배지 없이 머리말 2단계)", page.locator(".quest-badge").count() == 0 and page.inner_text(".today-mission-box .tm-kicker").strip() == "2단계 · 오늘의 작은 행동")
+        check("진행 바: 2단계는 5분으로 채워지고 3~5단계는 잠김",
+              [x.strip() for x in page.locator(".ladder-labels span").all_inner_texts()] == ["2분", "5분", "3단계", "4단계", "5단계"],
               str([x.strip() for x in page.locator(".ladder-labels span").all_inner_texts()]))
         shot("26-level-up")
 
@@ -1126,7 +1166,7 @@ def main():
         check("리셋 후 기록은 보관하고 새 습관 설계(온보딩) 시작",
               page.evaluate("() => window.TM.habits().length") == 0 and
               page.evaluate("() => window.TM.archivedHabits().length") == 1 and
-              "영어" in page.evaluate("() => window.TM.archivedHabits()[0].habit.title") and
+              "요가" in page.evaluate("() => window.TM.archivedHabits()[0].habit.title") and
               page.locator("#obGoal").is_visible())
         shot("28c-after-reset-onboarding")
 
@@ -1169,7 +1209,7 @@ def main():
         check("구데이터도 오늘 카드에 언제·어디서 표시",
               "아침6시기상직후" in legacy_plan and "거실매트위에서" in legacy_plan and "스트레칭2분" in legacy_body, legacy_plan)
         page.click('[data-action="editHabit"][data-id="legacy1"]')
-        page.wait_for_selector("#fIdentity")
+        page.wait_for_selector("#obGoal")
         page.click('[data-action="obNext"]')
         page.wait_for_selector("#fWhen1")
         check("구데이터 수정 화면(2단계)에 가이드라인 채워짐",

@@ -1,5 +1,5 @@
 /* 습관나무 service worker — app shell cache, network-first so updates arrive */
-var CACHE = 'habitgarden-20261218-30';
+var CACHE = 'habitgarden-20261218-31';
 var ASSETS = [
   './',
   './index.html',
@@ -8,12 +8,12 @@ var ASSETS = [
   './js/store.js',
   './js/ai.js',
   './js/app.js',
-  './manifest.json',
-  './icons/icon.svg',
-  './icons/icon-192.png',
-  './icons/icon-512.png',
-  './icons/icon-maskable-512.png',
-  './icons/apple-touch-icon.png'
+  './manifest.json?v=20261218-31',
+  './icons/icon.svg?v=20261218-31',
+  './icons/icon-192.png?v=20261218-31',
+  './icons/icon-512.png?v=20261218-31',
+  './icons/icon-maskable-512.png?v=20261218-31',
+  './icons/apple-touch-icon.png?v=20261218-31'
 ];
 
 self.addEventListener('install', function (event) {

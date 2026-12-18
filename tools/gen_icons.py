@@ -1,4 +1,4 @@
-import pathlib, re
+import pathlib
 from playwright.sync_api import sync_playwright
 from PIL import Image
 
@@ -11,7 +11,7 @@ def render(svg_path, out_path, size=512):
     html,body{{margin:0;padding:0;background:#FAF8F3}} svg{{display:block;width:{size}px;height:{size}px}}
     </style></head><body>{svg}</body></html>"""
     with sync_playwright() as p:
-        b = p.chromium.launch()
+        b = p.chromium.launch(args=["--no-sandbox"])
         pg = b.new_page(viewport={"width": size, "height": size}, device_scale_factor=1)
         pg.set_content(html, wait_until="load")
         pg.wait_for_timeout(150)

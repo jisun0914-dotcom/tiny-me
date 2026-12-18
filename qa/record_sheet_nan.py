@@ -3,7 +3,7 @@
 - 신규 데이터 + 구버전/손상 저장값 모두에서 시트와 오늘 화면에 NaN·undefined가 노출되지 않는지 확인한다.
 - 시트 맨 아래에 '닫기' 버튼이 정상 표시되는지 확인한다.
 - 정체성 문구 글씨체·굵기가 '오늘은 어땠어요?' 시트 제목(.sheet h3)과 같은지 확인한다.
-- (v20261218-29) 오늘 기록 시트에는 상태·레벨·실행 시간·🎁 보상(성공 시)·이유(미실천 시에만)만 보이고
+- (v20261218-29 · 표기 1단계 v31) 오늘 기록 시트에는 상태·단계·실행 시간·🎁 보상(성공 시)·이유(미실천 시에만)만 보이고
   체감 난이도 행은 없으며, 미실천(이유 있음) → 완료로 다시 기록하면 이유가 남지 않고 체감 난이도도
   비워지는지, 미실천 → 휴식 기록에서도 이유가 남지 않는지 확인한다.
 사용: python3 qa/record_sheet_nan.py --base http://127.0.0.1:8765
@@ -12,7 +12,7 @@ import argparse, json, pathlib, sys
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-VERSION = "20261218-30"
+VERSION = "20261218-31"
 
 PAD = "const pad = n => String(n).padStart(2, '0');\nconst dkey = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());\nconst now = new Date();\nconst todayK = dkey(now);\nconst yest = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);\n"
 
@@ -234,10 +234,11 @@ def main():
             page.wait_for_selector(".sheet h3", timeout=8000)
             page.wait_for_timeout(300)
             t_done = page.inner_text(".sheet")
-            check(f"{w}x{h} relog: 완료 기록 시트에 상태·레벨·실행 시간만 · 이유·체감 난이도 행 없음",
+            check(f"{w}x{h} relog: 완료 기록 시트에 상태·단계·실행 시간만 · 이유·체감 난이도 행 없음",
                   "완료" in t_done and "이유" not in t_done and "시간이 부족했어요." not in t_done and
                   "체감 난이도" not in t_done and "기록 안 함" not in t_done and "가뿐해요" not in t_done and
-                  all(x in t_done for x in ["상태", "레벨", "실행 시간"]), t_done[:300])
+                  "레벨" not in t_done and "LEVEL" not in t_done and "1단계" in t_done and
+                  all(x in t_done for x in ["상태", "단계", "실행 시간"]), t_done[:300])
             page.screenshot(path=str(out / f"relog-done-{w}-sheet.png"))
             page.click('.sheet [data-action="closeSheet"]')
             page.wait_for_timeout(300)

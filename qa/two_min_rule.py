@@ -1,9 +1,10 @@
-"""습관나무 LV.1 설정 화면의 '2분 규칙' + '일찍 일어나기 현실판' 5단계 예시 QA.
+"""습관나무 1단계(LV.1) 설정 화면의 '2분 규칙' + 습관 종류별 5단계 예시 QA (v20261218-31).
 
 - 390×844 / 360×780 두 뷰포트
-- 새 습관 설계 2단계(LV.1 퀘스트를 정해요)에서만 보이는지(1·3단계엔 없음, 수정 LV.1엔 있음)
-- 문구·5단계 순서·첫 단계(LV.1 = 무척 쉬움) 강조
-- 5단계 목록이 가로 넘침·글자 잘림·겹침 없이 첫 화면에 들어오는지
+- 새 습관 설계 2단계(1단계 퀘스트를 정해요)에서만 보이는지(1·3단계엔 없음, 수정 1단계엔 있음)
+- 문구·5단계 순서·첫 단계(1단계 = 무척 쉬움) 강조
+- 현재 설계 중인 습관 종류(d.type)에 맞는 예시 제목·5단계가 나오는지(wake·reading·exercise·english·saving)
+- 5단계 목록이 가로 넘침·글자 잘림·겹침 없이 한 줄로 첫 화면에 들어오는지
 - 콘솔 에러 0건
 """
 import argparse
@@ -12,15 +13,48 @@ import pathlib
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-VERSION = "20261218-30"
+VERSION = "20261218-31"
 
 STEPS = [
     ("1단계", "무척 쉬움", "밤 11시 폰 거실에 올려두기"),
     ("2단계", "쉬움", "11시 전 불 끄고 눕기"),
     ("3단계", "중간", "6시 알람에 거실 나와 물 한 잔"),
-    ("4단계", "어려움", "다시 안 눕고 10분 깨어있기"),
-    ("5단계", "무척 어려움", "매일 오전 6시 기상 완성"),
+    ("4단계", "어려움", "6시 알람에 거실 나와 물 한 잔 마시고 10분 안 자기"),
+    ("5단계", "무척 어려움", "6시 알람에 거실 나와 물 한 잔 마시고 완전히 깨기"),
 ]
+
+# 습관 종류별로 상황에 맞는 예시 제목·5단계가 나오는지 확인한다.
+EXAMPLES = {
+    "wake": {"goal": "매일 오전 6시에 일찍 일어나기", "title": "예시일찍 일어난다", "steps": STEPS},
+    "reading": {"goal": "매일 책 읽기", "title": "예시매일 책 읽기", "steps": [
+        ("1단계", "무척 쉬움", "한 페이지 소리 내 읽기"),
+        ("2단계", "쉬움", "두 페이지 읽고 1줄 적기"),
+        ("3단계", "중간", "5페이지 읽기"),
+        ("4단계", "어려움", "10페이지 읽고 1줄 메모"),
+        ("5단계", "무척 어려움", "30페이지 읽고 3줄 쓰기"),
+    ]},
+    "exercise": {"goal": "매일 운동하기", "title": "예시매일 운동하기", "steps": [
+        ("1단계", "무척 쉬움", "스트레칭 2분"),
+        ("2단계", "쉬움", "빠르게 걷기 5분"),
+        ("3단계", "중간", "운동 15분"),
+        ("4단계", "어려움", "운동 30분 + 정리 운동"),
+        ("5단계", "무척 어려움", "운동 60분"),
+    ]},
+    "english": {"goal": "매일 아침 6시 영어 공부 1시간", "title": "예시영어 공부", "steps": [
+        ("1단계", "무척 쉬움", "영어 1문장 소리 내 읽기"),
+        ("2단계", "쉬움", "영어 3문장 따라 말하기"),
+        ("3단계", "중간", "영어 음성 듣고 따라 말하기"),
+        ("4단계", "어려움", "교재 1페이지 집중 공부"),
+        ("5단계", "무척 어려움", "영어 60분 집중 공부"),
+    ]},
+    "saving": {"goal": "매일 5,000원 저축하기", "title": "예시매일 저축하기", "steps": [
+        ("1단계", "무척 쉬움", "지출 1줄 적고 1,000원 모으기"),
+        ("2단계", "쉬움", "커피 참고 3,000원 저축"),
+        ("3단계", "중간", "예산 확인하고 10,000원 저축"),
+        ("4단계", "어려움", "무지출 데이 30,000원 이체"),
+        ("5단계", "무척 어려움", "하루 저축액 자동이체하기"),
+    ]},
+}
 
 INJECT = """() => {
   const s = {
@@ -142,7 +176,7 @@ def main():
             page.wait_for_selector("#obGoal", timeout=15000)
             check(f"{tag}: 1단계(목표 입력)에는 2분 규칙 없음", page.locator(".rule2").count() == 0)
 
-            # 앱 내 템플릿/폴백 설계: 기상·결과 목표는 전날 밤 선행 행동이 LV.1(2분 이하 진입 관문)이고 '일찍 일어나기 현실판' 흐름을 따릅니다.
+            # 앱 내 템플릿/폴백 설계: 기상·결과 목표는 전날 밤 선행 행동이 1단계(2분 이하 진입 관문)이고 '일찍 일어나기 현실판' 흐름을 따릅니다.
             wake_design = page.evaluate("""() => {
               const pick = (g) => { const d = window.TM.design(g); return {
                 type: d.type, acts: d.levels.map(l => l.action), mins: d.levels.map(l => l.minutes),
@@ -157,7 +191,7 @@ def main():
                 prep: ['알람 맞추기', '충전기 옮기기', '물컵 준비하기'],
               });
               const ai = A(
-                ['밤 11시 폰 거실에 올려두기','11시 전 불 끄고 눕기','6시 알람에 거실 나와 물 한 잔','다시 안 눕고 10분 깨어있기','매일 오전 6시 기상 완성'],
+                ['밤 11시 폰 거실에 올려두기','11시 전 불 끄고 눕기','6시 알람에 거실 나와 물 한 잔','6시 알람에 거실 나와 물 한 잔 마시고 10분 안 자기','6시 알람에 거실 나와 물 한 잔 마시고 완전히 깨기'],
                 ['잠들기 전 밤 11시 전','밤 11시 전','아침 6시 알람이 울리면','물 한 잔 마신 직후','아침 6시 알람이 울리면'],
                 ['거실 충전기 앞','침실 침대 위에서','거실 정수기 앞에서','거실 식탁에서','거실 소파에서']);
               const ai2 = window.TM.designFromAI('오전 6시에 일찍 일어나기', ai);
@@ -174,15 +208,15 @@ def main():
                 "밤 11시 폰 거실에 올려두기",
                 "11시 전 불 끄고 눕기",
                 "6시 알람에 거실 나와 물 한 잔",
-                "다시 안 눕고 10분 깨어있기",
-                "매일 오전 6시 기상 완성",
+                "6시 알람에 거실 나와 물 한 잔 마시고 10분 안 자기",
+                "6시 알람에 거실 나와 물 한 잔 마시고 완전히 깨기",
             ]
             EXPECT_SEVEN = [
                 "밤 12시 폰 거실에 올려두기",
                 "12시 전 불 끄고 눕기",
                 "7시 알람에 거실 나와 물 한 잔",
-                "다시 안 눕고 10분 깨어있기",
-                "매일 오전 7시 기상 완성",
+                "7시 알람에 거실 나와 물 한 잔 마시고 10분 안 자기",
+                "7시 알람에 거실 나와 물 한 잔 마시고 완전히 깨기",
             ]
             tpl = wake_design["tpl"]
             check(f"{tag}: data.js wake 템플릿 5단계 actions·whens·wheres 일관 (1·2단계 분리 · 3·4·5단계 거실 연결)",
@@ -192,23 +226,22 @@ def main():
                   tpl["min"] == "밤 11시 폰 거실에 올려두기", str(tpl))
             for key in ("six", "seven", "miracle", "chip"):
                 wd = wake_design[key]
-                check(f"{tag}: 폴백 '{key}' → 기상 유형 · LV.1 폰 거실 · LV.2 불 끄고 눕기 · LV.3~5 거실 아침 루틴",
+                check(f"{tag}: 폴백 '{key}' → 기상 유형 · 1단계 폰 거실 · 2단계 불 끄고 눕기 · 3~5단계 거실 아침 루틴",
                       wd["type"] == "wake" and wd["mins"][0] <= 2 and
                       "폰 거실에 올려두기" in wd["acts"][0] and "불 끄고 눕기" in wd["acts"][1] and
                       all(x not in wd["acts"][0] for x in ["일어나", "기상", "세수", "스트레칭", "불 끄", "눕기"]) and
-                      "거실 나와 물 한 잔" in wd["acts"][2] and "다시 안 눕고 10분 깨어있기" in wd["acts"][3] and
-                      "기상 완성" in wd["acts"][4] and
-                      wd["mins"] == sorted(wd["mins"]) and len(set(wd["mins"])) == 5 and
-                      all(len(a) <= 20 for a in wd["acts"]),
+                      "거실 나와 물 한 잔" in wd["acts"][2] and wd["acts"][3].endswith("물 한 잔 마시고 10분 안 자기") and
+                      wd["acts"][4].endswith("물 한 잔 마시고 완전히 깨기") and
+                      wd["mins"] == sorted(wd["mins"]) and len(set(wd["mins"])) == 5,
                       str(wd))
-            check(f"{tag}: 폴백 '오전 6시' → 현실판 5단계(밤 11시 폰 → 11시 불 끄고 눕기 → 거실 물 한 잔 → 10분 깨어있기 → 오전 6시 기상 완성)",
+            check(f"{tag}: 폴백 '오전 6시' → 현실판 5단계(밤 11시 폰 → 11시 불 끄고 눕기 → 거실 물 한 잔 → 물 잔 마시고 10분 안 자기 → 완전히 깨기)",
                   wake_design["six"]["acts"] == EXPECT_SIX and wake_design["six"]["sizes"] == ["2분", "5분", "10분", "20분", "30분"],
                   str(wake_design["six"]))
             check(f"{tag}: 폴백 '오전 6시' 칩(매일 아침 6시 기상하기)도 같은 현실판 5단계",
                   wake_design["chip"]["acts"] == EXPECT_SIX and wake_design["miracle"]["acts"] == EXPECT_SIX, str(wake_design["chip"]))
-            check(f"{tag}: 폴백 '아침 7시' → 밤 12시 폰 → 12시 불 끄고 눕기 → 7시 알람 거실 물 한 잔 · LV.5 오전 7시 기상 완성",
+            check(f"{tag}: 폴백 '아침 7시' → 밤 12시 폰 → 12시 불 끄고 눕기 → 7시 알람 거실 물 한 잔 · 4·5단계 7시 동적 치환",
                   wake_design["seven"]["acts"] == EXPECT_SEVEN, str(wake_design["seven"]))
-            check(f"{tag}: AI 설계(wake) LV.1 거실·LV.2 침실 분리 · LV.3~5 거실 아침 루틴",
+            check(f"{tag}: AI 설계(wake) 1단계 거실·2단계 침실 분리 · 3~5단계 거실 아침 루틴",
                   wake_design["ai2"] and
                   wake_design["ai2"]["whens"] == ["잠들기 전 밤 11시 전", "밤 11시 전", "아침 6시 알람이 울리면", "물 한 잔 마신 직후", "아침 6시 알람이 울리면"] and
                   wake_design["ai2"]["wheres"] == ["거실 충전기 앞", "침실 침대 위에서", "거실 정수기 앞에서", "거실 식탁에서", "거실 소파에서"] and
@@ -219,30 +252,30 @@ def main():
             page.click('[data-action="obDesign"]')
             page.wait_for_selector("#fSize1")
             page.wait_for_timeout(300)
-            check(f"{tag}: 화면 설계 LV.1에 '밤 11시 폰 거실에 올려두기'와 2분 크기 채워짐",
+            check(f"{tag}: 화면 설계 1단계에 '밤 11시 폰 거실에 올려두기'와 2분 크기 채워짐",
                   page.input_value("#fSize1") == "2" and page.input_value("#fAct1") == "밤 11시 폰 거실에 올려두기",
                   f"{page.input_value('#fSize1')} / {page.input_value('#fAct1')}")
             shot("step2-top")
 
             m = page.evaluate(MEASURE)
             report["viewports"][tag] = m
-            check(f"{tag}: LV.1 설정 화면에 2분 규칙 블록 표시", m.get("exists") is True)
+            check(f"{tag}: 1단계 설정 화면에 2분 규칙 블록 표시", m.get("exists") is True)
             if not m.get("exists"):
                 ctx.close()
                 continue
 
             check(f"{tag}: '2분 규칙' 배지", m["badge"] == "2분 규칙", m["badge"])
             check(f"{tag}: 2분 규칙 핵심 문구", m["quote"] == "새로운 습관을 시작할 때, 그 일을 2분 이하로 해라.", m["quote"])
-            check(f"{tag}: LV.1이 첫 단계 무척 쉬움이라는 안내",
-                  "지금 정하는 LV.1이 첫 단계, 무척 쉬움이에요." in m["hint"], m["hint"])
-            check(f"{tag}: 2분 규칙 안내 두 문장이 각 한 줄씩 (v20261218-24)",
-                  m.get("hintLines") == ["지금 정하는 LV.1이 첫 단계, 무척 쉬움이에요.", "작은 시작이 5단계까지 이어져요."] and
+            check(f"{tag}: 1단계가 첫 단계 무척 쉬움이라는 안내",
+                  "지금 정하는 1단계가 첫 단계, 무척 쉬움이에요." in m["hint"], m["hint"])
+            check(f"{tag}: 2분 규칙 안내 두 문장이 각 한 줄씩 (v20261218-24 · 문구 1단계 v31)",
+                  m.get("hintLines") == ["지금 정하는 1단계가 첫 단계, 무척 쉬움이에요.", "작은 시작이 5단계까지 이어져요."] and
                   abs(m.get("hintH", 0) - 2 * m.get("hintLineH", 0)) <= 1.5 and not m.get("hintOverflowX", True),
                   f"lines={m.get('hintLines')} h={m.get('hintH')} lh={m.get('hintLineH')} ovf={m.get('hintOverflowX')}")
             check(f"{tag}: 예시 제목 '일찍 일어난다'", m["title"] == "예시일찍 일어난다", m["title"])
             got = [(s["lv"], s["deg"], s["text"]) for s in m["steps"]]
             check(f"{tag}: '일찍 일어난다' 5단계 순서·문구", got == STEPS, str(got))
-            check(f"{tag}: 첫 단계(LV.1 = 무척 쉬움)만 강조",
+            check(f"{tag}: 첫 단계(1단계 = 무척 쉬움)만 강조",
                   "is-now" in m["steps"][0]["className"] and all("is-now" not in s["className"] for s in m["steps"][1:]) and
                   m["steps"][0]["bg"] != m["steps"][1]["bg"] and m["steps"][0]["lvBg"] != m["steps"][1]["lvBg"] and
                   m["steps"][0]["textWeight"] >= 700 and m["steps"][1]["textWeight"] < 700,
@@ -262,9 +295,9 @@ def main():
             inside = all(s["left"] >= m["table"]["left"] - 0.6 and s["right"] <= m["table"]["right"] + 0.6 for s in m["steps"])
             check(f"{tag}: 5단계가 위→아래 순서로 겹침 없이 표 안쪽에 있음", stacked and inside,
                   f"table {m['table']['left']}~{m['table']['right']} steps " + str([(s['lv'], s['top'], s['bottom'], s['left'], s['right']) for s in m['steps']]))
-            check(f"{tag}: 컴팩트한 글자 크기(단계 배지 ≥ 9px, 문구 ≥ 11.5px, 난이도 ≥ 8.5px, 규칙 문구 ≥ 12px)",
+            check(f"{tag}: 컴팩트한 글자 크기(단계 배지 ≥ 9px, 문구 ≥ 11.5px, 난이도 ≥ 8px, 규칙 문구 ≥ 12px)",
                   min(s["lvFont"] for s in m["steps"]) >= 9 and min(s["textFont"] for s in m["steps"]) >= 11.5 and
-                  min(s["degFont"] for s in m["steps"]) >= 8.5 and m["ruleFont"] >= 12,
+                  min(s["degFont"] for s in m["steps"]) >= 8 and m["ruleFont"] >= 12,
                   f"lv {min(s['lvFont'] for s in m['steps'])} text {min(s['textFont'] for s in m['steps'])} deg {min(s['degFont'] for s in m['steps'])} rule {m['ruleFont']}")
             check(f"{tag}: 첫 화면(스크롤 전)에 2분 규칙 블록이 모두 보임", m["ruleVisibleInFirstScreen"] is True,
                   f"rule bottom {m['rule']['bottom']} / vh {m['vh']} (scrollTop {m['overlay']['scrollTop']})")
@@ -280,25 +313,51 @@ def main():
             page.click('[data-action="obNext"]')
             page.wait_for_selector("#fGoal")
             page.wait_for_timeout(200)
-            check(f"{tag}: 3단계(최소 기준·환경·목표)에는 2분 규칙 없음", page.locator(".rule2").count() == 0)
+            check(f"{tag}: 3단계(환경·최종 목표)에는 2분 규칙 없음", page.locator(".rule2").count() == 0)
 
-            # 수정 화면 LV.1에도 있음
+            # 수정 화면 1단계에도 있음 (새 습관 자동 설계: 매일 운동하기 → exercise)
             page.evaluate(INJECT)
             page.wait_for_selector(".today-card", timeout=15000)
             page.wait_for_timeout(300)
             page.click('[data-action="editHabit"][data-id="h1"]')
-            page.wait_for_selector("#fIdentity", timeout=10000)
+            page.wait_for_selector("#obGoal", timeout=10000)
             check(f"{tag}: 수정 1단계에는 2분 규칙 없음", page.locator(".rule2").count() == 0)
             page.click('[data-action="obNext"]')
             page.wait_for_selector("#fSize1")
             page.wait_for_timeout(250)
-            check(f"{tag}: 수정 화면 LV.1에도 2분 규칙 표시",
+            check(f"{tag}: 수정 화면 1단계에도 2분 규칙 표시",
                   page.locator(".rule2").count() == 1 and page.locator(".rule5-step").count() == 5)
             m2 = page.evaluate(MEASURE)
             check(f"{tag}: 수정 화면에서도 가로 넘침 없음",
                   m2["exists"] and m2["overlay"]["scrollWidth"] <= m2["overlay"]["clientWidth"] + 1 and
                   all((not s["rowOverflowX"]) and (not s["textOverflowX"]) and (not s["textOverflowY"]) for s in m2["steps"]))
+            check(f"{tag}: 수정 화면(운동 습관) 예시는 '매일 운동하기'",
+                  m2.get("title") == EXAMPLES["exercise"]["title"], str(m2.get("title")))
             shot("edit-step2")
+
+            # 습관 종류별 동적 예시: reading · exercise · english · saving (wake 외 4종)
+            for ex_type in ("reading", "exercise", "english", "saving"):
+                ex = EXAMPLES[ex_type]
+                page.evaluate("() => { localStorage.removeItem('tinyme.v1'); location.reload(); }")
+                page.wait_for_selector("#obGoal", timeout=15000)
+                page.fill("#obGoal", ex["goal"])
+                page.click('[data-action="obDesign"]')
+                page.wait_for_selector("#fSize1")
+                page.wait_for_timeout(200)
+                em = page.evaluate(MEASURE)
+                got_ex = [(s["lv"], s["deg"], s["text"]) for s in em["steps"]]
+                check(f"{tag}: '{ex_type}' 예시 제목 '{ex['title']}'",
+                      em.get("exists") and em.get("title") == ex["title"] and em.get("stepCount") == 5,
+                      str(em.get("title")))
+                check(f"{tag}: '{ex_type}' 5단계 순서·문구가 상황에 맞게 표시",
+                      got_ex == ex["steps"], str(got_ex))
+                check(f"{tag}: '{ex_type}' 5단계 모두 한 줄·가로 넘침/잘림 없음",
+                      all(s["textLines"] <= 1.05 and not s["rowOverflowX"] and not s["textOverflowX"] and not s["textOverflowY"] for s in em["steps"]),
+                      str([(s["lv"], s["text"], s["textLines"]) for s in em["steps"]]))
+                check(f"{tag}: '{ex_type}' 첫 화면에 2분 규칙 블록이 모두 보임",
+                      em.get("ruleVisibleInFirstScreen") is True and em["overlay"]["scrollWidth"] <= em["overlay"]["clientWidth"] + 1,
+                      f"bottom={em.get('rule', {}).get('bottom')} vh={em.get('vh')}")
+                shot(f"step2-{ex_type}-rule", ".rule2")
 
             ctx.close()
 

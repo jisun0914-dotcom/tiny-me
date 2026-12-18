@@ -130,11 +130,12 @@ window.TM = (function () {
       if (Array.isArray(v)) envDone[k] = [!!v[0], !!v[1], !!v[2]];
     });
     h.envDone = envDone;
-    h.minSuccess = h.minSuccess || D.TYPES[type].minSuccess;
     h.levels = (Array.isArray(h.levels) && h.levels.length === 5) ? h.levels : designLevels(type, null);
     normalizeLevelPlans(h.levels, type);
+    /* 최소 성공 기준은 항상 1단계(LV.1) 행동으로 자동 설정합니다. (v20261218-31) */
+    h.minSuccess = String((h.levels[0] && h.levels[0].action) || h.minSuccess || D.TYPES[type].minSuccess || '').trim();
     h.currentLevel = Math.min(5, Math.max(1, parseInt(h.currentLevel, 10) || 1));
-    /* 잠금 표시가 없는 예전 저장값·백업은 열린 단계로 보고, 현재 레벨은 항상 열려 있습니다. */
+    /* 잠금 표시가 없는 예전 저장값·백업은 열린 단계로 보고, 현재 단계는 항상 열려 있습니다. */
     h.levels.forEach(function (lv, i) { lv.locked = !!lv.locked && i + 1 > h.currentLevel; });
     h.logs = (h.logs && typeof h.logs === 'object') ? h.logs : {};
     h.levelHistory = Array.isArray(h.levelHistory) ? h.levelHistory : [];
@@ -360,8 +361,9 @@ window.TM = (function () {
     return ap + ' ' + h12 + '시' + (minute ? ' ' + minute + '분' : '');
   }
   /* '일찍 일어나기 현실판' 5단계 — 1단계 밤에 폰 거실에 올려두기(방 밖 10초 관문)
-     → 2단계 불 끄고 눕기(실제 취침) → 3단계 알람에 거실 나와 물 한 잔 → 4단계 다시 안 눕고 10분 깨어있기
-     → 5단계 기상 루틴 완성. 목표 기상 시각에서 7시간 전을 전날 밤 시각으로 잡습니다(오전 6시 → 밤 11시). */
+     → 2단계 불 끄고 눕기(실제 취침) → 3단계 알람에 거실 나와 물 한 잔
+     → 4단계 6시 알람에 거실 나와 물 한 잔 마시고 10분 안 자기 → 5단계 같은 흐름 + 완전히 깨기(v20261218-31).
+     목표 기상 시각에서 7시간 전을 전날 밤 시각으로 잡습니다(오전 6시 → 밤 11시). */
   function wakeActions(text) {
     var w = parseWakeClock(text);
     var total = (w.hour * 60 + w.minute - 420 + 1440) % 1440;
@@ -374,8 +376,8 @@ window.TM = (function () {
       bed + ' 폰 거실에 올려두기',
       bedShort + ' 전 불 끄고 눕기',
       wakeShort + ' 알람에 거실 나와 물 한 잔',
-      '다시 안 눕고 10분 깨어있기',
-      '매일 ' + wake + ' 기상 완성'
+      wakeShort + ' 알람에 거실 나와 물 한 잔 마시고 10분 안 자기',
+      wakeShort + ' 알람에 거실 나와 물 한 잔 마시고 완전히 깨기'
     ];
   }
   function designLevels(type, target, goalText) {
@@ -427,6 +429,7 @@ window.TM = (function () {
       if (kg != null) goalText = '건강한 식습관과 움직임으로 ' + (Math.round(kg * 10) / 10) + 'kg 감량하기';
     }
     if (title.length > 18) title = title.slice(0, 18) + '…';
+    var levels = lockFutureLevels(designLevels(type, t.value, text));
     return {
       id: null,
       type: type,
@@ -434,13 +437,14 @@ window.TM = (function () {
       title: title || cfg.label,
       identity: cfg.identity,
       goal: goalText,
-      levels: lockFutureLevels(designLevels(type, t.value, text)),
+      levels: levels,
       currentLevel: 1,
       signal: cfg.signal,
       environment: cfg.environment,
       envs: (cfg.envs || []).slice(0, 3),
       envChecked: [true, true, true],
-      minSuccess: cfg.minSuccess,
+      /* 최소 성공 기준은 항상 1단계(LV.1) 행동으로 자동 설정합니다. (v20261218-31) */
+      minSuccess: String((levels[0] && levels[0].action) || cfg.minSuccess || '').trim(),
       createdAt: dkey(today()),
       logs: {},
       levelHistory: [],
@@ -462,9 +466,10 @@ window.TM = (function () {
       var unit = String(lv && lv.unit || '분');
       var amount = Math.max(1, parseInt(lv && lv.amount, 10) || (i + 1));
       var minutes = Math.max(1, parseInt(lv && lv.minutes, 10) || (unit === '분' ? amount : 2));
-      var action = String(lv && lv.action || '').replace(/\s+/g, ' ').trim().slice(0, 30);
-      /* 보상은 선택 입력. AI가 제안하면 그대로, 없으면 빈 칸으로 둡니다. */
-      var reward = String(lv && lv.reward || '').replace(/\s+/g, ' ').trim().slice(0, 40);
+      /* 기상 4·5단계처럼 긴 행동 문구도 잘리지 않도록 40자까지 보관합니다. (v20261218-31) */
+      var action = String(lv && lv.action || '').replace(/\s+/g, ' ').trim().slice(0, 40);
+      /* 새 습관 보상은 자동으로 채우지 않고 빈 칸으로 둡니다. 사용자가 '자신을 위한 즉시적인 보상'을 직접 적어요. (v20261218-31) */
+      var reward = '';
       /* 호환 필드(time/place/location)도 받아들이고, 비어 있으면 유형 가이드라인으로 채웁니다. */
       var when = String((lv && (lv.when || lv.time)) || '').replace(/\s+/g, ' ').trim().slice(0, 24) || whens[i] || '';
       var where = String((lv && (lv.where || lv.place || lv.location)) || '').replace(/\s+/g, ' ').trim().slice(0, 24) || wheres[i] || '';
@@ -488,7 +493,8 @@ window.TM = (function () {
     var identity = cleanIdentity(ai.identity || cfg.identity);
     var signal = String(ai.signal || cfg.signal).trim();
     var environment = String(ai.environment || cfg.environment).trim();
-    var minSuccess = String(ai.minSuccess || cfg.minSuccess).trim();
+    /* 최소 성공 기준은 AI가 따로 준 값이 있어도 항상 1단계(LV.1) 행동으로 자동 설정합니다. (v20261218-31) */
+    var minSuccess = String((levels[0] && levels[0].action) || ai.minSuccess || cfg.minSuccess || '').trim();
     var prep = (Array.isArray(ai.prep) ? ai.prep : [])
       .map(function (x) { return String(x || '').replace(/\s+/g, ' ').trim().slice(0, 40); })
       .filter(function (x) { return x.length >= 2; })
@@ -558,6 +564,10 @@ window.TM = (function () {
     }
     Object.keys(patch).forEach(function (k) { h[k] = patch[k]; });
     if (patch.signal) h.signal = patch.signal;
+    /* 최소 성공 기준은 언제나 1단계(LV.1) 행동과 같게 자동 동기화합니다. (v20261218-31) */
+    if (Array.isArray(h.levels) && h.levels[0] && String(h.levels[0].action || '').trim()) {
+      h.minSuccess = String(h.levels[0].action).trim();
+    }
     save();
     return h;
   }
@@ -924,7 +934,7 @@ window.TM = (function () {
     }
     if (m.totalAttempts === 0) {
       insights = [
-        '아직 기록이 없어요. 오늘 LEVEL 1의 작은 행동을 <b>2분</b>만 해보고 버튼을 눌러 주세요. 기록이 쌓이면 요일과 난이도를 분석해 드릴게요.',
+        '아직 기록이 없어요. 오늘 1단계의 작은 행동을 <b>2분</b>만 해보고 버튼을 눌러 주세요. 기록이 쌓이면 요일과 난이도를 분석해 드릴게요.',
         '첫 주는 실행률보다 <b>버튼을 누르는 습관</b>이 목표예요. 못 한 날도 이유를 남기면 다음 설계에 쓰입니다.'
       ];
     } else if (m.successDays > 0 && m.weekRate >= 80) {

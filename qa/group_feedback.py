@@ -1,4 +1,4 @@
-"""모임 탭 '상황 공유 & 댓글 피드백' QA — v20261218-30.
+"""모임 탭 '상황 공유 & 댓글 피드백' QA — v20261218-31.
 
 확인 항목 (390×844 · 360×780 + 오프라인 대체)
   1. 모임 탭 헤더·부제목·칩·상황 공유 textarea(최대 500자)·습관 표시 토글(기본 ON)
@@ -20,7 +20,7 @@ import time
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-VERSION = "20261218-30"
+VERSION = "20261218-31"
 
 SEED = """() => {
   const d = window.TM.design('매일 아침 6시 영어 공부 1시간');

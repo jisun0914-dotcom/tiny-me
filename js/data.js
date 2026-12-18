@@ -4,6 +4,7 @@ window.TM_DATA = (function () {
     english: {
       key: 'english',
       label: '영어 공부',
+      ruleTitle: '영어 공부',
       tree: '배움의 나무',
       tone: '#6E8A6B',
       leafTone: '#8CA487',
@@ -28,6 +29,7 @@ window.TM_DATA = (function () {
     reading: {
       key: 'reading',
       label: '독서',
+      ruleTitle: '매일 책 읽기',
       tree: '지혜의 나무',
       tone: '#5F7D6C',
       leafTone: '#7F9A88',
@@ -52,6 +54,7 @@ window.TM_DATA = (function () {
     exercise: {
       key: 'exercise',
       label: '운동',
+      ruleTitle: '매일 운동하기',
       tree: '건강의 나무',
       tone: '#7A8C5E',
       leafTone: '#96A67A',
@@ -76,6 +79,7 @@ window.TM_DATA = (function () {
     saving: {
       key: 'saving',
       label: '저축',
+      ruleTitle: '매일 저축하기',
       tree: '풍요의 나무',
       tone: '#8C8A5F',
       leafTone: '#A7A479',
@@ -102,6 +106,7 @@ window.TM_DATA = (function () {
     diet: {
       key: 'diet',
       label: '체중 관리',
+      ruleTitle: '체중 관리',
       tree: '건강의 나무',
       tone: '#6F8B6C',
       leafTone: '#8DA98A',
@@ -126,6 +131,7 @@ window.TM_DATA = (function () {
     wake: {
       key: 'wake',
       label: '기상·수면',
+      ruleTitle: '일찍 일어난다',
       tree: '하루의 나무',
       tone: '#8A8460',
       leafTone: '#A8A17C',
@@ -135,13 +141,14 @@ window.TM_DATA = (function () {
       /* 오전 6시 기상 같은 결과 목표는 아침 행동을 억지로 쪼개지 않고,
          전날 밤 먼저 해야 할 선행 행동(2분 이하 진입 관문)부터 '일찍 일어나기 현실판' 흐름으로 시작합니다.
          LV.1은 방 밖 10초 관문(거실 충전기에 폰 올려두기 · 잠들기 전 밤 11시 전 · 거실 충전기 앞),
-         LV.2는 실제 취침 시작(밤 11시 전 불 끄고 눕기 · 밤 11시 전 · 침실 침대 위에서), LV.3~5는 아침 거실에서 이어지는 루틴입니다. */
+         LV.2는 실제 취침 시작(밤 11시 전 불 끄고 눕기 · 밤 11시 전 · 침실 침대 위에서),
+         LV.3은 거실 물 한 잔 → LV.4는 거실 물 한 잔 마시고 10분 안 자기 → LV.5는 거실 물 한 잔 마시고 완전히 깨기입니다. */
       actions: [
         '밤 11시 폰 거실에 올려두기',
         '11시 전 불 끄고 눕기',
         '6시 알람에 거실 나와 물 한 잔',
-        '다시 안 눕고 10분 깨어있기',
-        '매일 오전 6시 기상 완성'
+        '6시 알람에 거실 나와 물 한 잔 마시고 10분 안 자기',
+        '6시 알람에 거실 나와 물 한 잔 마시고 완전히 깨기'
       ],
       whens: ['잠들기 전 밤 11시 전', '밤 11시 전', '아침 6시 알람이 울리면', '물 한 잔 마신 직후', '아침 6시 알람이 울리면'],
       wheres: ['거실 충전기 앞', '침실 침대 위에서', '거실 정수기 앞에서', '거실 식탁에서', '거실 소파에서'],
@@ -154,6 +161,7 @@ window.TM_DATA = (function () {
     water: {
       key: 'water',
       label: '물 마시기',
+      ruleTitle: '물 마시기',
       tree: '활력의 나무',
       tone: '#5F8890',
       leafTone: '#7FA6AD',
@@ -179,6 +187,7 @@ window.TM_DATA = (function () {
     writing: {
       key: 'writing',
       label: '글쓰기·기록',
+      ruleTitle: '글쓰기·기록',
       tree: '기록의 나무',
       tone: '#6F7B8C',
       leafTone: '#8C97A6',
@@ -203,6 +212,7 @@ window.TM_DATA = (function () {
     tidy: {
       key: 'tidy',
       label: '정리·청소',
+      ruleTitle: '정리·청소',
       tree: '정돈의 나무',
       tone: '#877B6C',
       leafTone: '#A3988B',
@@ -227,6 +237,7 @@ window.TM_DATA = (function () {
     meditation: {
       key: 'meditation',
       label: '명상',
+      ruleTitle: '명상',
       tree: '평온의 나무',
       tone: '#66807A',
       leafTone: '#829B95',
@@ -251,6 +262,7 @@ window.TM_DATA = (function () {
     growth: {
       key: 'growth',
       label: '자기 성장',
+      ruleTitle: '자기 성장',
       tree: '성장의 나무',
       tone: '#708060',
       leafTone: '#8D9C7B',
@@ -318,11 +330,11 @@ window.TM_DATA = (function () {
 
   var REASONS = [
     { key: 'oversleep', label: '늦잠을 잤어요.', solution: '시작 신호를 알람 직후로 옮기고, 전날 밤에 교재와 옷을 미리 꺼내 두세요. 아침의 결정을 하나 줄이는 것이 가장 확실한 방법이에요.' },
-    { key: 'time', label: '시간이 부족했어요.', solution: '시간이 없는 날을 위해 「최소 성공 기준」만 지키는 날을 정해 두세요. 2분은 이동 중에도 가능합니다. 크기를 줄이는 건 실패가 아니라 전략이에요.' },
+    { key: 'time', label: '시간이 부족했어요.', solution: '시간이 없는 날을 위해 「최소 성공 기준 (1단계)」만 지키는 날을 정해 두세요. 2분은 이동 중에도 가능합니다. 크기를 줄이는 건 실패가 아니라 전략이에요.' },
     { key: 'forgot', label: '깜빡했어요.', solution: '기억에 맡기지 말고 눈에 보이게 만드세요. 전날 밤 준비 체크리스트에 준비물을 올리고, 시작 신호를 이미 하던 행동에 붙여 보세요.' },
     { key: 'hard', label: '너무 어려웠어요.', solution: '어려움이 두 번 이상 반복되면 크기가 큰 신호예요. 한 단계 낮춰서 「해낼 수 있는 크기」로 돌아가면 리듬이 다시 살아납니다.' },
     { key: 'will', label: '의욕이 없었어요.', solution: '의욕은 시작한 뒤에 따라옵니다. 오늘은 결과가 아니라 「2분만 앉기」를 목표로 삼아 보세요. 시작만 하면 대부분 그대로 이어집니다.' },
-    { key: 'sick', label: '몸이 좋지 않았어요.', solution: '쉬는 것도 계획의 일부예요. 오늘은 휴식으로 기록하고, 내일은 최소 성공 기준만 채워 리듬을 끊지 않으면 됩니다.' },
+    { key: 'sick', label: '몸이 좋지 않았어요.', solution: '쉬는 것도 계획의 일부예요. 오늘은 휴식으로 기록하고, 내일은 최소 성공 기준 (1단계)만 채워 리듬을 끊지 않으면 됩니다.' },
     { key: 'etc', label: '기타 (직접 입력)', solution: '적어 주신 이유를 기준으로 크기와 신호를 다시 맞춰 볼게요. 한 번의 빗나감은 데이터일 뿐, 평가가 아닙니다.' }
   ];
 
@@ -354,7 +366,7 @@ window.TM_DATA = (function () {
       garden: '나의 성장 정원', records: '성장 기록', report: '이번 주 리포트',
       evening: '전날 밤 준비', eveningTitle: '내일의 작은 성공을 준비해요.',
       addHabit: '새 습관', edit: '수정', delete: '삭제',
-      level: 'LEVEL'
+      level: '단계'
     },
     en: {
       today: 'Today', growth: 'Growth', coach: 'AI Coach', group: 'Group',
@@ -371,7 +383,7 @@ window.TM_DATA = (function () {
   };
 
   return {
-    APP: { name: '습관나무', slogan: '작은 행동이 만드는 새로운 나.', version: '20261218-30' },
+    APP: { name: '습관나무', slogan: '작은 행동이 만드는 새로운 나.', version: '20261218-31' },
     TYPES: TYPES,
     THEMES: THEMES,
     CHIPS: CHIPS,

@@ -219,7 +219,7 @@
       var locked = i >= h.currentLevel && !!l.locked;
       var cls = i < h.currentLevel - 1 ? 'done' : (i === h.currentLevel - 1 ? 'current' : (locked ? 'locked' : ''));
       segs += '<span class="ladder-seg ' + cls + '"></span>';
-      labels += '<span class="' + (i === h.currentLevel - 1 ? 'on' : (locked ? 'is-locked' : '')) + '"' + (locked ? ' aria-label="LV.' + l.level + ' 잠김"' : '') + '>' + (locked ? 'LV.' + l.level : esc(l.label)) + '</span>';
+      labels += '<span class="' + (i === h.currentLevel - 1 ? 'on' : (locked ? 'is-locked' : '')) + '"' + (locked ? ' aria-label="' + l.level + '단계 잠김"' : '') + '>' + (locked ? l.level + '단계' : esc(l.label)) + '</span>';
     });
     /* 단계 헤드 오른쪽의 'N일 실천'은 상단 '성공 N일째'와 중복이라 없앴습니다(v20261218-23). */
     return '<div class="stage-head"><span class="stage-k">습관 성장 단계</span></div>' +
@@ -408,7 +408,7 @@
       '</div>' +
       '<div class="identity"><h1>“' + esc(h.identity) + '”</h1></div>' +
       '<div class="today-mission-box">' +
-        '<div class="tm-kicker">LEVEL ' + h.currentLevel + ' · ' + esc(S.t('todayLabel')) + '</div>' +
+        '<div class="tm-kicker">' + h.currentLevel + '단계 · ' + esc(S.t('todayLabel')) + '</div>' +
         planLineHtml(lv) +
         '<h2 class="today-action">' + esc(lv.action) + '</h2>' +
       '</div>' +
@@ -435,7 +435,7 @@
         return '<button type="button" class="oq-row" data-action="pickHabit" data-id="' + x.id + '">' +
           '<span class="oq-dot" style="background:' + S.themeOf(x.theme).vars['--sage'] + '"></span>' +
           '<span class="oq-body"><span class="oq-name">' + esc(x.title) + '</span>' +
-          '<span class="oq-act">LV.' + x.currentLevel + ' · ' + esc(lv.action) + '</span></span>' +
+          '<span class="oq-act">' + x.currentLevel + '단계 · ' + esc(lv.action) + '</span></span>' +
           '<span class="oq-state' + (done ? ' is-on' : (rest ? ' is-rest' : '')) + '">' + (done ? 'CLEAR' : (rest ? '휴식' : '진행 중')) + '</span>' +
           '</button>';
       }).join('') + '</div>';
@@ -455,7 +455,7 @@
       '<div class="detail-item"><span class="k">언제</span><span class="v">' + esc(when || '—') + '</span></div>' +
       '<div class="detail-item"><span class="k">어디서</span><span class="v">' + esc(where || '—') + '</span></div>' +
       '<div class="detail-item"><span class="k">오늘 행동</span><span class="v">' + esc(lv.action || '—') + '</span></div>' +
-      '<div class="detail-item"><span class="k">최소 성공</span><span class="v">' + esc(h.minSuccess) + '</span></div>' +
+      '<div class="detail-item"><span class="k">최소 성공 기준 (1단계)</span><span class="v">' + esc(h.minSuccess) + '</span></div>' +
       (envSel.length ? '<div class="detail-item"><span class="k">환경 세팅</span><span class="v">' + envSel.map(function (t) { return esc(t); }).join('<br>') + '</span></div>' : '') +
       '</div></div>';
   }
@@ -749,7 +749,7 @@
     var reasonTxt = reasons.length ? reasons.slice(0, 3).map(function (k) { return reasonLabel(k) + ' ' + m.reasons[k] + '회'; }).join(' · ') : '아직 없어요';
     var hist = (h.levelHistory || []).slice().reverse();
     var histHtml = hist.length ? '<div class="history-list">' + hist.slice(0, 6).map(function (x) {
-      return '<div class="history-item"><span class="dotmark"></span><span>' + esc(x.date) + ' · LEVEL ' + x.from + ' → <b>LEVEL ' + x.to + '</b> <em style="font-style:normal;color:#9AA096">' + (x.by === 'ai' ? 'AI 제안 수락' : '직접 조정') + '</em></span></div>';
+      return '<div class="history-item"><span class="dotmark"></span><span>' + esc(x.date) + ' · ' + x.from + '단계 → <b>' + x.to + '단계</b> <em style="font-style:normal;color:#9AA096">' + (x.by === 'ai' ? 'AI 제안 수락' : '직접 조정') + '</em></span></div>';
     }).join('') + '</div>' : '<p class="empty">바뀐 적 없어요.</p>';
     return '<div class="record-table">' +
       '<div class="record-row"><span class="rk">이번 주 실행률</span><span class="rv">' + m.weekRate + '% <em>' + m.weekSuccess + '/' + Math.min(7, m.elapsed) + '일</em></span></div>' +
@@ -946,22 +946,17 @@
       '<button type="button" class="ob-step-btn is-next" data-action="obNext"' + (o.step === 3 ? ' hidden' : '') + '>다음</button>' +
       '</div>';
   }
-  function characterCardHtml(d) {
-    return '<div class="char-card">' +
-      '<div class="char-head"><span class="char-kicker">내 캐릭터</span>' +
-      '<span class="design-src">' + (d.designBy === 'ai' ? 'Gemini AI 설계' : '기본 설계') + '</span></div>' +
-      '<div class="form-block"><div class="flabel">색</div>' + themeRowHtml(d.theme || S.nextTheme(S.habits(), d.id)) +
-      '<p class="fhint">새 습관에는 안 쓴 색이 자동으로 배정돼요. 원하면 탭해서 바꿔요.</p></div>' +
-      '<div class="form-block"><div class="flabel">' + S.t('identity') + '</div>' +
-      '<input type="text" class="field" id="fIdentity" value="' + esc(d.identity) + '"></div>' +
-      '</div>';
-  }
   function obStep1Html() {
     var ob = ui.ob;
     var busy = !!ob.busy;
+    var thKey = (ob.draft && ob.draft.theme) || ob.theme || S.nextTheme(S.habits());
+    /* v20261218-31: 색 선택을 1단계 맨 윗칸(진행 바 바로 아래·목표 입력칸 위)으로 옮기고,
+       '내 캐릭터' 점선 박스와 '내가 되고 싶은 사람' 입력칸은 없앴습니다(정체성 문구는 설계 결과/유형 기본값을 그대로 사용). */
     return '<div class="ob">' +
+      '<div class="form-block ob-theme-top"><div class="flabel">색</div>' + themeRowHtml(thKey) +
+      '<p class="fhint">새 습관에는 안 쓴 색이 자동으로 배정돼요. 원하면 탭해서 바꿔요.</p></div>' +
       '<h1>' + (ob.editingId ? '어떤 사람이 되고 싶나요?' : '어떤 퀘스트를<br>시작할까요?') + '</h1>' +
-      '<p class="lead">이루고 싶은 걸 적으면 2분짜리 첫 행동부터 설계해 드려요.</p>' +
+      '<p class="lead">목표를 구체적으로 작게 나눠야 실천하기 쉬워요.<br>이루고 싶은 걸 적으면 2분짜리 첫 행동부터 설계해 드려요.</p>' +
       '<textarea id="obGoal" class="ob-input" rows="2" placeholder="예: 매일 아침 6시 영어 공부 1시간"' + (busy ? ' readonly' : '') + '>' + esc(ob.goalText || '') + '</textarea>' +
       '<div class="chip-wrap">' + D.CHIPS.map(function (c) {
         return '<button type="button" class="chip" data-action="obChip" data-text="' + esc(c) + '"' + (busy ? ' disabled' : '') + '>' + esc(c) + '</button>';
@@ -969,22 +964,22 @@
       '<div class="ob-actions"><button type="button" class="btn btn-primary btn-game' + (busy ? ' is-busy' : '') + '" data-action="obDesign"' + (busy ? ' disabled' : '') + '>' +
       (busy ? 'AI가 설계하는 중…' : (ob.draft ? '✨ 다시 설계' : '✨ Gemini AI 설계')) + '</button></div>' +
       '<p class="fine">' + (busy ? '보통 5초 안에 끝나요. 연결이 안 되면 기기 안 설계로 채워요.' : '설계된 내용은 다음 단계에서 모두 고칠 수 있어요.') + '</p>' +
-      (ob.draft ? characterCardHtml(ob.draft) : '') +
+      (ob.draft ? '<div class="ob-src-row"><span class="design-src">' + (ob.draft.designBy === 'ai' ? 'Gemini AI 설계' : '기본 설계') + '</span></div>' : '') +
       '</div>';
   }
   function stageCardHtml(l, unit, currentLevel) {
     var hint = l.level === 1 ? '2분 안에 끝나는 크기' : (l.level === 5 ? '최종 크기' : '');
     return '<div class="stage-card' + (l.level === (currentLevel || 1) ? ' is-current' : '') + '">' +
-      '<div class="stage-head"><span class="stage-lv">LV.' + l.level + '</span>' +
-      '<span class="stage-size"><input type="text" inputmode="numeric" class="field small size' + (unit === '원' ? ' money' : '') + '" id="fSize' + l.level + '" value="' + esc(unit === '원' ? l.amount.toLocaleString('ko-KR') : l.amount) + '" aria-label="LV.' + l.level + ' 크기">' +
+      '<div class="stage-head"><span class="stage-lv">' + l.level + '단계</span>' +
+      '<span class="stage-size"><input type="text" inputmode="numeric" class="field small size' + (unit === '원' ? ' money' : '') + '" id="fSize' + l.level + '" value="' + esc(unit === '원' ? l.amount.toLocaleString('ko-KR') : l.amount) + '" aria-label="' + l.level + '단계 크기">' +
       '<span class="unit">' + unit + '</span></span>' +
       (hint ? '<span class="stage-hint">' + hint + '</span>' : '') + '</div>' +
       '<div class="stage-plan">' +
-        '<label class="stage-cell"><span class="sc-k">언제</span><input type="text" class="sc-input" id="fWhen' + l.level + '" value="' + esc(l.when || '') + '" maxlength="24" placeholder="매일 하는 습관(일) 뒤" aria-label="LV.' + l.level + ' 언제" autocomplete="off"' + (l.level === 1 ? ' data-sync-prev="' + esc(l.when || '') + '"' : '') + '></label>' +
-        '<label class="stage-cell"><span class="sc-k">어디서</span><input type="text" class="sc-input" id="fWhere' + l.level + '" value="' + esc(l.where || '') + '" maxlength="24" placeholder="한 공간 한 가지 일만" aria-label="LV.' + l.level + ' 어디서" autocomplete="off"' + (l.level === 1 ? ' data-sync-prev="' + esc(l.where || '') + '"' : '') + '></label>' +
+        '<label class="stage-cell"><span class="sc-k">언제</span><input type="text" class="sc-input" id="fWhen' + l.level + '" value="' + esc(l.when || '') + '" maxlength="24" placeholder="매일 하는 습관(일) 뒤" aria-label="' + l.level + '단계 언제" autocomplete="off"' + (l.level === 1 ? ' data-sync-prev="' + esc(l.when || '') + '"' : '') + '></label>' +
+        '<label class="stage-cell"><span class="sc-k">어디서</span><input type="text" class="sc-input" id="fWhere' + l.level + '" value="' + esc(l.where || '') + '" maxlength="24" placeholder="한 공간 한 가지 일만" aria-label="' + l.level + '단계 어디서" autocomplete="off"' + (l.level === 1 ? ' data-sync-prev="' + esc(l.where || '') + '"' : '') + '></label>' +
       '</div>' +
-      '<label class="stage-cell stage-act"><span class="sc-k">행동</span><input type="text" class="sc-input" id="fAct' + l.level + '" value="' + esc(l.action) + '" maxlength="30" placeholder="예: 스트레칭 2분" aria-label="LV.' + l.level + ' 행동" autocomplete="off"></label>' +
-      '<label class="stage-cell stage-reward"><span class="sc-k sc-k-reward">🎁 보상</span><input type="text" class="sc-input" id="fReward' + l.level + '" value="' + esc(l.reward || '') + '" maxlength="40" placeholder="내가 하고 싶은 일" aria-label="LV.' + l.level + ' 보상" autocomplete="off"></label>' +
+      '<label class="stage-cell stage-act"><span class="sc-k">행동</span><input type="text" class="sc-input" id="fAct' + l.level + '" value="' + esc(l.action) + '" maxlength="40" placeholder="예: 스트레칭 2분" aria-label="' + l.level + '단계 행동" autocomplete="off"></label>' +
+      '<label class="stage-cell stage-reward"><span class="sc-k sc-k-reward">🎁 보상</span><input type="text" class="sc-input" id="fReward' + l.level + '" value="' + esc(l.reward || '') + '" maxlength="40" placeholder="자신을 위한 즉시적인 보상" aria-label="' + l.level + '단계 보상" autocomplete="off"></label>' +
       '</div>';
   }
   /* 습관 수정 시에는 이미 열려 있는 레벨(잠기지 않은 레벨)까지 탭으로 오갑니다.
@@ -1010,61 +1005,53 @@
     if (editing && maxTab > 1) {
       for (var i = 1; i <= maxTab; i++) {
         var cls = i === cur ? 'is-current' : (i < cur ? 'is-done' : '');
-        tabs += '<button type="button" role="tab" aria-selected="' + (i === cur ? 'true' : 'false') + '" class="stage-tab ' + cls + '" data-action="obStage" data-level="' + i + '">LV.' + i + '</button>';
+        tabs += '<button type="button" role="tab" aria-selected="' + (i === cur ? 'true' : 'false') + '" class="stage-tab ' + cls + '" data-action="obStage" data-level="' + i + '">' + i + '단계</button>';
       }
-      tabs = '<div class="stage-tabs" role="tablist" aria-label="레벨 선택">' + tabs + '</div>';
+      tabs = '<div class="stage-tabs" role="tablist" aria-label="단계 선택">' + tabs + '</div>';
     }
     var l = d.levels[cur - 1];
     return '<div class="ob">' +
-      '<h1>' + (editing ? '퀘스트 코스를 수정해요' : 'LV.1 퀘스트를 정해요') + '</h1>' +
+      '<h1>' + (editing ? '퀘스트 코스를 수정해요' : '1단계 퀘스트를 정해요') + '</h1>' +
       '<p class="lead">작은 성공들로 스스로에게 증명해보세요.<br><b>언제 · 어디서 · 어떤 행동</b>을 할지 구체적으로 적어보세요.</p>' +
       tabs +
       '<div class="stage-path">' + stageCardHtml(l, unit, d.currentLevel || 1) + '</div>' +
-      (cur === 1 ? twoMinRuleHtml() : '') + '</div>';
+      (cur === 1 ? twoMinRuleHtml(d.type) : '') + '</div>';
   }
-  /* 《아주 작은 습관의 힘》 '2분 규칙'과 '일찍 일어난다' 5단계 예시 — LV.1 설정 화면에만 보여 줍니다. */
-  var TWO_MIN_STEPS = [
-    { lv: '1단계', deg: '무척 쉬움', text: '밤 11시 폰 거실에 올려두기' },
-    { lv: '2단계', deg: '쉬움', text: '11시 전 불 끄고 눕기' },
-    { lv: '3단계', deg: '중간', text: '6시 알람에 거실 나와 물 한 잔' },
-    { lv: '4단계', deg: '어려움', text: '다시 안 눕고 10분 깨어있기' },
-    { lv: '5단계', deg: '무척 어려움', text: '매일 오전 6시 기상 완성' }
-  ];
-  function twoMinRuleHtml() {
-    var steps = TWO_MIN_STEPS.map(function (s, i) {
+  /* 《아주 작은 습관의 힘》 '2분 규칙'과 현재 설계 중인 습관 종류(d.type)에 맞는 5단계 예시 — 1단계(LV.1) 설정 화면에만 보여 줍니다.
+     v20261218-31: 어떤 습관을 골라도 '일찍 일어난다'만 보이던 고정 예시를 11종 유형별 제목·행동으로 바꿉니다. */
+  var TWO_MIN_DEGS = ['무척 쉬움', '쉬움', '중간', '어려움', '무척 어려움'];
+  /* 360px 한 줄에 들어가도록 유형 기본 actions가 길 때만 간결하게 다듬은 문구. */
+  var TWO_MIN_CONCISE = {
+    saving: ['지출 1줄 적고 1,000원 모으기', '커피 참고 3,000원 저축', '예산 확인하고 10,000원 저축', '무지출 데이 30,000원 이체', '하루 저축액 자동이체하기']
+  };
+  function twoMinExample(type) {
+    var key = D.TYPES[type] ? type : 'growth';
+    var cfg = D.TYPES[key];
+    var acts = (TWO_MIN_CONCISE[key] || cfg.actions || []).slice(0, 5);
+    while (acts.length < 5) acts.push('');
+    return {
+      title: cfg.ruleTitle || cfg.label,
+      steps: acts.map(function (text, i) {
+        return { lv: (i + 1) + '단계', deg: TWO_MIN_DEGS[i], text: text };
+      })
+    };
+  }
+  function twoMinRuleHtml(type) {
+    var ex = twoMinExample(type);
+    var steps = ex.steps.map(function (s, i) {
       return '<li class="rule5-step' + (i === 0 ? ' is-now' : '') + '">' +
         '<span class="rule5-lv">' + s.lv + '</span>' +
-        '<span class="rule5-text">' + s.text + '</span>' +
+        '<span class="rule5-text">' + esc(s.text) + '</span>' +
         '<span class="rule5-deg">' + s.deg + '</span></li>';
     }).join('');
     return '<div class="rule2" aria-label="2분 규칙">' +
       '<div class="rule2-head"><span class="rule2-badge">2분 규칙</span>' +
       '<p class="rule2-quote">새로운 습관을 시작할 때, 그 일을 <b>2분 이하</b>로 해라.</p></div>' +
-      '<p class="rule2-hint">지금 정하는 LV.1이 첫 단계, <b>무척 쉬움</b>이에요.<br>작은 시작이 5단계까지 이어져요.</p>' +
-      '<div class="rule5" aria-label="일찍 일어난다 5단계 예시">' +
-        '<div class="rule5-title"><span class="rule5-kicker">예시</span>일찍 일어난다</div>' +
+      '<p class="rule2-hint">지금 정하는 1단계가 첫 단계, <b>무척 쉬움</b>이에요.<br>작은 시작이 5단계까지 이어져요.</p>' +
+      '<div class="rule5" aria-label="' + esc(ex.title) + ' 5단계 예시">' +
+        '<div class="rule5-title"><span class="rule5-kicker">예시</span>' + esc(ex.title) + '</div>' +
         '<ol class="rule5-list">' + steps + '</ol>' +
       '</div></div>';
-  }
-  function quickOptions(field, d) {
-    var base = d.minSuccess;
-    var generic = {
-      fMin: ['1분이라도 시작하기', '가장 작은 단계만 하기', '한 번만 하기']
-    }[field] || [];
-    var out = [];
-    [String(base || '').trim()].concat(generic).forEach(function (t) {
-      if (t && out.indexOf(t) === -1 && out.length < 4) out.push(t);
-    });
-    return out;
-  }
-  function quickBlock(label, hint, id, value, options) {
-    var chips = (options || []).map(function (t) {
-      return '<button type="button" class="quick-chip' + (t === value ? ' is-on' : '') + '" data-action="obQuick" data-field="' + id + '" data-text="' + esc(t) + '">' + esc(t) + '</button>';
-    }).join('');
-    return '<div class="form-block"><div class="flabel">' + label + '</div>' +
-      (hint ? '<p class="fhint">' + hint + '</p>' : '') +
-      (chips ? '<div class="quick-chips">' + chips + '</div>' : '') +
-      '<input type="text" class="field" id="' + id + '" value="' + esc(value) + '"></div>';
   }
   var ENV_GUIDE = '어떤 습관을 삶의 큰 부분으로 만들고 싶다면 그와 관련된 신호를 자주 인지할 수 있는 환경을 만드세요.';
   function envListOf(d) {
@@ -1098,9 +1085,8 @@
     var o = ui.ob, d = o.draft;
     if (!d) return obStep1Html();
     return '<div class="ob">' +
-      '<h1>못 하는 날의 최소선과<br>환경, 최종 목표를 정해요</h1>' +
-      '<p class="lead">모든 단계의 언제·어디서·행동은 2단계에서 정했어요. 여기서는 최소 기준과 환경 세팅, 최종 목표만 정하면 돼요.</p>' +
-      quickBlock('최소 성공 기준', '못 하는 날의 최소선', 'fMin', d.minSuccess, quickOptions('fMin', d)) +
+      '<h1>환경과 최종 목표를<br>정해요</h1>' +
+      '<p class="lead">최소 성공 기준 (1단계)은 1단계 행동으로 자동 설정돼요.<br>환경 세팅 3개와 최종 목표만 정하면 돼요.</p>' +
       envBlockHtml(d) +
       '<div class="form-block"><div class="flabel">최종 목표</div>' +
       '<p class="fhint">이 코스의 끝에서 도달할 목표</p>' +
@@ -1111,16 +1097,25 @@
       '</div>';
   }
 
+  /* '내가 되고 싶은 사람' 입력칸이 없어도(v20261218-31) 저장·진행이 막히지 않도록
+     draft.identity가 비어 있으면 유형 기본 정체성 문장으로 자동 채웁니다. */
+  function ensureIdentity(d) {
+    if (!d) return '';
+    var cur = String(d.identity || '').replace(/\s+/g, ' ').trim().replace(/[.。]\s*$/, '').trim();
+    if (cur) { d.identity = cur; return cur; }
+    var cfg = D.TYPES[d.type] || D.TYPES.growth;
+    d.identity = String(cfg.identity || '나는 매일 조금씩 성장하는 사람이다');
+    return d.identity;
+  }
   /* 단계별 입력을 draft 로 모읍니다. (다른 단계로 넘어가도 값이 남도록) */
   function collectStep1() {
     var o = ui.ob;
     if (!o) return false;
     var g = val('obGoal');
     if (g) o.goalText = g;
-    if (o.draft) {
-      var id = val('fIdentity');
-      if (id) o.draft.identity = id;
-    }
+    /* 수정 화면에서는 1단계 목표 입력칸을 고치면 draft.goal도 함께 바뀝니다. (v20261218-31) */
+    if (o.editingId && o.draft && g) o.draft.goal = g;
+    if (o.draft) ensureIdentity(o.draft);
     return !!o.draft;
   }
   function readLevels(d) {
@@ -1161,8 +1156,11 @@
     if (!o || !o.draft) return true;
     var res = readLevels(o.draft);
     o.draft.levels = res.levels;
+    /* 최소 성공 기준은 항상 1단계(LV.1) 행동으로 자동 동기화합니다. (v20261218-31) */
+    var lv1Act = String((o.draft.levels[0] && o.draft.levels[0].action) || '').trim();
+    if (lv1Act) o.draft.minSuccess = lv1Act;
     if (strict && res.bad) {
-      toast('LV.' + res.bad + '의 ' + (res.badPart || '내용') + ' 칸을 채워 주세요.');
+      toast(res.bad + '단계의 ' + (res.badPart || '내용') + ' 칸을 채워 주세요.');
       return false;
     }
     return true;
@@ -1170,9 +1168,11 @@
   function collectStep3() {
     var o = ui.ob;
     if (!o || !o.draft) return;
-    var m = val('fMin'), g = val('fGoal');
-    if (m) o.draft.minSuccess = m;
+    var g = val('fGoal');
     if (g) o.draft.goal = g;
+    /* 최소 성공 기준은 1단계(LV.1) 행동으로 자동 설정합니다. (v20261218-31) */
+    var lv1Act = String((o.draft.levels[0] && o.draft.levels[0].action) || '').trim();
+    if (lv1Act) o.draft.minSuccess = lv1Act;
     var envs = [], envChecked = [];
     for (var i = 1; i <= 3; i++) {
       var el = document.getElementById('fEnv' + i);
@@ -1221,7 +1221,7 @@
       return '<div class="habit-row">' +
         '<span class="hdot" style="background:' + (S.themeOf(h.theme).vars['--sage'] || (D.TYPES[h.type] || D.TYPES.growth).tone) + '"></span>' +
         '<span class="hname">' + esc(h.title) + '</span>' +
-        '<span class="hmeta">L' + h.currentLevel + ' · ' + m.successDays + '일</span>' +
+        '<span class="hmeta">' + h.currentLevel + '단계 · ' + m.successDays + '일</span>' +
         '<button type="button" class="hedit" data-action="editHabit" data-id="' + h.id + '">수정</button>' +
         '</div>';
     }).join('') : '';
@@ -1326,7 +1326,7 @@
       '<p class="sheet-kicker">조금 했어요</p><h3>어디까지 했나요?</h3>' +
       '<p class="sheet-desc">최소 기준을 채우면 오늘은 성공이에요.</p>' +
       '<label class="min-check"><input type="checkbox" id="partialMet"><span class="box">' + CHECK + '</span>' +
-      '<span class="txt"><b>최소 성공 기준</b>' + esc(h.minSuccess) + '</span></label>' +
+      '<span class="txt"><b>최소 성공 기준 (1단계)</b>' + esc(h.minSuccess) + '</span></label>' +
       '<div class="minute-row"><label for="partialMin">실제 실행 시간</label><div class="minute-field">' +
       '<input type="number" id="partialMin" min="1" max="600" inputmode="numeric" value="' + lvMinutes + '"><span class="unit">분</span></div></div>' +
       '<div class="sheet-foot"><button type="button" class="btn btn-primary" data-action="savePartial">기록 저장</button></div>';
@@ -1361,7 +1361,7 @@
       '<div class="fix-btns">' +
       '<button type="button" class="btn btn-ghost" data-action="fixLevel"' + (canLower ? '' : ' disabled') + '>' + (canLower ? '습관 크기 한 단계 낮추기' : '이미 가장 작은 단계예요') + '</button>' +
       '<button type="button" class="btn btn-ghost" data-action="fixSignal">언제·어디서 바꾸기</button>' +
-      '<button type="button" class="btn btn-ghost" data-action="fixMin">최소 성공 기준 바꾸기</button>' +
+      '<button type="button" class="btn btn-ghost" data-action="fixMin">최소 성공 기준 (1단계) 바꾸기</button>' +
       '</div>' +
       '<div class="sheet-foot"><button type="button" class="btn btn-primary" data-action="closeSheet">알겠어요</button></div>';
   }
@@ -1380,7 +1380,7 @@
       '<div class="record-row"><span class="rk">나무 단계</span><span class="rv">' + st.name + '</span></div>' +
       '<div class="record-row"><span class="rk">누적 실천</span><span class="rv">' + m.successDays + '일 · ' + fmtMinutes(m.totalMinutes) + '</span></div>' +
       '<div class="record-row"><span class="rk">이번 주 실행률</span><span class="rv">' + m.weekRate + '%</span></div>' +
-      '<div class="record-row"><span class="rk">현재 레벨</span><span class="rv">LEVEL ' + h.currentLevel + ' · ' + esc(lv.label) + '</span></div>' +
+      '<div class="record-row"><span class="rk">현재 단계</span><span class="rv">' + h.currentLevel + '단계 · ' + esc(lv.label) + '</span></div>' +
       '<div class="record-row"><span class="rk">최소 달성</span><span class="rv">' + m.minDays + '일</span></div>' +
       '<div class="record-row"><span class="rk">열매</span><span class="rv">' + fruitLine + '</span></div>' +
       '</div>' +
@@ -1399,7 +1399,7 @@
       '<p class="sheet-kicker">오늘 기록</p><h3>' + dateLabel(S.today()) + '</h3>' +
       '<div class="record-table">' +
       '<div class="record-row"><span class="rk">상태</span><span class="rv">' + (log.status === 'done' ? '완료' : log.status === 'partial' ? (log.met ? '최소 습관 달성' : '조금 함') : log.status === 'rest' ? '휴식' : '미실천') + '</span></div>' +
-      '<div class="record-row"><span class="rk">레벨</span><span class="rv">LEVEL ' + (log.level || h.currentLevel) + '</span></div>' +
+      '<div class="record-row"><span class="rk">단계</span><span class="rv">' + (log.level || h.currentLevel) + '단계</span></div>' +
       '<div class="record-row"><span class="rk">실행 시간</span><span class="rv">' + (log.minutes || 0) + '분</span></div>' +
       (S.isSuccess(log) && rewardOf(h, log.level || h.currentLevel) ? '<div class="record-row"><span class="rk">🎁 보상</span><span class="rv">' + esc(rewardOf(h, log.level || h.currentLevel)) + '</span></div>' : '') +
       (log.status === 'missed' && log.reason ? '<div class="record-row"><span class="rk">이유</span><span class="rv">' + esc(log.reason) + '</span></div>' : '') +
@@ -1413,15 +1413,15 @@
     var when = String(prev.when || tgt.when || '').trim();
     var where = String(prev.where || tgt.where || '').trim();
     return '<div class="sheet-grip"></div><button type="button" class="icon-btn sheet-close" data-action="closeSheet" aria-label="닫기">✕</button>' +
-      '<p class="sheet-kicker">레벨 업 · LV.' + to + '</p><h3>LV.' + to + ' 퀘스트를 정해요</h3>' +
-      '<p class="sheet-desc">LV.' + h.currentLevel + '을 해냈어요. 다음 단계는 이렇게 이어가요' + (tgt.label ? ' · 추천 크기 ' + esc(tgt.label) : '') + '</p>' +
+      '<p class="sheet-kicker">단계 올리기 · ' + to + '단계</p><h3>' + to + '단계 퀘스트를 정해요</h3>' +
+      '<p class="sheet-desc">' + h.currentLevel + '단계를 해냈어요. 다음 단계는 이렇게 이어가요' + (tgt.label ? ' · 추천 크기 ' + esc(tgt.label) : '') + '</p>' +
       '<div class="stage-plan lv-setup-plan">' +
-        '<label class="stage-cell"><span class="sc-k">언제</span><input type="text" class="sc-input" id="lvWhen" value="' + esc(when) + '" maxlength="24" placeholder="매일 하는 습관(일) 뒤" aria-label="LV.' + to + ' 언제" autocomplete="off"></label>' +
-        '<label class="stage-cell"><span class="sc-k">어디서</span><input type="text" class="sc-input" id="lvWhere" value="' + esc(where) + '" maxlength="24" placeholder="한 공간 한 가지 일만" aria-label="LV.' + to + ' 어디서" autocomplete="off"></label>' +
+        '<label class="stage-cell"><span class="sc-k">언제</span><input type="text" class="sc-input" id="lvWhen" value="' + esc(when) + '" maxlength="24" placeholder="매일 하는 습관(일) 뒤" aria-label="' + to + '단계 언제" autocomplete="off"></label>' +
+        '<label class="stage-cell"><span class="sc-k">어디서</span><input type="text" class="sc-input" id="lvWhere" value="' + esc(where) + '" maxlength="24" placeholder="한 공간 한 가지 일만" aria-label="' + to + '단계 어디서" autocomplete="off"></label>' +
       '</div>' +
-      '<label class="stage-cell stage-act"><span class="sc-k">행동</span><input type="text" class="sc-input" id="lvAction" value="' + esc(tgt.action || '') + '" maxlength="30" placeholder="예: 스트레칭 2분" aria-label="LV.' + to + ' 행동" autocomplete="off"></label>' +
-      '<label class="stage-cell stage-reward"><span class="sc-k sc-k-reward">🎁 보상</span><input type="text" class="sc-input" id="lvReward" value="' + esc(tgt.reward || '') + '" maxlength="40" placeholder="내가 하고 싶은 일" aria-label="LV.' + to + ' 보상" autocomplete="off"></label>' +
-      '<div class="sheet-foot"><button type="button" class="btn btn-primary" data-action="saveLevelSetup" data-level="' + to + '">LV.' + to + ' 시작하기</button></div>' +
+      '<label class="stage-cell stage-act"><span class="sc-k">행동</span><input type="text" class="sc-input" id="lvAction" value="' + esc(tgt.action || '') + '" maxlength="40" placeholder="예: 스트레칭 2분" aria-label="' + to + '단계 행동" autocomplete="off"></label>' +
+      '<label class="stage-cell stage-reward"><span class="sc-k sc-k-reward">🎁 보상</span><input type="text" class="sc-input" id="lvReward" value="' + esc(tgt.reward || '') + '" maxlength="40" placeholder="자신을 위한 즉시적인 보상" aria-label="' + to + '단계 보상" autocomplete="off"></label>' +
+      '<div class="sheet-foot"><button type="button" class="btn btn-primary" data-action="saveLevelSetup" data-level="' + to + '">' + to + '단계 시작하기</button></div>' +
       '<button type="button" class="sheet-link" data-action="closeSheet">나중에 정할게요</button>';
   }
   function confirmSheetHtml(title, desc, okLabel, danger) {
@@ -1892,17 +1892,6 @@
         scrollObTop();
       }
     },
-    obQuick: function (el) {
-      var id = el.getAttribute('data-field');
-      var input = document.getElementById(id);
-      if (!input) return;
-      input.value = el.getAttribute('data-text') || '';
-      var row = el.parentNode;
-      if (row && row.querySelectorAll) {
-        var chips = row.querySelectorAll('[data-action="obQuick"]');
-        for (var i = 0; i < chips.length; i++) chips[i].classList.toggle('is-on', chips[i] === el);
-      }
-    },
     closeOb: function () {
       if (!S.habits().length) { toast('습관을 하나 설계하면 시작할 수 있어요.'); return; }
       ui.ob = null;
@@ -1992,10 +1981,10 @@
       S.applyLevel(h, h.currentLevel - 1, 'user');
       closeSheet();
       render();
-      toast('LEVEL ' + h.currentLevel + ' (' + h.levels[h.currentLevel - 1].label + ')로 낮췄어요.');
+      toast(h.currentLevel + '단계 (' + h.levels[h.currentLevel - 1].label + ')로 낮췄어요.');
     },
     fixSignal: function () { closeSheet(); startEdit(S.active().id, 'fWhen1'); },
-    fixMin: function () { closeSheet(); startEdit(S.active().id, 'fMin'); },
+    fixMin: function () { closeSheet(); startEdit(S.active().id, 'fAct1'); },
     acceptSuggestion: function () {
       var h = S.active();
       var sg = S.suggestion(h);
@@ -2010,10 +1999,10 @@
           return;
         }
         S.applyLevel(h, sg.to, 'ai');
-        toast('LEVEL ' + sg.to + ' (' + h.levels[sg.to - 1].label + ')로 조정했어요.');
+        toast(sg.to + '단계 (' + h.levels[sg.to - 1].label + ')로 조정했어요.');
       } else {
         S.applyLevel(h, sg.to, 'ai');
-        toast('LEVEL ' + sg.to + ' (' + h.levels[sg.to - 1].label + ')로 조정했어요.');
+        toast(sg.to + '단계 (' + h.levels[sg.to - 1].label + ')로 조정했어요.');
       }
       render();
     },
@@ -2024,7 +2013,7 @@
       if (!to) return;
       var getV = function (id) { var x = document.getElementById(id); return String(x ? x.value : '').replace(/\s+/g, ' ').trim(); };
       var when = getV('lvWhen').slice(0, 24), where = getV('lvWhere').slice(0, 24);
-      var act = getV('lvAction').slice(0, 30), reward = getV('lvReward').slice(0, 40);
+      var act = getV('lvAction').slice(0, 40), reward = getV('lvReward').slice(0, 40);
       if (!when) { toast('언제 할지 적어 주세요.'); var w = document.getElementById('lvWhen'); if (w) w.focus(); return; }
       if (!where) { toast('어디서 할지 적어 주세요.'); var p = document.getElementById('lvWhere'); if (p) p.focus(); return; }
       if (!act) { toast('어떤 행동을 할지 적어 주세요.'); var a = document.getElementById('lvAction'); if (a) a.focus(); return; }
@@ -2034,7 +2023,7 @@
       S.applyLevel(h, to, 'user');
       closeSheet();
       render();
-      toast('LV.' + to + ' 퀘스트를 정했어요! 이제 ' + lv.label + '부터 시작해요.');
+      toast(to + '단계 퀘스트를 정했어요! 이제 ' + lv.label + '부터 시작해요.');
     },
     dismissSuggestion: function () {
       var h = S.active();
@@ -2193,11 +2182,16 @@
     var levelsOk = d.levels.every(function (l) {
       return l.locked || (l.amount > 0 && String(l.action || '').trim() && String(l.when || '').trim() && String(l.where || '').trim());
     });
-    var missFocus = !String(d.minSuccess || '').trim() ? 'fMin' : 'fGoal';
+    /* '내가 되고 싶은 사람' 입력칸이 없으므로(v20261218-31) 비어 있으면 유형 기본 문장으로 자동 채웁니다. */
+    ensureIdentity(d);
+    /* 최소 성공 기준 입력칸(#fMin)은 없앴고, 항상 1단계(LV.1) 행동을 그대로 사용합니다. (v20261218-31) */
+    var lv1 = d.levels[0] || {};
+    var lv1Action = String(lv1.action || '').trim();
+    if (lv1Action) d.minSuccess = lv1Action;
     var need = [
-      { step: 1, ok: !!String(d.identity || '').trim(), msg: '내가 되고 싶은 사람을 적어 주세요.', focus: 'fIdentity' },
+      { step: 1, ok: !!String(d.identity || '').trim(), msg: '습관을 다시 설계해 주세요.', focus: 'obGoal' },
       { step: 2, ok: levelsOk, msg: '퀘스트의 언제·어디서·행동 칸을 채워 주세요.' },
-      { step: 3, ok: [d.minSuccess, d.goal].every(function (v) { return String(v || '').trim(); }), msg: '최소 성공 기준과 최종 목표를 채워 주세요.', focus: missFocus }
+      { step: 3, ok: !!String(d.goal || '').trim(), msg: '최종 목표를 적어 주세요.', focus: 'fGoal' }
     ];
     var miss = need.filter(function (n) { return !n.ok; })[0];
     if (miss) {
@@ -2210,8 +2204,7 @@
     }
     var theme = ob.editingId ? (d.theme || S.nextTheme(S.habits(), d.id))
       : (ob.themeTouched && d.theme ? d.theme : (ob.theme || d.theme || S.nextTheme(S.habits())));
-    /* 시작 신호는 LV.1의 [언제]+[어디서]에서 만들어 코치·분석과 호환을 유지합니다. */
-    var lv1 = d.levels[0] || {};
+    /* 시작 신호는 1단계(LV.1)의 [언제]+[어디서]에서 만들어 코치·분석과 호환을 유지합니다. */
     var derivedSignal = [lv1.when, lv1.where].map(function (x) { return String(x || '').trim(); }).filter(Boolean).join(' ');
     var cfg = D.TYPES[d.type] || D.TYPES.growth;
     var envs = envListOf(d);
@@ -2224,9 +2217,32 @@
       envs: envs, envChecked: envChecked,
       minSuccess: d.minSuccess, levels: d.levels, title: S.goalTitle(d.goal, d.type), theme: theme
     };
+    /* 기존 습관 수정에서 목표(goal)이나 습관 종류(type)가 바뀌면 새 목표로 보고
+       기록·성공 일수·성장 단계를 오늘부터 처음으로 되돌립니다. (v20261218-31) */
+    var resetForNewGoal = false;
+    if (ob.editingId) {
+      var prevH = S.habit(ob.editingId);
+      if (prevH) {
+        var goalChanged = String(prevH.goal || '').trim() !== String(d.goal || '').trim();
+        var typeChanged = prevH.type !== d.type;
+        resetForNewGoal = goalChanged || typeChanged;
+      }
+    }
+    if (resetForNewGoal) {
+      var resetKey = todayKey();
+      d.levels = d.levels.map(function (lv, i) { lv.locked = i > 0; return lv; });
+      patch.levels = d.levels;
+      patch.createdAt = resetKey;
+      patch.logs = {};
+      patch.levelHistory = [];
+      patch.currentLevel = 1;
+      patch.envDone = {};
+      patch.maintain = false;
+      patch.signalHistory = [{ date: resetKey, signal: patch.signal }];
+    }
     if (ob.editingId) {
       S.updateHabit(ob.editingId, patch);
-      toast('습관을 저장했어요.');
+      toast(resetForNewGoal ? '새 목표로 오늘부터 다시 시작해요.' : '습관을 저장했어요.');
     } else {
       var draft = Object.assign({}, d, patch);
       S.addHabit(draft);
@@ -2353,14 +2369,25 @@
         ui.group.commentDrafts[t.id.slice('commentInput-'.length)] = t.value;
         return;
       }
-      /* LV.1의 언제·어디서를 고치면, 아직 손대지 않은 나머지 레벨(직전 LV.1 값과 같거나 빈 칸)도 같이 맞춥니다. */
+      if (t.id === 'fAct1' && ui.ob && ui.ob.draft && Array.isArray(ui.ob.draft.levels)) {
+        /* 1단계 행동을 고치면 최소 성공 기준도 바로 따라갑니다. (v20261218-31) */
+        if (ui.ob.draft.levels[0]) ui.ob.draft.levels[0].action = t.value;
+        ui.ob.draft.minSuccess = t.value;
+        return;
+      }
+      if (t.id === 'fSize1' && ui.ob && ui.ob.draft && Array.isArray(ui.ob.draft.levels)) {
+        var sRaw = String(t.value || '').replace(/[^0-9]/g, '');
+        if (ui.ob.draft.levels[0] && sRaw) ui.ob.draft.levels[0].amount = Math.max(1, parseInt(sRaw, 10) || 1);
+        return;
+      }
+      /* 1단계(LV.1)의 언제·어디서를 고치면, 아직 손대지 않은 나머지 레벨(직전 1단계 값과 같거나 빈 칸)도 같이 맞춥니다. */
       if (t.id === 'fWhen1' || t.id === 'fWhere1') {
         var kind = t.id === 'fWhen1' ? 'When' : 'Where';
         var prop = kind.toLowerCase();
         var prev = t.dataset.syncPrev;
         if (prev == null) prev = '';
         var v = t.value;
-        /* 단계별 화면이라 LV.2~5 입력칸은 DOM에 없으므로 draft를 바로 갱신한다. */
+        /* 단계별 화면이라 2~5단계 입력칸은 DOM에 없으므로 draft를 바로 갱신한다. */
         if (ui.ob && ui.ob.draft && Array.isArray(ui.ob.draft.levels)) {
           if (ui.ob.draft.levels[0]) ui.ob.draft.levels[0][prop] = v;
           for (var li = 1; li <= 4; li++) {

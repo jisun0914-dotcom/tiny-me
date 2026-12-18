@@ -20,7 +20,7 @@ import sys
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-VERSION = "20261218-30"
+VERSION = "20261218-31"
 
 
 def main():
@@ -101,10 +101,10 @@ def main():
         shot("01-design-step2")
         check("habit-ai 응답 도착", any(c["status"] == 200 for c in ai_calls), str(ai_calls))
         check("AI 설계 후 2단계 진입", ob_step() == 2, str(ob_step()))
-        check("2단계 진입 시 LV.1 카드 1개만 · LV.1~5 탭 제거",
+        check("2단계 진입 시 1단계 카드 1개만 · 1~5단계 탭 제거",
               page.locator(".stage-card").count() == 1 and page.locator("#fSize1").count() == 1 and page.input_value("#fSize1") != "" and
               page.locator(".stage-tabs, .stage-tab, #fSize2, #fSize5").count() == 0)
-        check("2단계 제목 'LV.1 퀘스트를 정해요'", page.inner_text(".ob h1").strip() == "LV.1 퀘스트를 정해요", page.inner_text(".ob h1"))
+        check("2단계 제목 '1단계 퀘스트를 정해요'", page.inner_text(".ob h1").strip() == "1단계 퀘스트를 정해요", page.inner_text(".ob h1"))
         lead_lines = [x.strip() for x in page.inner_text(".ob .lead").split("\n") if x.strip()]
         check("2단계 안내 문구 두 줄 · 구체적으로 적어보세요",
               lead_lines == ["작은 성공들로 스스로에게 증명해보세요.", "언제 · 어디서 · 어떤 행동을 할지 구체적으로 적어보세요."], str(lead_lines))
@@ -119,7 +119,8 @@ def main():
         unit0 = page.locator(".stage-size .unit").inner_text().strip()
         check("2단계 언제·어디서 예시 문구",
               when_ph == "매일 하는 습관(일) 뒤" and where_ph == "한 공간 한 가지 일만", f"{when_ph} / {where_ph}")
-        check("보상 placeholder 예시 문구", reward_ph == "내가 하고 싶은 일", str(reward_ph))
+        check("보상 placeholder: 자신을 위한 즉시적인 보상 (v20261218-31)", reward_ph == "자신을 위한 즉시적인 보상", str(reward_ph))
+        check("AI 설계여도 보상 입력칸은 빈칸으로 시작", lv1_reward == "", lv1_reward)
         check("AI 설계 LV.1 언제·어디서 채워짐",
               bool(lv1_when) and bool(lv1_where) and len(lv1_when) <= 24 and len(lv1_where) <= 24, f"{lv1_when} / {lv1_where}")
         check("2단계 위쪽 라벨·가이드·예시 문구 제거",
@@ -127,14 +128,16 @@ def main():
               page.locator(".ob .fhint").count() == 0 and page.locator(".ob-overlay .ov-title").count() == 0)
         check("단계 표시 숫자만", "코스" not in page.inner_text(".ob-steps") and "캐릭터" not in page.inner_text(".ob-steps") and
               "2/3" in squash(page.inner_text(".ob-step-meta")), page.inner_text(".ob-steps"))
-        check("저축 LV.1 단위 · 크기", unit0 == "원" and lv1_size != "", f"{lv1_size} {unit0}")
+        check("저축 1단계 단위 · 크기", unit0 == "원" and lv1_size != "", f"{lv1_size} {unit0}")
 
         page.click('[data-action="obPrev"]')
-        page.wait_for_selector("#fIdentity")
+        page.wait_for_selector("#obGoal")
         page.wait_for_timeout(250)
         shot("01-design-step1")
         check("AI 설계 표시(폴백 아님)", "Gemini AI 설계" in page.inner_text(".design-src"), page.inner_text(".design-src"))
-        ident = page.input_value("#fIdentity")
+        check("설계 1단계: 색 선택 상단 이동 · '내가 되고 싶은 사람' 입력칸·점션 박스 제거 (v20261218-31)",
+              page.locator("#fIdentity, .char-card").count() == 0 and
+              page.evaluate("() => { const t = document.querySelector('.ob .theme-row').getBoundingClientRect(), g = document.querySelector('#obGoal').getBoundingClientRect(); return t.bottom <= g.top + 1; }"))
         page.click('[data-action="obNext"]')
         page.wait_for_selector("#fSize1")
         page.wait_for_timeout(150)
@@ -146,13 +149,13 @@ def main():
         page.wait_for_timeout(200)
         check("LV.1 다음 → 바로 3단계", squash(page.inner_text(".ob-step-meta")) == "3/3" and page.locator("#fSize2").count() == 0, page.inner_text(".ob-step-meta"))
         goal = page.input_value("#fGoal")
-        mn = page.input_value("#fMin")
         shot("01-design-step3")
-        check("AI 설계 항목 채움 (정체성·최소 기준·목표)", all([ident, goal, mn]), f"{ident} / {goal} / {mn}")
         field_order = page.evaluate("""() => Array.from(document.querySelectorAll('.ob .form-block .flabel')).map(el => el.textContent.trim())""")
-        check("3단계 순서: 최소 성공 기준 → 환경 세팅 → 최종 목표",
-              field_order == ["최소 성공 기준", "환경 세팅", "최종 목표"] and page.locator("#fSignal, #fEnv").count() == 0 and
-              page.locator("#fMin").count() == 1 and page.locator("#fGoal").count() == 1, str(field_order))
+        check("3단계 순서: 환경 세팅 → 최종 목표 (최소 성공 기준 입력칸 제거 · 1단계 행동 자동)",
+              field_order == ["환경 세팅", "최종 목표"] and page.locator("#fSignal, #fEnv").count() == 0 and
+              page.locator("#fMin, .quick-chip").count() == 0 and page.locator("#fGoal").count() == 1, str(field_order))
+        check("3단계 제목: 환경과 최종 목표를 정해요", squash(page.inner_text(".ob h1")) == "환경과최종목표를정해요", page.inner_text(".ob h1"))
+        check("3단계 안내: 최소 성공 기준 (1단계) 자동 설정 문구", "최소성공기준(1단계)" in squash(page.inner_text(".ob .lead")))
         check("환경 세팅 안내 문구",
               squash("어떤 습관을 삶의 큰 부분으로 만들고 싶다면 그와 관련된 신호를 자주 인지할 수 있는 환경을 만드세요.") in squash(page.inner_text(".ob")))
         ai_envs = [page.input_value(f"#fEnv{i}") for i in range(1, 4)]
@@ -167,6 +170,9 @@ def main():
         page.wait_for_selector(".today-card")
         page.wait_for_timeout(400)
         saved_levels = page.evaluate("() => window.TM.active().levels.map(l => ({ level: l.level, label: l.label, unit: l.unit, amount: l.amount, action: l.action, when: l.when, where: l.where, reward: l.reward || '', locked: !!l.locked }))")
+        saved_ident = page.evaluate("() => window.TM.active().identity")
+        check("AI 설계 항목 채움 (정체성·목표)", bool(saved_ident) and bool(goal), f"{saved_ident} / {goal}")
+        check("최소 성공 기준 = 1단계 행동 자동 저장", page.evaluate("() => { const h = window.TM.active(); return h.minSuccess === h.levels[0].action; }"), str(page.evaluate("() => ({ min: window.TM.active().minSuccess, act: window.TM.active().levels[0].action })")))
         actions = [x["action"] for x in saved_levels]
         whens = [x["when"] for x in saved_levels]
         wheres = [x["where"] for x in saved_levels]
@@ -184,7 +190,7 @@ def main():
         check("AI 설계도 LV.1~4 언제·어디서 같은 값",
               len(set(whens[:4])) == 1 and len(set(wheres[:4])) == 1, f"{whens} / {wheres}")
         check("언제·어디서 문구 길이 적정", all(len(x) <= 24 for x in whens + wheres), str([len(x) for x in whens + wheres]))
-        check("AI 설계 레벨별 보상 제안 5개", all(rewards) and all(len(x) <= 40 for x in rewards), str(rewards))
+        check("새 습관 보상은 자동 채우지 않고 모두 빈칸 (v20261218-31)", all(x == "" for x in rewards), str(rewards))
         check("다섯 단계 단위 통일", len(set(units)) == 1, str(units))
         check("저축 목표 → 하루 금액 단계", units[0] == "원" and int(str(saved_levels[-1]["amount"])) >= 10000, str(sizes))
         if design_resp:
@@ -194,15 +200,15 @@ def main():
             check("AI 응답 언제·어디서가 저장된 단계와 일치",
                   [lv.get("when") for lv in design_resp["levels"]] == whens and [lv.get("where") for lv in design_resp["levels"]] == wheres,
                   f'{design_resp["levels"][0]} vs {whens[0]} / {wheres[0]}')
-            check("AI 응답 레벨별 보상이 저장된 단계와 일치",
-                  [lv.get("reward") for lv in design_resp["levels"]] == rewards, f'{design_resp["levels"][0].get("reward")} vs {rewards[0]}')
+            check("AI 응답에 보상이 있어도 저장 단계의 보상은 빈칸 유지",
+                  all(x == "" for x in rewards), str(rewards))
             check("AI 응답 환경 세팅 3개가 화면과 일치",
                   (design_resp.get("envs") or []) == ai_envs, f'{design_resp.get("envs")} vs {ai_envs}')
             check("저축 나무 유형", design_resp["type"] == "saving", design_resp["type"])
 
         shot("02-today-saving")
         body = page.inner_text("#view-today")
-        check("오늘 화면에 AI 설계 반영", actions[0] in body and ident.strip("“”\"") in body.replace("\n", " "), actions[0])
+        check("오늘 화면에 AI 설계 반영", actions[0] in body and saved_ident.strip("“”\"") in body.replace("\n", " "), actions[0])
         check("퀘스트 카드로 표시 (상단 HUD·QUEST 배지 없음)", page.locator(".quest-card .quest-badge").count() == 0 and page.locator(".quest-hud").count() == 0 and page.locator(".quest-card .goal-line").count() == 0)
         check("오늘 카드 나무·수정 버튼 표시", page.locator("#questCard .quest-tree svg").count() == 1 and page.locator(".quest-top .quest-edit").count() == 1)
         check("오늘 화면에서 전날 밤 준비·이 습관의 설계 카드 제거", page.locator("#view-today .prep-card, #view-today .detail-list").count() == 0)
