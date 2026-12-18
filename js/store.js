@@ -79,6 +79,32 @@ window.TM = (function () {
     });
     return list;
   }
+  /* 행동 문구에 적힌 숫자를 읽습니다 — 크기 입력칸을 없앤 뒤(v20261218-35) 단계 크기(amount)와
+     표시(label)는 행동 문구가 기준입니다. 예: '하루 2,000원 저축하기' → 2000, '집 근처 5분 걷기' → 5.
+     숫자가 없으면 fallback(기존 크기)을 그대로 씁니다. */
+  function actionAmount(action, unit, fallback) {
+    var s = String(action || '').replace(/,/g, '');
+    var m, num = null;
+    if (unit === '원') {
+      m = s.match(/(\d+(?:\.\d+)?)\s*만\s*원/); if (m) num = Math.round(parseFloat(m[1]) * 10000);
+      if (num == null) { m = s.match(/(\d+(?:\.\d+)?)\s*천\s*원/); if (m) num = Math.round(parseFloat(m[1]) * 1000); }
+      if (num == null) { m = s.match(/(\d+)\s*원/); if (m) num = parseInt(m[1], 10); }
+    } else if (unit === '분') {
+      m = s.match(/(\d+)\s*시간\s*(?:(\d+)\s*분)?/); if (m) num = parseInt(m[1], 10) * 60 + (m[2] ? parseInt(m[2], 10) : 0);
+      if (num == null) { m = s.match(/(\d+)\s*분/); if (m) num = parseInt(m[1], 10); }
+    } else if (unit === '페이지') {
+      m = s.match(/(\d+)\s*(?:페이지|쪽|p\b|page)/i); if (m) num = parseInt(m[1], 10);
+    } else if (unit === '잔') {
+      m = s.match(/(\d+)\s*잔/); if (m) num = parseInt(m[1], 10);
+    } else if (unit === '개') {
+      m = s.match(/(\d+)\s*개/); if (m) num = parseInt(m[1], 10);
+    }
+    if (!(num > 0)) return fallback;
+    return num;
+  }
+  function levelLabel(amount, unit) {
+    return unit === '원' ? amount.toLocaleString('ko-KR') + '원' : amount + unit;
+  }
   /* LV.1~5 모든 단계에 [언제 · 어디서 · 어떤 행동]이 빠지지 않게 맞춥니다.
      when/where 가 없는 기존 저장값·백업은 유형별 가이드라인으로 안전하게 채웁니다. */
   function normalizeLevelPlans(levels, type) {
@@ -99,8 +125,19 @@ window.TM = (function () {
         lvMinutes = (typeof mins[i] === 'number' && mins[i] > 0) ? mins[i] : (cfg.unit === '분' && lvAmount > 0 ? lvAmount : 2);
       }
       lv.minutes = Math.min(600, lvMinutes);
-      if (lv.amount == null || isNaN(Number(lv.amount))) lv.amount = 0;
-      lv.label = (lv.label == null || String(lv.label).trim() === '') ? (lv.amount ? lv.amount + (lv.unit || cfg.unit || '') : '') : String(lv.label);
+      var lvUnit = lv.unit || cfg.unit || '분';
+      var curAmount = parseInt(lv.amount, 10);
+      if (!(curAmount > 0)) curAmount = 0;
+      /* 행동 문구에 숫자가 있으면 그 숫자가 단계 크기입니다. (v20261218-35 · 기상은 제외)
+         저장된 구데이터·백업의 amount·label도 행동 문구와 어긋나지 않게 맞춥니다. */
+      if (type !== 'wake' && lv.action) {
+        var parsed = actionAmount(lv.action, lvUnit, 0);
+        if (parsed > 0) { curAmount = parsed; lv.label = levelLabel(parsed, lvUnit); }
+      }
+      lv.unit = lvUnit;
+      lv.amount = curAmount;
+      if (lv.label == null || String(lv.label).trim() === '') lv.label = curAmount ? levelLabel(curAmount, lvUnit) : '';
+      else lv.label = String(lv.label);
     });
     return levels;
   }
@@ -407,8 +444,8 @@ window.TM = (function () {
       var label = unit === '원' ? v.toLocaleString('ko-KR') + '원' : v + unit;
       var act = wakeActs ? wakeActs[i] : actionFor(type, v, unit)[i];
       var minutes = (typeof mins[i] === 'number') ? mins[i] : (unit === '분' ? v : (unit === '페이지' ? Math.max(2, Math.round(v * 1.5)) : 2));
-      /* 언제·어디서는 미리 다른 문장으로 채우지 않고 비워 둔다. 칸 안 placeholder 예시를 보고
-         사용자가 LV.1에 적으면 LV.2~5가 같은 값으로 따라온다. */
+      /* 언제·어디서는 미리 다른 문장으로 채우지 않고 비워 둔다. 사용자가 LV.1에 적으면
+         LV.2~5가 같은 값으로 따라온다. (v20261218-35: 입력칸 placeholder 예시는 없앴다) */
       return { level: i + 1, amount: v, unit: unit, label: label, minutes: minutes, action: act, reward: '', when: '', where: '' };
     });
   }
@@ -639,7 +676,7 @@ window.TM = (function () {
     return h.logs[dateKey];
   }
 
-  /* ---------------- XP · 콤보 (퀘스트 화면) ----------------
+  /* ---------------- XP · 콤보 (오늘 카드) ----------------
      새로 저장하는 값은 없습니다. 기록(logs)에서 그때그때 계산하므로
      기존 localStorage 데이터와 100% 호환됩니다. */
   var XP_GAIN = { done: 20, partialMet: 12, partial: 6, rest: 4 };
@@ -672,7 +709,7 @@ window.TM = (function () {
     while (isSuccess(logs[dkey(d)]) && guard++ < 400) { n++; d = addDays(d, -1); }
     return n;
   }
-  /* 모든 습관의 오늘 퀘스트 현황 */
+  /* 모든 습관의 오늘 현황 */
   function todayQuests(ref) {
     var k = dkey(ref || today());
     var total = state.habits.length, cleared = 0, rest = 0;
@@ -755,6 +792,31 @@ window.TM = (function () {
 
   /* ---------------- difficulty suggestion ---------------- */
   function dismissKey(h, s) { return h.id + ':' + s.kind + ':' + s.from + ':' + dkey(today()); }
+  /* 현재 단계를 시작한 날(마지막 단계 변경일, 없으면 습관 생성일) 이후 성공한 날 수.
+     제안 카드의 '[현재 단계 행동]을 N일 동안 실천했어요.'에 쓰입니다. */
+  function successDaysAtLevel(h) {
+    if (!h) return 0;
+    var logs = h.logs || {};
+    var since = String(h.createdAt || dkey(today())).slice(0, 10);
+    if (h.levelHistory && h.levelHistory.length) {
+      var last = h.levelHistory[h.levelHistory.length - 1];
+      if (last && last.date) since = String(last.date).slice(0, 10);
+    }
+    var n = 0;
+    Object.keys(logs).forEach(function (k) { if (k >= since && isSuccess(logs[k])) n++; });
+    return n;
+  }
+  /* 받침 여부에 따라 '을/를' 조사를 고릅니다. (영어 음원 틀고 5분 따라 말하기 + 를) */
+  function koreanParticle(word, withBatchim, withoutBatchim) {
+    var s = String(word || '').trim();
+    if (!s) return withoutBatchim;
+    var code = s.charCodeAt(s.length - 1);
+    if (code < 0xAC00 || code > 0xD7A3) return withoutBatchim;
+    return ((code - 0xAC00) % 28) ? withBatchim : withoutBatchim;
+  }
+  /* 상향 제안에서 '현재 단계 더 유지하기'를 고른 습관·단계는 다시 띄우지 않습니다.
+     사용자가 원할 때 메인 화면의 '단계 조정'에서 언제든 직접 넘어갈 수 있습니다. (v20261218-35) */
+  function keepKey(h, s) { return h.id + ':up:' + s.from + ':kept'; }
   function suggestion(h) {
     if (!h) return null;
     var logs = h.logs || {};
@@ -781,10 +843,19 @@ window.TM = (function () {
         text: '최종 목표 단계(' + lv5.label + ')에 도달했어요. 최근 ' + win + '일 중 ' + succ + '일을 해냈어요. 더 늘리지 않고 이 크기를 지키는 「유지 모드」로 이어갈까요?'
       };
     } else if (h.currentLevel < 5 && steady) {
-      var fromLv = h.levels[h.currentLevel - 1], toLv = h.levels[h.currentLevel];
+      var fromLv = h.levels[h.currentLevel - 1], toLv = h.levels[h.currentLevel] || {};
+      var curAct = String(fromLv.action || '').trim() || (fromLv.label || '현재 단계');
+      var nextAct = String(toLv.action || '').trim();
+      var days = successDaysAtLevel(h);
+      if (!(days > 0)) days = succ;
+      var line1 = curAct + koreanParticle(curAct, '을', '를') + ' ' + days + '일 동안 실천했어요.';
+      var line2 = nextAct ? ('이제 ' + nextAct + '에 도전해 볼까요?') : '이제 다음 단계에 도전해 볼까요?';
       s = {
-        kind: 'up', from: h.currentLevel, to: h.currentLevel + 1,
-        text: '최근 ' + win + '일 중 ' + succ + '일을 해냈어요. 이제 ' + fromLv.label + '에서 ' + toLv.label + '으로 늘려볼까요?'
+        kind: 'up', from: h.currentLevel, to: h.currentLevel + 1, days: days,
+        curAction: curAct, nextAction: nextAct,
+        title: '🌱 새로운 잎이 자랐어요!', line1: line1, line2: line2, text: line1 + ' ' + line2,
+        okLabel: '다음 단계 도전하기', keepLabel: '현재 단계 더 유지하기',
+        foot: '성장하는 속도는 내가 결정해요.'
       };
     } else if (h.currentLevel > 1 && shaky) {
       var fromLv2 = h.levels[h.currentLevel - 1], toLv2 = h.levels[h.currentLevel - 2];
@@ -794,13 +865,16 @@ window.TM = (function () {
       };
     }
     if (!s) return null;
+    if (s.kind === 'up' && state.dismissed[keepKey(h, s)]) return null;
     if (state.dismissed[dismissKey(h, s)]) return null;
     s.key = dismissKey(h, s);
     return s;
   }
   function dismissSuggestion(h, s) {
     if (!h || !s) return;
-    state.dismissed[s.key || dismissKey(h, s)] = true;
+    /* '현재 단계 더 유지하기'는 그 단계에서 다시 제안하지 않도록 영구히 기억합니다. (v20261218-35) */
+    if (s.kind === 'up') state.dismissed[keepKey(h, s)] = true;
+    else state.dismissed[s.key || dismissKey(h, s)] = true;
     save();
   }
   function applyLevel(h, to, kind) {
@@ -1096,6 +1170,8 @@ window.TM = (function () {
     designFromAI: designFromAI,
     designLevels: designLevels,
     goalTitle: goalTitle,
+    actionAmount: actionAmount,
+    levelLabel: levelLabel,
     themeOf: themeOf,
     nextTheme: nextTheme,
     ensureThemes: ensureThemes,

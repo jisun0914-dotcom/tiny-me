@@ -1,0 +1,497 @@
+{
+  "version": "20261218-35",
+  "viewports": {
+    "390x844": {
+      "step2": {
+        "h1Count": 0,
+        "firstIsLead": true,
+        "questWord": false,
+        "headText": "1단계\n2분 안에 끝나는 크기",
+        "headInputs": 0,
+        "fsizeCount": 0,
+        "badgeLeft": 35,
+        "hintRight": 355,
+        "card": {
+          "left": 22,
+          "right": 368,
+          "top": 171,
+          "bottom": 366
+        },
+        "overlayScrollW": 390,
+        "overlayClientW": 390,
+        "scrollTop": 0,
+        "stepsBottom": 100,
+        "leadTop": 118,
+        "vw": 390,
+        "phs": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "act": "하루 1,000원 저축하기",
+        "rewardLabel": "🎁 보상",
+        "rewardIcon": true,
+        "inputsCount": 4,
+        "fields": [
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      "saved": {
+        "levels": [
+          {
+            "level": 1,
+            "amount": 2000,
+            "label": "2,000원",
+            "minutes": 2,
+            "action": "하루 2,000원 저축하기",
+            "locked": false
+          },
+          {
+            "level": 2,
+            "amount": 2000,
+            "label": "2,000원",
+            "minutes": 5,
+            "action": "하루 2,000원 저축하기",
+            "locked": true
+          },
+          {
+            "level": 3,
+            "amount": 3000,
+            "label": "3,000원",
+            "minutes": 10,
+            "action": "하루 3,000원 저축하기",
+            "locked": true
+          },
+          {
+            "level": 4,
+            "amount": 4000,
+            "label": "4,000원",
+            "minutes": 15,
+            "action": "하루 4,000원 저축하기",
+            "locked": true
+          },
+          {
+            "level": 5,
+            "amount": 5000,
+            "label": "5,000원",
+            "minutes": 20,
+            "action": "하루 5,000원 저축하기",
+            "locked": true
+          }
+        ],
+        "min": "하루 2,000원 저축하기",
+        "toast": "습관을 시작했어요. 오늘 2분부터 해볼까요?",
+        "mission": "하루 2,000원 저축하기",
+        "ladder": [
+          "2,000원",
+          "2단계",
+          "3단계",
+          "4단계",
+          "5단계"
+        ]
+      }
+    },
+    "360x780": {
+      "step2": {
+        "h1Count": 0,
+        "firstIsLead": true,
+        "questWord": false,
+        "headText": "1단계\n2분 안에 끝나는 크기",
+        "headInputs": 0,
+        "fsizeCount": 0,
+        "badgeLeft": 35,
+        "hintRight": 325,
+        "card": {
+          "left": 22,
+          "right": 338,
+          "top": 171,
+          "bottom": 363
+        },
+        "overlayScrollW": 360,
+        "overlayClientW": 360,
+        "scrollTop": 0,
+        "stepsBottom": 100,
+        "leadTop": 118,
+        "vw": 360,
+        "phs": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "act": "하루 1,000원 저축하기",
+        "rewardLabel": "🎁 보상",
+        "rewardIcon": true,
+        "inputsCount": 4,
+        "fields": [
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      "saved": {
+        "levels": [
+          {
+            "level": 1,
+            "amount": 2000,
+            "label": "2,000원",
+            "minutes": 2,
+            "action": "하루 2,000원 저축하기",
+            "locked": false
+          },
+          {
+            "level": 2,
+            "amount": 2000,
+            "label": "2,000원",
+            "minutes": 5,
+            "action": "하루 2,000원 저축하기",
+            "locked": true
+          },
+          {
+            "level": 3,
+            "amount": 3000,
+            "label": "3,000원",
+            "minutes": 10,
+            "action": "하루 3,000원 저축하기",
+            "locked": true
+          },
+          {
+            "level": 4,
+            "amount": 4000,
+            "label": "4,000원",
+            "minutes": 15,
+            "action": "하루 4,000원 저축하기",
+            "locked": true
+          },
+          {
+            "level": 5,
+            "amount": 5000,
+            "label": "5,000원",
+            "minutes": 20,
+            "action": "하루 5,000원 저축하기",
+            "locked": true
+          }
+        ],
+        "min": "하루 2,000원 저축하기",
+        "toast": "습관을 시작했어요. 오늘 2분부터 해볼까요?",
+        "mission": "하루 2,000원 저축하기",
+        "ladder": [
+          "2,000원",
+          "2단계",
+          "3단계",
+          "4단계",
+          "5단계"
+        ]
+      }
+    }
+  },
+  "units": {
+    "won_comma": 2000,
+    "won_man": 10000,
+    "won_man_decimal": 15000,
+    "won_cheon": 2000,
+    "min": 7,
+    "min_hour": 60,
+    "min_hour_min": 90,
+    "page": 12,
+    "glass": 3,
+    "ea": 4,
+    "fallback": 5
+  },
+  "checks": [
+    {
+      "name": "390x844: 설계 1단계에 '퀘스트' 문구 없음 · 새 습관 제목",
+      "ok": true,
+      "extra": "어떤 습관을\n시작할까요?"
+    },
+    {
+      "name": "390x844: 2단계 큰 제목 없음 · 안내 두 줄이 맨 위 (v20261218-35)",
+      "ok": true,
+      "extra": "{'h1Count': 0, 'firstIsLead': True, 'questWord': False, 'headText': '1단계\\n2분 안에 끝나는 크기', 'headInputs': 0, 'fsizeCount': 0, 'badgeLeft': 35, 'hintRight': 355, 'card': {'left': 22, 'right': 368, 'top': 171, 'bottom': 366}, 'overlayScrollW': 390, 'overlayClientW': 390, 'scrollTop': 0, 'stepsBottom': 100, 'leadTop': 118, 'vw': 390, 'phs': ['', '', '', ''], 'act': '하루 1,000원 저축하기', 'rewardLabel': '🎁 보상', 'rewardIcon': True, 'inputsCount': 4, 'fields': [True, True, True, True]}"
+    },
+    {
+      "name": "390x844: 2단계 화면에 '퀘스트' 문구 없음",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "name": "390x844: 머리줄은 '1단계' 배지와 '2분 안에 끝나는 크기'만 · 입력칸 없음",
+      "ok": true,
+      "extra": "1단계\n2분 안에 끝나는 크기 / inputs 0 / fsize 0"
+    },
+    {
+      "name": "390x844: 머리줄 배지는 왼쪽·안내는 오른쪽",
+      "ok": true,
+      "extra": "badge 35 hintR 355 card {'left': 22, 'right': 368, 'top': 171, 'bottom': 366}"
+    },
+    {
+      "name": "390x844: 언제·어디서·행동·보상 입력칸 존재 · placeholder 예시 모두 빈칸",
+      "ok": true,
+      "extra": "['', '', '', '']"
+    },
+    {
+      "name": "390x844: 입력칸은 4개만 (언제·어디서·행동·보상) · 보상 라벨·아이콘 유지",
+      "ok": true,
+      "extra": "4 / 🎁 보상"
+    },
+    {
+      "name": "390x844: 저축 1단계 행동 문구 기본값",
+      "ok": true,
+      "extra": "하루 1,000원 저축하기"
+    },
+    {
+      "name": "390x844: 2단계 진입 직후 맨 위부터 보임 (안내 두 줄이 진행 바 아래·가림 없음)",
+      "ok": true,
+      "extra": "scrollTop 0 / lead 118 / stepsB 100"
+    },
+    {
+      "name": "390x844: 가로 넘침 없음",
+      "ok": true,
+      "extra": "390 > 390"
+    },
+    {
+      "name": "390x844: 행동 칸 '하루 2,000원 저축하기' → amount 2000 · label 2,000원",
+      "ok": true,
+      "extra": "{'level': 1, 'amount': 2000, 'label': '2,000원', 'minutes': 2, 'action': '하루 2,000원 저축하기', 'locked': False}"
+    },
+    {
+      "name": "390x844: 최소 성공 기준도 바뀐 1단계 행동으로 저장",
+      "ok": true,
+      "extra": "하루 2,000원 저축하기"
+    },
+    {
+      "name": "390x844: 오늘 카드 미션 문구·진행 바 첫 칸이 2,000원",
+      "ok": true,
+      "extra": "하루 2,000원 저축하기 / ['2,000원', '2단계', '3단계', '4단계', '5단계']"
+    },
+    {
+      "name": "390x844: 2~5단계는 잠김 유지 + 추천 문구의 숫자도 각각 유지",
+      "ok": true,
+      "extra": "[(2000, '2,000원', False), (2000, '2,000원', True), (3000, '3,000원', True), (4000, '4,000원', True), (5000, '5,000원', True)]"
+    },
+    {
+      "name": "390x844: 오늘·설정 화면에 '퀘스트' 문구 없음",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "name": "390x844: 새로고침 뒤에도 amount 2000 · label 2,000원",
+      "ok": true,
+      "extra": "{'amount': 2000, 'label': '2,000원'}"
+    },
+    {
+      "name": "390x844: 수정 1단계에도 '퀘스트' 없음",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "name": "390x844: 수정 2단계 제목·'퀘스트 코스' 문구 없음",
+      "ok": true,
+      "extra": "작은 성공들로 스스로에게 증명해보세요.\n언제 · 어디서 · 어떤 행동을 할지 구체적으로 적어보세요.\n\n1단계\n2분 안에 끝나는 크기\n언제\n어디서\n행동\n🎁 보상\n2분 규칙\n\n새로운 습관을 시작할 때, 그 일을 2분 이"
+    },
+    {
+      "name": "390x844: 수정 2단계 숫자 입력칸 없음 · placeholder 없음 · 머리줄 정리",
+      "ok": true,
+      "extra": "0 / ['', '', '', ''] / 1단계\n2분 안에 끝나는 크기"
+    },
+    {
+      "name": "390x844: 수정 2단계에 기존 값 유지",
+      "ok": true,
+      "extra": "하루 2,000원 저축하기 / ''"
+    },
+    {
+      "name": "390x844: 수정에서 행동 숫자를 2,500원으로 바꾸면 amount 2500 · label 2,500원",
+      "ok": true,
+      "extra": "{'amount': 2500, 'label': '2,500원', 'act': '하루 2,500원 저축하기'}"
+    },
+    {
+      "name": "390x844: 30일 실천 후 '새로운 잎이 자랐어요!' 상향 제안 카드",
+      "ok": true,
+      "extra": "🌱 새로운 잎이 자랐어요!\n\n하루 2,500원 저축하기를 29일 동안 실천했어요.\n\n이제 하루 2,000원 저축하기에 도전해 볼까요?\n\n다음 단계 도전하기\n현재 단계 더 유지하기\n\n성장하는 속도는 내가 결정해요."
+    },
+    {
+      "name": "390x844: 단계 올리기 시트 제목 '2단계를 정해요' · '퀘스트' 문구 없음",
+      "ok": true,
+      "extra": "2단계를 정해요 / ✕\n\n단계 올리기 · 2단계\n\n2단계를 정해요\n\n1단계를 해냈어요. 다음 단계는 이렇게 이어가요 · 추천 크기 2,000원\n\n언제\n어디서\n행동\n🎁 보상\n2단계 시작하기\n나중에 정할게요"
+    },
+    {
+      "name": "390x844: 시트 입력칸 placeholder 모두 빈칸",
+      "ok": true,
+      "extra": "['', '', '', '']"
+    },
+    {
+      "name": "390x844: 시트에 이전 단계 언제·어디서와 추천 행동 채워짐",
+      "ok": true,
+      "extra": "아침 커피 마신 직후 / 주방 식탁에서 / 하루 2,000원 저축하기"
+    },
+    {
+      "name": "390x844: 시트에서 행동을 '하루 4,500원 저축하기'로 바꾸면 2단계 amount 4500 · label 4,500원",
+      "ok": true,
+      "extra": "{'current': 2, 'amount': 4500, 'label': '4,500원', 'act': '하루 4,500원 저축하기', 'toast': '2단계를 정했어요! 이제 4,500원부터 시작해요.', 'ladder': ['2,500원', '4,500원', '3단계', '4단계', '5단계']}"
+    },
+    {
+      "name": "390x844: 토스트에 '2단계를 정했어요' · 진행 바 2단계 칸 4,500원",
+      "ok": true,
+      "extra": "2단계를 정했어요! 이제 4,500원부터 시작해요. / ['2,500원', '4,500원', '3단계', '4단계', '5단계']"
+    },
+    {
+      "name": "단위별 행동 문구 숫자 읽기 (원·만원·천원·분·시간·쪽·잔·개·숫자 없음)",
+      "ok": true,
+      "extra": "{'won_comma': 2000, 'won_man': 10000, 'won_man_decimal': 15000, 'won_cheon': 2000, 'min': 7, 'min_hour': 60, 'min_hour_min': 90, 'page': 12, 'glass': 3, 'ea': 4, 'fallback': 5}"
+    },
+    {
+      "name": "기상 유형은 기존 단계 크기(2·5·10·20·30분) 유지",
+      "ok": true,
+      "extra": "['2분', '5분', '10분', '20분', '30분']"
+    },
+    {
+      "name": "360x780: 설계 1단계에 '퀘스트' 문구 없음 · 새 습관 제목",
+      "ok": true,
+      "extra": "어떤 습관을\n시작할까요?"
+    },
+    {
+      "name": "360x780: 2단계 큰 제목 없음 · 안내 두 줄이 맨 위 (v20261218-35)",
+      "ok": true,
+      "extra": "{'h1Count': 0, 'firstIsLead': True, 'questWord': False, 'headText': '1단계\\n2분 안에 끝나는 크기', 'headInputs': 0, 'fsizeCount': 0, 'badgeLeft': 35, 'hintRight': 325, 'card': {'left': 22, 'right': 338, 'top': 171, 'bottom': 363}, 'overlayScrollW': 360, 'overlayClientW': 360, 'scrollTop': 0, 'stepsBottom': 100, 'leadTop': 118, 'vw': 360, 'phs': ['', '', '', ''], 'act': '하루 1,000원 저축하기', 'rewardLabel': '🎁 보상', 'rewardIcon': True, 'inputsCount': 4, 'fields': [True, True, True, True]}"
+    },
+    {
+      "name": "360x780: 2단계 화면에 '퀘스트' 문구 없음",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "name": "360x780: 머리줄은 '1단계' 배지와 '2분 안에 끝나는 크기'만 · 입력칸 없음",
+      "ok": true,
+      "extra": "1단계\n2분 안에 끝나는 크기 / inputs 0 / fsize 0"
+    },
+    {
+      "name": "360x780: 머리줄 배지는 왼쪽·안내는 오른쪽",
+      "ok": true,
+      "extra": "badge 35 hintR 325 card {'left': 22, 'right': 338, 'top': 171, 'bottom': 363}"
+    },
+    {
+      "name": "360x780: 언제·어디서·행동·보상 입력칸 존재 · placeholder 예시 모두 빈칸",
+      "ok": true,
+      "extra": "['', '', '', '']"
+    },
+    {
+      "name": "360x780: 입력칸은 4개만 (언제·어디서·행동·보상) · 보상 라벨·아이콘 유지",
+      "ok": true,
+      "extra": "4 / 🎁 보상"
+    },
+    {
+      "name": "360x780: 저축 1단계 행동 문구 기본값",
+      "ok": true,
+      "extra": "하루 1,000원 저축하기"
+    },
+    {
+      "name": "360x780: 2단계 진입 직후 맨 위부터 보임 (안내 두 줄이 진행 바 아래·가림 없음)",
+      "ok": true,
+      "extra": "scrollTop 0 / lead 118 / stepsB 100"
+    },
+    {
+      "name": "360x780: 가로 넘침 없음",
+      "ok": true,
+      "extra": "360 > 360"
+    },
+    {
+      "name": "360x780: 행동 칸 '하루 2,000원 저축하기' → amount 2000 · label 2,000원",
+      "ok": true,
+      "extra": "{'level': 1, 'amount': 2000, 'label': '2,000원', 'minutes': 2, 'action': '하루 2,000원 저축하기', 'locked': False}"
+    },
+    {
+      "name": "360x780: 최소 성공 기준도 바뀐 1단계 행동으로 저장",
+      "ok": true,
+      "extra": "하루 2,000원 저축하기"
+    },
+    {
+      "name": "360x780: 오늘 카드 미션 문구·진행 바 첫 칸이 2,000원",
+      "ok": true,
+      "extra": "하루 2,000원 저축하기 / ['2,000원', '2단계', '3단계', '4단계', '5단계']"
+    },
+    {
+      "name": "360x780: 2~5단계는 잠김 유지 + 추천 문구의 숫자도 각각 유지",
+      "ok": true,
+      "extra": "[(2000, '2,000원', False), (2000, '2,000원', True), (3000, '3,000원', True), (4000, '4,000원', True), (5000, '5,000원', True)]"
+    },
+    {
+      "name": "360x780: 오늘·설정 화면에 '퀘스트' 문구 없음",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "name": "360x780: 새로고침 뒤에도 amount 2000 · label 2,000원",
+      "ok": true,
+      "extra": "{'amount': 2000, 'label': '2,000원'}"
+    },
+    {
+      "name": "360x780: 수정 1단계에도 '퀘스트' 없음",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "name": "360x780: 수정 2단계 제목·'퀘스트 코스' 문구 없음",
+      "ok": true,
+      "extra": "작은 성공들로 스스로에게 증명해보세요.\n언제 · 어디서 · 어떤 행동을 할지 구체적으로 적어보세요.\n\n1단계\n2분 안에 끝나는 크기\n언제\n어디서\n행동\n🎁 보상\n2분 규칙\n\n새로운 습관을 시작할 때, 그 일을 2분 이"
+    },
+    {
+      "name": "360x780: 수정 2단계 숫자 입력칸 없음 · placeholder 없음 · 머리줄 정리",
+      "ok": true,
+      "extra": "0 / ['', '', '', ''] / 1단계\n2분 안에 끝나는 크기"
+    },
+    {
+      "name": "360x780: 수정 2단계에 기존 값 유지",
+      "ok": true,
+      "extra": "하루 2,000원 저축하기 / ''"
+    },
+    {
+      "name": "360x780: 수정에서 행동 숫자를 2,500원으로 바꾸면 amount 2500 · label 2,500원",
+      "ok": true,
+      "extra": "{'amount': 2500, 'label': '2,500원', 'act': '하루 2,500원 저축하기'}"
+    },
+    {
+      "name": "360x780: 30일 실천 후 '새로운 잎이 자랐어요!' 상향 제안 카드",
+      "ok": true,
+      "extra": "🌱 새로운 잎이 자랐어요!\n\n하루 2,500원 저축하기를 29일 동안 실천했어요.\n\n이제 하루 2,000원 저축하기에 도전해 볼까요?\n\n다음 단계 도전하기\n현재 단계 더 유지하기\n\n성장하는 속도는 내가 결정해요."
+    },
+    {
+      "name": "360x780: 단계 올리기 시트 제목 '2단계를 정해요' · '퀘스트' 문구 없음",
+      "ok": true,
+      "extra": "2단계를 정해요 / ✕\n\n단계 올리기 · 2단계\n\n2단계를 정해요\n\n1단계를 해냈어요. 다음 단계는 이렇게 이어가요 · 추천 크기 2,000원\n\n언제\n어디서\n행동\n🎁 보상\n2단계 시작하기\n나중에 정할게요"
+    },
+    {
+      "name": "360x780: 시트 입력칸 placeholder 모두 빈칸",
+      "ok": true,
+      "extra": "['', '', '', '']"
+    },
+    {
+      "name": "360x780: 시트에 이전 단계 언제·어디서와 추천 행동 채워짐",
+      "ok": true,
+      "extra": "아침 커피 마신 직후 / 주방 식탁에서 / 하루 2,000원 저축하기"
+    },
+    {
+      "name": "360x780: 시트에서 행동을 '하루 4,500원 저축하기'로 바꾸면 2단계 amount 4500 · label 4,500원",
+      "ok": true,
+      "extra": "{'current': 2, 'amount': 4500, 'label': '4,500원', 'act': '하루 4,500원 저축하기', 'toast': '2단계를 정했어요! 이제 4,500원부터 시작해요.', 'ladder': ['2,500원', '4,500원', '3단계', '4단계', '5단계']}"
+    },
+    {
+      "name": "360x780: 토스트에 '2단계를 정했어요' · 진행 바 2단계 칸 4,500원",
+      "ok": true,
+      "extra": "2단계를 정했어요! 이제 4,500원부터 시작해요. / ['2,500원', '4,500원', '3단계', '4단계', '5단계']"
+    },
+    {
+      "name": "콘솔 에러 0건",
+      "ok": true,
+      "extra": "0 console / 0 pageerror"
+    }
+  ],
+  "summary": {
+    "passed": 57,
+    "total": 57
+  }
+}

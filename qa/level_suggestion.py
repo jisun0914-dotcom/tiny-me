@@ -16,7 +16,7 @@ import sys
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-VERSION = "20261218-34"
+VERSION = "20261218-35"
 
 SUGGEST = """(opts) => {
   const pad = n => String(n).padStart(2, '0');
@@ -44,7 +44,9 @@ SUGGEST = """(opts) => {
     h.levelHistory.push({ date: dayK(opts.levelHistoryDaysAgo), from: 1, to: 1, by: 'user' });
   }
   const s = window.TM.suggestion(h);
-  return s ? { kind: s.kind, from: s.from, to: s.to, text: s.text } : null;
+  return s ? { kind: s.kind, from: s.from, to: s.to, text: s.text, title: s.title || '', line1: s.line1 || '',
+               line2: s.line2 || '', okLabel: s.okLabel || '', keepLabel: s.keepLabel || '', foot: s.foot || '',
+               days: s.days || 0, curAction: s.curAction || '', nextAction: s.nextAction || '' } : null;
 }"""
 
 INJECT_BANNER = """() => {
@@ -62,6 +64,24 @@ INJECT_BANNER = """() => {
   /* 체감 난이도(difficulty) 값은 어디에도 없습니다. */
   s.habits.push(h); s.activeId = h.id;
   s.dismissed = {};
+  localStorage.setItem('tinyme.v1', JSON.stringify(s));
+  location.reload();
+}"""
+
+INJECT_BANNER_UNLOCKED = """() => {
+  const pad = n => String(n).padStart(2, '0');
+  const key = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  const now = new Date();
+  const dayK = n => key(new Date(now.getFullYear(), now.getMonth(), now.getDate() - n));
+  const s = { version: 1, habits: [], activeId: null, lang: 'ko', dismissed: {},
+    evening: {enabled: true, time: '21:00', plans: {}, notified: {}},
+    donations: {items: []}, archive: [], createdAt: '2026-11-01' };
+  const h = window.TM.design('매일 아침 6시 영어 공부 1시간');
+  h.id = 'h1'; h.theme = 'sage'; h.currentLevel = 1; h.createdAt = dayK(6); h.logs = {};
+  h.levels[1].locked = false; h.levels[1].when = '아침 6시 기상 직후'; h.levels[1].where = '내 방 책상에서';
+  [0, 1, 2, 3].forEach(n => { h.logs[dayK(n)] = { status: n === 3 ? 'partial' : 'done', met: true, minutes: n === 3 ? 2 : 10, level: 1, at: Date.now() }; });
+  h.logs[dayK(4)] = { status: 'missed', reason: '바빠서', level: 1, at: Date.now() };
+  s.habits.push(h); s.activeId = h.id; s.dismissed = {};
   localStorage.setItem('tinyme.v1', JSON.stringify(s));
   location.reload();
 }"""
@@ -128,8 +148,16 @@ def main():
                 check(f"{w}x{h} {label}: 제안 " + (want if want else "없음"),
                       kind == want, got)
                 if want == "up" and got:
-                    check(f"{w}x{h} {label}: 상향 문구에 '늘려볼까요' · 난이도 언급 없음",
-                          "늘려볼까요" in got["text"] and "어려" not in got["text"] and "쉬웠" not in got["text"], got["text"])
+                    check(f"{w}x{h} {label}: 상향 카드 문구 — 제목·실천 N일·도전 (v20261218-35)",
+                          got.get("title") == "🌱 새로운 잎이 자랐어요!" and
+                          got.get("curAction") == "영어 음원 틀고 2분 따라 말하기" and
+                          got.get("line1") == f"영어 음원 틀고 2분 따라 말하기를 {got.get('days')}일 동안 실천했어요." and
+                          got.get("days") >= 3 and
+                          got.get("line2") == "이제 영어 음원 틀고 5분 따라 말하기에 도전해 볼까요?" and
+                          got.get("okLabel") == "다음 단계 도전하기" and got.get("keepLabel") == "현재 단계 더 유지하기" and
+                          got.get("foot") == "성장하는 속도는 내가 결정해요." and
+                          "늘려볼까요" not in got.get("text", "") and "난이도" not in got.get("text", ""),
+                          str(got))
                 if want == "down" and got:
                     check(f"{w}x{h} {label}: 하향 문구에 '줄여' · 난이도 언급 없음",
                           "줄여" in got["text"] and "어려웠어요" not in got["text"], got["text"])
@@ -141,10 +169,76 @@ def main():
             page.wait_for_selector("#questCard", timeout=15000)
             page.wait_for_timeout(500)
             banner_txt = page.inner_text(".banner") if page.locator(".banner").count() else ""
-            check(f"{w}x{h}: 성공 기록만 있는 습관에서도 오늘 카드에 상향 제안 배너 표시",
-                  page.locator(".banner").count() == 1 and "늘려볼까요" in banner_txt, banner_txt)
+            check(f"{w}x{h}: 성공 기록만 있는 습관에서도 오늘 카드에 상향 제안 카드 표시",
+                  page.locator(".banner.banner-up").count() == 1 and "🌱 새로운 잎이 자랐어요!" in banner_txt, banner_txt)
+            banner_dom = page.evaluate("""() => {
+              const b = document.querySelector('.banner.banner-up');
+              if (!b) return null;
+              const btns = Array.from(b.querySelectorAll('.banner-btns .btn')).map(x => ({ text: x.textContent.trim(), action: x.getAttribute('data-action') }));
+              return { title: (b.querySelector('.banner-title') || {}).textContent || '',
+                       lines: Array.from(b.querySelectorAll('.banner-line')).map(x => x.textContent.trim()),
+                       btns, foot: (b.querySelector('.banner-foot') || {}).textContent || '',
+                       kicker: b.querySelectorAll('.banner-kicker').length };
+            }""")
+            check(f"{w}x{h}: 상향 카드 시안 구조 — 제목·실천 4일·도전 두 줄·버튼 2개·하단 문구",
+                  bool(banner_dom) and banner_dom["title"] == "🌱 새로운 잎이 자랐어요!" and
+                  banner_dom["lines"] == ["영어 음원 틀고 2분 따라 말하기를 4일 동안 실천했어요.",
+                                          "이제 영어 음원 틀고 5분 따라 말하기에 도전해 볼까요?"] and
+                  banner_dom["btns"] == [{"text": "다음 단계 도전하기", "action": "acceptSuggestion"},
+                                         {"text": "현재 단계 더 유지하기", "action": "dismissSuggestion"}] and
+                  banner_dom["foot"] == "성장하는 속도는 내가 결정해요." and banner_dom["kicker"] == 0,
+                  str(banner_dom))
             has_diff = page.evaluate("() => Object.values(window.TM.active().logs).some(l => l && l.difficulty)")
             check(f"{w}x{h}: 제안 판단에 체감 난이도 값 없음", has_diff is False, has_diff)
+            # '현재 단계 더 유지하기' → 단계 유지·다시 강요하지 않음
+            before_keep = page.evaluate("() => { const h = window.TM.active(); return { level: h.currentLevel, lh: h.levelHistory.length, logs: Object.keys(h.logs).length }; }")
+            page.click('[data-action="dismissSuggestion"]')
+            page.wait_for_timeout(250)
+            after_keep = page.evaluate("() => { const h = window.TM.active(); return { level: h.currentLevel, lh: h.levelHistory.length, logs: Object.keys(h.logs).length, sg: !!window.TM.suggestion(h) }; }")
+            check(f"{w}x{h}: '현재 단계 더 유지하기' → 레벨·기록 그대로 · 카드 사라짐 · 같은 단계 다시 제안 안 함",
+                  after_keep["level"] == before_keep["level"] == 1 and after_keep["lh"] == before_keep["lh"] and
+                  after_keep["logs"] == before_keep["logs"] and after_keep["sg"] is False and page.locator(".banner").count() == 0,
+                  f"{before_keep} -> {after_keep}")
+            page.reload(wait_until="networkidle")
+            page.wait_for_selector("#questCard", timeout=15000)
+            page.wait_for_timeout(350)
+            check(f"{w}x{h}: 유지하기는 새로고침 뒤에도 기억 · 제안 카드 다시 안 뜸",
+                  page.locator(".banner").count() == 0 and page.evaluate("() => window.TM.active().currentLevel") == 1,
+                  page.inner_text(".banner") if page.locator(".banner").count() else "")
+
+            # '다음 단계 도전하기' → 다음 단계가 아직 잠겨(미정) 있으면 단계 정하기 시트로 연결
+            page.evaluate(INJECT_BANNER)
+            page.wait_for_selector("#questCard", timeout=15000)
+            page.wait_for_timeout(400)
+            check(f"{w}x{h}: 제안 카드가 떠도 자동으로 단계가 오르지 않음",
+                  page.evaluate("() => window.TM.active().currentLevel") == 1 and page.locator(".banner.banner-up").count() == 1)
+            page.click('[data-action="acceptSuggestion"]')
+            page.wait_for_selector(".sheet h3")
+            page.wait_for_timeout(200)
+            sheet_txt = page.inner_text(".sheet")
+            check(f"{w}x{h}: '다음 단계 도전하기' → '2단계를 정해요' 시트 · 저장 전에는 레벨 그대로",
+                  page.inner_text(".sheet h3").strip() == "2단계를 정해요" and
+                  page.evaluate("() => window.TM.active().currentLevel") == 1 and
+                  page.input_value("#lvAction") == "영어 음원 틀고 5분 따라 말하기", sheet_txt[:100])
+            page.fill("#lvWhen", "아침 6시 기상 직후")
+            page.fill("#lvWhere", "내 방 책상에서")
+            page.click('[data-action="saveLevelSetup"]')
+            page.wait_for_selector(".sheet", state="detached")
+            page.wait_for_timeout(350)
+            accepted = page.evaluate("() => { const h = window.TM.active(); return { level: h.currentLevel, toast: (document.getElementById('toast')||{}).textContent || '', locked: h.levels.map(l => !!l.locked), sg: !!window.TM.suggestion(h) }; }")
+            check(f"{w}x{h}: 시트 저장 후에만 2단계 시작 · 잠금 해제 · 카드 정리",
+                  accepted["level"] == 2 and accepted["locked"] == [False, False, True, True, True] and
+                  "2단계를 정했어요" in accepted["toast"] and page.locator(".banner").count() == 0, str(accepted))
+
+            # 다음 단계가 이미 열려 있으면 도전하기로 바로 넘어간다
+            page.evaluate(INJECT_BANNER_UNLOCKED)
+            page.wait_for_selector("#questCard", timeout=15000)
+            page.wait_for_timeout(400)
+            page.click('[data-action="acceptSuggestion"]')
+            page.wait_for_timeout(350)
+            unlocked = page.evaluate("() => { const h = window.TM.active(); return { level: h.currentLevel, toast: (document.getElementById('toast')||{}).textContent || '', sheet: document.querySelectorAll('.sheet').length }; }")
+            check(f"{w}x{h}: 다음 단계가 열려 있으면 '다음 단계 도전하기' → 바로 2단계 도전",
+                  unlocked["level"] == 2 and unlocked["sheet"] == 0 and "2단계에 도전해요" in unlocked["toast"], str(unlocked))
             check(f"{w}x{h}: 콘솔·페이지 에러 0건", not errs, str(errs[:2]))
             ctx.close()
         b.close()

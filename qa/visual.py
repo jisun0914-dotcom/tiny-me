@@ -3,7 +3,7 @@ import argparse, json, pathlib, sys
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-VERSION = "20261218-34"
+VERSION = "20261218-35"
 
 
 def main():
@@ -71,7 +71,7 @@ def main():
         page.wait_for_selector("#obGoal", timeout=15000)
         page.fill("#obGoal", "매일 10분 일기 쓰기")
         page.click('[data-action="obDesign"]')
-        page.wait_for_selector("#fSize1")
+        page.wait_for_selector("#fAct1")
         page.wait_for_timeout(400)
         page.screenshot(path=str(out / f"{args.tag}-new-quest1.png"), full_page=True)
         page.fill("#fWhen1", "잠자리에 들기 전 밤 10시")

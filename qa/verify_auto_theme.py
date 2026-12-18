@@ -15,7 +15,7 @@ import sys
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-VERSION = "20261218-34"
+VERSION = "20261218-35"
 
 
 def main():
@@ -88,7 +88,7 @@ def main():
         # ---------- 1) 첫 습관: 자동 색 ----------
         page.fill("#obGoal", "매일 아침 6시 영어 공부 1시간")
         page.click('[data-action="obDesign"]')
-        page.wait_for_selector("#fSize1")
+        page.wait_for_selector("#fAct1")
         back_to_step1()
         auto = selected_theme()
         keys = page.evaluate("() => window.TM_DATA.THEMES.map(t => t.key)")
@@ -110,7 +110,7 @@ def main():
         check("설정의 초기화 → 기록 보관 후 새 습관 온보딩", page.evaluate("() => window.TM.habits().length") == 0 and page.evaluate("() => window.TM.archivedHabits().length") == 1)
         page.fill("#obGoal", "매일 책 30페이지 읽기")
         page.click('[data-action="obDesign"]')
-        page.wait_for_selector("#fSize1")
+        page.wait_for_selector("#fAct1")
         back_to_step1()
         auto2 = selected_theme()
         check("초기화 후 새 습관도 자동 색 배정", bool(auto2) and page.locator(".theme-chip.is-on").count() == 1, str(auto2))

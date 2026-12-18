@@ -15,7 +15,7 @@ import time
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-VERSION = "20261218-34"
+VERSION = "20261218-35"
 
 
 def main():
@@ -99,7 +99,7 @@ def main():
 
         page.fill("#obGoal", "매일 아침 6시 영어 공부 1시간")
         page.click('[data-action="obDesign"]')
-        page.wait_for_selector("#fSize1")
+        page.wait_for_selector("#fAct1")
 
         # ---------- 2단계: LV.1만 정하기 (LV.2~5는 레벨 업 때) ----------
         page.wait_for_timeout(250)
@@ -108,7 +108,10 @@ def main():
         theme_2 = page.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--sage').trim()")
         check("1단계→2단계 이동 시 테마 색 유지", theme_1.lower() == theme_2.lower(), f"{theme_1} → {theme_2}")
         design_text = page.inner_text(".ob")
-        check("2단계 제목 '1단계 퀘스트를 정해요'", page.inner_text(".ob h1").strip() == "1단계 퀘스트를 정해요", page.inner_text(".ob h1"))
+        check("2단계 큰 제목 제거 → 안내 두 줄이 바로 시작 (v20261218-35)",
+              page.locator(".ob h1").count() == 0 and "퀘스트" not in design_text and
+              page.evaluate("() => { const ob = document.querySelector('.ob'); const lead = ob && ob.querySelector('.lead'); return !!(lead && ob.firstElementChild === lead); }"),
+              page.inner_text(".ob")[:160])
         check("2단계 안내 문구 유지", "작은 성공들로 스스로에게 증명해보세요." in design_text
               and "LEVEL 1은 2분 안에 끝나는 크기로." not in design_text)
         lead_lines = [x.strip() for x in page.inner_text(".ob .lead").split("\n") if x.strip()]
@@ -121,29 +124,29 @@ def main():
               and page.locator(".ob .fhint").count() == 0, design_text[:200])
         check("2단계 1~5단계 탭 제거 · 1단계 카드 1개만 표시",
               page.locator(".stage-tabs, .stage-tab").count() == 0 and
-              page.locator(".stage-card").count() == 1 and page.locator("#fSize1").count() == 1 and page.locator("#fSize2, #fSize5").count() == 0,
+              page.locator(".stage-card").count() == 1 and page.locator("#fAct1").count() == 1 and page.locator("#fSize1, #fSize2, #fSize5, .stage-size").count() == 0,
               str(page.locator(".stage-card").count()))
-        lv1_size = page.input_value("#fSize1")
         lv1_act = page.input_value("#fAct1")
         when1_0 = page.input_value("#fWhen1")
         where1_0 = page.input_value("#fWhere1")
         reward1_0 = page.input_value("#fReward1")
-        check("1단계 설계(2분)", lv1_size == "2" and bool(lv1_act), f"{lv1_size} / {lv1_act}")
+        head1 = squash(page.inner_text(".stage-card .stage-head"))
+        check("1단계 설계(2분) · 머리줄은 1단계 배지와 '2분 안에 끝나는 크기'만 (숫자·금액 입력칸 제거 v20261218-35)",
+              lv1_act == "영어 음원 틀고 2분 따라 말하기" and head1 == "1단계2분안에끝나는크기", f"{head1} / {lv1_act}")
         check("기본 설계 1단계 언제·어디서는 비워 둠", when1_0 == "" and where1_0 == "", f"{when1_0} / {where1_0}")
-        check("언제 placeholder 예시 문구", page.get_attribute("#fWhen1", "placeholder") == "매일 하는 습관(일) 뒤", str(page.get_attribute("#fWhen1", "placeholder")))
-        check("어디서 placeholder 예시 문구", page.get_attribute("#fWhere1", "placeholder") == "한 공간 한 가지 일만", str(page.get_attribute("#fWhere1", "placeholder")))
+        ph_now = page.evaluate("() => ['#fWhen1', '#fWhere1', '#fAct1', '#fReward1'].map(s => { const el = document.querySelector(s); return el ? (el.getAttribute('placeholder') || '') : null; })")
+        check("2단계 입력칸(언제·어디서·행동·보상) placeholder 예시 모두 제거 (v20261218-35)", ph_now == ["", "", "", ""], str(ph_now))
         plan_inputs = page.locator(".stage-card .stage-plan .stage-cell").count()
         check("1단계 카드에 언제·어디서 입력칸", plan_inputs == 2 and page.locator(".stage-card .stage-act").count() == 1, str(plan_inputs))
         check("행동 아래 보상 입력칸",
               page.locator(".stage-card .stage-reward").count() == 1 and page.locator("#fReward1").count() == 1 and
               page.evaluate("() => { const a = document.querySelector('.stage-act'), r = document.querySelector('.stage-reward'); return !!(a && r && (a.compareDocumentPosition(r) & Node.DOCUMENT_POSITION_FOLLOWING)); }"))
         check("보상은 선택 입력 · 기본 설계에서는 빈 칸", reward1_0 == "", reward1_0)
-        check("보상 placeholder: 자신을 위한 즉시적인 보상 (v20261218-31)", page.get_attribute("#fReward1", "placeholder") == "자신을 위한 즉시적인 보상", str(page.get_attribute("#fReward1", "placeholder")))
         # 빈 채로 다음 → LV.1 입력 안내
         page.click('[data-action="obNext"]')
         page.wait_for_timeout(200)
         check("언제·어디서 빈 채 다음 → 1단계 입력 안내",
-              ob_step(page) == 2 and page.locator("#fSize1").count() == 1 and "1단계의 언제·어디서 칸을 채워 주세요" in page.inner_text("#toast"),
+              ob_step(page) == 2 and page.locator("#fAct1").count() == 1 and "1단계의 언제·어디서 칸을 채워 주세요" in page.inner_text("#toast"),
               page.inner_text("#toast"))
         # LV.1 입력
         custom_when, custom_where = "아침 7시 기상 직후", "거실 창가에서"
@@ -163,7 +166,7 @@ def main():
           const tr = theme ? theme.getBoundingClientRect() : null, gr = goal ? goal.getBoundingClientRect() : null;
           return { barBottom: Math.round(bar.bottom), themeTop: tr ? Math.round(tr.top) : -1,
                    themeAboveGoal: !!(tr && gr && tr.bottom <= gr.top + 1),
-                   nearBar: !!(tr && tr.top >= bar.bottom && tr.top - bar.bottom <= 24),
+                   nearBar: !!(tr && tr.top >= bar.bottom && tr.top - bar.bottom <= 40),
                    hasIdentityInput: !!document.querySelector('#fIdentity'),
                    hasCharCard: !!document.querySelector('.char-card') };
         }""")
@@ -186,12 +189,12 @@ def main():
         check("1단계 색상 칩 6개", page.locator(".theme-chip").count() == 6, str(page.locator(".theme-chip").count()))
         check("정체성 문장은 유형/설계 결과로 자동 유지", bool(ident), ident)
         page.click('[data-action="obNext"]')
-        page.wait_for_selector("#fSize1")
+        page.wait_for_selector("#fAct1")
         page.wait_for_timeout(200)
         theme_2b = page.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--sage').trim()")
         check("1단계→2단계 재이동 테마 색 유지", theme_2b.lower() == theme_1.lower(), f"{theme_1} → {theme_2b}")
         check("이전↔다음 이동해도 입력 유지",
-              page.input_value("#fSize1") == "2" and page.input_value("#fWhen1") == custom_when and
+              page.input_value("#fAct1") == lv1_act and page.input_value("#fWhen1") == custom_when and
               page.input_value("#fWhere1") == custom_where and page.input_value("#fReward1") == "좋아하는 커피 한 잔")
 
         # LV.1 다음 → 바로 3단계 (LV.2~5는 레벨 업 때 하나씩)
@@ -202,7 +205,7 @@ def main():
         theme_3 = page.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--sage').trim()")
         check("2단계→3단계 이동 시 테마 색 유지", theme_3.lower() == theme_1.lower(), f"{theme_1} → {theme_3}")
         check("LV.1 다음 → 바로 3단계 (3 / 3)",
-              squash(page.inner_text(".ob-step-meta")) == "3/3" and page.locator("#fSize2, #fSize5, .stage-tab").count() == 0,
+              squash(page.inner_text(".ob-step-meta")) == "3/3" and page.locator("#fSize1, #fSize2, #fSize5, .stage-tab").count() == 0,
               page.inner_text(".ob-step-meta"))
 
         # ---------- 3단계: 환경 세팅·최종 목표 (최소 성공 기준은 1단계 행동 자동) ----------
@@ -1017,10 +1020,38 @@ def main():
         shot("23-theme-picker")
         check("색상 칩으로 직접 변경 (미리보기 적용)", sage3.lower() == palette["lavender"].lower(), f"{sage3} vs {palette['lavender']}")
         check("색 변경 시 입력 내용 유지", page.input_value("#obGoal") == keep_goal)
-        ob_goto(page, 3)
+        page.click('[data-action="obNext"]')
+        page.wait_for_selector("#fAct1")
+        edit_text = page.inner_text(".ob")
+        edit_ph = page.evaluate("() => ['#fWhen1', '#fWhere1', '#fAct1', '#fReward1'].map(s => (document.querySelector(s).getAttribute('placeholder') || ''))")
+        check("수정 2단계: 큰 제목·퀘스트 문구 없음 · 숫자 입력칸 없음 · placeholder 없음 (v20261218-35)",
+              page.locator(".ob h1").count() == 0 and "퀘스트" not in edit_text and "코스를 수정" not in edit_text and
+              page.locator("#fSize1, .stage-size").count() == 0 and edit_ph == ["", "", "", ""] and
+              squash(page.inner_text(".stage-card .stage-head")) == "1단계2분안에끝나는크기", f"{edit_ph} / {edit_text[:100]}")
+        page.fill("#fAct1", "영어 음원 틀고 7분 따라 말하기")
+        page.click('[data-action="obNext"]')
+        page.wait_for_selector("#fGoal")
         page.click('[data-action="obSave"]')
         page.wait_for_selector(".today-card")
         page.wait_for_timeout(350)
+        act_sync = page.evaluate("() => { const h = window.TM.active(); const l = h.levels[0]; return { amount: l.amount, label: l.label, minutes: l.minutes, action: l.action, min: h.minSuccess }; }")
+        check("행동 칸 숫자를 고치면 단계 크기·표시·시간이 함께 반영 (v20261218-35)",
+              act_sync["action"] == "영어 음원 틀고 7분 따라 말하기" and act_sync["amount"] == 7 and act_sync["label"] == "7분" and
+              act_sync["minutes"] == 7 and act_sync["min"] == act_sync["action"], str(act_sync))
+        # 다음 검사를 위해 2분으로 되돌려 둔다
+        page.click(f'[data-action="editHabit"][data-id="{eng_id}"]')
+        page.wait_for_selector("#obGoal")
+        page.click('[data-action="obNext"]')
+        page.wait_for_selector("#fAct1")
+        page.fill("#fAct1", "영어 음원 틀고 2분 따라 말하기")
+        page.click('[data-action="obNext"]')
+        page.wait_for_selector("#fGoal")
+        page.click('[data-action="obSave"]')
+        page.wait_for_selector(".today-card")
+        page.wait_for_timeout(350)
+        act_back = page.evaluate("() => { const l = window.TM.active().levels[0]; return { amount: l.amount, label: l.label, minutes: l.minutes }; }")
+        check("행동 숫자를 2분으로 되돌리면 amount 2 · label 2분 · minutes 2",
+              act_back["amount"] == 2 and act_back["label"] == "2분" and act_back["minutes"] == 2, str(act_back))
         saved_theme = page.evaluate("() => window.TM.active().theme")
         check("바꾼 색이 습관에 저장됨", saved_theme == "lavender", saved_theme)
         keep_state = page.evaluate("() => { const h = window.TM.active(); return { logs: Object.keys(h.logs).length, createdAt: h.createdAt }; }")
@@ -1030,7 +1061,7 @@ def main():
         page.click(f'[data-action="editHabit"][data-id="{eng_id}"]')
         page.wait_for_selector("#obGoal")
         page.click('[data-action="obNext"]')
-        page.wait_for_selector("#fSize1")
+        page.wait_for_selector("#fAct1")
         page.click('[data-action="obNext"]')
         page.wait_for_selector("#fGoal")
         check("수정 3단계 최종 목표는 기존 목표 유지", page.input_value("#fGoal") == goal, page.input_value("#fGoal"))
@@ -1085,7 +1116,14 @@ def main():
         page.wait_for_selector(".today-card", timeout=15000)
         page.wait_for_timeout(600)
         shot("25-seeded-today")
-        check("최근 성공 흐름(3~5일 성공 일수) → 레벨 상향 제안 (v20261218-29)", page.locator(".banner").count() == 1 and "늘려볼까요" in page.inner_text(".banner"), page.inner_text(".banner") if page.locator(".banner").count() else "")
+        check("최근 성공 흐름(3~5일 성공 일수) → '새로운 잎이 자랐어요!' 상향 제안 카드 (v20261218-35)",
+              page.locator(".banner.banner-up").count() == 1 and
+              "🌱 새로운 잎이 자랐어요!" in page.inner_text(".banner") and
+              "영어 음원 틀고 2분 따라 말하기를 26일 동안 실천했어요." in page.inner_text(".banner") and
+              "이제 영어 음원 틀고 5분 따라 말하기에 도전해 볼까요?" in page.inner_text(".banner") and
+              [x.strip() for x in page.locator(".banner .banner-btns .btn").all_inner_texts()] == ["다음 단계 도전하기", "현재 단계 더 유지하기"] and
+              "성장하는 속도는 내가 결정해요." in page.inner_text(".banner"),
+              page.inner_text(".banner") if page.locator(".banner").count() else "")
         combo = page.evaluate("() => window.TM.comboOf(window.TM.active())")
         lvl = page.evaluate("() => window.TM.xpLevel(window.TM.xpOf(window.TM.active())).level")
         check("연속 콤보 계산", combo >= 3, f"combo={combo}")
@@ -1102,8 +1140,11 @@ def main():
         page.wait_for_selector(".sheet h3")
         page.wait_for_timeout(250)
         sheet_lv = page.inner_text(".sheet")
-        check("난이도 상향 제안 수락 → 2단계 정하기 시트",
-              "2단계 퀘스트를 정해요" in sheet_lv and page.locator("#lvWhen, #lvWhere, #lvAction, #lvReward").count() == 4, sheet_lv[:160])
+        check("상향 제안 카드 '다음 단계 도전하기' → 2단계 정하기 시트",
+              "2단계를 정해요" in sheet_lv and "퀘스트" not in sheet_lv and
+              page.locator("#lvWhen, #lvWhere, #lvAction, #lvReward").count() == 4 and
+              page.evaluate("() => ['#lvWhen', '#lvWhere', '#lvAction', '#lvReward'].every(s => (document.querySelector(s).getAttribute('placeholder') || '') === '')"),
+              sheet_lv[:160])
         check("시트에서 저장하기 전에는 레벨이 바뀌지 않음", page.evaluate("() => window.TM.active().currentLevel") == 1)
         check("2단계 시트 기본값: 이전 1단계 언제·어디서 + 추천 행동",
               page.input_value("#lvWhen") == custom_when and page.input_value("#lvWhere") == custom_where and

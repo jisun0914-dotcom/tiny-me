@@ -13,7 +13,7 @@ import pathlib
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-VERSION = "20261218-34"
+VERSION = "20261218-35"
 
 STEPS = [
     ("1단계", "무척 쉬움", "밤 11시 폰 거실에 올려두기"),
@@ -257,11 +257,13 @@ def main():
 
             page.fill("#obGoal", "매일 오전 6시에 일찍 일어나기")
             page.click('[data-action="obDesign"]')
-            page.wait_for_selector("#fSize1")
+            page.wait_for_selector("#fAct1")
             page.wait_for_timeout(300)
-            check(f"{tag}: 화면 설계 1단계에 '밤 11시 폰 거실에 올려두기'와 2분 크기 채워짐",
-                  page.input_value("#fSize1") == "2" and page.input_value("#fAct1") == "밤 11시 폰 거실에 올려두기",
-                  f"{page.input_value('#fSize1')} / {page.input_value('#fAct1')}")
+            check(f"{tag}: 화면 설계 1단계에 '밤 11시 폰 거실에 올려두기'와 '2분 안에 끝나는 크기'만 표시(숫자 입력칸 없음, v20261218-35)",
+                  page.input_value("#fAct1") == "밤 11시 폰 거실에 올려두기" and
+                  page.locator("#fSize1, .stage-size").count() == 0 and
+                  "".join(page.inner_text(".stage-card .stage-head").split()) == "1단계2분안에끝나는크기",
+                  f"{page.locator('#fSize1, .stage-size').count()} / {page.inner_text('.stage-card .stage-head')}")
             shot("step2-top")
 
             m = page.evaluate(MEASURE)
@@ -330,7 +332,7 @@ def main():
             page.wait_for_selector("#obGoal", timeout=10000)
             check(f"{tag}: 수정 1단계에는 2분 규칙 없음", page.locator(".rule2").count() == 0)
             page.click('[data-action="obNext"]')
-            page.wait_for_selector("#fSize1")
+            page.wait_for_selector("#fAct1")
             page.wait_for_timeout(250)
             check(f"{tag}: 수정 화면 1단계에도 2분 규칙 표시",
                   page.locator(".rule2").count() == 1 and page.locator(".rule5-step").count() == 5)
@@ -349,7 +351,7 @@ def main():
                 page.wait_for_selector("#obGoal", timeout=15000)
                 page.fill("#obGoal", ex["goal"])
                 page.click('[data-action="obDesign"]')
-                page.wait_for_selector("#fSize1")
+                page.wait_for_selector("#fAct1")
                 page.wait_for_timeout(200)
                 em = page.evaluate(MEASURE)
                 got_ex = [(s["lv"], s["deg"], s["text"]) for s in em["steps"]]

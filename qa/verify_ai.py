@@ -20,7 +20,7 @@ import sys
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-VERSION = "20261218-34"
+VERSION = "20261218-35"
 
 
 def main():
@@ -96,30 +96,26 @@ def main():
         busy = page.inner_text('[data-action="obDesign"]')
         check("AI 설계 중 로딩 표시", "AI가 설계하는 중" in busy, busy)
 
-        page.wait_for_selector("#fSize1", timeout=120000)
+        page.wait_for_selector("#fAct1", timeout=120000)
         page.wait_for_timeout(300)
         shot("01-design-step2")
         check("habit-ai 응답 도착", any(c["status"] == 200 for c in ai_calls), str(ai_calls))
         check("AI 설계 후 2단계 진입", ob_step() == 2, str(ob_step()))
         check("2단계 진입 시 1단계 카드 1개만 · 1~5단계 탭 제거",
-              page.locator(".stage-card").count() == 1 and page.locator("#fSize1").count() == 1 and page.input_value("#fSize1") != "" and
-              page.locator(".stage-tabs, .stage-tab, #fSize2, #fSize5").count() == 0)
-        check("2단계 제목 '1단계 퀘스트를 정해요'", page.inner_text(".ob h1").strip() == "1단계 퀘스트를 정해요", page.inner_text(".ob h1"))
+              page.locator(".stage-card").count() == 1 and page.locator("#fAct1").count() == 1 and page.input_value("#fAct1") != "" and
+              page.locator(".stage-tabs, .stage-tab, #fSize1, #fSize2, #fSize5, .stage-size").count() == 0)
+        check("2단계 큰 제목 제거 → 안내 두 줄이 바로 시작 (v20261218-35)",
+              page.locator(".ob h1").count() == 0 and "퀘스트" not in page.inner_text(".ob"),
+              page.inner_text(".ob")[:120])
         lead_lines = [x.strip() for x in page.inner_text(".ob .lead").split("\n") if x.strip()]
         check("2단계 안내 문구 두 줄 · 구체적으로 적어보세요",
               lead_lines == ["작은 성공들로 스스로에게 증명해보세요.", "언제 · 어디서 · 어떤 행동을 할지 구체적으로 적어보세요."], str(lead_lines))
-        lv1_size = page.input_value("#fSize1")
         lv1_act = page.input_value("#fAct1")
         lv1_when = page.input_value("#fWhen1")
         lv1_where = page.input_value("#fWhere1")
         lv1_reward = page.input_value("#fReward1")
-        when_ph = page.get_attribute("#fWhen1", "placeholder")
-        where_ph = page.get_attribute("#fWhere1", "placeholder")
-        reward_ph = page.get_attribute("#fReward1", "placeholder")
-        unit0 = page.locator(".stage-size .unit").inner_text().strip()
-        check("2단계 언제·어디서 예시 문구",
-              when_ph == "매일 하는 습관(일) 뒤" and where_ph == "한 공간 한 가지 일만", f"{when_ph} / {where_ph}")
-        check("보상 placeholder: 자신을 위한 즉시적인 보상 (v20261218-31)", reward_ph == "자신을 위한 즉시적인 보상", str(reward_ph))
+        phs = page.evaluate("() => ['#fWhen1', '#fWhere1', '#fAct1', '#fReward1'].map(s => (document.querySelector(s).getAttribute('placeholder') || ''))")
+        check("2단계 입력칸 placeholder 예시 모두 제거 (v20261218-35)", phs == ["", "", "", ""], str(phs))
         check("AI 설계여도 보상 입력칸은 빈칸으로 시작", lv1_reward == "", lv1_reward)
         check("AI 설계 LV.1 언제·어디서 채워짐",
               bool(lv1_when) and bool(lv1_where) and len(lv1_when) <= 24 and len(lv1_where) <= 24, f"{lv1_when} / {lv1_where}")
@@ -128,7 +124,9 @@ def main():
               page.locator(".ob .fhint").count() == 0 and page.locator(".ob-overlay .ov-title").count() == 0)
         check("단계 표시 숫자만", "코스" not in page.inner_text(".ob-steps") and "캐릭터" not in page.inner_text(".ob-steps") and
               "2/3" in squash(page.inner_text(".ob-step-meta")), page.inner_text(".ob-steps"))
-        check("저축 1단계 단위 · 크기", unit0 == "원" and lv1_size != "", f"{lv1_size} {unit0}")
+        head1 = squash(page.inner_text(".stage-card .stage-head"))
+        check("저축 1단계: 행동 문구에 금액 · 머리줄에는 1단계 배지와 2분 안에 끝나는 크기만",
+              "원" in lv1_act and head1 == "1단계2분안에끝나는크기", f"{lv1_act} / {head1}")
 
         page.click('[data-action="obPrev"]')
         page.wait_for_selector("#obGoal")
@@ -142,7 +140,7 @@ def main():
               page.locator("#fIdentity, .char-card").count() == 0 and
               page.evaluate("() => { const t = document.querySelector('.ob .theme-row').getBoundingClientRect(), g = document.querySelector('#obGoal').getBoundingClientRect(); return t.bottom <= g.top + 1; }"))
         page.click('[data-action="obNext"]')
-        page.wait_for_selector("#fSize1")
+        page.wait_for_selector("#fAct1")
         page.wait_for_timeout(150)
         check("이전↔다음 이동해도 LV.1 입력 유지",
               page.input_value("#fAct1") == lv1_act and page.input_value("#fWhen1") == lv1_when and

@@ -241,6 +241,16 @@ ul,ol{margin:0;padding:0;list-style:none}
 .banner .banner-btns{display:flex;gap:8px;margin-top:13px}
 .banner .banner-btns .btn{min-height:40px;font-size:12.5px;border-radius:12px;padding:0 13px;flex:1}
 .banner .dismiss{margin-top:10px;font-size:11.5px;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
+/* 상향 제안 카드 (v20261218-35) — 강요하지 않고 사용자가 고르는 카드 */
+.banner.banner-up{margin-top:14px;padding:18px 18px 14px;border-radius:20px;background:var(--paper);border:1px solid var(--line);box-shadow:var(--shadow-card)}
+.banner-up .banner-title{font-size:18px;font-weight:800;line-height:1.35;letter-spacing:-.025em;color:var(--charcoal);word-break:keep-all}
+.banner-up .banner-line{margin-top:10px;font-size:13.5px;line-height:1.55;color:var(--charcoal);word-break:keep-all}
+.banner-up .banner-line + .banner-line{margin-top:7px}
+.banner.banner-up .banner-btns{flex-direction:column;gap:8px;margin-top:16px}
+.banner.banner-up .banner-btns .btn{flex:none;width:100%;min-height:46px;border-radius:12px;font-size:13.5px;font-weight:700;background:#fff;border:1px solid var(--line);color:var(--charcoal);box-shadow:none}
+.banner.banner-up .banner-btns .btn.is-challenge{border-color:var(--sage-line);color:var(--sage-deep)}
+.banner.banner-up .banner-btns .btn:active{background:var(--sage-soft)}
+.banner-up .banner-foot{margin-top:12px;text-align:center;font-size:11px;color:var(--faint);letter-spacing:-.005em}
 
 /* ---------- quiet detail card ---------- */
 .detail-list{display:flex;flex-direction:column;gap:12px;margin-top:14px}
@@ -916,7 +926,7 @@ ul,ol{margin:0;padding:0;list-style:none}
 .oq-state.is-rest{color:#7A6420;border-color:#EEDCAF;background:var(--butter-soft)}
 
 /* --- 3단계 퀘스트 생성기 --- */
-.ob-overlay .ov-head{padding-bottom:6px}
+.ob-overlay .ov-head{padding-bottom:6px;min-height:50px}
 .ov-title{font-size:17px;font-weight:600;letter-spacing:-.02em}
 .ob-steps{
   position:sticky;top:44px;z-index:3;display:flex;align-items:center;gap:8px;
@@ -956,10 +966,6 @@ ul,ol{margin:0;padding:0;list-style:none}
   color:#F8F6EF;background:var(--sage);
 }
 .stage-card.is-current .stage-lv{background:var(--sage-deep)}
-.stage-size{display:inline-flex;align-items:center;gap:4px}
-.stage-size .field.small{margin-top:0;width:62px;padding:6px 8px;text-align:center;font-variant-numeric:tabular-nums}
-.stage-size .field.small.money{width:94px}
-.stage-size .unit{font-size:10.5px;color:var(--faint)}
 .stage-hint{margin-left:auto;font-size:10px;color:var(--faint)}
 .stage-card .act{margin-top:7px;background:var(--ivory);font-size:13px}
 .stage-plan{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
