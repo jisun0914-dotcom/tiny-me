@@ -1,4 +1,4 @@
-"""습관나무 LV.1 설정 화면의 '2분 규칙' + '운동을 시작한다' 5단계 예시 QA.
+"""습관나무 LV.1 설정 화면의 '2분 규칙' + '일찍 일어나기 현실판' 5단계 예시 QA.
 
 - 390×844 / 360×780 두 뷰포트
 - 새 습관 설계 2단계(LV.1 퀘스트를 정해요)에서만 보이는지(1·3단계엔 없음, 수정 LV.1엔 있음)
@@ -12,14 +12,14 @@ import pathlib
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-VERSION = "20261218-24"
+VERSION = "20261218-25"
 
 STEPS = [
-    ("1단계", "무척 쉬움", "매일 밤 10시까지 집에 온다"),
-    ("2단계", "쉬움", "밤 10시에 모든 전자기기를 끈다"),
-    ("3단계", "중간", "밤 10시 전에 잠자리에 든다"),
-    ("4단계", "어려움", "밤 10시 전에 불을 끈다"),
-    ("5단계", "무척 어려움", "매일 오전 6시에 일어난다"),
+    ("1단계", "무척 쉬움", "밤 11시 전 폰 거실에 두고 눕기"),
+    ("2단계", "쉬움", "11시에 방 불 끄고 눈 감기"),
+    ("3단계", "중간", "아침 알람에 물 한 모금 마시기"),
+    ("4단계", "어려움", "일어나서 5분 가볍게 스트레칭"),
+    ("5단계", "무척 어려움", "매일 오전 6시에 상쾌하게 기상"),
 ]
 
 INJECT = """() => {
@@ -228,7 +228,8 @@ def main():
             bad_overflow = [(s["lv"], s["text"], s["deg"]) for s in m["steps"] if s["rowOverflowX"] or s["textOverflowX"] or s["textOverflowY"]]
             check(f"{tag}: 5단계 모두 텍스트 가로·세로 잘림 없음", len(bad_overflow) == 0, str(bad_overflow))
             max_lines = max(s["textLines"] for s in m["steps"])
-            check(f"{tag}: 단계 문구 최대 2줄 이내", max_lines <= 2.05, str(max_lines))
+            check(f"{tag}: 5단계 문구 모두 한 줄에 들어옴 (v20261218-25)", max_lines <= 1.05,
+                  str([(s["lv"], s["text"], s["textLines"]) for s in m["steps"]]))
             stacked = all(m["steps"][i]["top"] >= m["steps"][i - 1]["bottom"] - 0.5 for i in range(1, len(m["steps"])))
             inside = all(s["left"] >= m["table"]["left"] - 0.6 and s["right"] <= m["table"]["right"] + 0.6 for s in m["steps"])
             check(f"{tag}: 5단계가 위→아래 순서로 겹침 없이 표 안쪽에 있음", stacked and inside,
