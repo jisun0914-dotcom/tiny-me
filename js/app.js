@@ -24,8 +24,10 @@
     { key: 'tidy', label: '정리' }, { key: 'growth', label: '자기성장' }
   ];
   var GROUP_URL = 'https://ppiidimdbncxfkdbivzc.supabase.co/rest/v1/habit_group_cheers';
+  var GROUP_COMMENTS_URL = 'https://ppiidimdbncxfkdbivzc.supabase.co/rest/v1/habit_group_comments';
   var GROUP_KEY = 'sb_publishable_nsPJV5jKD7VDn88GHfkSwA_gKpJ3aBg';
   var GROUP_LOCAL = 'tinyme.groups.v1';
+  var GROUP_COMMENTS_LOCAL = 'tinyme.comments.v1';
   function groupLabel(key) {
     for (var i = 0; i < GROUPS.length; i++) if (GROUPS[i].key === key) return GROUPS[i].label;
     return '모임';
@@ -46,6 +48,13 @@
     return localCheersAll().filter(function (x) { return x && x.group_key === groupKey; })
       .sort(function (a, b) { return String(b.created_at || '').localeCompare(String(a.created_at || '')); });
   }
+  function localCommentsAll() {
+    try { var a = JSON.parse(localStorage.getItem(GROUP_COMMENTS_LOCAL) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; }
+  }
+  function localCommentsSave(list) { try { localStorage.setItem(GROUP_COMMENTS_LOCAL, JSON.stringify(list)); } catch (e) {} }
+  function localCommentsFor(postId) {
+    return localCommentsAll().filter(function (x) { return x && String(x.post_id) === String(postId); });
+  }
   var ui = {
     view: 'today',
     ob: null,
@@ -53,7 +62,7 @@
     coachOpen: false,
     coachDraft: null,
     coachPreferAI: false,
-    group: { filter: null, loadedKey: null, loading: false, items: [], offline: false, draft: '' },
+    group: { filter: null, loadedKey: null, loading: false, items: [], offline: false, draft: '', showHabit: true, open: {}, commentDrafts: {} },
     cal: null,
     confirm: null,
     coachAI: { key: null, loading: false, data: null, error: null },
@@ -499,26 +508,65 @@
     return html;
   }
 
-  /* ---------------- 모임 · 응원 한 줄 ---------------- */
+  /* ---------------- 모임 · 상황 공유 & 피드백 ---------------- */
   function cheerLikedMap() {
     try { return JSON.parse(localStorage.getItem('tinyme.cheerLikes.v1') || '{}') || {}; } catch (e) { return {}; }
+  }
+  function groupNormText(raw, max) {
+    var v = String(raw == null ? '' : raw).replace(/\r\n?/g, '\n');
+    v = v.replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+    if (max && v.length > max) v = v.slice(0, max).trim();
+    return v;
+  }
+  function groupTime(iso) {
+    if (!iso) return '';
+    var t = new Date(iso).getTime();
+    if (!t || isNaN(t)) return '';
+    var diff = Date.now() - t;
+    if (diff < 60000) return '방금 전';
+    var mins = Math.floor(diff / 60000);
+    if (mins < 60) return mins + '분 전';
+    var hrs = Math.floor(mins / 60);
+    if (hrs < 24) return hrs + '시간 전';
+    var days = Math.floor(hrs / 24);
+    if (days < 7) return days + '일 전';
+    var d = new Date(t);
+    return (d.getMonth() + 1) + '.' + d.getDate();
+  }
+  function sortComments(list) {
+    return (list || []).slice().sort(function (a, b) { return String(a && a.created_at || '').localeCompare(String(b && b.created_at || '')); });
+  }
+  function hydratePost(it) {
+    var postId = String(it.id);
+    var cs = (it && (it.habit_group_comments || it.comments)) || [];
+    if (!Array.isArray(cs)) cs = [];
+    var seen = {};
+    cs.forEach(function (c) { if (c && c.id != null) seen[String(c.id)] = true; });
+    localCommentsFor(postId).forEach(function (c) { if (!seen[String(c.id)]) cs.push(c); });
+    it.comments = sortComments(cs);
+    try { delete it.habit_group_comments; } catch (e) {}
+    return it;
+  }
+  function shortText(s, n) {
+    var v = String(s || '');
+    return v.length > n ? v.slice(0, n - 1) + '…' : v;
   }
   function ensureGroupLoad() {
     var key = ui.group.filter || (S.active() ? S.active().type : 'growth');
     if (ui.group.loadedKey === key && (ui.group.loading || ui.group.loaded)) return;
     ui.group.loadedKey = key; ui.group.loading = true; ui.group.loaded = false; ui.group.offline = false;
-    var url = GROUP_URL + '?select=id,group_key,nickname,message,cheers,days,streak,created_at&group_key=eq.' + encodeURIComponent(key) + '&order=created_at.desc&limit=20';
+    var url = GROUP_URL + '?select=id,group_key,nickname,message,cheers,days,streak,created_at,habit_title,success_days,habit_group_comments(id,nickname,message,created_at)&group_key=eq.' + encodeURIComponent(key) + '&order=created_at.desc&limit=20';
     fetch(url, { headers: { apikey: GROUP_KEY, Authorization: 'Bearer ' + GROUP_KEY } }).then(function (r) {
       if (!r.ok) throw new Error('http ' + r.status);
       return r.json();
     }).then(function (rows) {
       if (ui.group.loadedKey !== key) return;
-      ui.group.items = Array.isArray(rows) ? rows : [];
+      ui.group.items = (Array.isArray(rows) ? rows : []).map(hydratePost);
       ui.group.loading = false; ui.group.loaded = true; ui.group.offline = false;
       render();
     }).catch(function () {
       if (ui.group.loadedKey !== key) return;
-      ui.group.items = localCheers(key);
+      ui.group.items = localCheers(key).map(hydratePost);
       ui.group.loading = false; ui.group.loaded = true; ui.group.offline = true;
       render();
     });
@@ -531,6 +579,18 @@
     if (days > 0) return '🌳 ' + days + '일째 실천 중';
     return '🌱 오늘 시작한 새싹';
   }
+  function postBadgeHtml(it) {
+    var title = String((it && it.habit_title) || '').trim();
+    if (title) {
+      var sd = parseInt(it.success_days, 10);
+      if (!(sd >= 0)) sd = parseInt(it.days, 10) || 0;
+      return '<span class="cheer-badge">🌳 ' + esc(shortText(title, 22)) + ' · 성공 ' + sd + '일째</span>';
+    }
+    var days = parseInt(it && it.days, 10) || 0;
+    var streak = parseInt(it && it.streak, 10) || 0;
+    if (!days && !streak) return '';
+    return '<span class="cheer-badge">' + cheerBadge(it) + '</span>';
+  }
   function viewGroupHtml() {
     if (!ui.group.filter) ui.group.filter = S.active() ? S.active().type : 'growth';
     var key = ui.group.filter;
@@ -539,37 +599,63 @@
     }).join('');
     var liked = cheerLikedMap();
     var items = ui.group.items || [];
-    var list = ui.group.loading ? '<p class="empty center">한마디를 불러오는 중…</p>' : (items.length ? items.map(function (it) {
+    var list = ui.group.loading ? '<p class="empty center">이야기를 불러오는 중…</p>' : (items.length ? items.map(function (it) {
       var id = String(it.id);
+      var open = !!ui.group.open[id];
+      var comments = it.comments || [];
+      var badge = postBadgeHtml(it);
+      var draft = ui.group.commentDrafts[id] || '';
+      var commentsHtml = comments.length ? comments.map(function (c) {
+        return '<div class="comment-item"><div class="comment-head"><span class="comment-nick">' + esc(c.nickname || '익명') + '</span><span class="comment-time">' + esc(groupTime(c.created_at)) + '</span></div><p class="comment-msg">' + esc(c.message || '') + '</p></div>';
+      }).join('') : '<p class="comment-empty">아직 피드백이 없어요. 첫 마음을 전해 보세요.</p>';
       return '<div class="cheer-card" data-cheer-id="' + esc(id) + '">' +
-        '<div class="cheer-head"><span class="cheer-who"><span class="cheer-nick">' + esc(it.nickname || '익명') + '</span>' +
-        '<span class="cheer-badge">' + cheerBadge(it) + '</span></span>' +
-        '<button type="button" class="cheer-like' + (liked[id] ? ' is-on' : '') + '" data-action="likeCheer" data-id="' + esc(id) + '">👏 응원해요 <b class="num">' + (parseInt(it.cheers, 10) || 0) + '</b></button></div>' +
-        '<p class="cheer-msg">' + esc(it.message) + '</p></div>';
-    }).join('') : '<p class="empty center">아직 한마디가 없어요. 첫 한마디를 남겨 보세요.</p>');
+        '<div class="cheer-head"><span class="cheer-nick">' + esc(it.nickname || '익명') + '</span>' +
+        '<span class="cheer-time">' + esc(groupTime(it.created_at)) + '</span></div>' +
+        (badge ? '<div class="cheer-tags">' + badge + '</div>' : '') +
+        '<p class="cheer-msg">' + esc(it.message || '') + '</p>' +
+        '<div class="cheer-actions">' +
+          '<button type="button" class="cheer-like' + (liked[id] ? ' is-on' : '') + '" data-action="likeCheer" data-id="' + esc(id) + '">👏 응원해요 <b class="num">' + (parseInt(it.cheers, 10) || 0) + '</b></button>' +
+          '<button type="button" class="cheer-feedback' + (open ? ' is-on' : '') + '" data-action="toggleComments" data-id="' + esc(id) + '" aria-expanded="' + (open ? 'true' : 'false') + '">💬 피드백 <b class="num">' + comments.length + '</b><span class="caret" aria-hidden="true">▾</span></button>' +
+        '</div>' +
+        (open ? '<div class="cheer-comments" data-comments-for="' + esc(id) + '">' +
+          '<div class="comment-list">' + commentsHtml + '</div>' +
+          '<div class="comment-write"><textarea id="commentInput-' + esc(id) + '" class="field comment-input" rows="1" maxlength="300" placeholder="따뜻한 피드백을 남겨 보세요" autocomplete="off">' + esc(draft) + '</textarea>' +
+          '<button type="button" class="btn btn-primary comment-submit" data-action="submitComment" data-id="' + esc(id) + '">남기기</button></div>' +
+        '</div>' : '') +
+      '</div>';
+    }).join('') : '<p class="empty center">아직 나눈 이야기가 없어요. 첫 상황을 편하게 남겨 보세요.</p>');
     var note = ui.group.offline ? '<p class="group-offline">지금은 서버에 연결하지 못해 이 기기에만 저장·표시되고 있어요.</p>' : '';
     var h = S.active();
+    var hm = h ? S.metrics(h) : null;
     var myLine = '';
-    if (h && h.type === key) {
-      var m = S.metrics(h);
-      myLine = '<p class="group-me">나의 실천 · <b>' + cheerBadge({ days: m.successDays, streak: S.comboOf(h) }) + '</b></p>';
+    if (h) {
+      myLine = '<p class="group-me">나의 습관 · <b>🌳 ' + esc(shortText(h.title || '', 18)) + ' · 성공 ' + (hm.successDays || 0) + '일째</b></p>';
     }
     var nickNow = anonNick();
     var nickRow = '<div class="group-me-row">' + myLine +
       '<button type="button" class="nick-edit" data-action="openNickEdit" aria-label="닉네임 변경 (현재 ' + esc(nickNow) + ')" title="현재 닉네임: ' + esc(nickNow) + '">닉네임 변경 ✎</button></div>';
-    return '<div class="page-head"><h1>이미 해내고 있는 사람들의 모임</h1><p>닮고 싶은 사람들의 한마디로 동기부여 받아요.</p></div>' +
+    var draft = String(ui.group.draft || '');
+    var showHabit = ui.group.showHabit !== false;
+    var toggleHtml = h ? '<label class="habit-toggle" for="groupHabitToggle"><input type="checkbox" id="groupHabitToggle"' + (showHabit ? ' checked' : '') + '><span class="habit-toggle-t">내 습관·성공일수 함께 표시<em>🌳 ' + esc(shortText(h.title || '', 20)) + ' · 성공 ' + (hm.successDays || 0) + '일째</em></span></label>' : '';
+    var composer = '<div class="group-compose">' +
+      '<p class="compose-k">내 상황 나누기</p>' +
+      '<textarea id="groupInput" class="field group-input" rows="3" maxlength="500" placeholder="요즘 잘 안 되는 점이나 오늘 시도한 작은 변화를 편하게 적어 보세요." autocomplete="off">' + esc(draft) + '</textarea>' +
+      toggleHtml +
+      '<div class="group-compose-foot"><span class="compose-count" id="groupCount">' + draft.length + ' / 500</span>' +
+      '<button type="button" class="btn btn-primary group-submit" data-action="submitStory">상황 남기기</button></div>' +
+    '</div>';
+    return '<div class="page-head"><h1>이미 해내고 있는 사람들의 모임</h1><p>내 상황을 나누고, 서로에게 피드백을 남겨요.</p></div>' +
       '<div class="group-chips">' + chips + '</div>' + nickRow + note +
-      '<div class="card group-card"><div class="card-head"><h2>' + groupLabel(key) + ' 잘하는 사람들</h2><span class="pill-note">한마디 ' + items.length + '개</span></div>' +
+      '<div class="card group-card"><div class="card-head"><h2>' + groupLabel(key) + ' 잘하는 사람들</h2><span class="pill-note">이야기 ' + items.length + '개</span></div>' +
+        composer +
         '<div class="group-list">' + list + '</div>' +
-        '<div class="group-write"><input type="text" id="groupInput" class="field group-input" maxlength="60" placeholder="오늘의 응원 한 줄을 남겨 보세요" value="' + esc(ui.group.draft || '') + '" autocomplete="off">' +
-        '<button type="button" class="btn btn-primary" data-action="submitCheer">응원 남기기</button></div>' +
       '</div>';
   }
 
   function nickSheetHtml() {
     return '<div class="sheet-grip"></div><button type="button" class="icon-btn sheet-close" data-action="closeSheet" aria-label="닫기">✕</button>' +
       '<p class="sheet-kicker">모임 닉네임</p><h3>어떤 닉네임으로 남길까요?</h3>' +
-      '<p class="sheet-desc">응원 한 줄에 표시되는 이름이에요. 이 기기에 저장되고 다음 응원부터 바로 쓰여요.</p>' +
+      '<p class="sheet-desc">상황과 피드백에 표시되는 이름이에요. 이 기기에 저장되고 다음 글부터 바로 쓰여요.</p>' +
       '<input type="text" class="field nick-input" id="nickInput" value="' + esc(anonNick()) + '" maxlength="16" placeholder="예: 햇살맘" autocomplete="off">' +
       '<div class="sheet-foot"><button type="button" class="btn btn-primary" data-action="saveNick">닉네임 저장</button></div>' +
       '<button type="button" class="sheet-link" data-action="closeSheet">닫기</button>';
@@ -1516,6 +1602,8 @@
       ui.group.loading = false;
       ui.group.items = [];
       ui.group.draft = '';
+      ui.group.open = {};
+      ui.group.commentDrafts = {};
       render();
     },
     openNickEdit: function () { openSheet(nickSheetHtml()); },
@@ -1528,15 +1616,24 @@
       render();
       toast('닉네임을 "' + v + '"로 바꿨어요.');
     },
-    submitCheer: function () {
+    submitStory: function () {
       var key = ui.group.filter || (S.active() ? S.active().type : 'growth');
       var el = document.getElementById('groupInput');
-      var msg = String(el ? el.value : '').replace(/\s+/g, ' ').trim();
-      if (msg.length < 2) { toast('응원 한 줄을 적어 주세요.'); if (el) el.focus(); return; }
-      if (msg.length > 60) msg = msg.slice(0, 60);
+      var msg = groupNormText(el ? el.value : ui.group.draft, 500);
+      if (msg.length < 2) { toast('상황을 한두 문장 이상 적어 주세요.'); if (el) el.focus(); return; }
       var curHabit = S.active();
       var curMetrics = curHabit ? S.metrics(curHabit) : { successDays: 0 };
-      var payload = { group_key: key, nickname: anonNick(), message: msg, cheers: 0, days: curMetrics.successDays || 0, streak: curHabit ? S.comboOf(curHabit) : 0 };
+      var attach = ui.group.showHabit !== false;
+      var payload = {
+        group_key: key,
+        nickname: anonNick(),
+        message: msg,
+        cheers: 0,
+        days: attach ? (curMetrics.successDays || 0) : 0,
+        streak: attach && curHabit ? S.comboOf(curHabit) : 0,
+        habit_title: attach && curHabit ? String(curHabit.title || '').trim().slice(0, 60) : '',
+        success_days: attach ? (curMetrics.successDays || 0) : 0
+      };
       fetch(GROUP_URL, {
         method: 'POST',
         headers: { apikey: GROUP_KEY, Authorization: 'Bearer ' + GROUP_KEY, 'Content-Type': 'application/json', Prefer: 'return=representation' },
@@ -1547,19 +1644,68 @@
       }).then(function (rows) {
         var rec = (Array.isArray(rows) && rows[0]) ? rows[0] : Object.assign({ id: 'l' + Date.now(), created_at: new Date().toISOString() }, payload);
         if (ui.group.loadedKey !== key) return;
-        ui.group.items.unshift(rec);
+        ui.group.items.unshift(hydratePost(rec));
         ui.group.draft = ''; ui.group.offline = false;
         render();
-        toast('응원 한 줄을 남겼어요.');
+        toast('상황을 나눴어요. 피드백도 함께 나눠 봐요.');
       }).catch(function () {
         var all = localCheersAll();
         var rec = Object.assign({ id: 'l' + Date.now(), created_at: new Date().toISOString() }, payload);
         all.push(rec); localCheersSave(all);
         if (ui.group.loadedKey !== key) return;
-        ui.group.items = localCheers(key);
+        ui.group.items = localCheers(key).map(hydratePost);
         ui.group.draft = ''; ui.group.offline = true;
         render();
         toast('지금은 서버에 연결되지 않아 이 기기에만 저장했어요.');
+      });
+    },
+    toggleComments: function (el) {
+      var id = el && el.dataset ? el.dataset.id : '';
+      if (!id) return;
+      ui.group.open[id] = !ui.group.open[id];
+      render();
+    },
+    submitComment: function (el) {
+      var id = el && el.dataset ? el.dataset.id : '';
+      if (!id) return;
+      var item = (ui.group.items || []).filter(function (x) { return String(x.id) === String(id); })[0];
+      if (!item) return;
+      var input = document.getElementById('commentInput-' + id);
+      var msg = groupNormText(input ? input.value : (ui.group.commentDrafts[id] || ''), 300);
+      if (!msg) { toast('피드백을 적어 주세요.'); if (input) input.focus(); return; }
+      var key = ui.group.filter || (S.active() ? S.active().type : 'growth');
+      var isServerPost = /^\d+$/.test(String(id));
+      var payload = { post_id: isServerPost ? parseInt(id, 10) : String(id), nickname: anonNick(), message: msg };
+      ui.group.open[id] = true;
+      var finishLocal = function (notify) {
+        var all = localCommentsAll();
+        var rec = { id: 'lc' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), post_id: String(id), nickname: payload.nickname, message: msg, created_at: new Date().toISOString() };
+        all.push(rec); localCommentsSave(all);
+        item.comments = sortComments((item.comments || []).concat([rec]));
+        ui.group.commentDrafts[id] = '';
+        ui.group.offline = true;
+        render();
+        toast(notify);
+      };
+      if (!isServerPost) { finishLocal('피드백을 남겼어요.'); return; }
+      fetch(GROUP_COMMENTS_URL, {
+        method: 'POST',
+        headers: { apikey: GROUP_KEY, Authorization: 'Bearer ' + GROUP_KEY, 'Content-Type': 'application/json', Prefer: 'return=representation' },
+        body: JSON.stringify(payload)
+      }).then(function (r) {
+        if (!r.ok) throw new Error('http ' + r.status);
+        return r.json();
+      }).then(function (rows) {
+        var rec = (Array.isArray(rows) && rows[0]) ? rows[0] : Object.assign({ id: 'lc' + Date.now(), created_at: new Date().toISOString() }, payload);
+        if (ui.group.loadedKey !== key) return;
+        item.comments = sortComments((item.comments || []).concat([rec]));
+        ui.group.commentDrafts[id] = '';
+        ui.group.open[id] = true;
+        ui.group.offline = false;
+        render();
+        toast('피드백을 남겼어요.');
+      }).catch(function () {
+        finishLocal('지금은 서버에 연결되지 않아 이 기기에만 저장했어요.');
       });
     },
     likeCheer: function (el) {
@@ -2197,7 +2343,16 @@
       var t = e.target;
       if (!t || !t.id) return;
       if (t.id === 'coachText') { ui.coachDraft = t.value; return; }
-      if (t.id === 'groupInput') { ui.group.draft = t.value; return; }
+      if (t.id === 'groupInput') {
+        ui.group.draft = t.value;
+        var gc = document.getElementById('groupCount');
+        if (gc) gc.textContent = t.value.length + ' / 500';
+        return;
+      }
+      if (t.id.indexOf('commentInput-') === 0) {
+        ui.group.commentDrafts[t.id.slice('commentInput-'.length)] = t.value;
+        return;
+      }
       /* LV.1의 언제·어디서를 고치면, 아직 손대지 않은 나머지 레벨(직전 LV.1 값과 같거나 빈 칸)도 같이 맞춥니다. */
       if (t.id === 'fWhen1' || t.id === 'fWhere1') {
         var kind = t.id === 'fWhen1' ? 'When' : 'Where';
@@ -2225,6 +2380,7 @@
     });
     document.addEventListener('change', function (e) {
       var t = e.target;
+      if (t.id === 'groupHabitToggle') { ui.group.showHabit = !!t.checked; return; }
       if (t.matches && t.matches('[data-env]')) {
         var row = t.closest('.env-item');
         if (row) row.classList.toggle('is-on', t.checked);
@@ -2262,6 +2418,14 @@
         };
         reader.readAsText(file);
         t.value = '';
+      }
+    });
+    document.addEventListener('keydown', function (e) {
+      var t = e.target;
+      if (!t || !t.id || e.key !== 'Enter' || e.shiftKey || e.isComposing) return;
+      if (t.id.indexOf('commentInput-') === 0) {
+        e.preventDefault();
+        actions.submitComment({ dataset: { id: t.id.slice('commentInput-'.length) } });
       }
     });
     scrim.addEventListener('click', closeSheet);

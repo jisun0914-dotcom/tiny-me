@@ -18,7 +18,7 @@ import argparse, json, pathlib, sys
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-VERSION = "20261218-29"
+VERSION = "20261218-30"
 
 INJECT = """(state) => {
   const s = { version: 1, habits: [], activeId: null, lang: 'ko', dismissed: {},

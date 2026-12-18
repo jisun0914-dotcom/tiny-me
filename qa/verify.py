@@ -15,7 +15,7 @@ import time
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-VERSION = "20261218-29"
+VERSION = "20261218-30"
 
 
 def main():
@@ -808,22 +808,22 @@ def main():
         page.click('[data-action="closeSettings"]')
         page.wait_for_selector(".today-card")
 
-        # ---------- 모임 탭: 비슷한 습관 모임 + 응원 한 줄 (실서버) ----------
+        # ---------- 모임 탭: 상황 공유 + 댓글 피드백 (실서버) ----------
+        GROUP_LOADED = "() => { const g = document.querySelector('#view-group'); if (!g) return false; if (g.querySelector('.group-offline')) return true; if (g.querySelectorAll('.cheer-card').length > 0) return true; const e = g.querySelector('.group-card .empty'); return !!e && !/불러오는/.test(e.textContent); }"
         page.click('.tab[data-view="group"]')
         page.wait_for_selector("#view-group")
         page.wait_for_selector(".group-card", timeout=8000)
-        # 응원 한 줄이 하나도 없는 모임(빈 목록)도 로딩이 끝난 정상 상태로 본다(v20261218-29: DB 시험 글 정리 뒤).
-        page.wait_for_function("() => { const g = document.querySelector('#view-group'); if (!g) return false; if (g.querySelector('.group-offline')) return true; if (g.querySelectorAll('.cheer-card').length > 0) return true; const e = g.querySelector('.group-card .empty'); return !!e && !/불러오는/.test(e.textContent); }", timeout=12000)
+        page.wait_for_function(GROUP_LOADED, timeout=12000)
         page.wait_for_timeout(300)
         shot("17-group")
         check("모임 탭 = 이미 해내고 있는 사람들의 모임, 기본 선택은 내 습관 '영어'",
               page.locator(".group-chip.is-on").inner_text().strip() == "영어" and "영어 잘하는 사람들" in page.inner_text(".group-card") and
               "이미 해내고 있는 사람들의 모임" in page.inner_text("#view-group") and
-              "닮고 싶은 사람들의 한마디로 동기부여 받아요." in page.inner_text("#view-group"),
-              page.inner_text("#view-group")[:120])
+              "내 상황을 나누고, 서로에게 피드백을 남겨요." in page.inner_text("#view-group"),
+              page.inner_text("#view-group")[:140])
         sub_info = page.evaluate("() => { const p = document.querySelector('.page-head p'); const cs = getComputedStyle(p); return { text: p.textContent.trim(), h: p.getBoundingClientRect().height, lh: parseFloat(cs.lineHeight), sw: p.scrollWidth, cw: p.clientWidth }; }")
         check("모임 부제목 간결 문구 · 390px 한 줄",
-              sub_info["text"] == "닮고 싶은 사람들의 한마디로 동기부여 받아요." and
+              sub_info["text"] == "내 상황을 나누고, 서로에게 피드백을 남겨요." and
               sub_info["h"] <= sub_info["lh"] * 1.4 and sub_info["sw"] <= sub_info["cw"] + 1, str(sub_info))
         page.set_viewport_size({"width": 360, "height": 780})
         page.wait_for_timeout(300)
@@ -832,7 +832,12 @@ def main():
         page.set_viewport_size({"width": 390, "height": 844})
         page.wait_for_timeout(250)
         check("모임 카테고리 칩 필터 제공", page.locator(".group-chip").count() == 11 and all(x in page.inner_text(".group-chips") for x in ["운동", "아침기상", "독서", "영어", "저축", "마음챙김"]))
-        check("응원 한 줄 입력칸·응원 남기기 버튼", page.locator("#groupInput").count() == 1 and page.locator('[data-action="submitCheer"]').count() == 1)
+        composer = page.evaluate("""() => { const t = document.querySelector('#groupInput'); const b = document.querySelector('[data-action=\"submitStory\"]'); const tg = document.querySelector('#groupHabitToggle'); return { tag: t && t.tagName, max: t && t.maxLength, ph: t && t.placeholder, btn: b && b.innerText.trim(), toggle: !!tg, checked: tg && tg.checked, label: document.querySelector('.habit-toggle') && document.querySelector('.habit-toggle').innerText }; }""")
+        check("상황 공유 = 여러 줄 textarea(최대 500자) · 상황 남기기 버튼",
+              composer["tag"] == "TEXTAREA" and composer["max"] == 500 and "요즘 잘 안 되는 점이나 오늘 시도한 작은 변화" in composer["ph"] and composer["btn"] == "상황 남기기", str(composer))
+        check("내 습관·성공일수 함께 표시 토글 기본 ON · 현재 습관 미리보기",
+              composer["toggle"] and composer["checked"] and "내 습관·성공일수 함께 표시" in composer["label"] and "🌳" in composer["label"] and "성공" in composer["label"], str(composer))
+        check("내 습관 안내 표시", page.locator(".group-me").count() == 1 and "🌳" in page.inner_text(".group-me") and "성공" in page.inner_text(".group-me"), page.inner_text(".group-me"))
         # ---------- 모임 닉네임 변경 ----------
         nick_btn = page.locator('[data-action="openNickEdit"]')
         check("모임 배지 옆 닉네임 변경 버튼",
@@ -854,33 +859,56 @@ def main():
               new_nick in (page.locator('[data-action="openNickEdit"]').get_attribute("aria-label") or ""),
               page.locator('[data-action="openNickEdit"]').get_attribute("aria-label") or "")
         server_offline = page.locator(".group-offline").count() > 0
-        qa_msg = "같이 힘내요! " + str(int(time.time()))[-5:]
+        stamp = str(int(time.time()))[-5:]
+        qa_msg = "요즘 영어가 잘 안 돼요 " + stamp + ".\n아침에 일어나서 5분만 해보려고 해요."
         page.fill("#groupInput", qa_msg)
-        page.click('[data-action="submitCheer"]')
+        check("상황 글자 수 표시", str(len(qa_msg)) + " / 500" in page.inner_text("#groupCount"), page.inner_text("#groupCount"))
+        page.click('[data-action="submitStory"]')
         page.wait_for_timeout(1500)
         cards_text = page.inner_text(".group-list")
-        check("응원 한 줄 남기기 → 목록에 실제 저장·표시", qa_msg in cards_text, cards_text[:200])
-        check("응원 한 줄에 익명 닉네임 표시", page.locator(".cheer-card .cheer-nick").count() >= 1 and len(page.locator(".cheer-card .cheer-nick").first.inner_text().strip()) >= 2)
-        check("새 응원 한 줄에 바꾼 닉네임 반영",
-              page.locator(".cheer-card", has_text=qa_msg).first.locator(".cheer-nick").inner_text().strip() == new_nick,
-              page.locator(".cheer-card", has_text=qa_msg).first.locator(".cheer-nick").inner_text())
-        badge_txt = page.locator(".cheer-card", has_text=qa_msg).first.locator(".cheer-badge").inner_text().strip()
-        check("모임 한마디에 실천 배지 표시", any(e in badge_txt for e in ["🌳", "🍎", "🔥", "🌱"]) and ("실천" in badge_txt or "연속" in badge_txt or "완주" in badge_txt or "새싹" in badge_txt), badge_txt)
-        check("내 실천 배지 안내 표시", page.locator(".group-me").count() == 1 and any(e in page.inner_text(".group-me") for e in ["🌳", "🍎", "🔥", "🌱"]), page.inner_text(".group-me"))
+        check("여러 줄 상황 남기기 → 목록에 실제 저장·표시", ("요즘 영어가 잘 안 돼요 " + stamp) in cards_text and "5분만 해보려고 해요." in cards_text, cards_text[:200])
+        story_card = page.locator(".cheer-card", has_text=("요즘 영어가 잘 안 돼요 " + stamp)).first
+        check("글 카드에 익명 닉네임 표시", page.locator(".cheer-card .cheer-nick").count() >= 1 and len(story_card.locator(".cheer-nick").inner_text().strip()) >= 2)
+        check("새 상황 글에 바꾼 닉네임 반영", story_card.locator(".cheer-nick").inner_text().strip() == new_nick, story_card.locator(".cheer-nick").inner_text())
+        ws = story_card.locator(".cheer-msg").evaluate("el => getComputedStyle(el).whiteSpace")
+        check("여러 줄 본문 줄바꿈 유지", story_card.locator(".cheer-msg").inner_text().strip() == qa_msg and ws == "pre-wrap", ws + " / " + story_card.locator(".cheer-msg").inner_text())
+        badge_txt = story_card.locator(".cheer-badge").inner_text().strip()
+        active_title = page.evaluate("() => window.TM.active().title")
+        check("글 카드 상단에 내 습관명 · 성공 N일째 배지", "🌳" in badge_txt and active_title in badge_txt and "성공" in badge_txt and "일째" in badge_txt, badge_txt)
+        check("글 카드에 작성 시간 표시", bool(story_card.locator(".cheer-time").inner_text().strip()), story_card.locator(".cheer-time").inner_text())
         check("모임 서버 연결 상태(실패 시 로컬·안내)", (not server_offline and page.locator(".group-offline").count() == 0) or page.locator(".group-offline").count() == 1, "offline" if server_offline else "server")
-        target_card = page.locator(".cheer-card", has_text=qa_msg).first
-        before_like = int(target_card.locator(".cheer-like b").inner_text().strip())
-        target_card.locator(".cheer-like").click()
+        before_like = int(story_card.locator(".cheer-like b").inner_text().strip())
+        story_card.locator(".cheer-like").click()
         page.wait_for_timeout(400)
-        after_like = int(page.locator(".cheer-card", has_text=qa_msg).first.locator(".cheer-like b").inner_text().strip())
+        after_like = int(page.locator(".cheer-card", has_text=("요즘 영어가 잘 안 돼요 " + stamp)).first.locator(".cheer-like b").inner_text().strip())
         check("👏 응원해요 좋아요 증가", after_like == before_like + 1, f"{before_like} → {after_like}")
+        # ---------- 댓글 피드백 실제 저장 ----------
+        story_card = page.locator(".cheer-card", has_text=("요즘 영어가 잘 안 돼요 " + stamp)).first
+        check("💬 피드백 버튼 표시 (접힘)", story_card.locator(".cheer-feedback").count() == 1 and "피드백" in story_card.locator(".cheer-feedback").inner_text() and story_card.locator(".cheer-comments").count() == 0)
+        story_card.locator(".cheer-feedback").click()
+        page.wait_for_timeout(300)
+        check("피드백 펼치면 댓글 입력창·남기기 버튼 표시", story_card.locator(".cheer-comments").count() == 1 and story_card.locator(".comment-input").count() == 1 and story_card.locator(".comment-submit").inner_text().strip() == "남기기" and "아직 피드백이 없어요" in story_card.inner_text())
+        qa_comment = "저도 같이 해봐요! " + stamp
+        story_card.locator(".comment-input").fill(qa_comment)
+        story_card.locator(".comment-submit").click()
+        page.wait_for_timeout(1500)
+        story_card = page.locator(".cheer-card", has_text=("요즘 영어가 잘 안 돼요 " + stamp)).first
+        check("댓글 피드백 남기기 → 글 아래 목록에 실제 저장·표시", story_card.locator(".comment-item").count() == 1 and qa_comment in story_card.locator(".comment-item").first.inner_text(), story_card.locator(".comment-list").inner_text() if story_card.locator(".comment-list").count() else "")
+        check("댓글에 바꾼 닉네임 표시", story_card.locator(".comment-item .comment-nick").inner_text().strip() == new_nick, story_card.locator(".comment-item .comment-nick").inner_text())
+        check("💬 피드백 개수 1로 갱신", "1" in story_card.locator(".cheer-feedback b").inner_text(), story_card.locator(".cheer-feedback").inner_text())
+        shot("17c-group-feedback")
         page.locator(".group-chip", has_text="운동").click()
         page.wait_for_timeout(900)
-        check("모임 칩 필터 전환", page.locator(".group-chip.is-on").inner_text().strip() == "운동" and "운동 잘하는 사람들" in page.inner_text(".group-card"))
+        page.wait_for_function(GROUP_LOADED, timeout=12000)
+        exercise_text = page.inner_text(".group-card")
+        check("모임 칩 필터 전환", page.locator(".group-chip.is-on").inner_text().strip() == "운동" and "운동 잘하는 사람들" in exercise_text, exercise_text[:100])
+        check("운동 모임 기존 글·실천 배지 유지", "오늘도 운동열심히" in exercise_text and "화이팅" in exercise_text and "일째 실천" in exercise_text, exercise_text[:220])
         shot("17b-group-exercise")
         page.locator(".group-chip", has_text="영어").click()
         page.wait_for_timeout(900)
-        check("영어 모임으로 돌아오면 남긴 응원 유지", qa_msg in page.inner_text(".group-list"))
+        page.wait_for_function(GROUP_LOADED, timeout=12000)
+        story_card = page.locator(".cheer-card", has_text=("요즘 영어가 잘 안 돼요 " + stamp)).first
+        check("영어 모임으로 돌아오면 남긴 상황·피드백 수 유지", story_card.count() == 1 and "1" in story_card.locator(".cheer-feedback b").inner_text())
         page.click('.tab[data-view="today"]')
         page.wait_for_selector("#questCard")
         check("모임 → 오늘 탭 전환", page.locator("#view-today").is_visible() and page.locator("#view-group").is_hidden())
@@ -909,8 +937,13 @@ def main():
         check("XP도 새로고침 뒤 유지", xp_now == xp_before_reload, f"{xp_before_reload} → {xp_now}")
         page.click('.tab[data-view="group"]')
         page.wait_for_selector(".group-card")
-        page.wait_for_timeout(1500)
-        check("새로고침 뒤에도 응원 한 줄 유지", qa_msg in page.inner_text(".group-list"))
+        page.wait_for_function(GROUP_LOADED, timeout=12000)
+        page.wait_for_timeout(300)
+        check("새로고침 뒤에도 상황 글 유지", ("요즘 영어가 잘 안 돼요 " + stamp) in page.inner_text(".group-list"))
+        story_card = page.locator(".cheer-card", has_text=("요즘 영어가 잘 안 돼요 " + stamp)).first
+        story_card.locator(".cheer-feedback").click()
+        page.wait_for_timeout(300)
+        check("새로고침 뒤에도 댓글 피드백 유지", story_card.locator(".comment-item").count() == 1 and qa_comment in story_card.locator(".comment-item").first.inner_text(), story_card.locator(".comment-list").inner_text() if story_card.locator(".comment-list").count() else "")
         page.click('.tab[data-view="today"]')
         page.wait_for_selector("#questCard")
 
