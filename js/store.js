@@ -248,10 +248,15 @@ window.TM = (function () {
       if (m) return { value: Math.min(20, Math.max(1, Math.round(parseInt(m[1], 10) / 250))), unit: '잔' };
       return { value: 8, unit: '잔' };
     }
+    if (type === 'tidy') {
+      m = t.match(/(\d+)\s*개/);
+      if (m) return { value: Math.min(100, Math.max(1, parseInt(m[1], 10))), unit: '개' };
+      return { value: 15, unit: '개' };
+    }
     tt = timeTarget(t);
     if (tt) return tt;
     if (type === 'meditation') return { value: 10, unit: '분' };
-    if (type === 'wake' || type === 'writing' || type === 'tidy') return { value: 30, unit: '분' };
+    if (type === 'wake' || type === 'writing') return { value: 30, unit: '분' };
     if (type === 'exercise') return { value: 30, unit: '분' };
     if (type === 'growth') return { value: 10, unit: '분' };
     return { value: 30, unit: '분' };
@@ -286,11 +291,11 @@ window.TM = (function () {
     var money = a.toLocaleString('ko-KR') + '원';
     switch (type) {
       case 'english':
-        return ['영어 1문장 소리 내 읽기', '영어 3문장 따라 말하기', '영어 음성 듣고 따라 말하기', '교재 1페이지 집중 공부', '영어 ' + a + '분 집중 공부'];
+        return ['영어 교재 펼쳐 ' + a + '분 따라 말하기', '영어 음원 틀고 ' + a + '분 따라 말하기', '영어 음원 틀고 ' + a + '분 이어 말하기', '영어 음원 틀고 ' + a + '분 집중 말하기', '영어 음원 틀고 ' + a + '분 끝까지 말하기'];
       case 'reading':
-        return ['한 페이지 소리 내 읽기', '두 페이지 읽고 1줄 적기', a + '페이지 읽기', a + '페이지 읽고 1줄 메모', a + '페이지 읽고 3줄 쓰기'];
+        return ['책 펼쳐 ' + a + '쪽 읽기', '어제 읽던 ' + a + '쪽 이어 읽기', a + '쪽 가볍게 이어 읽기', a + '쪽 집중해서 이어 읽기', a + '쪽 끝까지 몰입해 읽기'];
       case 'exercise':
-        return ['스트레칭 ' + a + '분', '빠르게 걷기 ' + a + '분', '운동 ' + a + '분', '운동 ' + a + '분 + 정리 운동', '운동 ' + a + '분'];
+        return ['현관에서 운동화 신고 문 밖 나서기', '집 근처 가볍게 ' + a + '분 걷기', '집 근처 ' + a + '분 안정되게 걷기', '집 근처 ' + a + '분 빠르게 걷기', '집 근처 ' + a + '분 걷고 스트레칭하기'];
       case 'saving':
         return ['지출 1줄 적고 ' + money + ' 모으기', '커피 참은 ' + money + ' 통장에 넣기', '예산 확인하고 ' + money + ' 저축', '무지출 데이, 아낀 ' + money + ' 이체', '하루 ' + money + ' 자동이체 확인'];
       case 'diet':
@@ -302,7 +307,7 @@ window.TM = (function () {
       case 'writing':
         return ['오늘 일 1줄 쓰기', '세 문장으로 오늘 기록', a + '분 일기 쓰기', a + '분 주제 정해 글쓰기', a + '분 글 한 편 쓰기'];
       case 'tidy':
-        return ['영수증·쓰레기 3개 버리기', '물건 3개 제자리에 놓기', a + '분 책상 위 정리', a + '분 한 구역 정리', a + '분 대청소 한 곳'];
+        return ['보이는 물건 ' + a + '개 제자리에 두기', '주변 물건 ' + a + '개 제자리에 두기', '흩어진 물건 ' + a + '개 제자리에 두기', '방 안 물건 ' + a + '개 제자리에 두기', '집 안 물건 ' + a + '개 제자리에 두기'];
       case 'meditation':
         return ['호흡 세기 ' + a + '분', '눈 감고 호흡 ' + a + '분', '명상 ' + a + '분', '명상 ' + a + '분 + 느낀 점 1줄', '명상 ' + a + '분'];
       default:
@@ -463,7 +468,7 @@ window.TM = (function () {
     var cfg = D.TYPES[type];
     var whens = cfg.whens || [], wheres = cfg.wheres || [];
     var levels = ai.levels.map(function (lv, i) {
-      var unit = String(lv && lv.unit || '분');
+      var unit = String((lv && lv.unit) || cfg.unit || '분');
       var amount = Math.max(1, parseInt(lv && lv.amount, 10) || (i + 1));
       var minutes = Math.max(1, parseInt(lv && lv.minutes, 10) || (unit === '분' ? amount : 2));
       /* 기상 4·5단계처럼 긴 행동 문구도 잘리지 않도록 40자까지 보관합니다. (v20261218-31) */

@@ -19,7 +19,7 @@ import sys
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-VERSION = "20261218-32"
+VERSION = "20261218-33"
 TEXT = "두 번 거르는 것은 새로운 습관의 시작이에요."
 
 INJECT = """(state) => {

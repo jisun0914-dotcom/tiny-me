@@ -15,7 +15,7 @@ import time
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-VERSION = "20261218-32"
+VERSION = "20261218-33"
 
 
 def main():
@@ -178,7 +178,7 @@ def main():
               "내가 되고 싶은 사람" not in page1_text and "내 캐릭터" not in page1_text and "정체성" not in page1_text)
         check("설계 1단계 리드: 목표를 구체적으로 작게 나눠야 실천하기 쉬워요.",
               "목표를 구체적으로 작게 나눠야 실천하기 쉬워요." in page.inner_text(".ob .lead"), page.inner_text(".ob .lead"))
-        check("설계 1단계: 리드 1줄만 · 색 안내 문구·design-src 배지 제거 (v20261218-32)",
+        check("설계 1단계: 리드 1줄만 · 색 안내 문구·design-src 배지 제거 (v20261218-33)",
               page.inner_text(".ob .lead").strip() == "목표를 구체적으로 작게 나눠야 실천하기 쉬워요." and
               "이루고 싶은 걸 적으면" not in page1_text and "안 쓴 색이 자동으로 배정돼요" not in page1_text and
               page.locator(".ob .fhint, .design-src, .ob-src-row").count() == 0,
@@ -305,7 +305,7 @@ def main():
               top_follow["firstChildClass"] == "H1" and -4 <= top_follow["gap"] <= 24, str(top_follow))
         check("오늘 미션 머리말: 1단계 · 오늘의 작은 행동 (칩 배지 없음)",
               page.inner_text(".today-mission-box .tm-kicker").strip() == "1단계 · 오늘의 작은 행동" and
-              "영어 1문장 소리 내 읽기" in body and
+              "영어 교재 펼쳐 2분 따라 말하기" in body and
               page.locator(".today-mission-box .lv-chip, .today-mission-box .qp-chip").count() == 0)
         plan_text = squash(page.inner_text(".tm-plan")) if page.locator(".tm-plan").count() else ""
         check("오늘 미션 부제: 언제·어디서 깔끔한 텍스트 한 줄 (동그란 칩 없음)",
@@ -334,7 +334,7 @@ def main():
                           !!(planEl.compareDocumentPosition(act) & Node.DOCUMENT_POSITION_FOLLOWING) };
         }""")
         check("오늘 미션 박스: 테두리 없는 옅은 틴트 면 + 21px/700 행동 · '예상 소요 시간' 줄 없음 (v20261218-23)",
-              bool(mission) and mission["action"] == "영어 1문장 소리 내 읽기" and
+              bool(mission) and mission["action"] == "영어 교재 펼쳐 2분 따라 말하기" and
               20 <= mission["fs"] <= 21.5 and 600 <= mission["fw"] <= 700 and mission["lines"] == 1 and
               mission["radius"] >= 14 and mission["borderW"] == "0px" and (mission["bg"].startswith("rgb(") or mission["bg"].startswith("color(")) and
               mission["bg"] != "rgba(0, 0, 0, 0)" and
@@ -417,7 +417,7 @@ def main():
         saved_levels = page.evaluate("() => window.TM.active().levels.map(l => ({label: l.label, locked: !!l.locked, action: l.action, when: l.when, where: l.where}))")
         check("2~5단계는 잠김 상태로 추천값 보관",
               [x["locked"] for x in saved_levels] == [False, True, True, True, True] and
-              [x["label"] for x in saved_levels] == ["2분", "5분", "15분", "30분", "60분"] and all(x["action"] for x in saved_levels), str(saved_levels))
+              [x["label"] for x in saved_levels] == ["2분", "5분", "10분", "20분", "60분"] and all(x["action"] for x in saved_levels), str(saved_levels))
         check("최소 성공 기준은 1단계 행동 자동 저장", page.evaluate("() => { const h = window.TM.active(); return h.minSuccess === h.levels[0].action && h.minSuccess === '" + lv1_act + "'; }"), str(page.evaluate("() => ({min: window.TM.active().minSuccess, act: window.TM.active().levels[0].action})")))
         check("오늘 카드 진행 바: 1단계는 구체 크기 · 미래 2~5단계는 n단계 잠김",
               [x.strip() for x in page.locator(".ladder-labels span").all_inner_texts()] == ["2분", "2단계", "3단계", "4단계", "5단계"],
@@ -972,17 +972,29 @@ def main():
 
         # ---------- 기본 설계 엔진 (독서·다이어트·저축) ----------
         designs = page.evaluate("""() => {
-          const pick = (g) => { const d = window.TM.design(g); return { type: d.type, sizes: d.levels.map(l => l.label), acts: d.levels.map(l => l.action), whens: d.levels.map(l => l.when), wheres: d.levels.map(l => l.where), ident: d.identity, rewards: d.levels.map(l => l.reward || '') }; };
-          return { reading: pick('매일 책 30페이지 읽기'), diet: pick('살을이번달5kg빼고싶어'), saving: pick('한달에 200만원 저축하기') };
+          const pick = (g) => { const d = window.TM.design(g); return { type: d.type, sizes: d.levels.map(l => l.label), mins: d.levels.map(l => l.minutes), acts: d.levels.map(l => l.action), whens: d.levels.map(l => l.when), wheres: d.levels.map(l => l.where), ident: d.identity, rewards: d.levels.map(l => l.reward || '') }; };
+          return { reading: pick('매일 책 30페이지 읽기'), diet: pick('살을이번달5kg빼고싶어'), saving: pick('한달에 200만원 저축하기'), exercise: pick('매일 운동하기'), tidy: pick('집 안 깔끔하게 정리하기'), english: pick('매일 아침 6시 영어 공부 1시간') };
         }""")
-        dr = designs["reading"]; dd = designs["diet"]; ds = designs["saving"]
+        dr = designs["reading"]; dd = designs["diet"]; ds = designs["saving"]; dx = designs["exercise"]; dt = designs["tidy"]; de = designs["english"]
         check("독서 목표 → 페이지 단위 설계", dr["type"] == "reading" and dr["sizes"] == ["1페이지", "2페이지", "5페이지", "10페이지", "30페이지"], str(dr["sizes"]))
+        check("독서 기본 설계: 오직 읽기만 — 밑줄·메모·적기·쓰기 없음 (v20261218-33)",
+              dr["acts"] == ["책 펼쳐 1쪽 읽기", "어제 읽던 2쪽 이어 읽기", "5쪽 가볍게 이어 읽기", "10쪽 집중해서 이어 읽기", "30쪽 끝까지 몰입해 읽기"], str(dr["acts"]))
+        check("운동 기본 설계: 공원 대신 집 근처 걷기 5단계 (v20261218-33)",
+              dx["type"] == "exercise" and dx["sizes"] == ["2분", "5분", "10분", "20분", "30분"] and
+              all("공원" not in (a + b) for a, b in zip(dx["acts"], dx["wheres"] + [""])) and
+              dx["acts"][0] == "현관에서 운동화 신고 문 밖 나서기" and all("집 근처" in a for a in dx["acts"][1:]), str(dx))
+        check("정리 기본 설계: 개 단위 1·3·5·10·15개 · 1단계 2분 이하 (v20261218-33)",
+              dt["type"] == "tidy" and dt["sizes"] == ["1개", "3개", "5개", "10개", "15개"] and dt["mins"][0] <= 2 and
+              all("개" in a and "제자리에 두기" in a for a in dt["acts"]), str(dt))
+        check("영어 기본 설계: 한 루틴 시간 늘리기 2·5·10·20·60분 (v20261218-33)",
+              de["type"] == "english" and de["sizes"] == ["2분", "5분", "10분", "20분", "60분"] and
+              all(a.endswith("말하기") for a in de["acts"]) and not any(w in " ".join(de["acts"]) for w in ["강의", "단어", "받아 적기"]), str(de))
         check("다이어트: LEVEL 1·5·15·30·45분 설계", dd["type"] == "diet" and dd["sizes"] == ["1분", "5분", "15분", "30분", "45분"], str(dd["sizes"]))
         check("다이어트: 단계 행동이 다이어트용", all(x in " ".join(dd["acts"]) for x in ["체중", "채소", "야식", "식단", "운동"]) and "가벼운" in dd["ident"], str(dd["acts"]))
         check("저축: 월 200만원 → 하루 단위 금액", ds["type"] == "saving" and ds["sizes"] == ["1,000원", "3,000원", "10,000원", "30,000원", "67,000원"], str(ds["sizes"]))
         check("저축: 단계 행동이 오늘 할 수 있는 크기", all(x in " ".join(ds["acts"]) for x in ["지출", "모으기", "예산", "무지출", "자동이체"]), str(ds["acts"]))
-        check("기본 설계 언제·어디서는 모두 비워 둠", all(x == "" for x in dr["whens"] + dr["wheres"] + dd["whens"] + dd["wheres"] + ds["whens"] + ds["wheres"]))
-        check("기본 설계 보상도 빈 칸", all(x == "" for x in dr["rewards"] + dd["rewards"] + ds["rewards"]))
+        check("기본 설계 언제·어디서는 모두 비워 둠", all(x == "" for x in dr["whens"] + dr["wheres"] + dd["whens"] + dd["wheres"] + ds["whens"] + ds["wheres"] + dx["whens"] + dx["wheres"] + dt["whens"] + dt["wheres"] + de["whens"] + de["wheres"]))
+        check("기본 설계 보상도 빈 칸", all(x == "" for x in dr["rewards"] + dd["rewards"] + ds["rewards"] + dx["rewards"] + dt["rewards"] + de["rewards"]))
 
         # ---------- 습관 테마 색 ----------
         themes = page.evaluate("() => window.TM_DATA.THEMES.map(t => ({key: t.key, sage: t.vars['--sage']}))")
@@ -1093,7 +1105,7 @@ def main():
         check("시트에서 저장하기 전에는 레벨이 바뀌지 않음", page.evaluate("() => window.TM.active().currentLevel") == 1)
         check("2단계 시트 기본값: 이전 1단계 언제·어디서 + 추천 행동",
               page.input_value("#lvWhen") == custom_when and page.input_value("#lvWhere") == custom_where and
-              page.input_value("#lvAction") == "영어 3문장 따라 말하기" and page.input_value("#lvReward") == "",
+              page.input_value("#lvAction") == "영어 음원 틀고 5분 따라 말하기" and page.input_value("#lvReward") == "",
               f'{page.input_value("#lvWhen")} / {page.input_value("#lvWhere")} / {page.input_value("#lvAction")}')
         shot("25b-level2-sheet")
         page.fill("#lvWhere", "거실 소파에서")
@@ -1104,12 +1116,12 @@ def main():
         body = page.inner_text("#view-today")
         lv_now = page.evaluate("() => window.TM.active().currentLevel")
         check("동의 후 LV.2 시트 저장 → LEVEL 2 시작 (예상 소요 시간 줄 없음)",
-              lv_now == 2 and "영어 3문장 따라 말하기" in body and "거실 소파에서" in body and
+              lv_now == 2 and "영어 음원 틀고 5분 따라 말하기" in body and "거실 소파에서" in body and
               page.locator(".today-mission-box .tm-time").count() == 0 and "예상 소요 시간" not in body, f"level={lv_now}")
         lv2 = page.evaluate("() => { const h = window.TM.active(); return { lv2: h.levels[1], locked: h.levels.map(l => !!l.locked) }; }")
         check("LV.2 확정 저장 (언제·어디서·행동·보상) · LV.3~5는 잠김",
               lv2["lv2"]["when"] == custom_when and lv2["lv2"]["where"] == "거실 소파에서" and
-              lv2["lv2"]["action"] == "영어 3문장 따라 말하기" and lv2["lv2"]["reward"] == "따뜻한 차 한 잔" and
+              lv2["lv2"]["action"] == "영어 음원 틀고 5분 따라 말하기" and lv2["lv2"]["reward"] == "따뜻한 차 한 잔" and
               lv2["locked"] == [False, False, True, True, True], str(lv2))
         check("제안 수락 후 배너 정리", page.locator(".banner").count() == 0)
         check("레벨업 후 2단계 반영 (배지 없이 머리말 2단계)", page.locator(".quest-badge").count() == 0 and page.inner_text(".today-mission-box .tm-kicker").strip() == "2단계 · 오늘의 작은 행동")
@@ -1204,7 +1216,7 @@ def main():
           return { when: h.levels[0].when, where: h.levels[0].where, action: h.levels[0].action };
         }""", legacy_raw)
         check("구데이터 importJSON → 언제·어디서 가이드라인 채움",
-              imported.get("when") == "아침 6시 기상 직후" and imported.get("where") == "거실 매트 위에서" and imported.get("action") == "스트레칭 2분", str(imported))
+              imported.get("when") == "저녁 식사 후" and imported.get("where") == "집 근처에서" and imported.get("action") == "스트레칭 2분", str(imported))
         page.evaluate("""(raw) => { localStorage.setItem('tinyme.v1', raw); location.reload(); }""", legacy_raw)
         page.wait_for_selector(".today-card", timeout=15000)
         page.wait_for_timeout(500)
@@ -1212,13 +1224,13 @@ def main():
         legacy_plan = squash(page.inner_text(".tm-plan")) if page.locator(".tm-plan").count() else ""
         legacy_body = squash(page.inner_text("#view-today"))
         check("구데이터도 오늘 카드에 언제·어디서 표시",
-              "아침6시기상직후" in legacy_plan and "거실매트위에서" in legacy_plan and "스트레칭2분" in legacy_body, legacy_plan)
+              "저녁식사후" in legacy_plan and "집근처에서" in legacy_plan and "스트레칭2분" in legacy_body, legacy_plan)
         page.click('[data-action="editHabit"][data-id="legacy1"]')
         page.wait_for_selector("#obGoal")
         page.click('[data-action="obNext"]')
         page.wait_for_selector("#fWhen1")
         check("구데이터 수정 화면(2단계)에 가이드라인 채워짐",
-              page.input_value("#fWhen1") == "아침 6시 기상 직후" and page.input_value("#fWhere1") == "거실 매트 위에서" and page.input_value("#fAct1") == "스트레칭 2분")
+              page.input_value("#fWhen1") == "저녁 식사 후" and page.input_value("#fWhere1") == "집 근처에서" and page.input_value("#fAct1") == "스트레칭 2분")
 
         # ---------- 콘솔 ----------
         bad = [e for e in errors if "favicon" not in e["text"].lower() and "habit-ai" not in e["text"]]
