@@ -13,7 +13,7 @@ import pathlib
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-VERSION = "20261218-35"
+VERSION = "20261218-36"
 
 STEPS = [
     ("1단계", "무척 쉬움", "밤 11시 폰 거실에 올려두기"),
@@ -259,7 +259,7 @@ def main():
             page.click('[data-action="obDesign"]')
             page.wait_for_selector("#fAct1")
             page.wait_for_timeout(300)
-            check(f"{tag}: 화면 설계 1단계에 '밤 11시 폰 거실에 올려두기'와 '2분 안에 끝나는 크기'만 표시(숫자 입력칸 없음, v20261218-35)",
+            check(f"{tag}: 화면 설계 1단계에 '밤 11시 폰 거실에 올려두기'와 '2분 안에 끝나는 크기'만 표시(숫자 입력칸 없음, v20261218-36)",
                   page.input_value("#fAct1") == "밤 11시 폰 거실에 올려두기" and
                   page.locator("#fSize1, .stage-size").count() == 0 and
                   "".join(page.inner_text(".stage-card .stage-head").split()) == "1단계2분안에끝나는크기",

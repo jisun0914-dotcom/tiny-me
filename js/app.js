@@ -1094,7 +1094,7 @@
     var o = ui.ob, d = o.draft;
     if (!d) return obStep1Html();
     return '<div class="ob">' +
-      '<h1>환경과 최종 목표를<br>정해요</h1>' +
+      '<h1 class="ob-h1-one">환경과 최종 목표를 정해요</h1>' +
       '<p class="lead">최소 성공 기준 (1단계)은 1단계 행동으로 자동 설정돼요.<br>환경 세팅 3개와 최종 목표만 정하면 돼요.</p>' +
       envBlockHtml(d) +
       '<div class="form-block"><div class="flabel">최종 목표</div>' +

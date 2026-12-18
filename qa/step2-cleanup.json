@@ -1,5 +1,5 @@
 {
-  "version": "20261218-35",
+  "version": "20261218-36",
   "viewports": {
     "390x844": {
       "step2": {
@@ -39,6 +39,17 @@
           true,
           true
         ]
+      },
+      "step3_title": {
+        "text": "환경과 최종 목표를 정해요",
+        "lines": 1,
+        "height": 38,
+        "lineHeight": 38.34,
+        "fontSize": "27px",
+        "whiteSpace": "nowrap",
+        "right": 321,
+        "vw": 390,
+        "scrollW": 390
       },
       "saved": {
         "levels": [
@@ -93,6 +104,17 @@
           "4단계",
           "5단계"
         ]
+      },
+      "edit_step3_title": {
+        "text": "환경과 최종 목표를 정해요",
+        "lines": 1,
+        "height": 38,
+        "lineHeight": 38.34,
+        "fontSize": "27px",
+        "whiteSpace": "nowrap",
+        "right": 321,
+        "vw": 390,
+        "scrollW": 390
       }
     },
     "360x780": {
@@ -134,6 +156,17 @@
           true
         ]
       },
+      "step3_title": {
+        "text": "환경과 최종 목표를 정해요",
+        "lines": 1,
+        "height": 36,
+        "lineHeight": 36.21,
+        "fontSize": "25.5px",
+        "whiteSpace": "nowrap",
+        "right": 310,
+        "vw": 360,
+        "scrollW": 360
+      },
       "saved": {
         "levels": [
           {
@@ -187,6 +220,17 @@
           "4단계",
           "5단계"
         ]
+      },
+      "edit_step3_title": {
+        "text": "환경과 최종 목표를 정해요",
+        "lines": 1,
+        "height": 36,
+        "lineHeight": 36.21,
+        "fontSize": "25.5px",
+        "whiteSpace": "nowrap",
+        "right": 310,
+        "vw": 360,
+        "scrollW": 360
       }
     }
   },
@@ -210,7 +254,7 @@
       "extra": "어떤 습관을\n시작할까요?"
     },
     {
-      "name": "390x844: 2단계 큰 제목 없음 · 안내 두 줄이 맨 위 (v20261218-35)",
+      "name": "390x844: 2단계 큰 제목 없음 · 안내 두 줄이 맨 위 (v20261218-36)",
       "ok": true,
       "extra": "{'h1Count': 0, 'firstIsLead': True, 'questWord': False, 'headText': '1단계\\n2분 안에 끝나는 크기', 'headInputs': 0, 'fsizeCount': 0, 'badgeLeft': 35, 'hintRight': 355, 'card': {'left': 22, 'right': 368, 'top': 171, 'bottom': 366}, 'overlayScrollW': 390, 'overlayClientW': 390, 'scrollTop': 0, 'stepsBottom': 100, 'leadTop': 118, 'vw': 390, 'phs': ['', '', '', ''], 'act': '하루 1,000원 저축하기', 'rewardLabel': '🎁 보상', 'rewardIcon': True, 'inputsCount': 4, 'fields': [True, True, True, True]}"
     },
@@ -253,6 +297,11 @@
       "name": "390x844: 가로 넘침 없음",
       "ok": true,
       "extra": "390 > 390"
+    },
+    {
+      "name": "390x844: 3단계 제목 '환경과 최종 목표를 정해요' 한 줄 · 가로 넘침 없음 (v20261218-36)",
+      "ok": true,
+      "extra": "{'text': '환경과 최종 목표를 정해요', 'lines': 1, 'height': 38, 'lineHeight': 38.34, 'fontSize': '27px', 'whiteSpace': 'nowrap', 'right': 321, 'vw': 390, 'scrollW': 390}"
     },
     {
       "name": "390x844: 행동 칸 '하루 2,000원 저축하기' → amount 2000 · label 2,000원",
@@ -305,6 +354,11 @@
       "extra": "하루 2,000원 저축하기 / ''"
     },
     {
+      "name": "390x844: 수정 3단계 제목도 한 줄 (v20261218-36)",
+      "ok": true,
+      "extra": "{'text': '환경과 최종 목표를 정해요', 'lines': 1, 'height': 38, 'lineHeight': 38.34, 'fontSize': '27px', 'whiteSpace': 'nowrap', 'right': 321, 'vw': 390, 'scrollW': 390}"
+    },
+    {
       "name": "390x844: 수정에서 행동 숫자를 2,500원으로 바꾸면 amount 2500 · label 2,500원",
       "ok": true,
       "extra": "{'amount': 2500, 'label': '2,500원', 'act': '하루 2,500원 저축하기'}"
@@ -355,7 +409,7 @@
       "extra": "어떤 습관을\n시작할까요?"
     },
     {
-      "name": "360x780: 2단계 큰 제목 없음 · 안내 두 줄이 맨 위 (v20261218-35)",
+      "name": "360x780: 2단계 큰 제목 없음 · 안내 두 줄이 맨 위 (v20261218-36)",
       "ok": true,
       "extra": "{'h1Count': 0, 'firstIsLead': True, 'questWord': False, 'headText': '1단계\\n2분 안에 끝나는 크기', 'headInputs': 0, 'fsizeCount': 0, 'badgeLeft': 35, 'hintRight': 325, 'card': {'left': 22, 'right': 338, 'top': 171, 'bottom': 363}, 'overlayScrollW': 360, 'overlayClientW': 360, 'scrollTop': 0, 'stepsBottom': 100, 'leadTop': 118, 'vw': 360, 'phs': ['', '', '', ''], 'act': '하루 1,000원 저축하기', 'rewardLabel': '🎁 보상', 'rewardIcon': True, 'inputsCount': 4, 'fields': [True, True, True, True]}"
     },
@@ -398,6 +452,11 @@
       "name": "360x780: 가로 넘침 없음",
       "ok": true,
       "extra": "360 > 360"
+    },
+    {
+      "name": "360x780: 3단계 제목 '환경과 최종 목표를 정해요' 한 줄 · 가로 넘침 없음 (v20261218-36)",
+      "ok": true,
+      "extra": "{'text': '환경과 최종 목표를 정해요', 'lines': 1, 'height': 36, 'lineHeight': 36.21, 'fontSize': '25.5px', 'whiteSpace': 'nowrap', 'right': 310, 'vw': 360, 'scrollW': 360}"
     },
     {
       "name": "360x780: 행동 칸 '하루 2,000원 저축하기' → amount 2000 · label 2,000원",
@@ -450,6 +509,11 @@
       "extra": "하루 2,000원 저축하기 / ''"
     },
     {
+      "name": "360x780: 수정 3단계 제목도 한 줄 (v20261218-36)",
+      "ok": true,
+      "extra": "{'text': '환경과 최종 목표를 정해요', 'lines': 1, 'height': 36, 'lineHeight': 36.21, 'fontSize': '25.5px', 'whiteSpace': 'nowrap', 'right': 310, 'vw': 360, 'scrollW': 360}"
+    },
+    {
       "name": "360x780: 수정에서 행동 숫자를 2,500원으로 바꾸면 amount 2500 · label 2,500원",
       "ok": true,
       "extra": "{'amount': 2500, 'label': '2,500원', 'act': '하루 2,500원 저축하기'}"
@@ -491,7 +555,7 @@
     }
   ],
   "summary": {
-    "passed": 57,
-    "total": 57
+    "passed": 61,
+    "total": 61
   }
 }

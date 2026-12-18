@@ -20,7 +20,7 @@ import sys
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-VERSION = "20261218-35"
+VERSION = "20261218-36"
 
 
 def main():
@@ -104,7 +104,7 @@ def main():
         check("2단계 진입 시 1단계 카드 1개만 · 1~5단계 탭 제거",
               page.locator(".stage-card").count() == 1 and page.locator("#fAct1").count() == 1 and page.input_value("#fAct1") != "" and
               page.locator(".stage-tabs, .stage-tab, #fSize1, #fSize2, #fSize5, .stage-size").count() == 0)
-        check("2단계 큰 제목 제거 → 안내 두 줄이 바로 시작 (v20261218-35)",
+        check("2단계 큰 제목 제거 → 안내 두 줄이 바로 시작 (v20261218-36)",
               page.locator(".ob h1").count() == 0 and "퀘스트" not in page.inner_text(".ob"),
               page.inner_text(".ob")[:120])
         lead_lines = [x.strip() for x in page.inner_text(".ob .lead").split("\n") if x.strip()]
@@ -115,7 +115,7 @@ def main():
         lv1_where = page.input_value("#fWhere1")
         lv1_reward = page.input_value("#fReward1")
         phs = page.evaluate("() => ['#fWhen1', '#fWhere1', '#fAct1', '#fReward1'].map(s => (document.querySelector(s).getAttribute('placeholder') || ''))")
-        check("2단계 입력칸 placeholder 예시 모두 제거 (v20261218-35)", phs == ["", "", "", ""], str(phs))
+        check("2단계 입력칸 placeholder 예시 모두 제거 (v20261218-36)", phs == ["", "", "", ""], str(phs))
         check("AI 설계여도 보상 입력칸은 빈칸으로 시작", lv1_reward == "", lv1_reward)
         check("AI 설계 LV.1 언제·어디서 채워짐",
               bool(lv1_when) and bool(lv1_where) and len(lv1_when) <= 24 and len(lv1_where) <= 24, f"{lv1_when} / {lv1_where}")

@@ -15,7 +15,7 @@ import time
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-VERSION = "20261218-35"
+VERSION = "20261218-36"
 
 
 def main():
@@ -216,6 +216,21 @@ def main():
               bool(field_order) and field_order[-1] == "최종 목표" and field_order == ["환경 세팅", "최종 목표"], str(field_order))
         check("3단계 제목: 환경과 최종 목표를 정해요",
               squash(page.inner_text(".ob h1")) == "환경과최종목표를정해요", page.inner_text(".ob h1"))
+        title_fit = page.evaluate("""() => {
+          const h1 = document.querySelector('.ob h1');
+          const r = h1.getBoundingClientRect();
+          const range = document.createRange(); range.selectNodeContents(h1);
+          const rects = Array.from(range.getClientRects()).filter(x => x.width > 0);
+          const lineTops = [...new Set(rects.map(x => Math.round(x.top)))];
+          const ov = document.querySelector('.ob-overlay');
+          const cs = getComputedStyle(h1);
+          return { lines: lineTops.length, height: Math.round(r.height), lineHeight: parseFloat(cs.lineHeight),
+                   right: Math.round(rects.length ? Math.max(...rects.map(x => x.right)) : r.right),
+                   vw: ov.clientWidth, scrollW: ov.scrollWidth };
+        }""")
+        check("3단계 제목 한 줄 · 가로 넘침 없음 (v20261218-36)",
+              title_fit["lines"] == 1 and title_fit["height"] <= title_fit["lineHeight"] + 2 and
+              title_fit["right"] <= title_fit["vw"] - 8 and title_fit["scrollW"] <= title_fit["vw"] + 1, str(title_fit))
         check("3단계 최소 성공 기준 입력칸·빠른 선택 칩 제거 · (1단계) 안내",
               page.locator("#fMin, .quick-chip").count() == 0 and
               "최소성공기준(1단계)" in squash(page.inner_text(".ob .lead")), page.inner_text(".ob .lead")[:120])

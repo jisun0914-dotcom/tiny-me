@@ -14,7 +14,7 @@ import pathlib
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-VERSION = "20261218-35"
+VERSION = "20261218-36"
 
 INJECT = """() => {
   const s = {
@@ -41,6 +41,22 @@ SEED_30 = """() => {
   s.dismissed = {};
   localStorage.setItem('tinyme.v1', JSON.stringify(s));
   location.reload();
+}"""
+
+
+TITLE_JS = """() => {
+  const h1 = document.querySelector('.ob h1');
+  if (!h1) return null;
+  const r = h1.getBoundingClientRect();
+  const range = document.createRange(); range.selectNodeContents(h1);
+  const rects = Array.from(range.getClientRects()).filter(x => x.width > 0);
+  const lineTops = [...new Set(rects.map(x => Math.round(x.top)))];
+  const ov = document.querySelector('.ob-overlay');
+  const cs = getComputedStyle(h1);
+  return { text: h1.innerText, lines: lineTops.length, height: Math.round(r.height),
+           lineHeight: parseFloat(cs.lineHeight), fontSize: cs.fontSize, whiteSpace: cs.whiteSpace,
+           right: Math.round(rects.length ? Math.max(...rects.map(x => x.right)) : r.right),
+           vw: ov.clientWidth, scrollW: ov.scrollWidth };
 }"""
 
 
@@ -160,6 +176,15 @@ def main():
             page.fill("#fAct1", "하루 2,000원 저축하기")
             page.click('[data-action="obNext"]')
             page.wait_for_selector("#fGoal")
+            page.wait_for_timeout(200)
+            title_new = page.evaluate(TITLE_JS)
+            report["viewports"][tag]["step3_title"] = title_new
+            shot("01b-step3")
+            check(f"{tag}: 3단계 제목 '환경과 최종 목표를 정해요' 한 줄 · 가로 넘침 없음 (v20261218-36)",
+                  bool(title_new) and title_new["lines"] == 1 and
+                  title_new["height"] <= title_new["lineHeight"] + 2 and
+                  title_new["right"] <= title_new["vw"] - 8 and title_new["scrollW"] <= title_new["vw"] + 1,
+                  str(title_new))
             page.click('[data-action="obSave"]')
             page.wait_for_selector(".today-card")
             page.wait_for_timeout(350)
@@ -227,6 +252,13 @@ def main():
             page.fill("#fAct1", "하루 2,500원 저축하기")
             page.click('[data-action="obNext"]')
             page.wait_for_selector("#fGoal")
+            page.wait_for_timeout(200)
+            title_edit = page.evaluate(TITLE_JS)
+            report["viewports"][tag]["edit_step3_title"] = title_edit
+            check(f"{tag}: 수정 3단계 제목도 한 줄 (v20261218-36)",
+                  bool(title_edit) and title_edit["lines"] == 1 and
+                  title_edit["height"] <= title_edit["lineHeight"] + 2 and
+                  title_edit["right"] <= title_edit["vw"] - 8, str(title_edit))
             page.click('[data-action="obSave"]')
             page.wait_for_selector(".today-card")
             page.wait_for_timeout(300)

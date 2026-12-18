@@ -16,7 +16,7 @@ import sys
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-VERSION = "20261218-35"
+VERSION = "20261218-36"
 
 SUGGEST = """(opts) => {
   const pad = n => String(n).padStart(2, '0');
@@ -148,7 +148,7 @@ def main():
                 check(f"{w}x{h} {label}: 제안 " + (want if want else "없음"),
                       kind == want, got)
                 if want == "up" and got:
-                    check(f"{w}x{h} {label}: 상향 카드 문구 — 제목·실천 N일·도전 (v20261218-35)",
+                    check(f"{w}x{h} {label}: 상향 카드 문구 — 제목·실천 N일·도전 (v20261218-36)",
                           got.get("title") == "🌱 새로운 잎이 자랐어요!" and
                           got.get("curAction") == "영어 음원 틀고 2분 따라 말하기" and
                           got.get("line1") == f"영어 음원 틀고 2분 따라 말하기를 {got.get('days')}일 동안 실천했어요." and
