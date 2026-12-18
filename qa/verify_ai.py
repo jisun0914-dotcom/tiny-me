@@ -20,7 +20,7 @@ import sys
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-VERSION = "20261218-33"
+VERSION = "20261218-34"
 
 
 def main():
@@ -134,8 +134,8 @@ def main():
         page.wait_for_selector("#obGoal")
         page.wait_for_timeout(250)
         shot("01-design-step1")
-        check("AI 설계 표시(폴백 아님) — design-src 배지 제거 (v20261218-33)", page.locator(".design-src, .ob-src-row").count() == 0, str(page.locator(".design-src").count()))
-        check("설계 1단계: 색 안내 문구·리드 2번째 줄 제거 (v20261218-33)",
+        check("AI 설계 표시(폴백 아님) — design-src 배지 제거 (v20261218-34)", page.locator(".design-src, .ob-src-row").count() == 0, str(page.locator(".design-src").count()))
+        check("설계 1단계: 색 안내 문구·리드 2번째 줄 제거 (v20261218-34)",
               page.locator(".ob .fhint").count() == 0 and page.inner_text(".ob .lead").strip() == "목표를 구체적으로 작게 나눠야 실천하기 쉬워요.",
               page.inner_text(".ob .lead"))
         check("설계 1단계: 색 선택 상단 이동 · '내가 되고 싶은 사람' 입력칸·점션 박스 제거 (v20261218-31)",

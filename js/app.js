@@ -1019,14 +1019,10 @@
   /* 《아주 작은 습관의 힘》 '2분 규칙'과 현재 설계 중인 습관 종류(d.type)에 맞는 5단계 예시 — 1단계(LV.1) 설정 화면에만 보여 줍니다.
      v20261218-31: 어떤 습관을 골라도 '일찍 일어난다'만 보이던 고정 예시를 11종 유형별 제목·행동으로 바꿉니다. */
   var TWO_MIN_DEGS = ['무척 쉬움', '쉬움', '중간', '어려움', '무척 어려움'];
-  /* 360px 한 줄에 들어가도록 유형 기본 actions가 길 때만 간결하게 다듬은 문구. */
-  var TWO_MIN_CONCISE = {
-    saving: ['지출 1줄 적고 1,000원 모으기', '커피 참고 3,000원 저축', '예산 확인하고 10,000원 저축', '무지출 데이 30,000원 이체', '하루 저축액 자동이체하기']
-  };
   function twoMinExample(type) {
     var key = D.TYPES[type] ? type : 'growth';
     var cfg = D.TYPES[key];
-    var acts = (TWO_MIN_CONCISE[key] || cfg.actions || []).slice(0, 5);
+    var acts = (cfg.actions || []).slice(0, 5);
     while (acts.length < 5) acts.push('');
     return {
       title: cfg.ruleTitle || cfg.label,

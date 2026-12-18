@@ -1,0 +1,518 @@
+[
+  {
+    "goal": "한 달에 200만원 저축하기",
+    "status": 200,
+    "response": {
+      "ok": true,
+      "design": {
+        "type": "saving",
+        "unit": "원",
+        "identity": "나는 매일 자산을 불리는 사람이다",
+        "goal": "한 달에 200만원 저축하기",
+        "levels": [
+          {
+            "level": 1,
+            "amount": 1000,
+            "unit": "원",
+            "label": "1,000원",
+            "minutes": 1,
+            "action": "하루 1,000원 저축하기",
+            "reward": "",
+            "when": "아침 커피 마신 직후",
+            "where": "주방 식탁에서"
+          },
+          {
+            "level": 2,
+            "amount": 5000,
+            "unit": "원",
+            "label": "5,000원",
+            "minutes": 1,
+            "action": "하루 5,000원 저축하기",
+            "reward": "",
+            "when": "아침 커피 마신 직후",
+            "where": "주방 식탁에서"
+          },
+          {
+            "level": 3,
+            "amount": 15000,
+            "unit": "원",
+            "label": "15,000원",
+            "minutes": 2,
+            "action": "하루 15,000원 저축하기",
+            "reward": "",
+            "when": "아침 커피 마신 직후",
+            "where": "주방 식탁에서"
+          },
+          {
+            "level": 4,
+            "amount": 35000,
+            "unit": "원",
+            "label": "35,000원",
+            "minutes": 2,
+            "action": "하루 35,000원 저축하기",
+            "reward": "",
+            "when": "아침 커피 마신 직후",
+            "where": "주방 식탁에서"
+          },
+          {
+            "level": 5,
+            "amount": 67000,
+            "unit": "원",
+            "label": "67,000원",
+            "minutes": 3,
+            "action": "하루 67,000원 저축하기",
+            "reward": "",
+            "when": "아침 커피 마신 직후",
+            "where": "주방 식탁에서"
+          }
+        ],
+        "signal": "아침 커피를 마시면",
+        "environment": "스마트폰에 저축 앱을 첫 화면에 배치해 둔다",
+        "envs": [
+          "스마트폰에 저축 앱을 첫 화면에 배치하기",
+          "지갑에 저축 다짐 메모를 넣어 두기",
+          "불필요한 지출 알림은 꺼두기"
+        ],
+        "minSuccess": "하루 1,000원 저축하기",
+        "prep": [
+          "저축 앱 로그인 상태 확인하기",
+          "이체할 계좌 잔액 확인하기",
+          "아침에 마실 커피 준비하기"
+        ],
+        "amountFixed": false
+      },
+      "model": "gemini-3.5-flash-lite",
+      "notes": []
+    }
+  },
+  {
+    "goal": "매일 물 8잔 마시기",
+    "status": 200,
+    "response": {
+      "ok": true,
+      "design": {
+        "type": "water",
+        "unit": "잔",
+        "identity": "나는 매일 물을 충분히 마시는 사람이다",
+        "goal": "매일 물 8잔 마시기",
+        "levels": [
+          {
+            "level": 1,
+            "amount": 1,
+            "unit": "잔",
+            "label": "1잔",
+            "minutes": 1,
+            "action": "물 1잔 마시기",
+            "reward": "",
+            "when": "아침 기상 직후",
+            "where": "거실 식탁에서"
+          },
+          {
+            "level": 2,
+            "amount": 2,
+            "unit": "잔",
+            "label": "2잔",
+            "minutes": 2,
+            "action": "물 2잔 마시기",
+            "reward": "",
+            "when": "아침 기상 직후",
+            "where": "거실 식탁에서"
+          },
+          {
+            "level": 3,
+            "amount": 4,
+            "unit": "잔",
+            "label": "4잔",
+            "minutes": 4,
+            "action": "물 4잔 마시기",
+            "reward": "",
+            "when": "아침 기상 직후",
+            "where": "거실 식탁에서"
+          },
+          {
+            "level": 4,
+            "amount": 6,
+            "unit": "잔",
+            "label": "6잔",
+            "minutes": 6,
+            "action": "물 6잔 마시기",
+            "reward": "",
+            "when": "아침 기상 직후",
+            "where": "거실 식탁에서"
+          },
+          {
+            "level": 5,
+            "amount": 8,
+            "unit": "잔",
+            "label": "8잔",
+            "minutes": 8,
+            "action": "물 8잔 마시기",
+            "reward": "",
+            "when": "아침 기상 직후",
+            "where": "거실 식탁에서"
+          }
+        ],
+        "signal": "자리에 앉으면",
+        "environment": "책상 위에 물 한 컵 미리 떠두기",
+        "envs": [
+          "책상 위에 물 한 컵 미리 떠두기",
+          "외출할 때 텀블러 챙겨 가기",
+          "냉장고 앞에 마신 잔수 기록하기"
+        ],
+        "minSuccess": "물 1잔 마시기",
+        "prep": [
+          "컵을 책상 위에 올려두기",
+          "정수기 주변 깨끗이 하기",
+          "텀블러 가방에 넣어두기"
+        ],
+        "amountFixed": false
+      },
+      "model": "gemini-3.5-flash-lite",
+      "notes": []
+    }
+  },
+  {
+    "goal": "매일 10분 명상하기",
+    "status": 200,
+    "response": {
+      "ok": true,
+      "design": {
+        "type": "meditation",
+        "unit": "분",
+        "identity": "나는 매일 마음을 고요하게 하는 사람이다",
+        "goal": "매일 10분 명상하기",
+        "levels": [
+          {
+            "level": 1,
+            "amount": 1,
+            "unit": "분",
+            "label": "1분",
+            "minutes": 1,
+            "action": "매트 위에 앉아 1분 호흡하기",
+            "reward": "",
+            "when": "아침 기상 직후",
+            "where": "거실 매트 위에서"
+          },
+          {
+            "level": 2,
+            "amount": 2,
+            "unit": "분",
+            "label": "2분",
+            "minutes": 2,
+            "action": "매트 위에 앉아 2분 호흡하기",
+            "reward": "",
+            "when": "아침 기상 직후",
+            "where": "거실 매트 위에서"
+          },
+          {
+            "level": 3,
+            "amount": 5,
+            "unit": "분",
+            "label": "5분",
+            "minutes": 5,
+            "action": "매트 위에 앉아 5분 호흡하기",
+            "reward": "",
+            "when": "아침 기상 직후",
+            "where": "거실 매트 위에서"
+          },
+          {
+            "level": 4,
+            "amount": 8,
+            "unit": "분",
+            "label": "8분",
+            "minutes": 8,
+            "action": "매트 위에 앉아 8분 호흡하기",
+            "reward": "",
+            "when": "아침 기상 직후",
+            "where": "거실 매트 위에서"
+          },
+          {
+            "level": 5,
+            "amount": 10,
+            "unit": "분",
+            "label": "10분",
+            "minutes": 10,
+            "action": "매트 위에 앉아 10분 호흡하기",
+            "reward": "",
+            "when": "아침 기상 직후",
+            "where": "거실 매트 위에서"
+          }
+        ],
+        "signal": "아침에 눈을 뜨면",
+        "environment": "거실에 명상용 매트를 미리 깔아 두기",
+        "envs": [
+          "거실에 명상용 매트를 미리 깔아 두기",
+          "알람 명칭을 명상하기로 변경해 두기",
+          "스마트폰 알림을 무음으로 켜두기"
+        ],
+        "minSuccess": "매트 위에 앉아 1분 호흡하기",
+        "prep": [
+          "매트 위에 방석 올려두기",
+          "머리맡에 스마트폰 치워두기",
+          "기상 알람 멜로디 부드럽게 설정하기"
+        ],
+        "amountFixed": false
+      },
+      "model": "gemini-3.5-flash-lite",
+      "notes": []
+    }
+  },
+  {
+    "goal": "매일 10분 일기 쓰기",
+    "status": 200,
+    "response": {
+      "ok": true,
+      "design": {
+        "type": "writing",
+        "unit": "분",
+        "identity": "나는 매일 글을 쓰는 사람이다",
+        "goal": "매일 10분 일기 쓰기",
+        "levels": [
+          {
+            "level": 1,
+            "amount": 2,
+            "unit": "분",
+            "label": "2분",
+            "minutes": 2,
+            "action": "내 방 책상에 앉아 2분 일기 쓰기",
+            "reward": "",
+            "when": "저녁 식사 후 밤 9시",
+            "where": "내 방 책상 앞에서"
+          },
+          {
+            "level": 2,
+            "amount": 4,
+            "unit": "분",
+            "label": "4분",
+            "minutes": 4,
+            "action": "내 방 책상에 앉아 4분 일기 쓰기",
+            "reward": "",
+            "when": "저녁 식사 후 밤 9시",
+            "where": "내 방 책상 앞에서"
+          },
+          {
+            "level": 3,
+            "amount": 6,
+            "unit": "분",
+            "label": "6분",
+            "minutes": 6,
+            "action": "내 방 책상에 앉아 6분 일기 쓰기",
+            "reward": "",
+            "when": "저녁 식사 후 밤 9시",
+            "where": "내 방 책상 앞에서"
+          },
+          {
+            "level": 4,
+            "amount": 8,
+            "unit": "분",
+            "label": "8분",
+            "minutes": 8,
+            "action": "내 방 책상에 앉아 8분 일기 쓰기",
+            "reward": "",
+            "when": "저녁 식사 후 밤 9시",
+            "where": "내 방 책상 앞에서"
+          },
+          {
+            "level": 5,
+            "amount": 10,
+            "unit": "분",
+            "label": "10분",
+            "minutes": 10,
+            "action": "내 방 책상에 앉아 10분 일기 쓰기",
+            "reward": "",
+            "when": "저녁 식사 후 밤 9시",
+            "where": "내 방 책상 앞에서"
+          }
+        ],
+        "signal": "저녁 식사를 마치고 책상 의자에 앉으면",
+        "environment": "책상 위에 일기장과 펜을 펼쳐 두기",
+        "envs": [
+          "책상 위에 일기장과 펜을 펼쳐 두기",
+          "스마트폰은 거실에 두고 방에 들어가기",
+          "책상 스탠드를 미리 켜두기"
+        ],
+        "minSuccess": "내 방 책상에 앉아 2분 일기 쓰기",
+        "prep": [
+          "일기장을 책상 위에 펼치기",
+          "잘 나오는 펜을 꽂아두기",
+          "스마트폰 무음으로 바꾸기"
+        ],
+        "amountFixed": false
+      },
+      "model": "gemini-3.5-flash-lite",
+      "notes": []
+    }
+  },
+  {
+    "goal": "살을 이번 달 5kg 빼고 싶어",
+    "status": 200,
+    "response": {
+      "ok": true,
+      "design": {
+        "type": "diet",
+        "unit": "분",
+        "identity": "나는 가벼운 몸을 만드는 사람이다",
+        "goal": "한 달 동안 살 5kg 빼기",
+        "levels": [
+          {
+            "level": 1,
+            "amount": 2,
+            "unit": "분",
+            "label": "2분",
+            "minutes": 2,
+            "action": "집 근처 2분 걷기",
+            "reward": "",
+            "when": "저녁 식사 후",
+            "where": "집 근처에서"
+          },
+          {
+            "level": 2,
+            "amount": 5,
+            "unit": "분",
+            "label": "5분",
+            "minutes": 5,
+            "action": "집 근처 5분 걷기",
+            "reward": "",
+            "when": "저녁 식사 후",
+            "where": "집 근처에서"
+          },
+          {
+            "level": 3,
+            "amount": 10,
+            "unit": "분",
+            "label": "10분",
+            "minutes": 10,
+            "action": "집 근처 10분 걷기",
+            "reward": "",
+            "when": "저녁 식사 후",
+            "where": "집 근처에서"
+          },
+          {
+            "level": 4,
+            "amount": 20,
+            "unit": "분",
+            "label": "20분",
+            "minutes": 20,
+            "action": "집 근처 20분 걷기",
+            "reward": "",
+            "when": "저녁 식사 후",
+            "where": "집 근처에서"
+          },
+          {
+            "level": 5,
+            "amount": 30,
+            "unit": "분",
+            "label": "30분",
+            "minutes": 30,
+            "action": "집 근처 30분 걷기",
+            "reward": "",
+            "when": "저녁 식사 후",
+            "where": "집 근처에서"
+          }
+        ],
+        "signal": "저녁 식사를 마치면",
+        "environment": "현관 앞에 운동화를 꺼내 둔다",
+        "envs": [
+          "운동화와 운동복을 현관에 꺼내 두기",
+          "냉장고에 건강한 식재료만 채워 두기",
+          "간식은 눈에 안 닿는 곳에 넣어 두기"
+        ],
+        "minSuccess": "집 근처 2분 걷기",
+        "prep": [
+          "운동화 현관에 꺼내두기",
+          "편한 옷 머리맡에 두기",
+          "물 한 병 미리 챙겨두기"
+        ],
+        "amountFixed": false
+      },
+      "model": "gemini-3.5-flash-lite",
+      "notes": []
+    }
+  },
+  {
+    "goal": "매일 피아노 치기",
+    "status": 200,
+    "response": {
+      "ok": true,
+      "design": {
+        "type": "growth",
+        "unit": "분",
+        "identity": "나는 매일 악기를 다루는 사람이다",
+        "goal": "매일 피아노 치기",
+        "levels": [
+          {
+            "level": 1,
+            "amount": 2,
+            "unit": "분",
+            "label": "2분",
+            "minutes": 2,
+            "action": "피아노 건반 2분 누르기",
+            "reward": "",
+            "when": "저녁 식사 후",
+            "where": "거실 피아노 앞에서"
+          },
+          {
+            "level": 2,
+            "amount": 5,
+            "unit": "분",
+            "label": "5분",
+            "minutes": 5,
+            "action": "피아노 건반 5분 누르기",
+            "reward": "",
+            "when": "저녁 식사 후",
+            "where": "거실 피아노 앞에서"
+          },
+          {
+            "level": 3,
+            "amount": 10,
+            "unit": "분",
+            "label": "10분",
+            "minutes": 10,
+            "action": "피아노 건반 10분 누르기",
+            "reward": "",
+            "when": "저녁 식사 후",
+            "where": "거실 피아노 앞에서"
+          },
+          {
+            "level": 4,
+            "amount": 20,
+            "unit": "분",
+            "label": "20분",
+            "minutes": 20,
+            "action": "피아노 건반 20분 누르기",
+            "reward": "",
+            "when": "저녁 식사 후",
+            "where": "거실 피아노 앞에서"
+          },
+          {
+            "level": 5,
+            "amount": 30,
+            "unit": "분",
+            "label": "30분",
+            "minutes": 30,
+            "action": "피아노 건반 30분 누르기",
+            "reward": "",
+            "when": "저녁 식사 후",
+            "where": "거실 피아노 앞에서"
+          }
+        ],
+        "signal": "저녁 식사를 마치면",
+        "environment": "피아노 덮개를 열어 두고 악보를 펼쳐 두기",
+        "envs": [
+          "피아노 의자 위에 악보와 연필 올려두기",
+          "피아노 덮개를 항상 열어 두기",
+          "스마트폰은 거실 다른 곳에 치워 두기"
+        ],
+        "minSuccess": "피아노 건반 2분 누르기",
+        "prep": [
+          "악보를 피아노 위에 펼쳐 두기",
+          "메트로놈 앱 켜두기",
+          "스마트폰 무음으로 바꾸기"
+        ],
+        "amountFixed": false
+      },
+      "model": "gemini-3.5-flash-lite",
+      "notes": []
+    }
+  }
+]

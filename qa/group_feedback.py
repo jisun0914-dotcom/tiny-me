@@ -20,7 +20,7 @@ import time
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-VERSION = "20261218-33"
+VERSION = "20261218-34"
 
 SEED = """() => {
   const d = window.TM.design('매일 아침 6시 영어 공부 1시간');

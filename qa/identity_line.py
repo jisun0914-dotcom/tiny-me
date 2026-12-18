@@ -8,7 +8,7 @@ import argparse, json, pathlib, sys
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-VERSION = "20261218-33"
+VERSION = "20261218-34"
 
 CASES = [
     ("짧음", "나는 매일 물을 마시는 사람"),

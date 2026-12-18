@@ -15,7 +15,7 @@ import time
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-VERSION = "20261218-33"
+VERSION = "20261218-34"
 
 
 def main():
@@ -178,7 +178,7 @@ def main():
               "내가 되고 싶은 사람" not in page1_text and "내 캐릭터" not in page1_text and "정체성" not in page1_text)
         check("설계 1단계 리드: 목표를 구체적으로 작게 나눠야 실천하기 쉬워요.",
               "목표를 구체적으로 작게 나눠야 실천하기 쉬워요." in page.inner_text(".ob .lead"), page.inner_text(".ob .lead"))
-        check("설계 1단계: 리드 1줄만 · 색 안내 문구·design-src 배지 제거 (v20261218-33)",
+        check("설계 1단계: 리드 1줄만 · 색 안내 문구·design-src 배지 제거 (v20261218-34)",
               page.inner_text(".ob .lead").strip() == "목표를 구체적으로 작게 나눠야 실천하기 쉬워요." and
               "이루고 싶은 걸 적으면" not in page1_text and "안 쓴 색이 자동으로 배정돼요" not in page1_text and
               page.locator(".ob .fhint, .design-src, .ob-src-row").count() == 0,
@@ -305,7 +305,7 @@ def main():
               top_follow["firstChildClass"] == "H1" and -4 <= top_follow["gap"] <= 24, str(top_follow))
         check("오늘 미션 머리말: 1단계 · 오늘의 작은 행동 (칩 배지 없음)",
               page.inner_text(".today-mission-box .tm-kicker").strip() == "1단계 · 오늘의 작은 행동" and
-              "영어 교재 펼쳐 2분 따라 말하기" in body and
+              "영어 음원 틀고 2분 따라 말하기" in body and
               page.locator(".today-mission-box .lv-chip, .today-mission-box .qp-chip").count() == 0)
         plan_text = squash(page.inner_text(".tm-plan")) if page.locator(".tm-plan").count() else ""
         check("오늘 미션 부제: 언제·어디서 깔끔한 텍스트 한 줄 (동그란 칩 없음)",
@@ -334,7 +334,7 @@ def main():
                           !!(planEl.compareDocumentPosition(act) & Node.DOCUMENT_POSITION_FOLLOWING) };
         }""")
         check("오늘 미션 박스: 테두리 없는 옅은 틴트 면 + 21px/700 행동 · '예상 소요 시간' 줄 없음 (v20261218-23)",
-              bool(mission) and mission["action"] == "영어 교재 펼쳐 2분 따라 말하기" and
+              bool(mission) and mission["action"] == "영어 음원 틀고 2분 따라 말하기" and
               20 <= mission["fs"] <= 21.5 and 600 <= mission["fw"] <= 700 and mission["lines"] == 1 and
               mission["radius"] >= 14 and mission["borderW"] == "0px" and (mission["bg"].startswith("rgb(") or mission["bg"].startswith("color(")) and
               mission["bg"] != "rgba(0, 0, 0, 0)" and
@@ -976,23 +976,25 @@ def main():
           return { reading: pick('매일 책 30페이지 읽기'), diet: pick('살을이번달5kg빼고싶어'), saving: pick('한달에 200만원 저축하기'), exercise: pick('매일 운동하기'), tidy: pick('집 안 깔끔하게 정리하기'), english: pick('매일 아침 6시 영어 공부 1시간') };
         }""")
         dr = designs["reading"]; dd = designs["diet"]; ds = designs["saving"]; dx = designs["exercise"]; dt = designs["tidy"]; de = designs["english"]
-        check("독서 목표 → 페이지 단위 설계", dr["type"] == "reading" and dr["sizes"] == ["1페이지", "2페이지", "5페이지", "10페이지", "30페이지"], str(dr["sizes"]))
-        check("독서 기본 설계: 오직 읽기만 — 밑줄·메모·적기·쓰기 없음 (v20261218-33)",
-              dr["acts"] == ["책 펼쳐 1쪽 읽기", "어제 읽던 2쪽 이어 읽기", "5쪽 가볍게 이어 읽기", "10쪽 집중해서 이어 읽기", "30쪽 끝까지 몰입해 읽기"], str(dr["acts"]))
-        check("운동 기본 설계: 공원 대신 집 근처 걷기 5단계 (v20261218-33)",
+        check("독서 목표 → 페이지 단위 설계", dr["type"] == "reading" and dr["sizes"] == ["1페이지", "3페이지", "10페이지", "15페이지", "30페이지"], str(dr["sizes"]))
+        check("독서 기본 설계: 기본 베이스 '책상 위 책 펼쳐 N쪽 읽기' · 쪽수만 증가 (v20261218-34)",
+              dr["acts"] == ["책상 위 책 펼쳐 1쪽 읽기", "책상 위 책 펼쳐 3쪽 읽기", "책상 위 책 펼쳐 10쪽 읽기", "책상 위 책 펼쳐 15쪽 읽기", "책상 위 책 펼쳐 30쪽 읽기"], str(dr["acts"]))
+        check("운동 기본 설계: 공원 대신 집 근처 N분 걷기 — 기본 베이스 동일·시간만 증가 (v20261218-34)",
               dx["type"] == "exercise" and dx["sizes"] == ["2분", "5분", "10분", "20분", "30분"] and
               all("공원" not in (a + b) for a, b in zip(dx["acts"], dx["wheres"] + [""])) and
-              dx["acts"][0] == "현관에서 운동화 신고 문 밖 나서기" and all("집 근처" in a for a in dx["acts"][1:]), str(dx))
-        check("정리 기본 설계: 개 단위 1·3·5·10·15개 · 1단계 2분 이하 (v20261218-33)",
+              dx["acts"] == ["집 근처 2분 걷기", "집 근처 5분 걷기", "집 근처 10분 걷기", "집 근처 20분 걷기", "집 근처 30분 걷기"], str(dx))
+        check("정리 기본 설계: 기본 베이스 '보이는 물건 N개 제자리에 두기' · 1단계 2분 이하 (v20261218-34)",
               dt["type"] == "tidy" and dt["sizes"] == ["1개", "3개", "5개", "10개", "15개"] and dt["mins"][0] <= 2 and
-              all("개" in a and "제자리에 두기" in a for a in dt["acts"]), str(dt))
-        check("영어 기본 설계: 한 루틴 시간 늘리기 2·5·10·20·60분 (v20261218-33)",
+              dt["acts"] == ["보이는 물건 1개 제자리에 두기", "보이는 물건 3개 제자리에 두기", "보이는 물건 5개 제자리에 두기", "보이는 물건 10개 제자리에 두기", "보이는 물건 15개 제자리에 두기"], str(dt))
+        check("영어 기본 설계: 기본 베이스 '영어 음원 틀고 N분 따라 말하기' · 2·5·10·20·60분 (v20261218-34)",
               de["type"] == "english" and de["sizes"] == ["2분", "5분", "10분", "20분", "60분"] and
-              all(a.endswith("말하기") for a in de["acts"]) and not any(w in " ".join(de["acts"]) for w in ["강의", "단어", "받아 적기"]), str(de))
+              de["acts"] == ["영어 음원 틀고 2분 따라 말하기", "영어 음원 틀고 5분 따라 말하기", "영어 음원 틀고 10분 따라 말하기", "영어 음원 틀고 20분 따라 말하기", "영어 음원 틀고 60분 따라 말하기"], str(de))
         check("다이어트: LEVEL 1·5·15·30·45분 설계", dd["type"] == "diet" and dd["sizes"] == ["1분", "5분", "15분", "30분", "45분"], str(dd["sizes"]))
-        check("다이어트: 단계 행동이 다이어트용", all(x in " ".join(dd["acts"]) for x in ["체중", "채소", "야식", "식단", "운동"]) and "가벼운" in dd["ident"], str(dd["acts"]))
+        check("다이어트: 기본 베이스 '식후 N분 걷기' · 시간만 증가 (v20261218-34)",
+              dd["acts"] == ["식후 1분 걷기", "식후 5분 걷기", "식후 15분 걷기", "식후 30분 걷기", "식후 45분 걷기"] and "가벼운" in dd["ident"], str(dd["acts"]))
         check("저축: 월 200만원 → 하루 단위 금액", ds["type"] == "saving" and ds["sizes"] == ["1,000원", "3,000원", "10,000원", "30,000원", "67,000원"], str(ds["sizes"]))
-        check("저축: 단계 행동이 오늘 할 수 있는 크기", all(x in " ".join(ds["acts"]) for x in ["지출", "모으기", "예산", "무지출", "자동이체"]), str(ds["acts"]))
+        check("저축: 기본 베이스 '하루 N원 저축하기' · 금액만 증가 (v20261218-34)",
+              ds["acts"] == ["하루 1,000원 저축하기", "하루 3,000원 저축하기", "하루 10,000원 저축하기", "하루 30,000원 저축하기", "하루 67,000원 저축하기"], str(ds["acts"]))
         check("기본 설계 언제·어디서는 모두 비워 둠", all(x == "" for x in dr["whens"] + dr["wheres"] + dd["whens"] + dd["wheres"] + ds["whens"] + ds["wheres"] + dx["whens"] + dx["wheres"] + dt["whens"] + dt["wheres"] + de["whens"] + de["wheres"]))
         check("기본 설계 보상도 빈 칸", all(x == "" for x in dr["rewards"] + dd["rewards"] + ds["rewards"] + dx["rewards"] + dt["rewards"] + de["rewards"]))
 

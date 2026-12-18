@@ -286,32 +286,34 @@ window.TM = (function () {
     }
     return out.slice(0, 5);
   }
+  /* 기본 베이스 문장 하나를 두고 숫자(시간·양)만 단계마다 바꿉니다. (v20261218-34) */
+  function same5(s) { return [s, s, s, s, s]; }
   function actionFor(type, amount, unit) {
     var a = amount;
     var money = a.toLocaleString('ko-KR') + '원';
     switch (type) {
       case 'english':
-        return ['영어 교재 펼쳐 ' + a + '분 따라 말하기', '영어 음원 틀고 ' + a + '분 따라 말하기', '영어 음원 틀고 ' + a + '분 이어 말하기', '영어 음원 틀고 ' + a + '분 집중 말하기', '영어 음원 틀고 ' + a + '분 끝까지 말하기'];
+        return same5('영어 음원 틀고 ' + a + '분 따라 말하기');
       case 'reading':
-        return ['책 펼쳐 ' + a + '쪽 읽기', '어제 읽던 ' + a + '쪽 이어 읽기', a + '쪽 가볍게 이어 읽기', a + '쪽 집중해서 이어 읽기', a + '쪽 끝까지 몰입해 읽기'];
+        return same5('책상 위 책 펼쳐 ' + a + '쪽 읽기');
       case 'exercise':
-        return ['현관에서 운동화 신고 문 밖 나서기', '집 근처 가볍게 ' + a + '분 걷기', '집 근처 ' + a + '분 안정되게 걷기', '집 근처 ' + a + '분 빠르게 걷기', '집 근처 ' + a + '분 걷고 스트레칭하기'];
+        return same5('집 근처 ' + a + '분 걷기');
       case 'saving':
-        return ['지출 1줄 적고 ' + money + ' 모으기', '커피 참은 ' + money + ' 통장에 넣기', '예산 확인하고 ' + money + ' 저축', '무지출 데이, 아낀 ' + money + ' 이체', '하루 ' + money + ' 자동이체 확인'];
+        return same5('하루 ' + money + ' 저축하기');
       case 'diet':
-        return ['물 1잔 마시고 체중 재기', '식사 전 채소 먼저 3입', '식후 ' + a + '분 걷고 야식 안 먹기', a + '분 걷기·홈트 후 식단 1줄', '규칙 식단 + ' + a + '분 운동'];
+        return same5('식후 ' + a + '분 걷기');
       case 'wake':
         return ['밤 10시 전자기기 끄기', '밤 10시 전에 잠자리에 들기', '밤 10시 전에 불 끄기', '오전 6시 알람에 바로 일어나기', '매일 오전 6시에 일어나기'];
       case 'water':
-        return ['물 ' + a + '잔 마시기', '물 ' + a + '잔 나눠 마시기', '물 ' + a + '잔 마시기', '물 ' + a + '잔 + 물병 채우기', '하루 물 ' + a + '잔 마시기'];
+        return same5('물 ' + a + '잔 마시기');
       case 'writing':
-        return ['오늘 일 1줄 쓰기', '세 문장으로 오늘 기록', a + '분 일기 쓰기', a + '분 주제 정해 글쓰기', a + '분 글 한 편 쓰기'];
+        return same5('노트 펼쳐 ' + a + '분 일기 쓰기');
       case 'tidy':
-        return ['보이는 물건 ' + a + '개 제자리에 두기', '주변 물건 ' + a + '개 제자리에 두기', '흩어진 물건 ' + a + '개 제자리에 두기', '방 안 물건 ' + a + '개 제자리에 두기', '집 안 물건 ' + a + '개 제자리에 두기'];
+        return same5('보이는 물건 ' + a + '개 제자리에 두기');
       case 'meditation':
-        return ['호흡 세기 ' + a + '분', '눈 감고 호흡 ' + a + '분', '명상 ' + a + '분', '명상 ' + a + '분 + 느낀 점 1줄', '명상 ' + a + '분'];
+        return same5('호흡 세며 ' + a + '분 명상하기');
       default:
-        return ['오늘 할 일 1개 적기', '배운 것 1줄 정리', a + '분 집중 연습', a + '분 배움 기록', a + '분 회고 + 내일 계획'];
+        return same5('노트 펼쳐 ' + a + '분 배움 기록하기');
     }
   }
   /* 저축 단계는 '오늘 하루' 금액의 사다리. 1,000원 → 3,000원 → 1만원 → 3만원 → 하루 목표액 */
@@ -394,9 +396,8 @@ window.TM = (function () {
       amounts = savingAmounts(goalAmt);
     } else {
       amounts = buildAmounts(cfg.base, goalAmt);
-      if (unit === '페이지' && goalAmt > cfg.base[cfg.base.length - 1]) {
-        amounts = [0.1, 0.25, 0.5, 0.75, 1].map(function (f) { return Math.max(1, Math.round(goalAmt * f)); });
-      } else if (unit === '페이지') {
+      if (unit === '페이지') {
+        /* 목표 쪽수가 기본 베이스(1·3·10·15·20쪽) 상한을 넘어도 1단계는 1쪽(2분 이하) 그대로 두고 마지막 단계만 목표 쪽수로 늘립니다. (v20261218-34) */
         amounts = amounts.map(function (v) { return Math.max(1, Math.round(v)); });
       }
     }
