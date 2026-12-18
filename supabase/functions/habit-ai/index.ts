@@ -60,6 +60,10 @@ const DESIGN_SYSTEM = [
   "  LEVEL1은 1~2분(또는 최소 1단위)짜리, LEVEL5는 최종 목표 크기. 위로 갈수록 amount가 커진다.",
   "  예(unit 분): 1분 호흡 → 3분 호흡 → 5분 명상 → 10분 명상 → 15분 명상",
   "  예(unit 원): 1,000원 모으기 → 3,000원 → 10,000원 → 30,000원 → 67,000원",
+  "- 결과·기상 목표(예: '오전 6시에 일찍 일어나기', '매일 아침 6시 기상하기', '수면 습관')는 목표 행동 자체를 억지로 작게 쪼개지 않는다. 대신 그 목표가 가능해지려면 먼저 선행되어야 할 '전날 밤' 행동을 LEVEL1(2분 이하 진입 관문)로 잡는다.",
+  "  LEVEL1은 2분 이하로 끝나는 가장 쉬운 선행 행동(예: '밤 10시 전자기기 끄기')이고, 그다음은 잠자리에 들기·불 끄기처럼 전날 밤 루틴을 키우다가, LEVEL4부터 아침 알람에 일어나는 행동으로 넘어가 LEVEL5를 원래 목표 행동('매일 오전 6시에 일어나기')으로 마무리한다.",
+  "  예(일찍 일어나기, unit 분, amount 2·5·10·20·30): '밤 10시 전자기기 끄기'(2분) → '밤 10시 전에 잠자리에 들기'(5분) → '밤 10시 전에 불 끄기'(10분) → '오전 6시 알람에 바로 일어나기'(20분) → '매일 오전 6시에 일어나기'(30분)",
+  "  기상 목표의 LEVEL5는 원래 목표를 살려 '매일 오전 6시에 일어나기'처럼 써도 된다. (다른 결과 목표는 그 결과를 가능하게 하는 가장 작은 선행 행동(2분 이하)을 LEVEL1로 삼는다.)",
   "- levels[].action: 한국어 8~18자(빈칸 포함). 매일 반복 가능한 구체적 행동. '매일'·'하기'는 쓰지 않는다. 문장 부호·이모지 금지.",
   "  좋은 예: '영어 1문장 소리 내 읽기', '물 1잔 마시고 체중 재기', '한 페이지 읽고 1줄 적기'",
   "  나쁜 예: '피아노 의자에 앉아 2분간 건반 누르기'(길다) → '피아노 건반 2분 누르기'",
@@ -70,8 +74,8 @@ const DESIGN_SYSTEM = [
   "- levels[].where: 그 단계를 어디서 할지. 구체적인 장소 한 조각. 4~14자, '~에서'로 끝나는 형태.",
   "  좋은 예: '거실 매트 위에서', '내 방 책상에서', '회사 근처 카페에서'",
   "- 모든 레벨(LV.1~5)에 when·where·action을 반드시 채운다. '나는 [언제] [어디서] [어떤 행동]을 할 것이다' 문장이 자연스러워야 한다.",
-  "- levels[0]~levels[3](LV.1~LV.4)의 when과 where는 네 단계 모두 똑같은 값으로 쓴다. 매일 같은 때, 같은 공간에서 시작하는 습관이다.",
-  "  LV.5는 최종 단계이므로 필요하면 when·where를 조금 다르게 써도 된다. (예: LV.5만 주말 오전·공원)",
+  "- levels[0]~levels[2](LV.1~LV.3)의 when과 where는 세 단계 모두 똑같은 값으로 쓴다. 매일 같은 때, 같은 공간에서 시작하는 습관이다.",
+  "  LV.4도 같은 때·같은 공간에서 이어지는 습관이면 LV.1과 똑같이 쓰고, 기상 목표처럼 단계마다 시간대가 달라지는 경우에만 LV.4·LV.5를 아침 시간(예: '아침 6시 알람에', '침실 침대 옆에서')으로 따로 쓴다.",
   "- 다섯 행동 문구는 서로 달라야 한다. 같은 문장을 반복하지 않는다.",
   "  예(unit 원): '지출 1줄 적고 1,000원 모으기' → '커피 참은 5,000원 통장에 넣기' → '예산 보고 15,000원 저축' → '무지출 데이 35,000원 이체' → '하루 67,000원 자동이체 확인'",
   "- levels[].amount: 1 이상의 정수(unit 기준). levels[].minutes: 그 단계에 드는 예상 시간(분, 정수). LEVEL1은 1~2.",
@@ -242,13 +246,14 @@ type AILevel = {
   location?: string;
 };
 
-function cleanLevels(raw: AILevel[] | undefined, unitIn: unknown): {
+function cleanLevels(raw: AILevel[] | undefined, unitIn: unknown, typeIn?: unknown): {
   levels: { level: number; amount: number; unit: string; label: string; minutes: number; action: string; reward: string; when: string; where: string }[];
   ok: boolean;
 } {
   const list = Array.isArray(raw) ? raw.slice(0, 5) : [];
   if (list.length !== 5) return { levels: [], ok: false };
   const unit = UNITS.includes(String(unitIn)) ? String(unitIn) : "분";
+  const type = TREE_TYPES.includes(String(typeIn)) ? String(typeIn) : "growth";
   let prevAmount = 0;
   const levels = list.map((lv, i) => {
     let amount = Math.max(1, toInt(lv?.amount, i + 1));
@@ -272,7 +277,9 @@ function cleanLevels(raw: AILevel[] | undefined, unitIn: unknown): {
     };
   });
   // LV.1~4는 같은 '언제·어디서'로 통일한다. LV.5는 최종 단계라 그대로 둔다.
-  for (let i = 1; i < 4; i++) {
+  // 기상·수면 목표는 LV.1~3(전날 밤)과 LV.4~5(아침)의 시간대가 다르므로 LV.4는 그대로 살린다.
+  const syncUpTo = type === "wake" ? 3 : 4;
+  for (let i = 1; i < syncUpTo; i++) {
     if (levels[0].when) levels[i].when = levels[0].when;
     if (levels[0].where) levels[i].where = levels[0].where;
   }
@@ -314,7 +321,7 @@ function readDesign(raw: string): DesignDraft | null {
     return null;
   }
 
-  const cleaned = cleanLevels(parsed.levels, parsed.unit);
+  const cleaned = cleanLevels(parsed.levels, parsed.unit, parsed.type);
   if (!cleaned.ok) return null;
 
   const prep = (Array.isArray(parsed.prep) ? parsed.prep : [])
@@ -353,6 +360,18 @@ function designIssues(d: DesignDraft): string[] {
   if (d.levels.some((lv) => lv.where.length > 16)) issues.push("어디서 문구가 14자를 넘는 단계가 있습니다. 더 짧게 줄이세요.");
   if (d.levels[4] && d.levels[0] && d.levels[4].minutes <= d.levels[0].minutes) {
     issues.push("LEVEL5의 예상 시간이 LEVEL1보다 커야 합니다.");
+  }
+  if (d.type === "wake" && d.levels[0]) {
+    const first = d.levels[0];
+    if (/일어나|기상|세수|양치|물\s*\d*잔|스트레칭/.test(first.action)) {
+      issues.push("기상·수면 목표의 LEVEL1은 아침에 일어나는 행동이 아니라 전날 밤 전자기기 끄기·잠자리에 들기 같은 선행 행동(2분 이하 진입 관문)이어야 합니다.");
+    }
+    if (first.minutes > 2) {
+      issues.push("기상·수면 목표의 LEVEL1은 2분 이하로 끝나는 크기여야 합니다.");
+    }
+    if (d.levels[3] && /알람|일어나|기상/.test(d.levels[3].action) && d.levels[3].when === first.when) {
+      issues.push("기상 목표의 LEVEL4(아침 단계) when은 LV.1의 밤 시간이 아니라 아침 알람 시간으로 써야 합니다.");
+    }
   }
   return issues;
 }

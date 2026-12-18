@@ -931,6 +931,36 @@ ul,ol{margin:0;padding:0;list-style:none}
 .stage-reward .sc-k{background:rgba(255,255,255,.7);color:#7A6420;border:1px solid #EEDCAF}
 .stage-reward .sc-input{font-size:12.5px}
 
+/* --- 2분 규칙 · 5단계 예시 (LV.1 설정 화면) --- */
+.rule2{margin-top:14px;padding:12px 12px 12px;border:1px solid var(--line);border-radius:16px;background:var(--paper);box-shadow:var(--shadow-card)}
+.rule2-head{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.rule2-badge{flex:0 0 auto;display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:999px;background:var(--sage);color:#F8F6EF;font-size:10px;font-weight:800;letter-spacing:.01em}
+.rule2-quote{margin:0;font-size:12.5px;line-height:1.5;font-weight:600;color:var(--charcoal);word-break:keep-all}
+.rule2-quote b{color:var(--sage-deep);font-weight:800}
+.rule2-hint{margin-top:5px;font-size:11px;line-height:1.5;color:var(--muted);word-break:keep-all}
+.rule2-hint b{color:var(--sage-deep);font-weight:700}
+.rule5{margin-top:9px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+.rule5-title{display:flex;align-items:center;gap:6px;padding:7px 10px;background:color-mix(in srgb,var(--sage-soft) 42%,#fff);border-bottom:1px solid var(--line-soft);font-size:11px;font-weight:700;line-height:1.4;color:var(--sage-deep);word-break:keep-all}
+.rule5-kicker{flex:0 0 auto;padding:1px 6px;border-radius:999px;border:1px solid var(--sage-line);background:#fff;font-size:9px;font-weight:800;letter-spacing:.02em;color:var(--sage-deep)}
+.rule5-list{margin:0;padding:0;list-style:none}
+.rule5-step{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px;padding:7px 10px;border-top:1px solid var(--line-soft)}
+.rule5-step:first-child{border-top:0}
+.rule5-lv{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;min-width:34px;padding:2px 5px;border-radius:6px;background:var(--sage-soft);font-size:9.5px;font-weight:800;letter-spacing:-.01em;line-height:1.4;color:var(--sage-deep)}
+.rule5-text{min-width:0;font-size:12px;line-height:1.4;letter-spacing:-.02em;color:var(--charcoal);word-break:keep-all;overflow-wrap:anywhere}
+.rule5-deg{flex:0 0 auto;font-size:9px;line-height:1.4;letter-spacing:-.02em;color:var(--faint);white-space:nowrap}
+.rule5-step.is-now{background:color-mix(in srgb,var(--sage-soft) 66%,#fff)}
+.rule5-step.is-now .rule5-lv{background:var(--sage);color:#F8F6EF}
+.rule5-step.is-now .rule5-text{font-weight:700;color:var(--sage-deep)}
+.rule5-step.is-now .rule5-deg{font-weight:700;color:var(--sage-deep)}
+@media (max-width:380px){
+  .rule2{padding:11px 11px 11px}
+  .rule2-quote{font-size:12px}
+  .rule5-step{gap:7px;padding:6px 9px}
+  .rule5-lv{min-width:32px;font-size:9px}
+  .rule5-text{font-size:11.5px}
+  .rule5-deg{font-size:8.5px}
+}
+
 .quick-chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-top:8px;padding-bottom:2px}
 .quick-chips::-webkit-scrollbar{display:none}
 .quick-chip{

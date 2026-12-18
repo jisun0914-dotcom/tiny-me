@@ -930,7 +930,32 @@
       '<h1>' + (editing ? '퀘스트 코스를 수정해요' : 'LV.1 퀘스트를 정해요') + '</h1>' +
       '<p class="lead">작은 성공들로 스스로에게 증명해보세요.<br><b>언제 · 어디서 · 어떤 행동</b>을 할지 구체적으로 적어보세요.</p>' +
       tabs +
-      '<div class="stage-path">' + stageCardHtml(l, unit, d.currentLevel || 1) + '</div></div>';
+      '<div class="stage-path">' + stageCardHtml(l, unit, d.currentLevel || 1) + '</div>' +
+      (cur === 1 ? twoMinRuleHtml() : '') + '</div>';
+  }
+  /* 《아주 작은 습관의 힘》 '2분 규칙'과 '일찍 일어난다' 5단계 예시 — LV.1 설정 화면에만 보여 줍니다. */
+  var TWO_MIN_STEPS = [
+    { lv: '1단계', deg: '무척 쉬움', text: '매일 밤 10시까지 집에 온다' },
+    { lv: '2단계', deg: '쉬움', text: '밤 10시에 모든 전자기기를 끈다' },
+    { lv: '3단계', deg: '중간', text: '밤 10시 전에 잠자리에 든다' },
+    { lv: '4단계', deg: '어려움', text: '밤 10시 전에 불을 끈다' },
+    { lv: '5단계', deg: '무척 어려움', text: '매일 오전 6시에 일어난다' }
+  ];
+  function twoMinRuleHtml() {
+    var steps = TWO_MIN_STEPS.map(function (s, i) {
+      return '<li class="rule5-step' + (i === 0 ? ' is-now' : '') + '">' +
+        '<span class="rule5-lv">' + s.lv + '</span>' +
+        '<span class="rule5-text">' + s.text + '</span>' +
+        '<span class="rule5-deg">' + s.deg + '</span></li>';
+    }).join('');
+    return '<div class="rule2" aria-label="2분 규칙">' +
+      '<div class="rule2-head"><span class="rule2-badge">2분 규칙</span>' +
+      '<p class="rule2-quote">새로운 습관을 시작할 때, 그 일을 <b>2분 이하</b>로 해라.</p></div>' +
+      '<p class="rule2-hint">지금 정하는 LV.1이 첫 단계, <b>무척 쉬움</b>이에요. 작은 시작이 5단계까지 이어져요.</p>' +
+      '<div class="rule5" aria-label="일찍 일어난다 5단계 예시">' +
+        '<div class="rule5-title"><span class="rule5-kicker">예시</span>일찍 일어난다</div>' +
+        '<ol class="rule5-list">' + steps + '</ol>' +
+      '</div></div>';
   }
   function quickOptions(field, d) {
     var base = d.minSuccess;

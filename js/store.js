@@ -295,7 +295,7 @@ window.TM = (function () {
       case 'diet':
         return ['물 1잔 마시고 체중 재기', '식사 전 채소 먼저 3입', '식후 ' + a + '분 걷고 야식 안 먹기', a + '분 걷기·홈트 후 식단 1줄', '규칙 식단 + ' + a + '분 운동'];
       case 'wake':
-        return ['알람 끄고 물 1잔 마시기', '세수 후 ' + a + '분 스트레칭', a + '분 안에 아침 루틴 끝내기', a + '분 아침 독서·영어', a + '분 미라클모닝 루틴'];
+        return ['밤 10시 전자기기 끄기', '밤 10시 전에 잠자리에 들기', '밤 10시 전에 불 끄기', '오전 6시 알람에 바로 일어나기', '매일 오전 6시에 일어나기'];
       case 'water':
         return ['물 ' + a + '잔 마시기', '물 ' + a + '잔 나눠 마시기', '물 ' + a + '잔 마시기', '물 ' + a + '잔 + 물병 채우기', '하루 물 ' + a + '잔 마시기'];
       case 'writing':
@@ -334,7 +334,45 @@ window.TM = (function () {
     (levels || []).forEach(function (lv, i) { lv.locked = i > 0; });
     return levels;
   }
-  function designLevels(type, target) {
+  /* 기상 목표에서 아침 기상 시각을 읽고, 그 시각에서 8시간 전을 전날 밤 잠자리 시각으로 잡습니다.
+     결과·기상 목표는 아침 행동을 쪼개지 않고 전날 밤 선행 행동(2분 이하 진입 관문)을 LV.1로 둡니다. */
+  function parseWakeClock(text) {
+    var t = String(text || '');
+    var m = t.match(/(오전|아침)\s*(\d{1,2})\s*시(?:\s*(\d{1,2})\s*분)?/);
+    if (!m) {
+      var re = /(\d{1,2})\s*시(?:\s*(\d{1,2})\s*분)?/g, x;
+      while ((x = re.exec(t))) {
+        var hh = parseInt(x[1], 10);
+        if (hh >= 4 && hh <= 10) { m = [x[0], '', x[1], x[2]]; break; }
+      }
+    }
+    var hour = m ? parseInt(m[2], 10) : 6;
+    var minute = m && m[3] ? parseInt(m[3], 10) : 0;
+    if (!(hour >= 0 && hour <= 23)) hour = 6;
+    if (!(minute >= 0 && minute <= 59)) minute = 0;
+    return { hour: hour, minute: minute };
+  }
+  function koreanClock(hour, minute) {
+    var h = ((hour % 24) + 24) % 24;
+    var ap = (h >= 18 || h < 5) ? '밤' : (h < 12 ? '오전' : '오후');
+    var h12 = h % 12;
+    if (h12 === 0) h12 = 12;
+    return ap + ' ' + h12 + '시' + (minute ? ' ' + minute + '분' : '');
+  }
+  function wakeActions(text) {
+    var w = parseWakeClock(text);
+    var total = (w.hour * 60 + w.minute - 480 + 1440) % 1440;
+    var bed = koreanClock(Math.floor(total / 60), total % 60);
+    var wake = koreanClock(w.hour, w.minute);
+    return [
+      bed + ' 전자기기 끄기',
+      bed + ' 전에 잠자리에 들기',
+      bed + ' 전에 불 끄기',
+      wake + ' 알람에 바로 일어나기',
+      '매일 ' + wake + '에 일어나기'
+    ];
+  }
+  function designLevels(type, target, goalText) {
     var cfg = D.TYPES[type] || D.TYPES.growth;
     var unit = cfg.unit;
     var goalAmt = (target == null ? cfg.base[cfg.base.length - 1] : target);
@@ -350,9 +388,10 @@ window.TM = (function () {
       }
     }
     var mins = cfg.mins || [];
+    var wakeActs = type === 'wake' ? wakeActions(goalText) : null;
     return amounts.map(function (v, i) {
       var label = unit === '원' ? v.toLocaleString('ko-KR') + '원' : v + unit;
-      var act = actionFor(type, v, unit)[i];
+      var act = wakeActs ? wakeActs[i] : actionFor(type, v, unit)[i];
       var minutes = (typeof mins[i] === 'number') ? mins[i] : (unit === '분' ? v : (unit === '페이지' ? Math.max(2, Math.round(v * 1.5)) : 2));
       /* 언제·어디서는 미리 다른 문장으로 채우지 않고 비워 둔다. 칸 안 placeholder 예시를 보고
          사용자가 LV.1에 적으면 LV.2~5가 같은 값으로 따라온다. */
@@ -389,7 +428,7 @@ window.TM = (function () {
       title: title || cfg.label,
       identity: cfg.identity,
       goal: goalText,
-      levels: lockFutureLevels(designLevels(type, t.value)),
+      levels: lockFutureLevels(designLevels(type, t.value, text)),
       currentLevel: 1,
       signal: cfg.signal,
       environment: cfg.environment,
@@ -430,8 +469,10 @@ window.TM = (function () {
       };
     });
     if (levels.some(function (l) { return !l.action; })) return null;
-    /* LV.1~4는 같은 '언제·어디서'로 자동 통일합니다. LV.5는 최종 단계라 AI가 준 값을 살립니다. */
-    for (var li = 1; li < 4; li++) {
+    /* LV.1~4는 같은 '언제·어디서'로 자동 통일합니다. LV.5는 최종 단계라 AI가 준 값을 살립니다.
+       기상·수면 목표는 LV.1~3(전날 밤)과 LV.4~5(아침)의 시간대가 달라 LV.4는 그대로 둡니다. */
+    var syncUpTo = type === 'wake' ? 3 : 4;
+    for (var li = 1; li < syncUpTo; li++) {
       if (levels[0].when) levels[li].when = levels[0].when;
       if (levels[0].where) levels[li].where = levels[0].where;
     }

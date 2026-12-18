@@ -1,0 +1,632 @@
+{
+  "version": "20261218-22",
+  "viewports": {
+    "390x844": {
+      "exists": true,
+      "vw": 390,
+      "vh": 844,
+      "overlay": {
+        "clientWidth": 390,
+        "scrollWidth": 390,
+        "scrollTop": 0,
+        "scrollHeight": 844,
+        "clientHeight": 844
+      },
+      "rule": {
+        "left": 22,
+        "right": 368,
+        "top": 412.15625,
+        "bottom": 699.234375,
+        "width": 346,
+        "height": 287.078125
+      },
+      "table": {
+        "left": 35,
+        "right": 355,
+        "top": 492.15625,
+        "bottom": 686.234375,
+        "width": 320,
+        "height": 194.078125
+      },
+      "ruleVisibleInFirstScreen": true,
+      "badge": "2분 규칙",
+      "quote": "새로운 습관을 시작할 때, 그 일을 2분 이하로 해라.",
+      "hint": "지금 정하는 LV.1이 첫 단계, 무척 쉬움이에요. 작은 시작이 5단계까지 이어져요.",
+      "title": "예시일찍 일어난다",
+      "stepCount": 5,
+      "steps": [
+        {
+          "lv": "1단계",
+          "text": "매일 밤 10시까지 집에 온다",
+          "deg": "무척 쉬움",
+          "className": "rule5-step is-now",
+          "bg": "color(srgb 0.922353 0.956 0.909412)",
+          "lvBg": "rgb(62, 107, 69)",
+          "lvColor": "rgb(248, 246, 239)",
+          "textWeight": 700,
+          "textColor": "rgb(40, 72, 45)",
+          "lvFont": 9.5,
+          "textFont": 12,
+          "degFont": 9,
+          "rowClientWidth": 318,
+          "rowScrollWidth": 318,
+          "rowOverflowX": false,
+          "textOverflowX": false,
+          "textOverflowY": false,
+          "textLines": 1,
+          "w": 318,
+          "h": 31.3,
+          "left": 36,
+          "right": 354,
+          "top": 524.8,
+          "bottom": 556
+        },
+        {
+          "lv": "2단계",
+          "text": "밤 10시에 모든 전자기기를 끈다",
+          "deg": "쉬움",
+          "className": "rule5-step",
+          "bg": "rgba(0, 0, 0, 0)",
+          "lvBg": "rgb(225, 238, 220)",
+          "lvColor": "rgb(40, 72, 45)",
+          "textWeight": 400,
+          "textColor": "rgb(36, 42, 36)",
+          "lvFont": 9.5,
+          "textFont": 12,
+          "degFont": 9,
+          "rowClientWidth": 318,
+          "rowScrollWidth": 318,
+          "rowOverflowX": false,
+          "textOverflowX": false,
+          "textOverflowY": false,
+          "textLines": 1,
+          "w": 318,
+          "h": 32.3,
+          "left": 36,
+          "right": 354,
+          "top": 556,
+          "bottom": 588.3
+        },
+        {
+          "lv": "3단계",
+          "text": "밤 10시 전에 잠자리에 든다",
+          "deg": "중간",
+          "className": "rule5-step",
+          "bg": "rgba(0, 0, 0, 0)",
+          "lvBg": "rgb(225, 238, 220)",
+          "lvColor": "rgb(40, 72, 45)",
+          "textWeight": 400,
+          "textColor": "rgb(36, 42, 36)",
+          "lvFont": 9.5,
+          "textFont": 12,
+          "degFont": 9,
+          "rowClientWidth": 318,
+          "rowScrollWidth": 318,
+          "rowOverflowX": false,
+          "textOverflowX": false,
+          "textOverflowY": false,
+          "textLines": 1,
+          "w": 318,
+          "h": 32.3,
+          "left": 36,
+          "right": 354,
+          "top": 588.3,
+          "bottom": 620.6
+        },
+        {
+          "lv": "4단계",
+          "text": "밤 10시 전에 불을 끈다",
+          "deg": "어려움",
+          "className": "rule5-step",
+          "bg": "rgba(0, 0, 0, 0)",
+          "lvBg": "rgb(225, 238, 220)",
+          "lvColor": "rgb(40, 72, 45)",
+          "textWeight": 400,
+          "textColor": "rgb(36, 42, 36)",
+          "lvFont": 9.5,
+          "textFont": 12,
+          "degFont": 9,
+          "rowClientWidth": 318,
+          "rowScrollWidth": 318,
+          "rowOverflowX": false,
+          "textOverflowX": false,
+          "textOverflowY": false,
+          "textLines": 1,
+          "w": 318,
+          "h": 32.3,
+          "left": 36,
+          "right": 354,
+          "top": 620.6,
+          "bottom": 652.9
+        },
+        {
+          "lv": "5단계",
+          "text": "매일 오전 6시에 일어난다",
+          "deg": "무척 어려움",
+          "className": "rule5-step",
+          "bg": "rgba(0, 0, 0, 0)",
+          "lvBg": "rgb(225, 238, 220)",
+          "lvColor": "rgb(40, 72, 45)",
+          "textWeight": 400,
+          "textColor": "rgb(36, 42, 36)",
+          "lvFont": 9.5,
+          "textFont": 12,
+          "degFont": 9,
+          "rowClientWidth": 318,
+          "rowScrollWidth": 318,
+          "rowOverflowX": false,
+          "textOverflowX": false,
+          "textOverflowY": false,
+          "textLines": 1,
+          "w": 318,
+          "h": 32.3,
+          "left": 36,
+          "right": 354,
+          "top": 652.9,
+          "bottom": 685.2
+        }
+      ],
+      "ruleFont": 12.5,
+      "badgeFont": 10,
+      "hintFont": 11
+    },
+    "360x780": {
+      "exists": true,
+      "vw": 360,
+      "vh": 780,
+      "overlay": {
+        "clientWidth": 360,
+        "scrollWidth": 360,
+        "scrollTop": 0,
+        "scrollHeight": 780,
+        "clientHeight": 780
+      },
+      "rule": {
+        "left": 22,
+        "right": 338,
+        "top": 409.15625,
+        "bottom": 680.71875,
+        "width": 316,
+        "height": 271.5625
+      },
+      "table": {
+        "left": 34,
+        "right": 326,
+        "top": 488.15625,
+        "bottom": 668.71875,
+        "width": 292,
+        "height": 180.5625
+      },
+      "ruleVisibleInFirstScreen": true,
+      "badge": "2분 규칙",
+      "quote": "새로운 습관을 시작할 때, 그 일을 2분 이하로 해라.",
+      "hint": "지금 정하는 LV.1이 첫 단계, 무척 쉬움이에요. 작은 시작이 5단계까지 이어져요.",
+      "title": "예시일찍 일어난다",
+      "stepCount": 5,
+      "steps": [
+        {
+          "lv": "1단계",
+          "text": "매일 밤 10시까지 집에 온다",
+          "deg": "무척 쉬움",
+          "className": "rule5-step is-now",
+          "bg": "color(srgb 0.922353 0.956 0.909412)",
+          "lvBg": "rgb(62, 107, 69)",
+          "lvColor": "rgb(248, 246, 239)",
+          "textWeight": 700,
+          "textColor": "rgb(40, 72, 45)",
+          "lvFont": 9,
+          "textFont": 11.5,
+          "degFont": 8.5,
+          "rowClientWidth": 290,
+          "rowScrollWidth": 290,
+          "rowOverflowX": false,
+          "textOverflowX": false,
+          "textOverflowY": false,
+          "textLines": 1,
+          "w": 290,
+          "h": 28.6,
+          "left": 35,
+          "right": 325,
+          "top": 520.8,
+          "bottom": 549.3
+        },
+        {
+          "lv": "2단계",
+          "text": "밤 10시에 모든 전자기기를 끈다",
+          "deg": "쉬움",
+          "className": "rule5-step",
+          "bg": "rgba(0, 0, 0, 0)",
+          "lvBg": "rgb(225, 238, 220)",
+          "lvColor": "rgb(40, 72, 45)",
+          "textWeight": 400,
+          "textColor": "rgb(36, 42, 36)",
+          "lvFont": 9,
+          "textFont": 11.5,
+          "degFont": 8.5,
+          "rowClientWidth": 290,
+          "rowScrollWidth": 290,
+          "rowOverflowX": false,
+          "textOverflowX": false,
+          "textOverflowY": false,
+          "textLines": 1,
+          "w": 290,
+          "h": 29.6,
+          "left": 35,
+          "right": 325,
+          "top": 549.3,
+          "bottom": 578.9
+        },
+        {
+          "lv": "3단계",
+          "text": "밤 10시 전에 잠자리에 든다",
+          "deg": "중간",
+          "className": "rule5-step",
+          "bg": "rgba(0, 0, 0, 0)",
+          "lvBg": "rgb(225, 238, 220)",
+          "lvColor": "rgb(40, 72, 45)",
+          "textWeight": 400,
+          "textColor": "rgb(36, 42, 36)",
+          "lvFont": 9,
+          "textFont": 11.5,
+          "degFont": 8.5,
+          "rowClientWidth": 290,
+          "rowScrollWidth": 290,
+          "rowOverflowX": false,
+          "textOverflowX": false,
+          "textOverflowY": false,
+          "textLines": 1,
+          "w": 290,
+          "h": 29.6,
+          "left": 35,
+          "right": 325,
+          "top": 578.9,
+          "bottom": 608.5
+        },
+        {
+          "lv": "4단계",
+          "text": "밤 10시 전에 불을 끈다",
+          "deg": "어려움",
+          "className": "rule5-step",
+          "bg": "rgba(0, 0, 0, 0)",
+          "lvBg": "rgb(225, 238, 220)",
+          "lvColor": "rgb(40, 72, 45)",
+          "textWeight": 400,
+          "textColor": "rgb(36, 42, 36)",
+          "lvFont": 9,
+          "textFont": 11.5,
+          "degFont": 8.5,
+          "rowClientWidth": 290,
+          "rowScrollWidth": 290,
+          "rowOverflowX": false,
+          "textOverflowX": false,
+          "textOverflowY": false,
+          "textLines": 1,
+          "w": 290,
+          "h": 29.6,
+          "left": 35,
+          "right": 325,
+          "top": 608.5,
+          "bottom": 638.1
+        },
+        {
+          "lv": "5단계",
+          "text": "매일 오전 6시에 일어난다",
+          "deg": "무척 어려움",
+          "className": "rule5-step",
+          "bg": "rgba(0, 0, 0, 0)",
+          "lvBg": "rgb(225, 238, 220)",
+          "lvColor": "rgb(40, 72, 45)",
+          "textWeight": 400,
+          "textColor": "rgb(36, 42, 36)",
+          "lvFont": 9,
+          "textFont": 11.5,
+          "degFont": 8.5,
+          "rowClientWidth": 290,
+          "rowScrollWidth": 290,
+          "rowOverflowX": false,
+          "textOverflowX": false,
+          "textOverflowY": false,
+          "textLines": 1,
+          "w": 290,
+          "h": 29.6,
+          "left": 35,
+          "right": 325,
+          "top": 638.1,
+          "bottom": 667.7
+        }
+      ],
+      "ruleFont": 12,
+      "badgeFont": 10,
+      "hintFont": 11
+    }
+  },
+  "checks": [
+    {
+      "name": "390x844: 1단계(목표 입력)에는 2분 규칙 없음",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "name": "390x844: 폴백 'six' → 기상 유형 · LV.1은 전날 밤 선행 행동(2분 이하)",
+      "ok": true,
+      "extra": "{'type': 'wake', 'acts': ['밤 10시 전자기기 끄기', '밤 10시 전에 잠자리에 들기', '밤 10시 전에 불 끄기', '오전 6시 알람에 바로 일어나기', '매일 오전 6시에 일어나기'], 'mins': [2, 5, 10, 20, 30], 'sizes': ['2분', '5분', '10분', '20분', '30분'], 'goal': '매일 오전 6시에 일찍 일어나기', 'minSuccess': '밤 10시 전자기기 끄기'}"
+    },
+    {
+      "name": "390x844: 폴백 'seven' → 기상 유형 · LV.1은 전날 밤 선행 행동(2분 이하)",
+      "ok": true,
+      "extra": "{'type': 'wake', 'acts': ['밤 11시 전자기기 끄기', '밤 11시 전에 잠자리에 들기', '밤 11시 전에 불 끄기', '오전 7시 알람에 바로 일어나기', '매일 오전 7시에 일어나기'], 'mins': [2, 5, 10, 20, 30], 'sizes': ['2분', '5분', '10분', '20분', '30분'], 'goal': '매일 아침 7시에 일어나기', 'minSuccess': '밤 10시 전자기기 끄기'}"
+    },
+    {
+      "name": "390x844: 폴백 'miracle' → 기상 유형 · LV.1은 전날 밤 선행 행동(2분 이하)",
+      "ok": true,
+      "extra": "{'type': 'wake', 'acts': ['밤 10시 전자기기 끄기', '밤 10시 전에 잠자리에 들기', '밤 10시 전에 불 끄기', '오전 6시 알람에 바로 일어나기', '매일 오전 6시에 일어나기'], 'mins': [2, 5, 10, 20, 60], 'sizes': ['2분', '5분', '10분', '20분', '60분'], 'goal': '미라클모닝 1시간', 'minSuccess': '밤 10시 전자기기 끄기'}"
+    },
+    {
+      "name": "390x844: 폴백 'chip' → 기상 유형 · LV.1은 전날 밤 선행 행동(2분 이하)",
+      "ok": true,
+      "extra": "{'type': 'wake', 'acts': ['밤 10시 전자기기 끄기', '밤 10시 전에 잠자리에 들기', '밤 10시 전에 불 끄기', '오전 6시 알람에 바로 일어나기', '매일 오전 6시에 일어나기'], 'mins': [2, 5, 10, 20, 30], 'sizes': ['2분', '5분', '10분', '20분', '30분'], 'goal': '매일 아침 6시 기상하기', 'minSuccess': '밤 10시 전자기기 끄기'}"
+    },
+    {
+      "name": "390x844: 폴백 '오전 6시' → 밤 10시 기준 · LV.5 오전 6시 기상",
+      "ok": true,
+      "extra": "{'type': 'wake', 'acts': ['밤 10시 전자기기 끄기', '밤 10시 전에 잠자리에 들기', '밤 10시 전에 불 끄기', '오전 6시 알람에 바로 일어나기', '매일 오전 6시에 일어나기'], 'mins': [2, 5, 10, 20, 30], 'sizes': ['2분', '5분', '10분', '20분', '30분'], 'goal': '매일 오전 6시에 일찍 일어나기', 'minSuccess': '밤 10시 전자기기 끄기'}"
+    },
+    {
+      "name": "390x844: 폴백 '아침 7시' → 밤 11시 기준 · LV.5 오전 7시 기상",
+      "ok": true,
+      "extra": "{'type': 'wake', 'acts': ['밤 11시 전자기기 끄기', '밤 11시 전에 잠자리에 들기', '밤 11시 전에 불 끄기', '오전 7시 알람에 바로 일어나기', '매일 오전 7시에 일어나기'], 'mins': [2, 5, 10, 20, 30], 'sizes': ['2분', '5분', '10분', '20분', '30분'], 'goal': '매일 아침 7시에 일어나기', 'minSuccess': '밤 10시 전자기기 끄기'}"
+    },
+    {
+      "name": "390x844: AI 설계(wake) LV.1~3만 언제·어디서 통일 · LV.4 아침 시간 유지",
+      "ok": true,
+      "extra": "{'whens': ['잠들기 전 밤 10시', '잠들기 전 밤 10시', '잠들기 전 밤 10시', '아침 6시 알람에', '아침 6시 알람에'], 'wheres': ['침실 침대 옆에서', '침실 침대 옆에서', '침실 침대 옆에서', '침실 침대 옆에서', '침실 침대 옆에서'], 'acts': ['밤 10시 전자기기 끄기', '밤 10시 전에 잠자리에 들기', '밤 10시 전에 불 끄기', '오전 6시 알람에 바로 일어나기', '매일 오전 6시에 일어나기']}"
+    },
+    {
+      "name": "390x844: 화면 설계 LV.1에 전날 밤 선행 행동과 2분 크기 채워짐",
+      "ok": true,
+      "extra": "2 / 밤 10시 전자기기 끄기"
+    },
+    {
+      "name": "390x844: LV.1 설정 화면에 2분 규칙 블록 표시",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "name": "390x844: '2분 규칙' 배지",
+      "ok": true,
+      "extra": "2분 규칙"
+    },
+    {
+      "name": "390x844: 2분 규칙 핵심 문구",
+      "ok": true,
+      "extra": "새로운 습관을 시작할 때, 그 일을 2분 이하로 해라."
+    },
+    {
+      "name": "390x844: LV.1이 첫 단계 무척 쉬움이라는 안내",
+      "ok": true,
+      "extra": "지금 정하는 LV.1이 첫 단계, 무척 쉬움이에요. 작은 시작이 5단계까지 이어져요."
+    },
+    {
+      "name": "390x844: 예시 제목 '일찍 일어난다'",
+      "ok": true,
+      "extra": "예시일찍 일어난다"
+    },
+    {
+      "name": "390x844: '일찍 일어난다' 5단계 순서·문구",
+      "ok": true,
+      "extra": "[('1단계', '무척 쉬움', '매일 밤 10시까지 집에 온다'), ('2단계', '쉬움', '밤 10시에 모든 전자기기를 끈다'), ('3단계', '중간', '밤 10시 전에 잠자리에 든다'), ('4단계', '어려움', '밤 10시 전에 불을 끈다'), ('5단계', '무척 어려움', '매일 오전 6시에 일어난다')]"
+    },
+    {
+      "name": "390x844: 첫 단계(LV.1 = 무척 쉬움)만 강조",
+      "ok": true,
+      "extra": "color(srgb 0.922353 0.956 0.909412) vs rgba(0, 0, 0, 0) / w 700 vs 400"
+    },
+    {
+      "name": "390x844: 오버레이 가로 스크롤 없음",
+      "ok": true,
+      "extra": "390 > 390"
+    },
+    {
+      "name": "390x844: 규칙 블록이 화면 좌우 안에 들어옴",
+      "ok": true,
+      "extra": "22~368 / vw 390"
+    },
+    {
+      "name": "390x844: 5단계 모두 텍스트 가로·세로 잘림 없음",
+      "ok": true,
+      "extra": "[]"
+    },
+    {
+      "name": "390x844: 단계 문구 최대 2줄 이내",
+      "ok": true,
+      "extra": "1"
+    },
+    {
+      "name": "390x844: 5단계가 위→아래 순서로 겹침 없이 표 안쪽에 있음",
+      "ok": true,
+      "extra": "table 35~355 steps [('1단계', 524.8, 556, 36, 354), ('2단계', 556, 588.3, 36, 354), ('3단계', 588.3, 620.6, 36, 354), ('4단계', 620.6, 652.9, 36, 354), ('5단계', 652.9, 685.2, 36, 354)]"
+    },
+    {
+      "name": "390x844: 컴팩트한 글자 크기(단계 배지 ≥ 9px, 문구 ≥ 11.5px, 난이도 ≥ 8.5px, 규칙 문구 ≥ 12px)",
+      "ok": true,
+      "extra": "lv 9.5 text 12 deg 9 rule 12.5"
+    },
+    {
+      "name": "390x844: 첫 화면(스크롤 전)에 2분 규칙 블록이 모두 보임",
+      "ok": true,
+      "extra": "rule bottom 699.234375 / vh 844 (scrollTop 0)"
+    },
+    {
+      "name": "390x844: 2분 규칙 문구는 2줄 이내",
+      "ok": true,
+      "extra": "1"
+    },
+    {
+      "name": "390x844: 3단계(최소 기준·환경·목표)에는 2분 규칙 없음",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "name": "390x844: 수정 1단계에는 2분 규칙 없음",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "name": "390x844: 수정 화면 LV.1에도 2분 규칙 표시",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "name": "390x844: 수정 화면에서도 가로 넘침 없음",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "name": "360x780: 1단계(목표 입력)에는 2분 규칙 없음",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "name": "360x780: 폴백 'six' → 기상 유형 · LV.1은 전날 밤 선행 행동(2분 이하)",
+      "ok": true,
+      "extra": "{'type': 'wake', 'acts': ['밤 10시 전자기기 끄기', '밤 10시 전에 잠자리에 들기', '밤 10시 전에 불 끄기', '오전 6시 알람에 바로 일어나기', '매일 오전 6시에 일어나기'], 'mins': [2, 5, 10, 20, 30], 'sizes': ['2분', '5분', '10분', '20분', '30분'], 'goal': '매일 오전 6시에 일찍 일어나기', 'minSuccess': '밤 10시 전자기기 끄기'}"
+    },
+    {
+      "name": "360x780: 폴백 'seven' → 기상 유형 · LV.1은 전날 밤 선행 행동(2분 이하)",
+      "ok": true,
+      "extra": "{'type': 'wake', 'acts': ['밤 11시 전자기기 끄기', '밤 11시 전에 잠자리에 들기', '밤 11시 전에 불 끄기', '오전 7시 알람에 바로 일어나기', '매일 오전 7시에 일어나기'], 'mins': [2, 5, 10, 20, 30], 'sizes': ['2분', '5분', '10분', '20분', '30분'], 'goal': '매일 아침 7시에 일어나기', 'minSuccess': '밤 10시 전자기기 끄기'}"
+    },
+    {
+      "name": "360x780: 폴백 'miracle' → 기상 유형 · LV.1은 전날 밤 선행 행동(2분 이하)",
+      "ok": true,
+      "extra": "{'type': 'wake', 'acts': ['밤 10시 전자기기 끄기', '밤 10시 전에 잠자리에 들기', '밤 10시 전에 불 끄기', '오전 6시 알람에 바로 일어나기', '매일 오전 6시에 일어나기'], 'mins': [2, 5, 10, 20, 60], 'sizes': ['2분', '5분', '10분', '20분', '60분'], 'goal': '미라클모닝 1시간', 'minSuccess': '밤 10시 전자기기 끄기'}"
+    },
+    {
+      "name": "360x780: 폴백 'chip' → 기상 유형 · LV.1은 전날 밤 선행 행동(2분 이하)",
+      "ok": true,
+      "extra": "{'type': 'wake', 'acts': ['밤 10시 전자기기 끄기', '밤 10시 전에 잠자리에 들기', '밤 10시 전에 불 끄기', '오전 6시 알람에 바로 일어나기', '매일 오전 6시에 일어나기'], 'mins': [2, 5, 10, 20, 30], 'sizes': ['2분', '5분', '10분', '20분', '30분'], 'goal': '매일 아침 6시 기상하기', 'minSuccess': '밤 10시 전자기기 끄기'}"
+    },
+    {
+      "name": "360x780: 폴백 '오전 6시' → 밤 10시 기준 · LV.5 오전 6시 기상",
+      "ok": true,
+      "extra": "{'type': 'wake', 'acts': ['밤 10시 전자기기 끄기', '밤 10시 전에 잠자리에 들기', '밤 10시 전에 불 끄기', '오전 6시 알람에 바로 일어나기', '매일 오전 6시에 일어나기'], 'mins': [2, 5, 10, 20, 30], 'sizes': ['2분', '5분', '10분', '20분', '30분'], 'goal': '매일 오전 6시에 일찍 일어나기', 'minSuccess': '밤 10시 전자기기 끄기'}"
+    },
+    {
+      "name": "360x780: 폴백 '아침 7시' → 밤 11시 기준 · LV.5 오전 7시 기상",
+      "ok": true,
+      "extra": "{'type': 'wake', 'acts': ['밤 11시 전자기기 끄기', '밤 11시 전에 잠자리에 들기', '밤 11시 전에 불 끄기', '오전 7시 알람에 바로 일어나기', '매일 오전 7시에 일어나기'], 'mins': [2, 5, 10, 20, 30], 'sizes': ['2분', '5분', '10분', '20분', '30분'], 'goal': '매일 아침 7시에 일어나기', 'minSuccess': '밤 10시 전자기기 끄기'}"
+    },
+    {
+      "name": "360x780: AI 설계(wake) LV.1~3만 언제·어디서 통일 · LV.4 아침 시간 유지",
+      "ok": true,
+      "extra": "{'whens': ['잠들기 전 밤 10시', '잠들기 전 밤 10시', '잠들기 전 밤 10시', '아침 6시 알람에', '아침 6시 알람에'], 'wheres': ['침실 침대 옆에서', '침실 침대 옆에서', '침실 침대 옆에서', '침실 침대 옆에서', '침실 침대 옆에서'], 'acts': ['밤 10시 전자기기 끄기', '밤 10시 전에 잠자리에 들기', '밤 10시 전에 불 끄기', '오전 6시 알람에 바로 일어나기', '매일 오전 6시에 일어나기']}"
+    },
+    {
+      "name": "360x780: 화면 설계 LV.1에 전날 밤 선행 행동과 2분 크기 채워짐",
+      "ok": true,
+      "extra": "2 / 밤 10시 전자기기 끄기"
+    },
+    {
+      "name": "360x780: LV.1 설정 화면에 2분 규칙 블록 표시",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "name": "360x780: '2분 규칙' 배지",
+      "ok": true,
+      "extra": "2분 규칙"
+    },
+    {
+      "name": "360x780: 2분 규칙 핵심 문구",
+      "ok": true,
+      "extra": "새로운 습관을 시작할 때, 그 일을 2분 이하로 해라."
+    },
+    {
+      "name": "360x780: LV.1이 첫 단계 무척 쉬움이라는 안내",
+      "ok": true,
+      "extra": "지금 정하는 LV.1이 첫 단계, 무척 쉬움이에요. 작은 시작이 5단계까지 이어져요."
+    },
+    {
+      "name": "360x780: 예시 제목 '일찍 일어난다'",
+      "ok": true,
+      "extra": "예시일찍 일어난다"
+    },
+    {
+      "name": "360x780: '일찍 일어난다' 5단계 순서·문구",
+      "ok": true,
+      "extra": "[('1단계', '무척 쉬움', '매일 밤 10시까지 집에 온다'), ('2단계', '쉬움', '밤 10시에 모든 전자기기를 끈다'), ('3단계', '중간', '밤 10시 전에 잠자리에 든다'), ('4단계', '어려움', '밤 10시 전에 불을 끈다'), ('5단계', '무척 어려움', '매일 오전 6시에 일어난다')]"
+    },
+    {
+      "name": "360x780: 첫 단계(LV.1 = 무척 쉬움)만 강조",
+      "ok": true,
+      "extra": "color(srgb 0.922353 0.956 0.909412) vs rgba(0, 0, 0, 0) / w 700 vs 400"
+    },
+    {
+      "name": "360x780: 오버레이 가로 스크롤 없음",
+      "ok": true,
+      "extra": "360 > 360"
+    },
+    {
+      "name": "360x780: 규칙 블록이 화면 좌우 안에 들어옴",
+      "ok": true,
+      "extra": "22~338 / vw 360"
+    },
+    {
+      "name": "360x780: 5단계 모두 텍스트 가로·세로 잘림 없음",
+      "ok": true,
+      "extra": "[]"
+    },
+    {
+      "name": "360x780: 단계 문구 최대 2줄 이내",
+      "ok": true,
+      "extra": "1"
+    },
+    {
+      "name": "360x780: 5단계가 위→아래 순서로 겹침 없이 표 안쪽에 있음",
+      "ok": true,
+      "extra": "table 34~326 steps [('1단계', 520.8, 549.3, 35, 325), ('2단계', 549.3, 578.9, 35, 325), ('3단계', 578.9, 608.5, 35, 325), ('4단계', 608.5, 638.1, 35, 325), ('5단계', 638.1, 667.7, 35, 325)]"
+    },
+    {
+      "name": "360x780: 컴팩트한 글자 크기(단계 배지 ≥ 9px, 문구 ≥ 11.5px, 난이도 ≥ 8.5px, 규칙 문구 ≥ 12px)",
+      "ok": true,
+      "extra": "lv 9 text 11.5 deg 8.5 rule 12"
+    },
+    {
+      "name": "360x780: 첫 화면(스크롤 전)에 2분 규칙 블록이 모두 보임",
+      "ok": true,
+      "extra": "rule bottom 680.71875 / vh 780 (scrollTop 0)"
+    },
+    {
+      "name": "360x780: 2분 규칙 문구는 2줄 이내",
+      "ok": true,
+      "extra": "1"
+    },
+    {
+      "name": "360x780: 3단계(최소 기준·환경·목표)에는 2분 규칙 없음",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "name": "360x780: 수정 1단계에는 2분 규칙 없음",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "name": "360x780: 수정 화면 LV.1에도 2분 규칙 표시",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "name": "360x780: 수정 화면에서도 가로 넘침 없음",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "name": "콘솔 에러 0건",
+      "ok": true,
+      "extra": "0 console / 0 pageerror"
+    }
+  ],
+  "passed": 57,
+  "total": 57
+}
