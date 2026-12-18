@@ -20,7 +20,7 @@ import sys
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-VERSION = "20261218-31"
+VERSION = "20261218-32"
 
 
 def main():
@@ -134,7 +134,10 @@ def main():
         page.wait_for_selector("#obGoal")
         page.wait_for_timeout(250)
         shot("01-design-step1")
-        check("AI 설계 표시(폴백 아님)", "Gemini AI 설계" in page.inner_text(".design-src"), page.inner_text(".design-src"))
+        check("AI 설계 표시(폴백 아님) — design-src 배지 제거 (v20261218-32)", page.locator(".design-src, .ob-src-row").count() == 0, str(page.locator(".design-src").count()))
+        check("설계 1단계: 색 안내 문구·리드 2번째 줄 제거 (v20261218-32)",
+              page.locator(".ob .fhint").count() == 0 and page.inner_text(".ob .lead").strip() == "목표를 구체적으로 작게 나눠야 실천하기 쉬워요.",
+              page.inner_text(".ob .lead"))
         check("설계 1단계: 색 선택 상단 이동 · '내가 되고 싶은 사람' 입력칸·점션 박스 제거 (v20261218-31)",
               page.locator("#fIdentity, .char-card").count() == 0 and
               page.evaluate("() => { const t = document.querySelector('.ob .theme-row').getBoundingClientRect(), g = document.querySelector('#obGoal').getBoundingClientRect(); return t.bottom <= g.top + 1; }"))
@@ -172,6 +175,7 @@ def main():
         saved_levels = page.evaluate("() => window.TM.active().levels.map(l => ({ level: l.level, label: l.label, unit: l.unit, amount: l.amount, action: l.action, when: l.when, where: l.where, reward: l.reward || '', locked: !!l.locked }))")
         saved_ident = page.evaluate("() => window.TM.active().identity")
         check("AI 설계 항목 채움 (정체성·목표)", bool(saved_ident) and bool(goal), f"{saved_ident} / {goal}")
+        check("저장된 습관이 AI 설계(designBy=ai)", page.evaluate("() => window.TM.active().designBy") == "ai", str(page.evaluate("() => window.TM.active().designBy")))
         check("최소 성공 기준 = 1단계 행동 자동 저장", page.evaluate("() => { const h = window.TM.active(); return h.minSuccess === h.levels[0].action; }"), str(page.evaluate("() => ({ min: window.TM.active().minSuccess, act: window.TM.active().levels[0].action })")))
         actions = [x["action"] for x in saved_levels]
         whens = [x["when"] for x in saved_levels]

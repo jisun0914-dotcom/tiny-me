@@ -15,7 +15,7 @@ import time
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-VERSION = "20261218-31"
+VERSION = "20261218-32"
 
 
 def main():
@@ -178,6 +178,11 @@ def main():
               "내가 되고 싶은 사람" not in page1_text and "내 캐릭터" not in page1_text and "정체성" not in page1_text)
         check("설계 1단계 리드: 목표를 구체적으로 작게 나눠야 실천하기 쉬워요.",
               "목표를 구체적으로 작게 나눠야 실천하기 쉬워요." in page.inner_text(".ob .lead"), page.inner_text(".ob .lead"))
+        check("설계 1단계: 리드 1줄만 · 색 안내 문구·design-src 배지 제거 (v20261218-32)",
+              page.inner_text(".ob .lead").strip() == "목표를 구체적으로 작게 나눠야 실천하기 쉬워요." and
+              "이루고 싶은 걸 적으면" not in page1_text and "안 쓴 색이 자동으로 배정돼요" not in page1_text and
+              page.locator(".ob .fhint, .design-src, .ob-src-row").count() == 0,
+              f"{page.inner_text('.ob .lead')!r} / fhint {page.locator('.ob .fhint').count()}")
         check("1단계 색상 칩 6개", page.locator(".theme-chip").count() == 6, str(page.locator(".theme-chip").count()))
         check("정체성 문장은 유형/설계 결과로 자동 유지", bool(ident), ident)
         page.click('[data-action="obNext"]')

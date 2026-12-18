@@ -480,6 +480,14 @@ window.TM = (function () {
       };
     });
     if (levels.some(function (l) { return !l.action; })) return null;
+    /* 단계별 수치(amount)는 1→5단계로 반드시 커져야 합니다.
+       habit-ai 서버도 검증하지만, 응답이 어긋났을 때를 대비해 앱에서도 한 번 더 맞춥니다. (v20261218-32) */
+    for (var am = 1; am < levels.length; am++) {
+      if (levels[am].amount <= levels[am - 1].amount) {
+        levels[am].amount = levels[am - 1].amount + 1;
+        levels[am].label = levels[am].unit === '원' ? levels[am].amount.toLocaleString('ko-KR') + '원' : levels[am].amount + levels[am].unit;
+      }
+    }
     /* LV.1~4는 같은 '언제·어디서'로 자동 통일합니다. LV.5는 최종 단계라 AI가 준 값을 살립니다.
        기상·수면 목표는 LV.1(밤·거실 충전기 앞) / LV.2(밤·침실 침대 위) / LV.3~5(아침·거실)로
        시간대와 장소가 달라 AI가 준 다섯 단계의 when·where를 그대로 둡니다. */

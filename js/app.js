@@ -951,12 +951,12 @@
     var busy = !!ob.busy;
     var thKey = (ob.draft && ob.draft.theme) || ob.theme || S.nextTheme(S.habits());
     /* v20261218-31: 색 선택을 1단계 맨 윗칸(진행 바 바로 아래·목표 입력칸 위)으로 옮기고,
-       '내 캐릭터' 점선 박스와 '내가 되고 싶은 사람' 입력칸은 없앴습니다(정체성 문구는 설계 결과/유형 기본값을 그대로 사용). */
+       '내 캐릭터' 점선 박스와 '내가 되고 싶은 사람' 입력칸은 없앴습니다(정체성 문구는 설계 결과/유형 기본값을 그대로 사용).
+       v20261218-32: 색 안내 문구·리드 2번째 줄·design-src 배지 알약을 걷어 내 군더더기 없이 한 줄만 남깁니다. */
     return '<div class="ob">' +
-      '<div class="form-block ob-theme-top"><div class="flabel">색</div>' + themeRowHtml(thKey) +
-      '<p class="fhint">새 습관에는 안 쓴 색이 자동으로 배정돼요. 원하면 탭해서 바꿔요.</p></div>' +
+      '<div class="form-block ob-theme-top"><div class="flabel">색</div>' + themeRowHtml(thKey) + '</div>' +
       '<h1>' + (ob.editingId ? '어떤 사람이 되고 싶나요?' : '어떤 퀘스트를<br>시작할까요?') + '</h1>' +
-      '<p class="lead">목표를 구체적으로 작게 나눠야 실천하기 쉬워요.<br>이루고 싶은 걸 적으면 2분짜리 첫 행동부터 설계해 드려요.</p>' +
+      '<p class="lead">목표를 구체적으로 작게 나눠야 실천하기 쉬워요.</p>' +
       '<textarea id="obGoal" class="ob-input" rows="2" placeholder="예: 매일 아침 6시 영어 공부 1시간"' + (busy ? ' readonly' : '') + '>' + esc(ob.goalText || '') + '</textarea>' +
       '<div class="chip-wrap">' + D.CHIPS.map(function (c) {
         return '<button type="button" class="chip" data-action="obChip" data-text="' + esc(c) + '"' + (busy ? ' disabled' : '') + '>' + esc(c) + '</button>';
@@ -964,7 +964,6 @@
       '<div class="ob-actions"><button type="button" class="btn btn-primary btn-game' + (busy ? ' is-busy' : '') + '" data-action="obDesign"' + (busy ? ' disabled' : '') + '>' +
       (busy ? 'AI가 설계하는 중…' : (ob.draft ? '✨ 다시 설계' : '✨ Gemini AI 설계')) + '</button></div>' +
       '<p class="fine">' + (busy ? '보통 5초 안에 끝나요. 연결이 안 되면 기기 안 설계로 채워요.' : '설계된 내용은 다음 단계에서 모두 고칠 수 있어요.') + '</p>' +
-      (ob.draft ? '<div class="ob-src-row"><span class="design-src">' + (ob.draft.designBy === 'ai' ? 'Gemini AI 설계' : '기본 설계') + '</span></div>' : '') +
       '</div>';
   }
   function stageCardHtml(l, unit, currentLevel) {

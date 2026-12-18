@@ -50,16 +50,27 @@ const DESIGN_SYSTEM = [
   "제임스 클리어의 《아주 작은 습관의 힘》 원리(정체성 → 아주 작은 행동 → 시작 신호 → 환경)를 따른다.",
   "사용자가 이루고 싶은 목표 한 문장을 주면, '오늘 하루 바로 실천할 수 있는' 5단계 습관으로 설계한다.",
   "",
+  "[5단계 설계 철학 — 어떤 목표든 똑같이 적용]",
+  "1) LEVEL1 = '선행 관문'(10초~2분 · 무척 쉬움 · 무조건 성공): 목표를 바로 하려 하지 말고, 그 습관이 자연스럽게 시작되는 가장 작은 문턱을 LEVEL1로 잡는다. 기분·의지와 상관없이 '이건 무조건 할 수 있다' 싶은 10초~2분짜리 행동이어야 한다.",
+  "   예: 운동 → '현관에서 운동화 신고 문 밖 나서기' / 독서 → '책상 위 책 펼쳐 1쪽 읽기' / 정리 → '보이는 물건 3개 제자리에 두기' / 영어 → '교재 펼쳐 1문장 소리 내 읽기' / 기상·수면 → '밤 11시 폰 거실에 올려두기'",
+  "2) LEVEL2~5 = '한 뼘씩' 계단: 앞 단계의 장소·행동·흐름을 그대로 이어받아 양/시간/강도만 한 뼘씩 키운다. 딴 행동으로 튀지 않고, 갑자기 몇 배로 폭증하지 않는다(이전 단계의 2~3배 안팎). amount는 LEVEL1→LEVEL5로 반드시 커진다.",
+  "3) 어렵지 않고 매력적인 톤: 4~5단계라도 사용자가 지치거나 겁먹지 않게 '어, 이 정도면 나도 해볼 만한데?' 싶을 만큼 구체적이고 성취감 있는 문구로 쓴다. LEVEL5는 사용자가 말한 최종 목표 크기를 넘지 않는다(예: '영어 공부 30분' → LEVEL5 30분).",
+  "4) 모든 행동은 머릿속에 장면이 그려지게 대상을 구체적으로 쓴다. '운동하기', '열심히 공부하기'처럼 뭉뚱그리지 않는다.",
+  "",
   "규칙:",
   "- identity: 목표가 아니라 정체성 한 문장. '나는 ~하는 사람이다' 형태 한 줄. 공백 포함 12~17자 내외(최대 20자), 문장 부호 없이.",
   "  좋은 예: '나는 매일 몸을 움직이는 사람이다', '나는 매일 책을 읽는 사람이다', '나는 가벼운 몸을 만드는 사람이다'",
   "  나쁜 예: '나는 매일 꾸준히 운동하는 건강한 사람이다'(카드에서 두 줄로 넘침), '나는 매일 미래를 위해 저축하는 사람이다'(길다)",
-  "- goal: 최종 목표를 담백한 한 문장으로. 사용자가 적은 수치(kg, 금액, 분, 페이지 등)는 그대로 살린다. (30자 이내)",
+  "- goal: 최종 목표를 담백한 한 문장으로. 사용자가 적은 수치(kg, 금액, 분, 페이지 등)는 그대로 살리고, 적지 않은 수치는 지어내지 않는다. (30자 이내)",
   "- unit: 이 습관의 숫자 단위 하나('분'|'페이지'|'잔'|'원'|'회'). 다섯 단계가 모두 이 단위로 커진다.",
   "- levels: 정확히 5개. 한 가지 행동을 조금씩 키우는 계단이다. 종류가 다른 행동을 섞지 않는다.",
-  "  LEVEL1은 1~2분(또는 최소 1단위)짜리, LEVEL5는 최종 목표 크기. 위로 갈수록 amount가 커진다.",
-  "  예(unit 분): 1분 호흡 → 3분 호흡 → 5분 명상 → 10분 명상 → 15분 명상",
-  "  예(unit 원): 1,000원 모으기 → 3,000원 → 10,000원 → 30,000원 → 67,000원",
+  "  LEVEL1은 1~2분(또는 최소 1단위)짜리 진입 관문, LEVEL5는 최종 목표 크기. LEVEL1→LEVEL5로 amount가 반드시 커진다.",
+  "- 좋은 5단계 계단 예시(비-기상 목표 — 장소·행동·흐름을 이어받아 한 뼘씩):",
+  "  · 운동(unit 분, amount 2·5·10·20·30, when '저녁 식사 후', where '집 앞 공원에서'): '현관에서 운동화 신고 문 밖 나서기'(2분) → '공원 한 바퀴 5분 걷기'(5분) → '공원 두 바퀴 10분 걷기'(10분) → '공원 세 바퀴 20분 빠르게 걷기'(20분) → '30분 걷고 스트레칭까지'(30분)",
+  "  · 독서(unit 페이지, amount 1·3·10·15·20, when '잠들기 전 밤 10시', where '내 방 책상에서'): '책상 위 책 펼쳐 1쪽 읽기'(1페이지) → '어제 읽던 책 3쪽 이어 읽기'(3페이지) → '10쪽 읽고 밑줄 긋기'(10페이지) → '15쪽 읽고 메모 3줄 남기기'(15페이지) → '20쪽 읽고 내 생각 쓰기'(20페이지)",
+  "  · 영어(unit 분, amount 2·5·10·20·30, when '아침 기상 후', where '내 방 책상에서'): '교재 펼쳐 1문장 소리 내 읽기'(2분) → '어제 배운 문장 5분 따라 말하기'(5분) → '영어 음원 틀고 10분 따라 말하기'(10분) → '20분 영어 강의 듣고 받아 적기'(20분) → '30분 공부하고 단어 5개 정리'(30분)",
+  "  · 정리(unit 분, amount 2·5·10·15·20, when '저녁 설거지 후', where '거실과 주방에서'): '보이는 물건 3개 제자리에 두기'(2분) → '식탁 위 물건 5분 치우기'(5분) → '싱크대 위 10분 정리'(10분) → '거실 바닥 15분 치우기'(15분) → '거실과 현관 20분 대청소'(20분)",
+  "  · 저축(unit 원, amount 1,000·5,000·15,000·35,000·67,000): '지출 1줄 적고 1,000원 모으기' → '커피 참은 5,000원 통장에 넣기' → '예산 보고 15,000원 저축' → '무지출 데이 35,000원 이체' → '하루 67,000원 자동이체 확인'",
   "- 결과·기상 목표(예: '오전 6시에 일찍 일어나기', '매일 아침 6시 기상하기', '수면 습관')는 목표 행동 자체를 억지로 작게 쪼개지 않는다. 대신 그 목표가 가능해지려면 먼저 선행되어야 할 '전날 밤' 행동을 LEVEL1(2분 이하 진입 관문)로 잡고, 아래 '일찍 일어나기 현실판' 흐름을 그대로 따른다.",
   "  현실판 흐름(일찍 일어나기): '밤 11시 폰 거실에 올려두기'(2분, when '잠들기 전 밤 11시 전', where '거실 충전기 앞') → '11시 전 불 끄고 눕기'(5분, when '밤 11시 전', where '침실 침대 위에서') → '6시 알람에 거실 나와 물 한 잔'(10분, when '아침 6시 알람이 울리면', where '거실 정수기 앞에서') → '6시 알람에 거실 나와 물 한 잔 마시고 10분 안 자기'(20분, when '물 한 잔 마신 직후', where '거실 식탁에서') → '6시 알람에 거실 나와 물 한 잔 마시고 완전히 깨기'(30분, when '아침 6시 알람이 울리면', where '거실 소파에서').",
   "  기상 목표의 LEVEL1과 LEVEL2는 전날 밤이지만 서로 다른 두 계단으로 나눈다. LEVEL1은 방 밖 10초 관문(예: when '잠들기 전 밤 11시 전', where '거실 충전기 앞' — 폰만 거실에 올려두기)이고, LEVEL2는 실제 취침 시작(예: when '밤 11시 전', where '침실 침대 위에서' — 불 끄고 눕기)이다. LEVEL3~5는 아침에 거실에서 이어지는 루틴이다(LEVEL3 알람에 거실 나와 물 한 잔 · when '아침 6시 알람이 울리면' · where '거실 정수기 앞에서'; LEVEL4 6시 알람에 거실 나와 물 한 잔 마시고 10분 안 자기 · when '물 한 잔 마신 직후' · where '거실 식탁에서'; LEVEL5 6시 알람에 거실 나와 물 한 잔 마시고 완전히 깨기 · when '아침 6시 알람이 울리면' · where '거실 소파에서').",
@@ -75,12 +86,13 @@ const DESIGN_SYSTEM = [
   "  좋은 예: '아침 6시 기상 직후', '평일 점심 식사 후', '잠들기 전 밤 11시 전'",
   "- levels[].where: 그 단계를 어디서 할지. 구체적인 장소 한 조각. 4~14자, '~에서'로 끝나는 형태(기상 목표의 '거실 충전기 앞'처럼 장소를 가리키는 말도 좋다).",
   "  좋은 예: '거실 매트 위에서', '내 방 책상에서', '회사 근처 카페에서'",
-  "- 모든 레벨(LV.1~5)에 when·where·action을 반드시 채운다. '나는 [언제] [어디서] [어떤 행동]을 할 것이다' 문장이 자연스러워야 한다.",
-  "- levels[0]~levels[2](LV.1~LV.3)의 when과 where는 세 단계 모두 똑같은 값으로 쓴다. 매일 같은 때, 같은 공간에서 시작하는 습관이다.",
-  "  단, 기상 목표는 시간대와 장소가 달라지므로 LV.1(방 밖 10초 관문: 예 '잠들기 전 밤 11시 전'·'거실 충전기 앞'), LV.2(실제 취침: 예 '밤 11시 전'·'침실 침대 위에서'), LV.3~LV.5(아침 거실: LV.3 '아침 6시 알람이 울리면'·'거실 정수기 앞에서', LV.4 '물 한 잔 마신 직후'·'거실 식탁에서', LV.5 '아침 6시 알람이 울리면'·'거실 소파에서')를 각각 맞게 쓴다.",
-  "- 다섯 행동 문구는 서로 달라야 한다. 같은 문장을 반복하지 않는다.",
+  "  where는 LEVEL1~LEVEL4 모두에 자연스럽게 어울리는 장소 하나로 잡는다(LEVEL1만 다른 장소로 바꾸지 않는다).",
+  "- 모든 레벨(LEVEL1~5)에 when·where·action을 반드시 채운다. '나는 [언제] [어디서] [어떤 행동]을 할 것이다' 문장이 자연스러워야 한다.",
+  "- levels[0]~levels[3](LEVEL1~LEVEL4)의 when과 where는 네 단계 모두 똑같은 값으로 쓴다. 매일 같은 때, 같은 공간에서 시작하는 습관이다.",
+  "  단, 기상 목표는 시간대와 장소가 달라지므로 LEVEL1(방 밖 10초 관문: 예 '잠들기 전 밤 11시 전'·'거실 충전기 앞'), LEVEL2(실제 취침: 예 '밤 11시 전'·'침실 침대 위에서'), LEVEL3~LEVEL5(아침 거실: LEVEL3 '아침 6시 알람이 울리면'·'거실 정수기 앞에서', LEVEL4 '물 한 잔 마신 직후'·'거실 식탁에서', LEVEL5 '아침 6시 알람이 울리면'·'거실 소파에서')를 각각 맞게 쓴다.",
+  "- 다섯 행동 문구는 서로 달라야 한다. 같은 문장을 반복하거나 숫자만 바꾸지 않는다.",
   "  예(unit 원): '지출 1줄 적고 1,000원 모으기' → '커피 참은 5,000원 통장에 넣기' → '예산 보고 15,000원 저축' → '무지출 데이 35,000원 이체' → '하루 67,000원 자동이체 확인'",
-  "- levels[].amount: 1 이상의 정수(unit 기준). levels[].minutes: 그 단계에 드는 예상 시간(분, 정수). LEVEL1은 1~2.",
+  "- levels[].amount: 1 이상의 정수(unit 기준). levels[].minutes: 그 단계에 드는 예상 시간(분, 정수). LEVEL1은 1~2분(amount·minutes 모두 2 이하, unit이 '분'이 아니면 minutes 1~2).",
   "- 저축·금액 목표는 월/연 목표라도 '오늘 하루' 금액으로 바꾼다. (예: 한 달 200만원 → 하루 67,000원)",
   "- signal: 이미 하던 행동 뒤에 붙이는 시작 신호. '~하면'으로 끝나는 한 문장.",
   "- environment: 눈에 보이게 미리 준비해 두는 것 한 문장.",
@@ -251,15 +263,17 @@ type AILevel = {
 function cleanLevels(raw: AILevel[] | undefined, unitIn: unknown, typeIn?: unknown): {
   levels: { level: number; amount: number; unit: string; label: string; minutes: number; action: string; reward: string; when: string; where: string }[];
   ok: boolean;
+  amountFixed: boolean;
 } {
   const list = Array.isArray(raw) ? raw.slice(0, 5) : [];
-  if (list.length !== 5) return { levels: [], ok: false };
+  if (list.length !== 5) return { levels: [], ok: false, amountFixed: false };
   const unit = UNITS.includes(String(unitIn)) ? String(unitIn) : "분";
   const type = TREE_TYPES.includes(String(typeIn)) ? String(typeIn) : "growth";
   let prevAmount = 0;
+  let amountFixed = false;
   const levels = list.map((lv, i) => {
     let amount = Math.max(1, toInt(lv?.amount, i + 1));
-    if (i > 0 && amount <= prevAmount) amount = prevAmount + 1;
+    if (i > 0 && amount <= prevAmount) { amount = prevAmount + 1; amountFixed = true; }
     prevAmount = amount;
     const minutes = Math.max(1, toInt(lv?.minutes, unit === "분" ? amount : Math.max(2, Math.round(amount / 4))));
     const action = clip(lv?.action, MAX_ACTION_CHARS);
@@ -289,7 +303,7 @@ function cleanLevels(raw: AILevel[] | undefined, unitIn: unknown, typeIn?: unkno
   const ok = levels.every((lv) =>
     lv.action.length >= MIN_ACTION_CHARS && lv.when.length >= MIN_PLAN_CHARS && lv.where.length >= MIN_PLAN_CHARS
   );
-  return { levels, ok };
+  return { levels, ok, amountFixed };
 }
 
 type DesignDraft = {
@@ -303,6 +317,7 @@ type DesignDraft = {
   envs: string[];
   minSuccess: string;
   prep: string[];
+  amountFixed: boolean;
 };
 
 function readDesign(raw: string): DesignDraft | null {
@@ -347,6 +362,7 @@ function readDesign(raw: string): DesignDraft | null {
     envs: envs.length === 3 ? envs : [],
     minSuccess: clip(parsed.minSuccess, 50),
     prep: prep.length >= 3 ? prep : [],
+    amountFixed: cleaned.amountFixed,
   };
   if (!draft.identity || !draft.goal || !draft.signal || !draft.environment || !draft.minSuccess) return null;
   return draft;
@@ -364,6 +380,35 @@ function designIssues(d: DesignDraft): string[] {
   if (d.levels.some((lv) => lv.where.length > 16)) issues.push("어디서 문구가 14자를 넘는 단계가 있습니다. 더 짧게 줄이세요.");
   if (d.levels[4] && d.levels[0] && d.levels[4].minutes <= d.levels[0].minutes) {
     issues.push("LEVEL5의 예상 시간이 LEVEL1보다 커야 합니다.");
+  }
+  // ── 5단계 설계 철학 점검 (모든 목표 공통, v32) ──
+  const lv1 = d.levels[0];
+  if (lv1 && (lv1.minutes > 2 || (d.unit === "분" && lv1.amount > 2))) {
+    issues.push(
+      d.unit === "분"
+        ? "LEVEL1은 2분 이하의 진입 관문이어야 합니다. amount와 minutes를 1~2로 줄이세요."
+        : "LEVEL1은 2분 이하로 끝나는 진입 관문이어야 합니다. minutes를 1~2로 줄이세요.",
+    );
+  }
+  if (d.amountFixed) {
+    issues.push("단계별 수치(amount)가 LEVEL1→LEVEL5로 커지지 않는 곳이 있었습니다. 한 뼘씩 반드시 커지도록 다시 쓰세요.");
+  }
+  const stripped = actions.map((a) => a.replace(/[0-9]+/g, "#").replace(/\s+/g, " ").trim());
+  for (let i = 1; i < stripped.length; i++) {
+    if (stripped[i] === stripped[i - 1] && actions[i] !== actions[i - 1]) {
+      issues.push("단계마다 숫자만 바꾼 같은 문구가 있습니다. 장소·대상·흐름을 이어받으면서도 각 단계를 구체적으로 다르게 쓰세요.");
+      break;
+    }
+  }
+  const VAGUE_ACTION = /열심히|꾸준히|노력|최선|다짐|결심|의지|마음가짐|실천하/;
+  if (actions.some((a) => VAGUE_ACTION.test(a) || a.length < 5 || /(공부|운동|독서|정리|청소|연습|학습|암기|실천|노력|도전|시작|준비)하기$/.test(a))) {
+    issues.push("행동 문구가 너무 짧거나 '~하기'·'열심히' 같은 추상적인 말로 끝납니다. 무엇을 얼마나 하는지 장면이 그려지게 구체적으로 쓰세요.");
+  }
+  for (let i = 1; i < d.levels.length; i++) {
+    if (d.levels[i].minutes < d.levels[i - 1].minutes) {
+      issues.push("단계별 예상 시간(minutes)이 앞 단계보다 줄어드는 곳이 있습니다. 위로 갈수록 커지게 쓰세요.");
+      break;
+    }
   }
   if (d.type === "wake" && d.levels[0]) {
     const first = d.levels[0];
