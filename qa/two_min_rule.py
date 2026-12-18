@@ -12,7 +12,7 @@ import pathlib
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-VERSION = "20261218-25"
+VERSION = "20261218-26"
 
 STEPS = [
     ("1단계", "무척 쉬움", "밤 11시 전 폰 거실에 두고 눕기"),
@@ -142,7 +142,7 @@ def main():
             page.wait_for_selector("#obGoal", timeout=15000)
             check(f"{tag}: 1단계(목표 입력)에는 2분 규칙 없음", page.locator(".rule2").count() == 0)
 
-            # 앱 내 템플릿/폴백 설계: 기상·결과 목표는 전날 밤 선행 행동이 LV.1(2분 이하 진입 관문)
+            # 앱 내 템플릿/폴백 설계: 기상·결과 목표는 전날 밤 선행 행동이 LV.1(2분 이하 진입 관문)이고 '일찍 일어나기 현실판' 흐름을 따릅니다.
             wake_design = page.evaluate("""() => {
               const pick = (g) => { const d = window.TM.design(g); return {
                 type: d.type, acts: d.levels.map(l => l.action), mins: d.levels.map(l => l.minutes),
@@ -151,14 +151,14 @@ def main():
               const A = (acts, whens, wheres) => ({
                 type: 'wake', identity: '매일 아침을 여는 사람', goal: '오전 6시에 일찍 일어나기', unit: '분',
                 levels: acts.map((a, i) => ({ action: a, amount: [2,5,10,20,30][i], minutes: [2,5,10,20,30][i], reward: '커피', when: whens[i], where: wheres[i] })),
-                signal: '잠자리에 들기 전 휴대폰을 끄면', environment: '휴대폰을 침대 먼 곳에 두기',
-                envs: ['휴대폰 침대 먼 곳에 두기', '알람 맞춰 두기', '옷 꺼내 두기'], minSuccess: '밤 10시 전자기기 끄기',
-                prep: ['알람 맞추기', '충전기 옮기기', '옷 꺼내기'],
+                signal: '잠자리에 들기 전 거실 충전기에 폰을 두면', environment: '폰 충전기를 거실에 두기',
+                envs: ['폰 충전기를 거실에 두기', '알람 맞춰 두기', '물컵 꺼내 두기'], minSuccess: '밤 11시 전 폰 거실에 두고 눕기',
+                prep: ['알람 맞추기', '충전기 옮기기', '물컵 준비하기'],
               });
               const ai = A(
-                ['밤 10시 전자기기 끄기','밤 10시 전에 잠자리에 들기','밤 10시 전에 불 끄기','오전 6시 알람에 바로 일어나기','매일 오전 6시에 일어나기'],
-                ['잠들기 전 밤 10시','잠들기 전 밤 10시','잠들기 전 밤 10시','아침 6시 알람에','아침 6시 알람에'],
-                ['침실 침대 옆에서','침실 침대 옆에서','침실 침대 옆에서','침실 침대 옆에서','침실 침대 옆에서']);
+                ['밤 11시 전 폰 거실에 두고 눕기','11시에 방 불 끄고 눈 감기','아침 알람에 물 한 모금 마시기','일어나서 5분 가볍게 스트레칭','매일 오전 6시에 상쾌하게 기상'],
+                ['잠들기 전 밤 11시 전','잠들기 전 밤 11시 전','아침 6시 알람이 울리면','아침 6시 알람이 울리면','아침 6시 알람이 울리면'],
+                ['거실 충전기 앞','거실 충전기 앞','침실 침대 옆에서','침실 침대 옆에서','침실 침대 옆에서']);
               const ai2 = window.TM.designFromAI('오전 6시에 일찍 일어나기', ai);
               return {
                 six: pick('매일 오전 6시에 일찍 일어나기'),
@@ -168,31 +168,49 @@ def main():
                 ai2: ai2 ? { whens: ai2.levels.map(l => l.when), wheres: ai2.levels.map(l => l.where), acts: ai2.levels.map(l => l.action) } : null,
               };
             }""")
+            EXPECT_SIX = [
+                "밤 11시 전 폰 거실에 두고 눕기",
+                "11시에 방 불 끄고 눈 감기",
+                "아침 알람에 물 한 모금 마시기",
+                "일어나서 5분 가볍게 스트레칭",
+                "매일 오전 6시에 상쾌하게 기상",
+            ]
+            EXPECT_SEVEN = [
+                "밤 12시 전 폰 거실에 두고 눕기",
+                "12시에 방 불 끄고 눈 감기",
+                "아침 알람에 물 한 모금 마시기",
+                "일어나서 5분 가볍게 스트레칭",
+                "매일 오전 7시에 상쾌하게 기상",
+            ]
             for key in ("six", "seven", "miracle", "chip"):
                 wd = wake_design[key]
-                check(f"{tag}: 폴백 '{key}' → 기상 유형 · LV.1은 전날 밤 선행 행동(2분 이하)",
+                check(f"{tag}: 폴백 '{key}' → 기상 유형 · LV.1은 전날 밤 현실판 선행 행동(2분 이하)",
                       wd["type"] == "wake" and wd["mins"][0] <= 2 and
-                      any(k in wd["acts"][0] for k in ["전자기기", "잠자리", "불", "휴대폰"]) and
+                      "폰 거실에 두고 눕기" in wd["acts"][0] and
                       all(x not in wd["acts"][0] for x in ["일어나", "기상", "세수", "스트레칭"]) and
-                      any(k in wd["acts"][4] for k in ["일어나", "기상"]) and
+                      "상쾌하게 기상" in wd["acts"][4] and
                       wd["mins"] == sorted(wd["mins"]) and len(set(wd["mins"])) == 5 and
                       all(len(a) <= 20 for a in wd["acts"]),
                       str(wd))
-            check(f"{tag}: 폴백 '오전 6시' → 밤 10시 기준 · LV.5 오전 6시 기상",
-                  wake_design["six"]["acts"][0] == "밤 10시 전자기기 끄기" and wake_design["six"]["acts"][4] == "매일 오전 6시에 일어나기" and
-                  wake_design["six"]["sizes"] == ["2분", "5분", "10분", "20분", "30분"], str(wake_design["six"]))
-            check(f"{tag}: 폴백 '아침 7시' → 밤 11시 기준 · LV.5 오전 7시 기상",
-                  wake_design["seven"]["acts"][0] == "밤 11시 전자기기 끄기" and wake_design["seven"]["acts"][4] == "매일 오전 7시에 일어나기", str(wake_design["seven"]))
-            check(f"{tag}: AI 설계(wake) LV.1~3만 언제·어디서 통일 · LV.4 아침 시간 유지",
-                  wake_design["ai2"] and wake_design["ai2"]["whens"][:3] == ["잠들기 전 밤 10시"] * 3 and wake_design["ai2"]["whens"][3] == "아침 6시 알람에" and wake_design["ai2"]["wheres"][3] == "침실 침대 옆에서",
+            check(f"{tag}: 폴백 '오전 6시' → 현실판 5단계(밤 11시 → 오전 6시 상쾌하게 기상)",
+                  wake_design["six"]["acts"] == EXPECT_SIX and wake_design["six"]["sizes"] == ["2분", "5분", "10분", "20분", "30분"], str(wake_design["six"]))
+            check(f"{tag}: 폴백 '오전 6시' 칩(매일 아침 6시 기상하기)도 같은 현실판 5단계",
+                  wake_design["chip"]["acts"] == EXPECT_SIX and wake_design["miracle"]["acts"] == EXPECT_SIX, str(wake_design["chip"]))
+            check(f"{tag}: 폴백 '아침 7시' → 밤 12시 기준 · LV.5 오전 7시 상쾌하게 기상",
+                  wake_design["seven"]["acts"] == EXPECT_SEVEN, str(wake_design["seven"]))
+            check(f"{tag}: AI 설계(wake) LV.1~2만 언제·어디서 통일 · LV.3부터 아침 시간 유지",
+                  wake_design["ai2"] and wake_design["ai2"]["whens"][:2] == ["잠들기 전 밤 11시 전"] * 2 and
+                  wake_design["ai2"]["wheres"][:2] == ["거실 충전기 앞"] * 2 and
+                  wake_design["ai2"]["whens"][2] == "아침 6시 알람이 울리면" and wake_design["ai2"]["wheres"][2] == "침실 침대 옆에서" and
+                  wake_design["ai2"]["acts"] == EXPECT_SIX,
                   str(wake_design["ai2"]))
 
             page.fill("#obGoal", "매일 오전 6시에 일찍 일어나기")
             page.click('[data-action="obDesign"]')
             page.wait_for_selector("#fSize1")
             page.wait_for_timeout(300)
-            check(f"{tag}: 화면 설계 LV.1에 전날 밤 선행 행동과 2분 크기 채워짐",
-                  page.input_value("#fSize1") == "2" and "전자기기" in page.input_value("#fAct1"),
+            check(f"{tag}: 화면 설계 LV.1에 전날 밤 현실판 선행 행동과 2분 크기 채워짐",
+                  page.input_value("#fSize1") == "2" and page.input_value("#fAct1") == "밤 11시 전 폰 거실에 두고 눕기",
                   f"{page.input_value('#fSize1')} / {page.input_value('#fAct1')}")
             shot("step2-top")
 
