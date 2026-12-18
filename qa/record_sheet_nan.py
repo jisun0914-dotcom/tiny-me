@@ -3,16 +3,16 @@
 - 신규 데이터 + 구버전/손상 저장값 모두에서 시트와 오늘 화면에 NaN·undefined가 노출되지 않는지 확인한다.
 - 시트 맨 아래에 '닫기' 버튼이 정상 표시되는지 확인한다.
 - 정체성 문구 글씨체·굵기가 '오늘은 어땠어요?' 시트 제목(.sheet h3)과 같은지 확인한다.
-- (v20261218-28) 미실천(이유 있음) → 완료로 다시 기록하면 오늘 기록 시트에 이유가 남지 않고
-  체감 난이도가 '기록 안 함'으로 초기화되는지, 난이도가 '가뿐해요/딱 좋아요/좀 버거워요' short 라벨로
-  보이는지, 미실천 → 휴식 기록에서도 이유가 남지 않는지 확인한다.
+- (v20261218-29) 오늘 기록 시트에는 상태·레벨·실행 시간·🎁 보상(성공 시)·이유(미실천 시에만)만 보이고
+  체감 난이도 행은 없으며, 미실천(이유 있음) → 완료로 다시 기록하면 이유가 남지 않고 체감 난이도도
+  비워지는지, 미실천 → 휴식 기록에서도 이유가 남지 않는지 확인한다.
 사용: python3 qa/record_sheet_nan.py --base http://127.0.0.1:8765
 """
 import argparse, json, pathlib, sys
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-VERSION = "20261218-28"
+VERSION = "20261218-29"
 
 PAD = "const pad = n => String(n).padStart(2, '0');\nconst dkey = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());\nconst now = new Date();\nconst todayK = dkey(now);\nconst yest = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);\n"
 
@@ -201,7 +201,7 @@ def main():
                 page.click('.sheet [data-action="closeSheet"]')
                 page.wait_for_timeout(350)
 
-            # ---------- 다시 기록: 이전 미실천 이유·체감 난이도 초기화 (v20261218-28) ----------
+            # ---------- 다시 기록: 이전 미실천 이유·체감 난이도 초기화 (v20261218-29) ----------
             page.goto(url, wait_until="networkidle")
             page.evaluate(INJECT_RELOG)
             page.wait_for_selector("#questCard", timeout=15000)
@@ -213,9 +213,10 @@ def main():
             page.wait_for_selector(".sheet h3", timeout=8000)
             page.wait_for_timeout(300)
             t_missed = page.inner_text(".sheet")
-            check(f"{w}x{h} relog: 미실천 기록 시트에 이유 행 · 체감 난이도 short 라벨(가뿐해요)",
+            check(f"{w}x{h} relog: 미실천 기록 시트에 이유 행만 · 체감 난이도 행 없음 (v20261218-29)",
                   "미실천" in t_missed and "이유" in t_missed and "시간이 부족했어요." in t_missed and
-                  "가뿐해요" in t_missed and "아주 쉬웠어요." not in t_missed, t_missed[:300])
+                  "체감 난이도" not in t_missed and "가뿐해요" not in t_missed and "아주 쉬웠어요." not in t_missed
+                  and "🎁 보상" not in t_missed, t_missed[:300])
 
             # 다시 기록하기 → 완료(pickDone) → 이전 이유·난이도 초기화
             page.click('.sheet [data-action="openRecord"]')
@@ -233,27 +234,17 @@ def main():
             page.wait_for_selector(".sheet h3", timeout=8000)
             page.wait_for_timeout(300)
             t_done = page.inner_text(".sheet")
-            check(f"{w}x{h} relog: 완료 기록 시트에 이유 없음 · 체감 난이도 '기록 안 함'",
+            check(f"{w}x{h} relog: 완료 기록 시트에 상태·레벨·실행 시간만 · 이유·체감 난이도 행 없음",
                   "완료" in t_done and "이유" not in t_done and "시간이 부족했어요." not in t_done and
-                  "기록 안 함" in t_done and "가뿐해요" not in t_done, t_done[:300])
+                  "체감 난이도" not in t_done and "기록 안 함" not in t_done and "가뿐해요" not in t_done and
+                  all(x in t_done for x in ["상태", "레벨", "실행 시간"]), t_done[:300])
             page.screenshot(path=str(out / f"relog-done-{w}-sheet.png"))
             page.click('.sheet [data-action="closeSheet"]')
             page.wait_for_timeout(300)
-
-            # 완료 화면에서 느낌 칩을 고르면 오늘 기록 시트에 short 라벨로 보이고 고른 난이도는 유지
-            for key, short, label in (("easy", "가뿐해요", "아주 쉬웠어요."),
-                                       ("ok", "딱 좋아요", "적당했어요."),
-                                       ("hard", "좀 버거워요", "조금 어려웠어요.")):
-                page.click(f'[data-action="pickDifficulty"][data-value="{key}"]')
-                page.wait_for_timeout(280)
-                page.click('[data-action="openHabitRecordSheet"]')
-                page.wait_for_selector(".sheet h3", timeout=8000)
-                page.wait_for_timeout(250)
-                t_diff = page.inner_text(".sheet")
-                check(f"{w}x{h} relog: 체감 난이도 '{short}' short 라벨 표시 (긴 라벨 없음)",
-                      short in t_diff and label not in t_diff and "이유" not in t_diff, t_diff[:300])
-                page.click('.sheet [data-action="closeSheet"]')
-                page.wait_for_timeout(280)
+            comp_txt = page.inner_text("#questCard")
+            check(f"{w}x{h} relog: 완료 화면에 체감 난이도 칩·질문·내일 안내 줄 없음 (v20261218-29)",
+                  page.locator(".quest-card .diff-chip, .quest-card .diff-pick, .quest-card .rp-next").count() == 0 and
+                  "오늘의 실천은 어땠나요" not in comp_txt and "내일" not in comp_txt, comp_txt[:300])
 
             # 미실천(이유 있음) → 휴식으로 다시 기록해도 이유·난이도가 남지 않음
             page.click('[data-action="openHabitRecordSheet"]')
@@ -287,9 +278,9 @@ def main():
             page.wait_for_selector(".sheet h3", timeout=8000)
             page.wait_for_timeout(250)
             t_rest = page.inner_text(".sheet")
-            check(f"{w}x{h} relog: 휴식 기록 시트에 이유 행 없음 · 체감 난이도 '기록 안 함'",
+            check(f"{w}x{h} relog: 휴식 기록 시트에 이유 행 없음 · 체감 난이도 행 없음",
                   "휴식" in t_rest and "이유" not in t_rest and "시간이 부족했어요." not in t_rest
-                  and "기록 안 함" in t_rest, t_rest[:300])
+                  and "체감 난이도" not in t_rest and "기록 안 함" not in t_rest, t_rest[:300])
             page.click('.sheet [data-action="closeSheet"]')
             page.wait_for_timeout(250)
 

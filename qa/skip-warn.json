@@ -1,0 +1,342 @@
+[
+  {
+    "name": "390x844 yst_missed: 오늘 카드에 두 번 거르기 배너 표시 · 문구 일치",
+    "ok": true,
+    "extra": "{'exists': True, 'text': '⚠️두 번 거르는 것은 새로운 습관의 시작이에요.', 'strong': True, 'h': 32.3, 'w': 308, 'left': 41, 'right': 349, 'cardLeft': 20, 'cardRight': 370, 'overflowX': False, 'textOverflow': False, 'afterMission': True, 'beforeEnv': True, 'textLines': 1, 'color': 'rgb(140, 64, 38)', 'bg': 'color(srgb 0.976471 0.894118 0.862353)', 'font': 11.5}"
+  },
+  {
+    "name": "390x844 yst_missed: 배너 강조 is-strong",
+    "ok": true,
+    "extra": "True"
+  },
+  {
+    "name": "390x844 yst_missed: 배너는 미션 박스 바로 아래·환경 카드 위 · 카드 폭 안 · 잘림 없음",
+    "ok": true,
+    "extra": "{'exists': True, 'text': '⚠️두 번 거르는 것은 새로운 습관의 시작이에요.', 'strong': True, 'h': 32.3, 'w': 308, 'left': 41, 'right': 349, 'cardLeft': 20, 'cardRight': 370, 'overflowX': False, 'textOverflow': False, 'afterMission': True, 'beforeEnv': True, 'textLines': 1, 'color': 'rgb(140, 64, 38)', 'bg': 'color(srgb 0.976471 0.894118 0.862353)', 'font': 11.5}"
+  },
+  {
+    "name": "390x844 yst_missed: 배너는 얇고 작게(높이 ≤ 60px, 글자 11~12px, 줄 수 ≤ 2)",
+    "ok": true,
+    "extra": "{'exists': True, 'text': '⚠️두 번 거르는 것은 새로운 습관의 시작이에요.', 'strong': True, 'h': 32.3, 'w': 308, 'left': 41, 'right': 349, 'cardLeft': 20, 'cardRight': 370, 'overflowX': False, 'textOverflow': False, 'afterMission': True, 'beforeEnv': True, 'textLines': 1, 'color': 'rgb(140, 64, 38)', 'bg': 'color(srgb 0.976471 0.894118 0.862353)', 'font': 11.5}"
+  },
+  {
+    "name": "390x844 yst_none: 오늘 카드에 두 번 거르기 배너 표시 · 문구 일치",
+    "ok": true,
+    "extra": "{'exists': True, 'text': '⚠️두 번 거르는 것은 새로운 습관의 시작이에요.', 'strong': False, 'h': 32.3, 'w': 308, 'left': 41, 'right': 349, 'cardLeft': 20, 'cardRight': 370, 'overflowX': False, 'textOverflow': False, 'afterMission': True, 'beforeEnv': True, 'textLines': 1, 'color': 'rgb(138, 86, 36)', 'bg': 'color(srgb 0.989647 0.949176 0.894588)', 'font': 11.5}"
+  },
+  {
+    "name": "390x844 yst_none: 배너 강조 기본 앰버",
+    "ok": true,
+    "extra": "False"
+  },
+  {
+    "name": "390x844 yst_none: 배너는 미션 박스 바로 아래·환경 카드 위 · 카드 폭 안 · 잘림 없음",
+    "ok": true,
+    "extra": "{'exists': True, 'text': '⚠️두 번 거르는 것은 새로운 습관의 시작이에요.', 'strong': False, 'h': 32.3, 'w': 308, 'left': 41, 'right': 349, 'cardLeft': 20, 'cardRight': 370, 'overflowX': False, 'textOverflow': False, 'afterMission': True, 'beforeEnv': True, 'textLines': 1, 'color': 'rgb(138, 86, 36)', 'bg': 'color(srgb 0.989647 0.949176 0.894588)', 'font': 11.5}"
+  },
+  {
+    "name": "390x844 yst_none: 배너는 얇고 작게(높이 ≤ 60px, 글자 11~12px, 줄 수 ≤ 2)",
+    "ok": true,
+    "extra": "{'exists': True, 'text': '⚠️두 번 거르는 것은 새로운 습관의 시작이에요.', 'strong': False, 'h': 32.3, 'w': 308, 'left': 41, 'right': 349, 'cardLeft': 20, 'cardRight': 370, 'overflowX': False, 'textOverflow': False, 'afterMission': True, 'beforeEnv': True, 'textLines': 1, 'color': 'rgb(138, 86, 36)', 'bg': 'color(srgb 0.989647 0.949176 0.894588)', 'font': 11.5}"
+  },
+  {
+    "name": "390x844 yst_rest: 오늘 카드에 두 번 거르기 배너 표시 · 문구 일치",
+    "ok": true,
+    "extra": "{'exists': True, 'text': '⚠️두 번 거르는 것은 새로운 습관의 시작이에요.', 'strong': False, 'h': 32.3, 'w': 308, 'left': 41, 'right': 349, 'cardLeft': 20, 'cardRight': 370, 'overflowX': False, 'textOverflow': False, 'afterMission': True, 'beforeEnv': True, 'textLines': 1, 'color': 'rgb(138, 86, 36)', 'bg': 'color(srgb 0.989647 0.949176 0.894588)', 'font': 11.5}"
+  },
+  {
+    "name": "390x844 yst_rest: 배너 강조 기본 앰버",
+    "ok": true,
+    "extra": "False"
+  },
+  {
+    "name": "390x844 yst_rest: 배너는 미션 박스 바로 아래·환경 카드 위 · 카드 폭 안 · 잘림 없음",
+    "ok": true,
+    "extra": "{'exists': True, 'text': '⚠️두 번 거르는 것은 새로운 습관의 시작이에요.', 'strong': False, 'h': 32.3, 'w': 308, 'left': 41, 'right': 349, 'cardLeft': 20, 'cardRight': 370, 'overflowX': False, 'textOverflow': False, 'afterMission': True, 'beforeEnv': True, 'textLines': 1, 'color': 'rgb(138, 86, 36)', 'bg': 'color(srgb 0.989647 0.949176 0.894588)', 'font': 11.5}"
+  },
+  {
+    "name": "390x844 yst_rest: 배너는 얇고 작게(높이 ≤ 60px, 글자 11~12px, 줄 수 ≤ 2)",
+    "ok": true,
+    "extra": "{'exists': True, 'text': '⚠️두 번 거르는 것은 새로운 습관의 시작이에요.', 'strong': False, 'h': 32.3, 'w': 308, 'left': 41, 'right': 349, 'cardLeft': 20, 'cardRight': 370, 'overflowX': False, 'textOverflow': False, 'afterMission': True, 'beforeEnv': True, 'textLines': 1, 'color': 'rgb(138, 86, 36)', 'bg': 'color(srgb 0.989647 0.949176 0.894588)', 'font': 11.5}"
+  },
+  {
+    "name": "390x844 yst_partial_fail: 오늘 카드에 두 번 거르기 배너 표시 · 문구 일치",
+    "ok": true,
+    "extra": "{'exists': True, 'text': '⚠️두 번 거르는 것은 새로운 습관의 시작이에요.', 'strong': False, 'h': 32.3, 'w': 308, 'left': 41, 'right': 349, 'cardLeft': 20, 'cardRight': 370, 'overflowX': False, 'textOverflow': False, 'afterMission': True, 'beforeEnv': True, 'textLines': 1, 'color': 'rgb(138, 86, 36)', 'bg': 'color(srgb 0.989647 0.949176 0.894588)', 'font': 11.5}"
+  },
+  {
+    "name": "390x844 yst_partial_fail: 배너 강조 기본 앰버",
+    "ok": true,
+    "extra": "False"
+  },
+  {
+    "name": "390x844 yst_partial_fail: 배너는 미션 박스 바로 아래·환경 카드 위 · 카드 폭 안 · 잘림 없음",
+    "ok": true,
+    "extra": "{'exists': True, 'text': '⚠️두 번 거르는 것은 새로운 습관의 시작이에요.', 'strong': False, 'h': 32.3, 'w': 308, 'left': 41, 'right': 349, 'cardLeft': 20, 'cardRight': 370, 'overflowX': False, 'textOverflow': False, 'afterMission': True, 'beforeEnv': True, 'textLines': 1, 'color': 'rgb(138, 86, 36)', 'bg': 'color(srgb 0.989647 0.949176 0.894588)', 'font': 11.5}"
+  },
+  {
+    "name": "390x844 yst_partial_fail: 배너는 얇고 작게(높이 ≤ 60px, 글자 11~12px, 줄 수 ≤ 2)",
+    "ok": true,
+    "extra": "{'exists': True, 'text': '⚠️두 번 거르는 것은 새로운 습관의 시작이에요.', 'strong': False, 'h': 32.3, 'w': 308, 'left': 41, 'right': 349, 'cardLeft': 20, 'cardRight': 370, 'overflowX': False, 'textOverflow': False, 'afterMission': True, 'beforeEnv': True, 'textLines': 1, 'color': 'rgb(138, 86, 36)', 'bg': 'color(srgb 0.989647 0.949176 0.894588)', 'font': 11.5}"
+  },
+  {
+    "name": "390x844 created_yesterday: 오늘 카드에 두 번 거르기 배너 표시 · 문구 일치",
+    "ok": true,
+    "extra": "{'exists': True, 'text': '⚠️두 번 거르는 것은 새로운 습관의 시작이에요.', 'strong': False, 'h': 32.3, 'w': 308, 'left': 41, 'right': 349, 'cardLeft': 20, 'cardRight': 370, 'overflowX': False, 'textOverflow': False, 'afterMission': True, 'beforeEnv': True, 'textLines': 1, 'color': 'rgb(138, 86, 36)', 'bg': 'color(srgb 0.989647 0.949176 0.894588)', 'font': 11.5}"
+  },
+  {
+    "name": "390x844 created_yesterday: 배너 강조 기본 앰버",
+    "ok": true,
+    "extra": "False"
+  },
+  {
+    "name": "390x844 created_yesterday: 배너는 미션 박스 바로 아래·환경 카드 위 · 카드 폭 안 · 잘림 없음",
+    "ok": true,
+    "extra": "{'exists': True, 'text': '⚠️두 번 거르는 것은 새로운 습관의 시작이에요.', 'strong': False, 'h': 32.3, 'w': 308, 'left': 41, 'right': 349, 'cardLeft': 20, 'cardRight': 370, 'overflowX': False, 'textOverflow': False, 'afterMission': True, 'beforeEnv': True, 'textLines': 1, 'color': 'rgb(138, 86, 36)', 'bg': 'color(srgb 0.989647 0.949176 0.894588)', 'font': 11.5}"
+  },
+  {
+    "name": "390x844 created_yesterday: 배너는 얇고 작게(높이 ≤ 60px, 글자 11~12px, 줄 수 ≤ 2)",
+    "ok": true,
+    "extra": "{'exists': True, 'text': '⚠️두 번 거르는 것은 새로운 습관의 시작이에요.', 'strong': False, 'h': 32.3, 'w': 308, 'left': 41, 'right': 349, 'cardLeft': 20, 'cardRight': 370, 'overflowX': False, 'textOverflow': False, 'afterMission': True, 'beforeEnv': True, 'textLines': 1, 'color': 'rgb(138, 86, 36)', 'bg': 'color(srgb 0.989647 0.949176 0.894588)', 'font': 11.5}"
+  },
+  {
+    "name": "390x844 created_today: 두 번 거르기 배너 없음",
+    "ok": true,
+    "extra": "{'exists': False, 'text': '', 'strong': False, 'h': 0, 'w': 0, 'left': 0, 'right': 0, 'cardLeft': 20, 'cardRight': 370, 'overflowX': False, 'textOverflow': False, 'afterMission': False, 'beforeEnv': False, 'textLines': 0, 'color': '', 'bg': '', 'font': 0}"
+  },
+  {
+    "name": "390x844 yst_success: 두 번 거르기 배너 없음",
+    "ok": true,
+    "extra": "{'exists': False, 'text': '', 'strong': False, 'h': 0, 'w': 0, 'left': 0, 'right': 0, 'cardLeft': 20, 'cardRight': 370, 'overflowX': False, 'textOverflow': False, 'afterMission': False, 'beforeEnv': False, 'textLines': 0, 'color': '', 'bg': '', 'font': 0}"
+  },
+  {
+    "name": "390x844 today_done: 두 번 거르기 배너 없음",
+    "ok": true,
+    "extra": "{'exists': False, 'text': '', 'strong': False, 'h': 0, 'w': 0, 'left': 0, 'right': 0, 'cardLeft': 20, 'cardRight': 370, 'overflowX': False, 'textOverflow': False, 'afterMission': False, 'beforeEnv': False, 'textLines': 0, 'color': '', 'bg': '', 'font': 0}"
+  },
+  {
+    "name": "390x844 today_partial_met: 두 번 거르기 배너 없음",
+    "ok": true,
+    "extra": "{'exists': False, 'text': '', 'strong': False, 'h': 0, 'w': 0, 'left': 0, 'right': 0, 'cardLeft': 20, 'cardRight': 370, 'overflowX': False, 'textOverflow': False, 'afterMission': False, 'beforeEnv': False, 'textLines': 0, 'color': '', 'bg': '', 'font': 0}"
+  },
+  {
+    "name": "390x844 missed-sheet yst_success: 시트 상단에 배너 표시 · 문구 일치 · 강조 기본",
+    "ok": true,
+    "extra": "{'exists': True, 'text': '⚠️두 번 거르는 것은 새로운 습관의 시작이에요.', 'strong': False, 'overflowX': False, 'textOverflow': False, 'w': 350, 'sheetW': 390, 'h3': '오늘은 왜 못 했을까요?', 'isSolution': False}"
+  },
+  {
+    "name": "390x844 missed-sheet yst_success: 시트 배너 가로 넘침·글자 잘림 없음",
+    "ok": true,
+    "extra": "{'exists': True, 'text': '⚠️두 번 거르는 것은 새로운 습관의 시작이에요.', 'strong': False, 'overflowX': False, 'textOverflow': False, 'w': 350, 'sheetW': 390, 'h3': '오늘은 왜 못 했을까요?', 'isSolution': False}"
+  },
+  {
+    "name": "390x844 missed-sheet yst_missed: 시트 상단에 배너 표시 · 문구 일치 · 강조 is-strong",
+    "ok": true,
+    "extra": "{'exists': True, 'text': '⚠️두 번 거르는 것은 새로운 습관의 시작이에요.', 'strong': True, 'overflowX': False, 'textOverflow': False, 'w': 350, 'sheetW': 390, 'h3': '오늘은 왜 못 했을까요?', 'isSolution': False}"
+  },
+  {
+    "name": "390x844 missed-sheet yst_missed: 시트 배너 가로 넘침·글자 잘림 없음",
+    "ok": true,
+    "extra": "{'exists': True, 'text': '⚠️두 번 거르는 것은 새로운 습관의 시작이에요.', 'strong': True, 'overflowX': False, 'textOverflow': False, 'w': 350, 'sheetW': 390, 'h3': '오늘은 왜 못 했을까요?', 'isSolution': False}"
+  },
+  {
+    "name": "390x844 solution-sheet yst_missed: 해결책 시트에도 배너 표시 · 어제도 미실천이라 is-strong",
+    "ok": true,
+    "extra": "{'exists': True, 'text': '⚠️두 번 거르는 것은 새로운 습관의 시작이에요.', 'strong': True, 'overflowX': False, 'textOverflow': False, 'w': 350, 'sheetW': 390, 'h3': '시간이 부족했어요.', 'isSolution': True}"
+  },
+  {
+    "name": "390x844 missed-record: 미실천 기록 뒤에도 카드 배너 유지(강조)",
+    "ok": true,
+    "extra": "{'exists': True, 'text': '⚠️두 번 거르는 것은 새로운 습관의 시작이에요.', 'strong': True, 'h': 32.3, 'w': 308, 'left': 41, 'right': 349, 'cardLeft': 20, 'cardRight': 370, 'overflowX': False, 'textOverflow': False, 'afterMission': True, 'beforeEnv': True, 'textLines': 1, 'color': 'rgb(140, 64, 38)', 'bg': 'color(srgb 0.976471 0.894118 0.862353)', 'font': 11.5}"
+  },
+  {
+    "name": "390x844 done-after-missed: 오늘 완료하면 두 번 거르기 배너가 사라짐",
+    "ok": true,
+    "extra": "{'exists': False, 'text': '', 'strong': False, 'h': 0, 'w': 0, 'left': 0, 'right': 0, 'cardLeft': 20, 'cardRight': 370, 'overflowX': False, 'textOverflow': False, 'afterMission': False, 'beforeEnv': False, 'textLines': 0, 'color': '', 'bg': '', 'font': 0}"
+  },
+  {
+    "name": "390x844 missed-sheet yst_none: 시트 상단에 배너 표시 · 문구 일치 · 강조 is-strong",
+    "ok": true,
+    "extra": "{'exists': True, 'text': '⚠️두 번 거르는 것은 새로운 습관의 시작이에요.', 'strong': True, 'overflowX': False, 'textOverflow': False, 'w': 350, 'sheetW': 390, 'h3': '오늘은 왜 못 했을까요?', 'isSolution': False}"
+  },
+  {
+    "name": "390x844 missed-sheet yst_none: 시트 배너 가로 넘침·글자 잘림 없음",
+    "ok": true,
+    "extra": "{'exists': True, 'text': '⚠️두 번 거르는 것은 새로운 습관의 시작이에요.', 'strong': True, 'overflowX': False, 'textOverflow': False, 'w': 350, 'sheetW': 390, 'h3': '오늘은 왜 못 했을까요?', 'isSolution': False}"
+  },
+  {
+    "name": "390x844: 콘솔·페이지 에러 0건",
+    "ok": true,
+    "extra": "[]"
+  },
+  {
+    "name": "360x780 yst_missed: 오늘 카드에 두 번 거르기 배너 표시 · 문구 일치",
+    "ok": true,
+    "extra": "{'exists': True, 'text': '⚠️두 번 거르는 것은 새로운 습관의 시작이에요.', 'strong': True, 'h': 29.6, 'w': 282, 'left': 39, 'right': 321, 'cardLeft': 20, 'cardRight': 340, 'overflowX': False, 'textOverflow': False, 'afterMission': True, 'beforeEnv': True, 'textLines': 1, 'color': 'rgb(140, 64, 38)', 'bg': 'color(srgb 0.976471 0.894118 0.862353)', 'font': 11}"
+  },
+  {
+    "name": "360x780 yst_missed: 배너 강조 is-strong",
+    "ok": true,
+    "extra": "True"
+  },
+  {
+    "name": "360x780 yst_missed: 배너는 미션 박스 바로 아래·환경 카드 위 · 카드 폭 안 · 잘림 없음",
+    "ok": true,
+    "extra": "{'exists': True, 'text': '⚠️두 번 거르는 것은 새로운 습관의 시작이에요.', 'strong': True, 'h': 29.6, 'w': 282, 'left': 39, 'right': 321, 'cardLeft': 20, 'cardRight': 340, 'overflowX': False, 'textOverflow': False, 'afterMission': True, 'beforeEnv': True, 'textLines': 1, 'color': 'rgb(140, 64, 38)', 'bg': 'color(srgb 0.976471 0.894118 0.862353)', 'font': 11}"
+  },
+  {
+    "name": "360x780 yst_missed: 배너는 얇고 작게(높이 ≤ 60px, 글자 11~12px, 줄 수 ≤ 2)",
+    "ok": true,
+    "extra": "{'exists': True, 'text': '⚠️두 번 거르는 것은 새로운 습관의 시작이에요.', 'strong': True, 'h': 29.6, 'w': 282, 'left': 39, 'right': 321, 'cardLeft': 20, 'cardRight': 340, 'overflowX': False, 'textOverflow': False, 'afterMission': True, 'beforeEnv': True, 'textLines': 1, 'color': 'rgb(140, 64, 38)', 'bg': 'color(srgb 0.976471 0.894118 0.862353)', 'font': 11}"
+  },
+  {
+    "name": "360x780 yst_none: 오늘 카드에 두 번 거르기 배너 표시 · 문구 일치",
+    "ok": true,
+    "extra": "{'exists': True, 'text': '⚠️두 번 거르는 것은 새로운 습관의 시작이에요.', 'strong': False, 'h': 29.6, 'w': 282, 'left': 39, 'right': 321, 'cardLeft': 20, 'cardRight': 340, 'overflowX': False, 'textOverflow': False, 'afterMission': True, 'beforeEnv': True, 'textLines': 1, 'color': 'rgb(138, 86, 36)', 'bg': 'color(srgb 0.989647 0.949176 0.894588)', 'font': 11}"
+  },
+  {
+    "name": "360x780 yst_none: 배너 강조 기본 앰버",
+    "ok": true,
+    "extra": "False"
+  },
+  {
+    "name": "360x780 yst_none: 배너는 미션 박스 바로 아래·환경 카드 위 · 카드 폭 안 · 잘림 없음",
+    "ok": true,
+    "extra": "{'exists': True, 'text': '⚠️두 번 거르는 것은 새로운 습관의 시작이에요.', 'strong': False, 'h': 29.6, 'w': 282, 'left': 39, 'right': 321, 'cardLeft': 20, 'cardRight': 340, 'overflowX': False, 'textOverflow': False, 'afterMission': True, 'beforeEnv': True, 'textLines': 1, 'color': 'rgb(138, 86, 36)', 'bg': 'color(srgb 0.989647 0.949176 0.894588)', 'font': 11}"
+  },
+  {
+    "name": "360x780 yst_none: 배너는 얇고 작게(높이 ≤ 60px, 글자 11~12px, 줄 수 ≤ 2)",
+    "ok": true,
+    "extra": "{'exists': True, 'text': '⚠️두 번 거르는 것은 새로운 습관의 시작이에요.', 'strong': False, 'h': 29.6, 'w': 282, 'left': 39, 'right': 321, 'cardLeft': 20, 'cardRight': 340, 'overflowX': False, 'textOverflow': False, 'afterMission': True, 'beforeEnv': True, 'textLines': 1, 'color': 'rgb(138, 86, 36)', 'bg': 'color(srgb 0.989647 0.949176 0.894588)', 'font': 11}"
+  },
+  {
+    "name": "360x780 yst_rest: 오늘 카드에 두 번 거르기 배너 표시 · 문구 일치",
+    "ok": true,
+    "extra": "{'exists': True, 'text': '⚠️두 번 거르는 것은 새로운 습관의 시작이에요.', 'strong': False, 'h': 29.6, 'w': 282, 'left': 39, 'right': 321, 'cardLeft': 20, 'cardRight': 340, 'overflowX': False, 'textOverflow': False, 'afterMission': True, 'beforeEnv': True, 'textLines': 1, 'color': 'rgb(138, 86, 36)', 'bg': 'color(srgb 0.989647 0.949176 0.894588)', 'font': 11}"
+  },
+  {
+    "name": "360x780 yst_rest: 배너 강조 기본 앰버",
+    "ok": true,
+    "extra": "False"
+  },
+  {
+    "name": "360x780 yst_rest: 배너는 미션 박스 바로 아래·환경 카드 위 · 카드 폭 안 · 잘림 없음",
+    "ok": true,
+    "extra": "{'exists': True, 'text': '⚠️두 번 거르는 것은 새로운 습관의 시작이에요.', 'strong': False, 'h': 29.6, 'w': 282, 'left': 39, 'right': 321, 'cardLeft': 20, 'cardRight': 340, 'overflowX': False, 'textOverflow': False, 'afterMission': True, 'beforeEnv': True, 'textLines': 1, 'color': 'rgb(138, 86, 36)', 'bg': 'color(srgb 0.989647 0.949176 0.894588)', 'font': 11}"
+  },
+  {
+    "name": "360x780 yst_rest: 배너는 얇고 작게(높이 ≤ 60px, 글자 11~12px, 줄 수 ≤ 2)",
+    "ok": true,
+    "extra": "{'exists': True, 'text': '⚠️두 번 거르는 것은 새로운 습관의 시작이에요.', 'strong': False, 'h': 29.6, 'w': 282, 'left': 39, 'right': 321, 'cardLeft': 20, 'cardRight': 340, 'overflowX': False, 'textOverflow': False, 'afterMission': True, 'beforeEnv': True, 'textLines': 1, 'color': 'rgb(138, 86, 36)', 'bg': 'color(srgb 0.989647 0.949176 0.894588)', 'font': 11}"
+  },
+  {
+    "name": "360x780 yst_partial_fail: 오늘 카드에 두 번 거르기 배너 표시 · 문구 일치",
+    "ok": true,
+    "extra": "{'exists': True, 'text': '⚠️두 번 거르는 것은 새로운 습관의 시작이에요.', 'strong': False, 'h': 29.6, 'w': 282, 'left': 39, 'right': 321, 'cardLeft': 20, 'cardRight': 340, 'overflowX': False, 'textOverflow': False, 'afterMission': True, 'beforeEnv': True, 'textLines': 1, 'color': 'rgb(138, 86, 36)', 'bg': 'color(srgb 0.989647 0.949176 0.894588)', 'font': 11}"
+  },
+  {
+    "name": "360x780 yst_partial_fail: 배너 강조 기본 앰버",
+    "ok": true,
+    "extra": "False"
+  },
+  {
+    "name": "360x780 yst_partial_fail: 배너는 미션 박스 바로 아래·환경 카드 위 · 카드 폭 안 · 잘림 없음",
+    "ok": true,
+    "extra": "{'exists': True, 'text': '⚠️두 번 거르는 것은 새로운 습관의 시작이에요.', 'strong': False, 'h': 29.6, 'w': 282, 'left': 39, 'right': 321, 'cardLeft': 20, 'cardRight': 340, 'overflowX': False, 'textOverflow': False, 'afterMission': True, 'beforeEnv': True, 'textLines': 1, 'color': 'rgb(138, 86, 36)', 'bg': 'color(srgb 0.989647 0.949176 0.894588)', 'font': 11}"
+  },
+  {
+    "name": "360x780 yst_partial_fail: 배너는 얇고 작게(높이 ≤ 60px, 글자 11~12px, 줄 수 ≤ 2)",
+    "ok": true,
+    "extra": "{'exists': True, 'text': '⚠️두 번 거르는 것은 새로운 습관의 시작이에요.', 'strong': False, 'h': 29.6, 'w': 282, 'left': 39, 'right': 321, 'cardLeft': 20, 'cardRight': 340, 'overflowX': False, 'textOverflow': False, 'afterMission': True, 'beforeEnv': True, 'textLines': 1, 'color': 'rgb(138, 86, 36)', 'bg': 'color(srgb 0.989647 0.949176 0.894588)', 'font': 11}"
+  },
+  {
+    "name": "360x780 created_yesterday: 오늘 카드에 두 번 거르기 배너 표시 · 문구 일치",
+    "ok": true,
+    "extra": "{'exists': True, 'text': '⚠️두 번 거르는 것은 새로운 습관의 시작이에요.', 'strong': False, 'h': 29.6, 'w': 282, 'left': 39, 'right': 321, 'cardLeft': 20, 'cardRight': 340, 'overflowX': False, 'textOverflow': False, 'afterMission': True, 'beforeEnv': True, 'textLines': 1, 'color': 'rgb(138, 86, 36)', 'bg': 'color(srgb 0.989647 0.949176 0.894588)', 'font': 11}"
+  },
+  {
+    "name": "360x780 created_yesterday: 배너 강조 기본 앰버",
+    "ok": true,
+    "extra": "False"
+  },
+  {
+    "name": "360x780 created_yesterday: 배너는 미션 박스 바로 아래·환경 카드 위 · 카드 폭 안 · 잘림 없음",
+    "ok": true,
+    "extra": "{'exists': True, 'text': '⚠️두 번 거르는 것은 새로운 습관의 시작이에요.', 'strong': False, 'h': 29.6, 'w': 282, 'left': 39, 'right': 321, 'cardLeft': 20, 'cardRight': 340, 'overflowX': False, 'textOverflow': False, 'afterMission': True, 'beforeEnv': True, 'textLines': 1, 'color': 'rgb(138, 86, 36)', 'bg': 'color(srgb 0.989647 0.949176 0.894588)', 'font': 11}"
+  },
+  {
+    "name": "360x780 created_yesterday: 배너는 얇고 작게(높이 ≤ 60px, 글자 11~12px, 줄 수 ≤ 2)",
+    "ok": true,
+    "extra": "{'exists': True, 'text': '⚠️두 번 거르는 것은 새로운 습관의 시작이에요.', 'strong': False, 'h': 29.6, 'w': 282, 'left': 39, 'right': 321, 'cardLeft': 20, 'cardRight': 340, 'overflowX': False, 'textOverflow': False, 'afterMission': True, 'beforeEnv': True, 'textLines': 1, 'color': 'rgb(138, 86, 36)', 'bg': 'color(srgb 0.989647 0.949176 0.894588)', 'font': 11}"
+  },
+  {
+    "name": "360x780 created_today: 두 번 거르기 배너 없음",
+    "ok": true,
+    "extra": "{'exists': False, 'text': '', 'strong': False, 'h': 0, 'w': 0, 'left': 0, 'right': 0, 'cardLeft': 20, 'cardRight': 340, 'overflowX': False, 'textOverflow': False, 'afterMission': False, 'beforeEnv': False, 'textLines': 0, 'color': '', 'bg': '', 'font': 0}"
+  },
+  {
+    "name": "360x780 yst_success: 두 번 거르기 배너 없음",
+    "ok": true,
+    "extra": "{'exists': False, 'text': '', 'strong': False, 'h': 0, 'w': 0, 'left': 0, 'right': 0, 'cardLeft': 20, 'cardRight': 340, 'overflowX': False, 'textOverflow': False, 'afterMission': False, 'beforeEnv': False, 'textLines': 0, 'color': '', 'bg': '', 'font': 0}"
+  },
+  {
+    "name": "360x780 today_done: 두 번 거르기 배너 없음",
+    "ok": true,
+    "extra": "{'exists': False, 'text': '', 'strong': False, 'h': 0, 'w': 0, 'left': 0, 'right': 0, 'cardLeft': 20, 'cardRight': 340, 'overflowX': False, 'textOverflow': False, 'afterMission': False, 'beforeEnv': False, 'textLines': 0, 'color': '', 'bg': '', 'font': 0}"
+  },
+  {
+    "name": "360x780 today_partial_met: 두 번 거르기 배너 없음",
+    "ok": true,
+    "extra": "{'exists': False, 'text': '', 'strong': False, 'h': 0, 'w': 0, 'left': 0, 'right': 0, 'cardLeft': 20, 'cardRight': 340, 'overflowX': False, 'textOverflow': False, 'afterMission': False, 'beforeEnv': False, 'textLines': 0, 'color': '', 'bg': '', 'font': 0}"
+  },
+  {
+    "name": "360x780 missed-sheet yst_success: 시트 상단에 배너 표시 · 문구 일치 · 강조 기본",
+    "ok": true,
+    "extra": "{'exists': True, 'text': '⚠️두 번 거르는 것은 새로운 습관의 시작이에요.', 'strong': False, 'overflowX': False, 'textOverflow': False, 'w': 320, 'sheetW': 360, 'h3': '오늘은 왜 못 했을까요?', 'isSolution': False}"
+  },
+  {
+    "name": "360x780 missed-sheet yst_success: 시트 배너 가로 넘침·글자 잘림 없음",
+    "ok": true,
+    "extra": "{'exists': True, 'text': '⚠️두 번 거르는 것은 새로운 습관의 시작이에요.', 'strong': False, 'overflowX': False, 'textOverflow': False, 'w': 320, 'sheetW': 360, 'h3': '오늘은 왜 못 했을까요?', 'isSolution': False}"
+  },
+  {
+    "name": "360x780 missed-sheet yst_missed: 시트 상단에 배너 표시 · 문구 일치 · 강조 is-strong",
+    "ok": true,
+    "extra": "{'exists': True, 'text': '⚠️두 번 거르는 것은 새로운 습관의 시작이에요.', 'strong': True, 'overflowX': False, 'textOverflow': False, 'w': 320, 'sheetW': 360, 'h3': '오늘은 왜 못 했을까요?', 'isSolution': False}"
+  },
+  {
+    "name": "360x780 missed-sheet yst_missed: 시트 배너 가로 넘침·글자 잘림 없음",
+    "ok": true,
+    "extra": "{'exists': True, 'text': '⚠️두 번 거르는 것은 새로운 습관의 시작이에요.', 'strong': True, 'overflowX': False, 'textOverflow': False, 'w': 320, 'sheetW': 360, 'h3': '오늘은 왜 못 했을까요?', 'isSolution': False}"
+  },
+  {
+    "name": "360x780 solution-sheet yst_missed: 해결책 시트에도 배너 표시 · 어제도 미실천이라 is-strong",
+    "ok": true,
+    "extra": "{'exists': True, 'text': '⚠️두 번 거르는 것은 새로운 습관의 시작이에요.', 'strong': True, 'overflowX': False, 'textOverflow': False, 'w': 320, 'sheetW': 360, 'h3': '시간이 부족했어요.', 'isSolution': True}"
+  },
+  {
+    "name": "360x780 missed-record: 미실천 기록 뒤에도 카드 배너 유지(강조)",
+    "ok": true,
+    "extra": "{'exists': True, 'text': '⚠️두 번 거르는 것은 새로운 습관의 시작이에요.', 'strong': True, 'h': 29.6, 'w': 282, 'left': 39, 'right': 321, 'cardLeft': 20, 'cardRight': 340, 'overflowX': False, 'textOverflow': False, 'afterMission': True, 'beforeEnv': True, 'textLines': 1, 'color': 'rgb(140, 64, 38)', 'bg': 'color(srgb 0.976471 0.894118 0.862353)', 'font': 11}"
+  },
+  {
+    "name": "360x780 done-after-missed: 오늘 완료하면 두 번 거르기 배너가 사라짐",
+    "ok": true,
+    "extra": "{'exists': False, 'text': '', 'strong': False, 'h': 0, 'w': 0, 'left': 0, 'right': 0, 'cardLeft': 20, 'cardRight': 340, 'overflowX': False, 'textOverflow': False, 'afterMission': False, 'beforeEnv': False, 'textLines': 0, 'color': '', 'bg': '', 'font': 0}"
+  },
+  {
+    "name": "360x780 missed-sheet yst_none: 시트 상단에 배너 표시 · 문구 일치 · 강조 is-strong",
+    "ok": true,
+    "extra": "{'exists': True, 'text': '⚠️두 번 거르는 것은 새로운 습관의 시작이에요.', 'strong': True, 'overflowX': False, 'textOverflow': False, 'w': 320, 'sheetW': 360, 'h3': '오늘은 왜 못 했을까요?', 'isSolution': False}"
+  },
+  {
+    "name": "360x780 missed-sheet yst_none: 시트 배너 가로 넘침·글자 잘림 없음",
+    "ok": true,
+    "extra": "{'exists': True, 'text': '⚠️두 번 거르는 것은 새로운 습관의 시작이에요.', 'strong': True, 'overflowX': False, 'textOverflow': False, 'w': 320, 'sheetW': 360, 'h3': '오늘은 왜 못 했을까요?', 'isSolution': False}"
+  },
+  {
+    "name": "360x780: 콘솔·페이지 에러 0건",
+    "ok": true,
+    "extra": "[]"
+  }
+]

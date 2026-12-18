@@ -15,7 +15,7 @@ import time
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-VERSION = "20261218-28"
+VERSION = "20261218-29"
 
 
 def main():
@@ -634,8 +634,11 @@ def main():
               page.locator(".quest-card .record-sub").count() == 0 and "적당했어요" not in body and
               page.evaluate("() => getComputedStyle(document.querySelector('.record-panel')).textAlign") == "center",
               body[:200])
-        check("완료 카드: '오늘도 해냈어요!' 바로 아래에 '오늘의 실천은 어땠나요?' 이어짐 (v20261218-23)",
-              page.evaluate("() => { const h = document.querySelector('.quest-card .rp-head'); return !!(h && h.nextElementSibling && h.nextElementSibling.classList.contains('diff-pick')); }"))
+        check("완료 카드: '오늘도 해냈어요!' 바로 아래에 '오늘 기록 보기'만 (체감 난이도 질문·칩·내일 안내 없음, v20261218-29)",
+              page.evaluate("() => { const h = document.querySelector('.quest-card .rp-head'); return !!(h && h.nextElementSibling && h.nextElementSibling.classList.contains('rp-link')); }") and
+              page.locator(".quest-card .diff-pick, .quest-card .diff-chip, .quest-card .rp-next, .quest-card [data-action=\"pickDifficulty\"]").count() == 0 and
+              "오늘의 실천은 어땠나요" not in page.inner_text(".quest-card") and
+              "내일" not in page.inner_text(".record-panel"), page.inner_text(".record-panel")[:200])
         check("첫 클리어 후 나무가 씨앗 → 새싹으로 성장",
               page.get_attribute("#questCard .quest-tree", "data-stage") == "1" and
               page.get_attribute("#questCard .quest-tree", "data-stage-name") == "새싹")
@@ -646,6 +649,9 @@ def main():
         page.wait_for_selector(".sheet")
         sheet_txt = page.inner_text(".sheet")
         check("오늘 기록 자세히에 보상 표시", "🎁 보상" in sheet_txt and "좋아하는 커피 한 잔" in sheet_txt, sheet_txt[:120])
+        check("오늘 기록 보기 시트: 상태·레벨·실행 시간·보상만 · 체감 난이도·이유 행 없음 (v20261218-29)",
+              "체감 난이도" not in sheet_txt and "아주 쉬웠어요" not in sheet_txt and "이유" not in sheet_txt and
+              all(x in sheet_txt for x in ["상태", "레벨", "실행 시간", "🎁 보상"]), sheet_txt[:240])
         check("오늘 기록 보기 시트 안에 '다시 기록하기' · 카드에는 링크 없음",
               page.locator('.sheet [data-action="openRecord"]').count() == 1 and
               page.locator('#questCard [data-action="openRecord"]').count() == 0 and
@@ -653,29 +659,14 @@ def main():
         page.click('[data-action="closeSheet"]')
         page.wait_for_timeout(200)
 
-        # 체감 난이도 인라인 칩
-        check("체감 난이도 인라인 칩 3개", page.locator(".diff-chip").count() == 3)
-        check("난이도 미선택: 보너스 줄 없음 · 기본 안내 문구",
-              page.locator(".bonus-mini").count() == 0 and
-              "오늘의 느낌을 눌러 주시면 내일 난이도를 맞춰 드려요." in page.inner_text(".rp-next"))
-        page.click('[data-action="pickDifficulty"][data-value="ok"]')
-        page.wait_for_timeout(300)
-        check("난이도 저장 (인라인 칩)",
-              page.evaluate("() => window.TM.logOf(window.TM.active().id, window.TM.dkey(window.TM.today())).difficulty") == "ok")
-        check("'딱 좋아요' → 내일 안내 '지금 속도가 딱 좋아요' · 보너스 줄 없음",
-              "지금 속도가 딱 좋아요. 내일도 이어가요! 🌿" in page.inner_text(".rp-next") and page.locator(".bonus-mini").count() == 0,
-              page.inner_text(".rp-next"))
-        shot("08-difficulty")
-
-        # ---------- 보너스 도전 제거 확인 (v20261218-21) ----------
-        # '가뿐해요'를 골라도 보너스 줄·버튼이 없고, 내일 안내 한 줄만 남습니다.
-        page.click('[data-action="pickDifficulty"][data-value="easy"]')
-        page.wait_for_timeout(320)
+        # ---------- 체감 난이도 질문·보너스 도전 제거 확인 (v20261218-21 · v20261218-29) ----------
+        shot("08-cleared-clean")
         easy_txt = page.inner_text("#questCard")
-        check("'가뿐해요' → 내일 안내 한 줄만 (보너스 도전 줄·버튼 없음)",
-              "내일은 한 단계 더 올려 봐도 좋겠어요. ✨" in page.inner_text(".rp-next") and
-              page.locator(".bonus-mini, .btn-bonus, [data-action=\"bonusChallenge\"]").count() == 0,
-              easy_txt[:400])
+        check("완료 화면에 난이도 칩·질문·내일 안내 줄 없음",
+              page.locator(".diff-chip, .diff-pick, .rp-next, [data-action=\"pickDifficulty\"]").count() == 0 and
+              "오늘의 실천은 어땠나요" not in easy_txt and "내일" not in easy_txt, easy_txt[:300])
+        check("완료 화면에 보너스 도전 줄·버튼 없음",
+              page.locator(".bonus-mini, .btn-bonus, [data-action=\"bonusChallenge\"]").count() == 0, easy_txt[:300])
         check("보너스 문구가 화면 어디에도 남지 않음",
               "보너스" not in easy_txt and "한 단계 더 도전해" not in easy_txt and "LV.2 · " not in easy_txt,
               easy_txt[:400])
@@ -684,7 +675,7 @@ def main():
               easy_txt[:300])
         shot("09-easy-no-bonus")
         log = page.evaluate("() => window.TM.logOf(window.TM.active().id, window.TM.dkey(window.TM.today()))")
-        check("가뿐해요 기록에 bonus 표시 없음", not log.get("bonus"), str(log))
+        check("완료 기록에 bonus 표시 없음", not log.get("bonus"), str(log))
 
         # 다시 기록 → 오늘 기록 보기 시트 → 다시 기록하기 → 오늘의 기록 시트 → 조금만 (최소 기준 달성)
         page.click('[data-action="openHabitRecordSheet"]')
@@ -721,9 +712,10 @@ def main():
         body = page.inner_text("#view-today")
         log = page.evaluate("() => window.TM.logOf(window.TM.active().id, window.TM.dkey(window.TM.today()))")
         check("최소 성공 기준 달성 인정", "최소 습관 달성" in body)
-        check("최소 달성 카드에도 LEVEL 요약 줄 없음 · 바로 아래 난이도 질문",
+        check("최소 달성 카드에도 LEVEL 요약 줄 없음 · 바로 아래 '오늘 기록 보기' (v20261218-29)",
               page.locator(".quest-card .record-sub").count() == 0 and
-              page.evaluate("() => { const h = document.querySelector('.quest-card .rp-head'); return !!(h && h.nextElementSibling && h.nextElementSibling.classList.contains('diff-pick')); }"))
+              page.locator(".quest-card .diff-pick, .quest-card .diff-chip, .quest-card .rp-next").count() == 0 and
+              page.evaluate("() => { const h = document.querySelector('.quest-card .rp-head'); return !!(h && h.nextElementSibling && h.nextElementSibling.classList.contains('rp-link')); }"))
         check("다시 기록해도 bonus 표시 없음 (v20261218-21)", "bonus" not in log, str(log))
         check("최소 달성도 완료 패널로 표시 (CLEAR 도장 없음)",
               page.locator(".record-panel.is-cleared").count() == 1 and "CLEAR!" not in body)
@@ -820,7 +812,7 @@ def main():
         page.click('.tab[data-view="group"]')
         page.wait_for_selector("#view-group")
         page.wait_for_selector(".group-card", timeout=8000)
-        # 응원 한 줄이 하나도 없는 모임(빈 목록)도 로딩이 끝난 정상 상태로 본다(v20261218-28: DB 시험 글 정리 뒤).
+        # 응원 한 줄이 하나도 없는 모임(빈 목록)도 로딩이 끝난 정상 상태로 본다(v20261218-29: DB 시험 글 정리 뒤).
         page.wait_for_function("() => { const g = document.querySelector('#view-group'); if (!g) return false; if (g.querySelector('.group-offline')) return true; if (g.querySelectorAll('.cheer-card').length > 0) return true; const e = g.querySelector('.group-card .empty'); return !!e && !/불러오는/.test(e.textContent); }", timeout=12000)
         page.wait_for_timeout(300)
         shot("17-group")
@@ -1001,7 +993,7 @@ def main():
         page.wait_for_selector(".today-card", timeout=15000)
         page.wait_for_timeout(600)
         shot("25-seeded-today")
-        check("최근 7일 분석 → 난이도 상향 제안", page.locator(".banner").count() == 1 and "늘려볼까요" in page.inner_text(".banner"))
+        check("최근 성공 흐름(3~5일 성공 일수) → 레벨 상향 제안 (v20261218-29)", page.locator(".banner").count() == 1 and "늘려볼까요" in page.inner_text(".banner"), page.inner_text(".banner") if page.locator(".banner").count() else "")
         combo = page.evaluate("() => window.TM.comboOf(window.TM.active())")
         lvl = page.evaluate("() => window.TM.xpLevel(window.TM.xpOf(window.TM.active())).level")
         check("연속 콤보 계산", combo >= 3, f"combo={combo}")

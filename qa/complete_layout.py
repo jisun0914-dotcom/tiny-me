@@ -4,13 +4,13 @@
   0. 카드 완료 영역에 '🎁 나를 위한 보상' 한 줄(알약)이 없음(v20261218-20에서 제거) · 선물상자 연출은 유지
   0-1. '보너스 도전' 줄(버튼)이 어느 난이도에서도 없음 — v20261218-21에서 보너스 도전 자체를 없앰(예전 bonus 기록도 일반 완료로 표시)
   0-2. 완료 카드의 'LEVEL n · m분 실천 완료' 요약 줄(.record-sub) 없음 — v20261218-23에서 제거(최소 습관 달성에서도 없음).
-       '✓ 오늘도 해냈어요!' 바로 아래에 '오늘의 실천은 어땠나요?'(.diff-pick)가 이어짐.
        조금 했어요 / 쉬어가기 / 못 했어요의 안내 서브텍스트는 그대로 유지.
-  1. CLEAR 도장 제거 · 가운데 정렬 완료 패널 (✓ 오늘도 해냈어요! / 난이도 칩 / 내일 안내 / 오늘 기록 보기)
+  0-3. 체감 난이도 질문·칩(.diff-pick · .diff-chip)과 난이도별 내일 안내 줄(.rp-next)이 완료 화면에서 제거됨(v20261218-29)
+       — '✓ 오늘도 해냈어요!' 바로 아래에 '오늘 기록 보기'(.rp-link)만 이어짐(예전 난이도 기록이 있어도 그대로).
+  1. CLEAR 도장 제거 · 가운데 정렬 완료 패널 (✓ 오늘도 해냈어요! / 오늘 기록 보기)
   2. '다시 기록하기'는 카드 밖에서 사라지고 '오늘 기록 보기' 시트 안에만 있음
   3. 보너스 도전 줄·버튼은 모든 상태에서 없음
-  4. 내일 안내 문구가 난이도 선택에 따라 바뀜
-  5. 390×844에서 완료 블록이 탭바 위 한 화면에 들어오는지(360×780은 참고 수치 보고)
+  4. 390×844에서 완료 블록이 탭바 위 한 화면에 들어오는지(360×780은 참고 수치 보고)
 
 사용: python3 qa/complete_layout.py --base http://127.0.0.1:8765
 """
@@ -18,7 +18,7 @@ import argparse, json, pathlib, sys
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-VERSION = "20261218-28"
+VERSION = "20261218-29"
 
 INJECT = """(state) => {
   const s = { version: 1, habits: [], activeId: null, lang: 'ko', dismissed: {},
@@ -68,6 +68,9 @@ MEASURE = """() => {
     chips: document.querySelectorAll('.diff-chip').length,
     chipsOn: q('.diff-chip.is-on') ? q('.diff-chip.is-on').textContent.trim() : '',
     next: q('.rp-next') ? q('.rp-next').textContent.trim() : '',
+    nextCount: document.querySelectorAll('.rp-next').length,
+    diffPickCount: document.querySelectorAll('.diff-pick').length,
+    diffActionCount: document.querySelectorAll('[data-action="pickDifficulty"]').length,
     bonusMini: document.querySelectorAll('.bonus-mini').length,
     bonusText: q('.bonus-mini') ? q('.bonus-mini').textContent.replace(/\\s+/g, ' ').trim() : '',
     oldBonus: document.querySelectorAll('.btn-bonus').length,
@@ -77,14 +80,6 @@ MEASURE = """() => {
   };
 }"""
 
-EXPECT_NEXT = {
-    "easy": "내일은 한 단계 더 올려 봐도 좋겠어요. ✨",
-    "ok": "지금 속도가 딱 좋아요. 내일도 이어가요! 🌿",
-    "hard": "내일도 2분부터 가볍게 시작해요. 🌱",
-    "nodiff": "오늘의 느낌을 눌러 주시면 내일 난이도를 맞춰 드려요.",
-    "bonus": "내일은 한 단계 더 올려 봐도 좋겠어요. ✨",
-    "missed": "내일은 2분부터 다시 시작해요. 🌱",
-}
 
 
 def main():
@@ -140,30 +135,17 @@ def main():
                     check(f"{tag}: 완료 패널 가운데 정렬 + LEVEL 요약 줄 없음 (v20261218-23)",
                           m["panelAlign"] == "center" and m["headLine"] == "오늘도 해냈어요!" and
                           m["subCount"] == 0 and m["sub"] == "" and
-                          "diff-pick" in m["headNext"], m)
+                          "rp-link" in m["headNext"], m)
                     check(f"{tag}: 카드 완료 영역에 보상 알약 없음", m["reward"] == "", m["reward"])
-                    check(f"{tag}: 난이도 칩 3개 · 질문 문구", m["chips"] == 3 and m["diffLabel"] == "오늘의 실천은 어땠나요?", m)
-                    check(f"{tag}: 내일 안내 문구(난이도별)", m["next"] == EXPECT_NEXT[state], m["next"])
                     check(f"{tag}: '오늘 기록 보기' 링크", m["linkText"].startswith("오늘 기록 보기"), m["linkText"])
+                check(f"{tag}: 체감 난이도 질문·칩·내일 안내 줄 없음 (v20261218-29)",
+                      m["chips"] == 0 and m["diffLabel"] == "" and m["diffPickCount"] == 0 and
+                      m["diffActionCount"] == 0 and m["next"] == "" and m["nextCount"] == 0, m)
                 check(f"{tag}: 보너스 도전 줄·버튼 없음 (v20261218-21 제거)",
                       m["bonusMini"] == 0 and m["oldBonus"] == 0 and m["bonusText"] == "", m)
                 if w == 390:
                     check(f"{tag}: 390×844 완료 블록이 탭바 위 (스크롤 없이)", m["cardBottom"] <= m["tabTop"], m)
                 page.screenshot(path=str(out / f"complete-{state}-{w}x{h}.png"))
-                # 난이도 칩을 눌렀을 때 안내 문구가 즉시 바뀌고 보너스 줄이 끼어들지 않는지
-                if state == "nodiff":
-                    page.click('[data-action="pickDifficulty"][data-value="easy"]')
-                    page.wait_for_timeout(350)
-                    after = page.evaluate(MEASURE)
-                    check(f"{tag}: '가뿐해요' 누르면 안내 문구가 즉시 바뀌고 보너스 줄 없음",
-                          after["chipsOn"] == "가뿐해요" and after["next"] == EXPECT_NEXT["easy"] and
-                          after["bonusMini"] == 0 and after["oldBonus"] == 0, after)
-                    page.click('[data-action="pickDifficulty"][data-value="ok"]')
-                    page.wait_for_timeout(350)
-                    after2 = page.evaluate(MEASURE)
-                    check(f"{tag}: '딱 좋아요'로 바꿔도 보너스 줄 없음",
-                          after2["chipsOn"] == "딱 좋아요" and after2["next"] == EXPECT_NEXT["ok"] and
-                          after2["bonusMini"] == 0, after2)
             # 최소 습관 달성 / 조금 했어요 / 쉬어가기 — 요약 줄은 완료 상태에서만 없앴습니다.
             for state in ("partialmet", "partial", "rest"):
                 page.goto(url, wait_until="networkidle")
@@ -178,9 +160,10 @@ def main():
                 check(f"{tag}: 상단 라벨은 실제 성공 횟수",
                       m["topLabel"] == ("성공 1일째" if state == "partialmet" else "성공 0일째"), m["topLabel"])
                 if state == "partialmet":
-                    check(f"{tag}: 최소 습관 달성 — 완료 패널 · LEVEL 요약 줄 없음",
+                    check(f"{tag}: 최소 습관 달성 — 완료 패널 · LEVEL 요약 줄·난이도 칩 없음",
                           m["panelAlign"] == "center" and m["headLine"] == "최소 습관 달성" and
-                          m["subCount"] == 0 and m["chips"] == 3 and "diff-pick" in m["headNext"], m)
+                          m["subCount"] == 0 and m["chips"] == 0 and m["diffPickCount"] == 0 and
+                          m["nextCount"] == 0 and "rp-link" in m["headNext"], m)
                 elif state == "partial":
                     check(f"{tag}: 조금 했어요 — 안내 서브텍스트 유지",
                           m["headLine"] == "조금 했어요" and "최소 기준엔 못 미쳤어요" in m["sub"], m)

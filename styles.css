@@ -770,6 +770,25 @@ ul,ol{margin:0;padding:0;list-style:none}
 .rp-link span{margin-left:2px;opacity:.75}
 .rp-link:active{color:var(--sage-deep)}
 /* --- 환경 만들기 카드 (접기·펼치기) --- */
+/* --- 두 번 거르기 주의 배너 (v20261218-29) — 부드러운 앰버/코랄 톤 --- */
+.skip-warn{
+  display:flex;align-items:flex-start;gap:6px;margin:8px 0 0;padding:7px 11px;
+  border-radius:11px;border:1px solid color-mix(in srgb,#D9955C 38%,#fff);
+  background:color-mix(in srgb,#F4C98F 24%,#fff);
+  font-size:11.5px;line-height:1.42;font-weight:600;letter-spacing:-.005em;color:#8A5624;word-break:keep-all;
+}
+.skip-warn .skip-ico{flex:0 0 auto;font-size:11.5px;line-height:1.42}
+.skip-warn .skip-t{flex:1;min-width:0}
+.skip-warn.is-strong{
+  border-color:color-mix(in srgb,#D07A5A 55%,#fff);
+  background:color-mix(in srgb,#EBA58A 30%,#fff);
+  font-weight:700;color:#8C4026;
+}
+.sheet .skip-warn{margin:12px 0 0;padding:9px 12px;font-size:12px}
+@media (max-width:380px){
+  .skip-warn{padding:6px 10px;font-size:11px}
+  .skip-warn .skip-ico{font-size:11px}
+}
 .env-card{margin:8px 0 0;border-radius:14px;background:color-mix(in srgb,var(--sage-soft) 45%,#fff);transition:background .18s ease}
 .env-card.is-open{background:color-mix(in srgb,var(--sage-soft) 62%,#fff)}
 .env-head{display:flex;align-items:center;gap:7px;width:100%;padding:8px 12px;border-radius:14px;text-align:left}

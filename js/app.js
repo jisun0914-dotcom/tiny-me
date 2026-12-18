@@ -238,12 +238,6 @@
       '<button type="button" class="quest-link" data-action="recordMissed">아쉽게 못 했어요 · 이유 남기기 <span aria-hidden="true">›</span></button>' +
       '</div>';
   }
-  function diffChipsHtml(log) {
-    return '<div class="diff-pick"><span class="diff-k">오늘의 실천은 어땠나요?</span><div class="diff-chips">' +
-      D.DIFFICULTY.map(function (d) {
-        return '<button type="button" class="diff-chip' + (log && log.difficulty === d.key ? ' is-on' : '') + '" data-action="pickDifficulty" data-value="' + d.key + '">' + esc(d.short || d.label) + '</button>';
-      }).join('') + '</div></div>';
-  }
   /* ---------------- 습관을 위한 환경 만들기 (접기·펼치기) ---------------- */
   /* 오늘 하루 체크 상태는 habit.envDone[todayKey] = [bool, bool, bool] 로 보관합니다.
      설계(3단계)의 환경 세팅 문구·선택 상태(envs / envChecked)와 같은 데이터를 씁니다. */
@@ -291,10 +285,7 @@
   }
   function questRecordHtml(h, log) {
     var cleared = S.isSuccess(log);
-    var diff = log.difficulty ? ((D.DIFFICULTY.filter(function (d) { return d.key === log.difficulty; })[0] || {}).label || '') : '';
     var line = '', sub = '', missed = false, mark = '✓';
-    var lvNow = h.levels[Math.min(5, Math.max(1, parseInt(h.currentLevel, 10) || 1)) - 1] || {};
-    var sizeLabel = String(lvNow.label || '').trim();
     if (log.status === 'done') {
       line = '오늘도 해냈어요!';
       /* 완료 카드의 'LEVEL n · m분 실천 완료' 요약 줄은 중복이라 없앴습니다(v20261218-23). */
@@ -314,23 +305,12 @@
       missed = true; mark = '–';
     }
     /* 보상은 완료 순간 선물상자(v20261217-19)와 '오늘 기록 보기' 시트에서만 보여 줍니다.
-       카드 완료 영역의 '🎁 나를 위한 보상' 한 줄은 중복이라 없앴습니다(v20261218-20). */
-    var nextLine = '';
-    var dk = log.difficulty || '';
-    if (cleared) {
-      /* 난이도 평가에 따라 내일 안내를 바꿔요. */
-      if (dk === 'easy') nextLine = '내일은 한 단계 더 올려 봐도 좋겠어요. ✨';
-      else if (dk === 'ok') nextLine = '지금 속도가 딱 좋아요. 내일도 이어가요! 🌿';
-      else if (dk === 'hard') nextLine = '내일도 ' + (sizeLabel || '가볍게') + '부터 가볍게 시작해요. 🌱';
-      else nextLine = '오늘의 느낌을 눌러 주시면 내일 난이도를 맞춰 드려요.';
-    } else if (log.status !== 'rest') {
-      nextLine = '내일은 ' + (sizeLabel || '가볍게') + '부터 다시 시작해요. 🌱';
-    }
+       카드 완료 영역의 '🎁 나를 위한 보상' 한 줄은 중복이라 없앴습니다(v20261218-20).
+       체감 난이도 질문(가뿐해요/딱 좋아요/좀 버거워요)과 난이도별 내일 안내 줄도
+       완료 화면에서 빼고(v20261218-29) 결과 배지와 '오늘 기록 보기'만 깔끔하게 남깁니다. */
     return '<div class="record-panel' + (missed ? ' is-missed' : '') + (cleared ? ' is-cleared' : '') + '">' +
         '<div class="rp-head"><span class="mark" aria-hidden="true">' + mark + '</span><span class="rp-line">' + line + '</span></div>' +
         (sub ? '<p class="record-sub">' + sub + '</p>' : '') +
-        (cleared ? diffChipsHtml(log) : '') +
-        (nextLine ? '<p class="rp-next">' + nextLine + '</p>' : '') +
         '<button type="button" class="rp-link" data-action="openHabitRecordSheet">오늘 기록 보기 <span aria-hidden="true">›</span></button>' +
       '</div>';
   }
@@ -380,12 +360,36 @@
     var els = document.querySelectorAll('.quest-card .identity h1');
     for (var i = 0; i < els.length; i++) fitIdentityLine(els[i]);
   }
+  /* 두 번 거르기 주의 배너(v20261218-29) — 어제(습관 시작일 이후)가 성공 기록이 아니고
+     오늘도 아직 성공 기록이 없을 때「두 번 거르는 것은 새로운 습관의 시작이에요.」를 보여 줍니다. */
+  var SKIP_WARN_TEXT = '두 번 거르는 것은 새로운 습관의 시작이에요.';
+  function skipWarnHtml(strong) {
+    return '<p class="skip-warn' + (strong ? ' is-strong' : '') + '" role="status">' +
+      '<span class="skip-ico" aria-hidden="true">⚠️</span><span class="skip-t">' + SKIP_WARN_TEXT + '</span></p>';
+  }
+  function yesterdayLogOf(h) {
+    var created = String((h && h.createdAt) || '').slice(0, 10);
+    if (!created) return { valid: false, log: null };
+    var yKey = S.dkey(S.addDays(S.today(), -1));
+    /* 습관을 만들기 전 날은 “거른 날”로 치지 않습니다. */
+    if (yKey < created) return { valid: false, log: null };
+    return { valid: true, log: S.logOf(h.id, yKey) };
+  }
+  function yesterdaySkipped(h) {
+    var y = yesterdayLogOf(h);
+    return y.valid && !S.isSuccess(y.log);
+  }
+  function yesterdayMissed(h) {
+    var y = yesterdayLogOf(h);
+    return y.valid && !!(y.log && y.log.status === 'missed');
+  }
   function questCardHtml(h) {
     var m = S.metrics(h);
     var st = S.stage(h);
     var lv = h.levels[h.currentLevel - 1];
     var log = S.logOf(h.id, todayKey());
     var cleared = !!(log && S.isSuccess(log));
+    var showSkipWarn = !cleared && yesterdaySkipped(h);
     return '<div class="card today-card quest-card' + (cleared ? ' is-cleared' : '') + '" id="questCard">' +
       /* 상단 왼쪽 '내가 되고 싶은 사람' 라벨은 없앴습니다(v20261218-23). 오른쪽에는 실제 성공(실천) 반복 횟수만 보여 줍니다. */
       '<div class="quest-top">' +
@@ -399,6 +403,7 @@
         planLineHtml(lv) +
         '<h2 class="today-action">' + esc(lv.action) + '</h2>' +
       '</div>' +
+      (showSkipWarn ? skipWarnHtml(yesterdayMissed(h)) : '') +
       envCardHtml(h) +
       ladderHtml(h) +
       questTreeHtml(h, st) +
@@ -1241,9 +1246,12 @@
       '<div class="sheet-foot"><button type="button" class="btn btn-primary" data-action="savePartial">기록 저장</button></div>';
   }
   function missedSheetHtml() {
+    var h = S.active() || {};
+    /* 어제도 성공 기록이 없었으면 오늘까지 두 번 거르는 셈이라 경고를 더 강하게 보여 줍니다. */
     return '<div class="sheet-grip"></div><button type="button" class="icon-btn sheet-close" data-action="closeSheet" aria-label="닫기">✕</button>' +
       '<p class="sheet-kicker">이유</p><h3>오늘은 왜 못 했을까요?</h3>' +
       '<p class="sheet-desc">이유를 고르면 해결책과 조정 버튼이 나와요.</p>' +
+      skipWarnHtml(yesterdaySkipped(h)) +
       '<div class="reason-grid">' + D.REASONS.map(function (r) {
         return '<button type="button" class="reason" data-action="pickReason" data-key="' + r.key + '">' + r.label + '</button>';
       }).join('') + '</div>' +
@@ -1261,6 +1269,7 @@
     var canLower = h.currentLevel > 1;
     return '<div class="sheet-grip"></div><button type="button" class="icon-btn sheet-close" data-action="closeSheet" aria-label="닫기">✕</button>' +
       '<p class="sheet-kicker">실패 원인 분석</p><h3>' + esc(label) + '</h3>' +
+      skipWarnHtml(yesterdaySkipped(h)) +
       '<div class="quote-box">“실패한 것이 아니라 나에게 맞는 방법을 찾고 있어요.”</div>' +
       '<div class="solution"><span class="k">이렇게 해보세요</span><p>' + esc(solution) + '</p></div>' +
       '<div class="fix-btns">' +
@@ -1299,20 +1308,13 @@
     var h = S.active();
     var log = S.logOf(h.id, todayKey());
     if (!log) return recordSheetHtml();
-    /* 완료 화면 느낌 칩과 같은 short 라벨(가뿐해요 · 딱 좋아요 · 좀 버거워요)로 보여 줍니다(v20261218-28). */
-    var diff = '기록 안 함';
-    if (log.difficulty) {
-      var dc = D.DIFFICULTY.filter(function (d) { return d.key === log.difficulty; })[0];
-      diff = dc ? (dc.short || dc.label || '') : '';
-      if (!diff) diff = '기록 안 함';
-    }
+    /* 체감 난이도는 더 이상 묻지 않으므로(v20261218-29) 시트에도 `상태 · 레벨 · 실행 시간 · 🎁 보상(성공 시) · 이유(미실천 시)`만 보여 줍니다. */
     return '<div class="sheet-grip"></div><button type="button" class="icon-btn sheet-close" data-action="closeSheet" aria-label="닫기">✕</button>' +
       '<p class="sheet-kicker">오늘 기록</p><h3>' + dateLabel(S.today()) + '</h3>' +
       '<div class="record-table">' +
       '<div class="record-row"><span class="rk">상태</span><span class="rv">' + (log.status === 'done' ? '완료' : log.status === 'partial' ? (log.met ? '최소 습관 달성' : '조금 함') : log.status === 'rest' ? '휴식' : '미실천') + '</span></div>' +
       '<div class="record-row"><span class="rk">레벨</span><span class="rv">LEVEL ' + (log.level || h.currentLevel) + '</span></div>' +
       '<div class="record-row"><span class="rk">실행 시간</span><span class="rv">' + (log.minutes || 0) + '분</span></div>' +
-      '<div class="record-row"><span class="rk">체감 난이도</span><span class="rv">' + esc(diff) + '</span></div>' +
       (S.isSuccess(log) && rewardOf(h, log.level || h.currentLevel) ? '<div class="record-row"><span class="rk">🎁 보상</span><span class="rv">' + esc(rewardOf(h, log.level || h.currentLevel)) + '</span></div>' : '') +
       (log.status === 'missed' && log.reason ? '<div class="record-row"><span class="rk">이유</span><span class="rv">' + esc(log.reason) + '</span></div>' : '') +
       '</div><div class="sheet-foot"><button type="button" class="btn btn-primary" data-action="openRecord">다시 기록하기</button></div>';

@@ -740,28 +740,33 @@ window.TM = (function () {
       var last = h.levelHistory[h.levelHistory.length - 1];
       if (last && last.date && daysBetween(parseKey(last.date), today()) < 3) return null;
     }
-    var denom = Math.min(7, m.elapsed);
-    var succ = m.last7.filter(function (k) { return isSuccess(logs[k]); }).length;
-    var diff = m.last7.map(function (k) { return logs[k] && logs[k].difficulty; }).filter(Boolean);
-    var hard = diff.filter(function (d) { return d === 'hard'; }).length;
+    /* 체감 난이도 선택 없이(v20261218-29) 최근 3~5일의 성공 일수(완료 + 최소 달성)만으로 제안합니다.
+       · 3일 눈: 3일 모두 성공 · 4일 눈: 3일 이상 · 5일 눈: 4일 이상이면
+         다음 단계로 올려볼지(또는 LV.5면 유지 모드) 제안합니다.
+       · 3일 눈 이상에서 성공이 40% 이하(3·4일 눈 1일 이하, 5일 눈 2일 이하)면
+         한 단계 낮춰 리듬을 되찾도록 제안합니다. */
+    var win = Math.min(5, m.elapsed);
+    var succ = windowKeys(h, win, today()).filter(function (k) { return isSuccess(logs[k]); }).length;
+    var steady = succ >= Math.max(3, win - 1);
+    var shaky = win >= 3 && succ <= Math.floor(win * 0.4);
     var s = null;
-    if (h.currentLevel === 5 && !h.maintain && succ >= Math.max(4, denom - 1)) {
+    if (h.currentLevel === 5 && !h.maintain && steady) {
       var lv5 = h.levels[4];
       s = {
         kind: 'maintain', from: 5, to: 5,
-        text: '최종 목표 단계(' + lv5.label + ')에 도달했어요. 최근 ' + denom + '일 중 ' + succ + '일을 해냈어요. 더 늘리지 않고 이 크기를 지키는 「유지 모드」로 이어갈까요?'
+        text: '최종 목표 단계(' + lv5.label + ')에 도달했어요. 최근 ' + win + '일 중 ' + succ + '일을 해냈어요. 더 늘리지 않고 이 크기를 지키는 「유지 모드」로 이어갈까요?'
       };
-    } else if (h.currentLevel < 5 && succ >= Math.min(denom, denom === 7 ? 6 : denom) && hard === 0) {
+    } else if (h.currentLevel < 5 && steady) {
       var fromLv = h.levels[h.currentLevel - 1], toLv = h.levels[h.currentLevel];
       s = {
         kind: 'up', from: h.currentLevel, to: h.currentLevel + 1,
-        text: '최근 ' + denom + '일 동안 ' + succ + '일을 실천했고' + (diff.length ? ' 어렵지 않다고 응답했어요.' : ' 리듬이 안정됐어요.') + ' 이제 ' + fromLv.label + '에서 ' + toLv.label + '으로 늘려볼까요?'
+        text: '최근 ' + win + '일 중 ' + succ + '일을 해냈어요. 이제 ' + fromLv.label + '에서 ' + toLv.label + '으로 늘려볼까요?'
       };
-    } else if (h.currentLevel > 1 && (hard >= 2 || (denom >= 3 && succ <= Math.floor(denom * 0.4)))) {
+    } else if (h.currentLevel > 1 && shaky) {
       var fromLv2 = h.levels[h.currentLevel - 1], toLv2 = h.levels[h.currentLevel - 2];
       s = {
         kind: 'down', from: h.currentLevel, to: h.currentLevel - 1,
-        text: '최근 ' + denom + '일 동안 ' + succ + '일 실천했고' + (hard ? " '조금 어려웠어요'가 " + hard + '번 있었어요.' : ' 조금 버거워 보여요.') + ' ' + fromLv2.label + '에서 ' + toLv2.label + '으로 줄여 리듬을 되찾아 볼까요?'
+        text: '최근 ' + win + '일 중 ' + succ + '일만 해냈어요. ' + fromLv2.label + '에서 ' + toLv2.label + '으로 줄여 리듬을 되찾아 볼까요?'
       };
     }
     if (!s) return null;
