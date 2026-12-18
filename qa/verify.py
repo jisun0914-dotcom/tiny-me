@@ -15,7 +15,7 @@ import time
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-VERSION = "20261218-36"
+VERSION = "20261218-37"
 
 
 def main():
@@ -126,16 +126,20 @@ def main():
               page.locator(".stage-tabs, .stage-tab").count() == 0 and
               page.locator(".stage-card").count() == 1 and page.locator("#fAct1").count() == 1 and page.locator("#fSize1, #fSize2, #fSize5, .stage-size").count() == 0,
               str(page.locator(".stage-card").count()))
-        lv1_act = page.input_value("#fAct1")
+        act1_0 = page.input_value("#fAct1")
         when1_0 = page.input_value("#fWhen1")
         where1_0 = page.input_value("#fWhere1")
         reward1_0 = page.input_value("#fReward1")
         head1 = squash(page.inner_text(".stage-card .stage-head"))
+        ph_now = page.evaluate("() => ['#fWhen1', '#fWhere1', '#fAct1', '#fReward1'].map(s => { const el = document.querySelector(s); return el ? (el.getAttribute('placeholder') || '') : null; })")
+        check("2단계 입력칸(언제·어디서·행동·보상) 4개 모두 빈칸으로 시작 (v20261218-37)",
+              act1_0 == "" and when1_0 == "" and where1_0 == "" and reward1_0 == "", f"{act1_0!r} / {when1_0!r} / {where1_0!r} / {reward1_0!r}")
+        check("추천 문구는 흐린 placeholder 예시로 표시 (언제·어디서·행동·보상, v20261218-37)",
+              ph_now == ["아침 6시 기상 직후", "내 방 책상에서", "영어 음원 틀고 2분 따라 말하기", "자신을 위한 즉시적인 보상"], str(ph_now))
+        lv1_act = ph_now[2]
         check("1단계 설계(2분) · 머리줄은 1단계 배지와 '2분 안에 끝나는 크기'만 (숫자·금액 입력칸 제거 v20261218-35)",
               lv1_act == "영어 음원 틀고 2분 따라 말하기" and head1 == "1단계2분안에끝나는크기", f"{head1} / {lv1_act}")
-        check("기본 설계 1단계 언제·어디서는 비워 둠", when1_0 == "" and where1_0 == "", f"{when1_0} / {where1_0}")
-        ph_now = page.evaluate("() => ['#fWhen1', '#fWhere1', '#fAct1', '#fReward1'].map(s => { const el = document.querySelector(s); return el ? (el.getAttribute('placeholder') || '') : null; })")
-        check("2단계 입력칸(언제·어디서·행동·보상) placeholder 예시 모두 제거 (v20261218-35)", ph_now == ["", "", "", ""], str(ph_now))
+        check("기본 설계 1단계 언제·어디서 입력값은 비워 둠", when1_0 == "" and where1_0 == "", f"{when1_0} / {where1_0}")
         plan_inputs = page.locator(".stage-card .stage-plan .stage-cell").count()
         check("1단계 카드에 언제·어디서 입력칸", plan_inputs == 2 and page.locator(".stage-card .stage-act").count() == 1, str(plan_inputs))
         check("행동 아래 보상 입력칸",
@@ -145,13 +149,14 @@ def main():
         # 빈 채로 다음 → LV.1 입력 안내
         page.click('[data-action="obNext"]')
         page.wait_for_timeout(200)
-        check("언제·어디서 빈 채 다음 → 1단계 입력 안내",
-              ob_step(page) == 2 and page.locator("#fAct1").count() == 1 and "1단계의 언제·어디서 칸을 채워 주세요" in page.inner_text("#toast"),
+        check("빈 채 다음 → 흐린 예시를 참고해 직접 적어 달라는 안내 (v20261218-37)",
+              ob_step(page) == 2 and page.locator("#fAct1").count() == 1 and "흐린 예시를 참고해 1단계의 언제·어디서 칸에 직접 적어 주세요" in page.inner_text("#toast"),
               page.inner_text("#toast"))
-        # LV.1 입력
+        # LV.1 입력 (행동도 사용자가 직접 적는다)
         custom_when, custom_where = "아침 7시 기상 직후", "거실 창가에서"
         page.fill("#fWhen1", custom_when)
         page.fill("#fWhere1", custom_where)
+        page.fill("#fAct1", lv1_act)
         page.fill("#fReward1", "좋아하는 커피 한 잔")
 
         # 1단계로 돌아가 색 선택 위치·'내가 되고 싶은 사람' 입력칸 제거 확인 후 다시 2단계로 (v20261218-31)
@@ -228,7 +233,7 @@ def main():
                    right: Math.round(rects.length ? Math.max(...rects.map(x => x.right)) : r.right),
                    vw: ov.clientWidth, scrollW: ov.scrollWidth };
         }""")
-        check("3단계 제목 한 줄 · 가로 넘침 없음 (v20261218-36)",
+        check("3단계 제목 한 줄 · 가로 넘침 없음 (v20261218-37)",
               title_fit["lines"] == 1 and title_fit["height"] <= title_fit["lineHeight"] + 2 and
               title_fit["right"] <= title_fit["vw"] - 8 and title_fit["scrollW"] <= title_fit["vw"] + 1, str(title_fit))
         check("3단계 최소 성공 기준 입력칸·빠른 선택 칩 제거 · (1단계) 안내",
@@ -1039,10 +1044,13 @@ def main():
         page.wait_for_selector("#fAct1")
         edit_text = page.inner_text(".ob")
         edit_ph = page.evaluate("() => ['#fWhen1', '#fWhere1', '#fAct1', '#fReward1'].map(s => (document.querySelector(s).getAttribute('placeholder') || ''))")
-        check("수정 2단계: 큰 제목·퀘스트 문구 없음 · 숫자 입력칸 없음 · placeholder 없음 (v20261218-35)",
+        edit_vals = [page.input_value(s) for s in ("#fWhen1", "#fWhere1", "#fAct1", "#fReward1")]
+        check("수정 2단계: 큰 제목·퀘스트 문구 없음 · 숫자 입력칸 없음 · 저장된 값 채워짐 (v20261218-37)",
               page.locator(".ob h1").count() == 0 and "퀘스트" not in edit_text and "코스를 수정" not in edit_text and
-              page.locator("#fSize1, .stage-size").count() == 0 and edit_ph == ["", "", "", ""] and
-              squash(page.inner_text(".stage-card .stage-head")) == "1단계2분안에끝나는크기", f"{edit_ph} / {edit_text[:100]}")
+              page.locator("#fSize1, .stage-size").count() == 0 and edit_vals == [custom_when, custom_where, lv1_act, "좋아하는 커피 한 잔"] and
+              squash(page.inner_text(".stage-card .stage-head")) == "1단계2분안에끝나는크기", f"{edit_vals} / {edit_text[:100]}")
+        check("수정 2단계에도 빈칸용 placeholder 예시 유지 (v20261218-37)",
+              edit_ph == ["아침 6시 기상 직후", "내 방 책상에서", "영어 음원 틀고 2분 따라 말하기", "자신을 위한 즉시적인 보상"], str(edit_ph))
         page.fill("#fAct1", "영어 음원 틀고 7분 따라 말하기")
         page.click('[data-action="obNext"]')
         page.wait_for_selector("#fGoal")
@@ -1155,11 +1163,12 @@ def main():
         page.wait_for_selector(".sheet h3")
         page.wait_for_timeout(250)
         sheet_lv = page.inner_text(".sheet")
+        sheet_ph = page.evaluate("() => ['#lvWhen', '#lvWhere', '#lvAction', '#lvReward'].map(s => (document.querySelector(s).getAttribute('placeholder') || ''))")
         check("상향 제안 카드 '다음 단계 도전하기' → 2단계 정하기 시트",
               "2단계를 정해요" in sheet_lv and "퀘스트" not in sheet_lv and
               page.locator("#lvWhen, #lvWhere, #lvAction, #lvReward").count() == 4 and
-              page.evaluate("() => ['#lvWhen', '#lvWhere', '#lvAction', '#lvReward'].every(s => (document.querySelector(s).getAttribute('placeholder') || '') === '')"),
-              sheet_lv[:160])
+              sheet_ph == ["아침 6시 기상 직후", "내 방 책상에서", "영어 음원 틀고 5분 따라 말하기", "자신을 위한 즉시적인 보상"],
+              f"{sheet_lv[:80]} / {sheet_ph}")
         check("시트에서 저장하기 전에는 레벨이 바뀌지 않음", page.evaluate("() => window.TM.active().currentLevel") == 1)
         check("2단계 시트 기본값: 이전 1단계 언제·어디서 + 추천 행동",
               page.input_value("#lvWhen") == custom_when and page.input_value("#lvWhere") == custom_where and

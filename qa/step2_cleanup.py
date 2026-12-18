@@ -1,11 +1,13 @@
-"""습관나무 v20261218-35 QA — 2단계 설계 화면 정리.
+"""습관나무 v20261218-37 QA — 2단계 설계 화면 정리 + 빈칸·흐린 예시(placeholder).
 
 - 390×844 / 360×780 두 뷰포트
 - 2단계 큰 제목('퀘스트 코스를 수정해요' / '1단계 퀘스트를 정해요') 제거 · 앱 화면에 '퀘스트' 문구 없음
-- 언제·어디서·행동·보상 입력칸 placeholder 예시 제거 (보상 라벨 유지)
+- 새 습관 2단계: 언제·어디서·행동·보상 4개 입력칸은 빈칸(value 없음), 추천 문구는 placeholder 흐린 예시
+  (저축: 아침 커피 마신 직후 / 주방 식탁에서 / 하루 1,000원 저축하기 / 자신을 위한 즉시적인 보상)
+- 빈 채 다음 → 흐린 예시를 참고해 직접 적어 달라는 안내 토스트 · 보상은 비워도 통과
 - 위쪽 숫자·금액 입력칸(#fSize) 제거 · 머리줄은 '1단계' 배지 + '2분 안에 끝나는 크기'만
 - 행동 칸의 숫자를 고치면 amount·label·minutes가 함께 반영(하루 2,000원 저축하기 등)
-- 수정 2단계와 단계 올리기 시트('n단계를 정해요')도 같은 정리 · placeholder 없음
+- 수정 2단계는 저장된 값이 채워지고 빈칸용 placeholder 예시 유지 · 'n단계를 정해요' 시트도 placeholder 유지
 - 콘솔 에러 0건
 """
 import argparse
@@ -14,7 +16,7 @@ import pathlib
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-VERSION = "20261218-36"
+VERSION = "20261218-37"
 
 INJECT = """() => {
   const s = {
@@ -140,6 +142,7 @@ def main():
                 leadTop: Math.round(document.querySelector('.ob .lead').getBoundingClientRect().top),
                 vw: window.innerWidth,
                 phs,
+                vals: ['#fWhen1', '#fWhere1', '#fAct1', '#fReward1'].map(s => document.querySelector(s).value),
                 act: document.querySelector('#fAct1') ? document.querySelector('#fAct1').value : null,
                 rewardLabel: (document.querySelector('.stage-reward .sc-k') || {}).textContent || '',
                 rewardIcon: ((document.querySelector('.stage-reward .sc-k') || {}).textContent || '').indexOf('🎁') >= 0,
@@ -159,12 +162,20 @@ def main():
                   layout["badgeLeft"] < layout["card"]["left"] + 40 and layout["hintRight"] is not None and
                   layout["hintRight"] > layout["card"]["right"] - 40,
                   f"badge {layout['badgeLeft']} hintR {layout['hintRight']} card {layout['card']}")
-            check(f"{tag}: 언제·어디서·행동·보상 입력칸 존재 · placeholder 예시 모두 빈칸",
-                  all(layout["fields"]) and layout["phs"] == ["", "", "", ""], str(layout["phs"]))
+            check(f"{tag}: 언제·어디서·행동·보상 입력칸 4개 모두 빈칸으로 시작 (v20261218-37)",
+                  all(layout["fields"]) and layout["vals"] == ["", "", "", ""], str(layout["vals"]))
+            check(f"{tag}: 추천 문구는 흐린 placeholder 예시로 표시 (v20261218-37)",
+                  layout["phs"] == ["아침 커피 마신 직후", "주방 식탁에서", "하루 1,000원 저축하기", "자신을 위한 즉시적인 보상"], str(layout["phs"]))
             check(f"{tag}: 입력칸은 4개만 (언제·어디서·행동·보상) · 보상 라벨·아이콘 유지",
                   layout["inputsCount"] == 4 and layout["rewardIcon"] and "보상" in layout["rewardLabel"],
                   f"{layout['inputsCount']} / {layout['rewardLabel']}")
-            check(f"{tag}: 저축 1단계 행동 문구 기본값", layout["act"] == "하루 1,000원 저축하기", str(layout["act"]))
+            check(f"{tag}: 저축 1단계 추천 행동은 placeholder로 (값은 빈칸)", layout["act"] == "" and layout["phs"][2] == "하루 1,000원 저축하기", str(layout["act"]))
+            # 빈 채로 다음 → 흐린 예시를 참고해 직접 적으라는 안내
+            page.click('[data-action="obNext"]')
+            page.wait_for_timeout(200)
+            empty_toast = page.inner_text("#toast")
+            check(f"{tag}: 빈 채 다음 → 흐린 예시를 참고해 직접 적으라는 안내 (v20261218-37)",
+                  "흐린 예시를 참고해 1단계의 언제·어디서 칸에 직접 적어 주세요" in empty_toast and squash(page.inner_text(".ob-step-meta")) == "2/3", empty_toast)
             check(f"{tag}: 2단계 진입 직후 맨 위부터 보임 (안내 두 줄이 진행 바 아래·가림 없음)",
                   layout["scrollTop"] == 0 and layout["leadTop"] >= layout["stepsBottom"] - 1,
                   f"scrollTop {layout['scrollTop']} / lead {layout['leadTop']} / stepsB {layout['stepsBottom']}")
@@ -180,7 +191,7 @@ def main():
             title_new = page.evaluate(TITLE_JS)
             report["viewports"][tag]["step3_title"] = title_new
             shot("01b-step3")
-            check(f"{tag}: 3단계 제목 '환경과 최종 목표를 정해요' 한 줄 · 가로 넘침 없음 (v20261218-36)",
+            check(f"{tag}: 3단계 제목 '환경과 최종 목표를 정해요' 한 줄 · 가로 넘침 없음 (v20261218-37)",
                   bool(title_new) and title_new["lines"] == 1 and
                   title_new["height"] <= title_new["lineHeight"] + 2 and
                   title_new["right"] <= title_new["vw"] - 8 and title_new["scrollW"] <= title_new["vw"] + 1,
@@ -235,19 +246,26 @@ def main():
                 h1: document.querySelectorAll('.ob h1').length,
                 text: ob.innerText,
                 phs: ['#fWhen1', '#fWhere1', '#fAct1', '#fReward1'].map(s => (document.querySelector(s).getAttribute('placeholder') || '')),
+                vals: ['#fWhen1', '#fWhere1', '#fAct1', '#fReward1'].map(s => document.querySelector(s).value),
                 fsize: document.querySelectorAll('#fSize1, .stage-size').length,
                 head: document.querySelector('.stage-card .stage-head').innerText,
                 act: document.querySelector('#fAct1').value,
+                when: document.querySelector('#fWhen1').value,
+                where: document.querySelector('#fWhere1').value,
                 reward: document.querySelector('#fReward1').value,
               };
             }""")
             shot("03-edit-step2")
             check(f"{tag}: 수정 2단계 제목·'퀘스트 코스' 문구 없음",
                   edit2["h1"] == 0 and "퀘스트" not in edit2["text"] and "코스를 수정" not in edit2["text"], edit2["text"][:120])
-            check(f"{tag}: 수정 2단계 숫자 입력칸 없음 · placeholder 없음 · 머리줄 정리",
-                  edit2["fsize"] == 0 and edit2["phs"] == ["", "", "", ""] and squash(edit2["head"]) == "1단계2분안에끝나는크기",
-                  f"{edit2['fsize']} / {edit2['phs']} / {edit2['head']}")
-            check(f"{tag}: 수정 2단계에 기존 값 유지", edit2["act"] == "하루 2,000원 저축하기" and edit2["reward"] == "", f"{edit2['act']} / {edit2['reward']!r}")
+            check(f"{tag}: 수정 2단계 숫자 입력칸 없음 · 저장된 값 채워짐 · placeholder 예시 유지 (v20261218-37)",
+                  edit2["fsize"] == 0 and squash(edit2["head"]) == "1단계2분안에끝나는크기" and
+                  edit2["vals"] == ["아침 커피 마신 직후", "주방 식탁에서", "하루 2,000원 저축하기", ""] and
+                  edit2["phs"] == ["아침 커피 마신 직후", "주방 식탁에서", "하루 1,000원 저축하기", "자신을 위한 즉시적인 보상"],
+                  f"{edit2['fsize']} / {edit2['vals']} / {edit2['phs']} / {edit2['head']}")
+            check(f"{tag}: 수정 2단계에 기존 값 유지", edit2["when"] == "아침 커피 마신 직후" and edit2["where"] == "주방 식탁에서" and
+                  edit2["act"] == "하루 2,000원 저축하기" and edit2["reward"] == "",
+                  f"{edit2['when']} / {edit2['where']} / {edit2['act']} / {edit2['reward']!r}")
 
             page.fill("#fAct1", "하루 2,500원 저축하기")
             page.click('[data-action="obNext"]')
@@ -255,7 +273,7 @@ def main():
             page.wait_for_timeout(200)
             title_edit = page.evaluate(TITLE_JS)
             report["viewports"][tag]["edit_step3_title"] = title_edit
-            check(f"{tag}: 수정 3단계 제목도 한 줄 (v20261218-36)",
+            check(f"{tag}: 수정 3단계 제목도 한 줄 (v20261218-37)",
                   bool(title_edit) and title_edit["lines"] == 1 and
                   title_edit["height"] <= title_edit["lineHeight"] + 2 and
                   title_edit["right"] <= title_edit["vw"] - 8, str(title_edit))
@@ -293,8 +311,8 @@ def main():
             shot("04-level-sheet")
             check(f"{tag}: 단계 올리기 시트 제목 '2단계를 정해요' · '퀘스트' 문구 없음",
                   sheet["h3"] == "2단계를 정해요" and "퀘스트" not in sheet["text"], f"{sheet['h3']} / {sheet['text'][:120]}")
-            check(f"{tag}: 시트 입력칸 placeholder 모두 빈칸",
-                  sheet["phs"] == ["", "", "", ""], str(sheet["phs"]))
+            check(f"{tag}: 시트 입력칸 placeholder 예시 유지 (v20261218-37)",
+                  sheet["phs"] == ["아침 커피 마신 직후", "주방 식탁에서", "하루 2,000원 저축하기", "자신을 위한 즉시적인 보상"], str(sheet["phs"]))
             check(f"{tag}: 시트에 이전 단계 언제·어디서와 추천 행동 채워짐",
                   sheet["when"] == "아침 커피 마신 직후" and sheet["where"] == "주방 식탁에서" and "2,000원" in sheet["act"],
                   f"{sheet['when']} / {sheet['where']} / {sheet['act']}")

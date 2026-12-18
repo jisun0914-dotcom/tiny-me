@@ -15,7 +15,7 @@ import sys
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-VERSION = "20261218-36"
+VERSION = "20261218-37"
 
 
 def main():
@@ -76,10 +76,10 @@ def main():
             page.click('[data-action="obNext"]')
             page.wait_for_selector("#fWhen1")
             page.wait_for_timeout(180)
-            if not page.input_value("#fWhen1").strip():
-                page.fill("#fWhen1", "아침 7시 기상 직후")
-            if not page.input_value("#fWhere1").strip():
-                page.fill("#fWhere1", "거실 창가에서")
+            for fid in ("#fWhen1", "#fWhere1", "#fAct1"):
+                if not page.input_value(fid).strip():
+                    ph = page.get_attribute(fid, "placeholder") or "2분 실천하기"
+                    page.fill(fid, ph[:40])
             page.click('[data-action="obNext"]')
             page.wait_for_timeout(220)
             page.wait_for_selector("#fGoal")

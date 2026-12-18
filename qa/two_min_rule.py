@@ -13,7 +13,7 @@ import pathlib
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-VERSION = "20261218-36"
+VERSION = "20261218-37"
 
 STEPS = [
     ("1단계", "무척 쉬움", "밤 11시 폰 거실에 올려두기"),
@@ -259,11 +259,11 @@ def main():
             page.click('[data-action="obDesign"]')
             page.wait_for_selector("#fAct1")
             page.wait_for_timeout(300)
-            check(f"{tag}: 화면 설계 1단계에 '밤 11시 폰 거실에 올려두기'와 '2분 안에 끝나는 크기'만 표시(숫자 입력칸 없음, v20261218-36)",
-                  page.input_value("#fAct1") == "밤 11시 폰 거실에 올려두기" and
+            check(f"{tag}: 화면 설계 1단계에 '밤 11시 폰 거실에 올려두기' 추천이 흐린 placeholder로 표시(입력칸은 빈칸, 숫자 입력칸 없음, v20261218-37)",
+                  page.input_value("#fAct1") == "" and page.get_attribute("#fAct1", "placeholder") == "밤 11시 폰 거실에 올려두기" and
                   page.locator("#fSize1, .stage-size").count() == 0 and
                   "".join(page.inner_text(".stage-card .stage-head").split()) == "1단계2분안에끝나는크기",
-                  f"{page.locator('#fSize1, .stage-size').count()} / {page.inner_text('.stage-card .stage-head')}")
+                  f"{page.input_value('#fAct1')!r} / {page.get_attribute('#fAct1', 'placeholder')!r} / {page.locator('#fSize1, .stage-size').count()} / {page.inner_text('.stage-card .stage-head')}")
             shot("step2-top")
 
             m = page.evaluate(MEASURE)
@@ -316,9 +316,10 @@ def main():
 
             shot("step2-rule", ".rule2")
 
-            # 3단계에는 없음
+            # 3단계에는 없음 (행동도 사용자가 직접 적는다)
             page.fill("#fWhen1", "퇴근 후")
             page.fill("#fWhere1", "거실에서")
+            page.fill("#fAct1", "밤 11시 폰 거실에 올려두기")
             page.click('[data-action="obNext"]')
             page.wait_for_selector("#fGoal")
             page.wait_for_timeout(200)
