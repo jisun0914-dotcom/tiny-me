@@ -75,6 +75,56 @@
     "extra": "✕\n\n조금 했어요\n\n어디까지 했나요?\n\n최소 기준을 채우면 오늘은 성공이에요.\n\n최소 성공 기준\n1문장\n실제 실행 시간\n분\n기록 저장"
   },
   {
+    "name": "390x844 relog: 미실천 상태에 이유 표시",
+    "ok": true,
+    "extra": "성공 0일째\n·\n수정\n“나는 매일 일찍 일어나는 사람이다”\nLEVEL 1 · 오늘의 작은 행동\n아침 6시 기상 직후 · 내 방 책상에서\n영어 1문장 소리 내 읽기\n🌿\n습관을 위한 환경 만들기\n0/3\n책상 위에 교재와 이어폰 올려두기\n휴대폰 첫 화면에 영어 앱 놓기\n거울 옆에 영어 문장 한 줄 붙이기\n의지보다 환경이 좋은 습관을 만들어요.\n수정\n습관 성장 단"
+  },
+  {
+    "name": "390x844 relog: 미실천 기록 시트에 이유 행 · 체감 난이도 short 라벨(가뿐해요)",
+    "ok": true,
+    "extra": "✕\n\n오늘 기록\n\n12월 18일 금요일\n상태\n미실천\n레벨\nLEVEL 1\n실행 시간\n0분\n체감 난이도\n가뿐해요\n이유\n시간이 부족했어요.\n다시 기록하기"
+  },
+  {
+    "name": "390x844 relog: 미실천 → 완료 다시 기록 시 reason·reasonKey·difficulty 비움",
+    "ok": true,
+    "extra": "{\"status\": \"done\", \"reason\": \"\", \"reasonKey\": \"\", \"difficulty\": \"\", \"level\": 1, \"at\": 1797575841047, \"met\": true, \"minutes\": 2}"
+  },
+  {
+    "name": "390x844 relog: 완료 기록 시트에 이유 없음 · 체감 난이도 '기록 안 함'",
+    "ok": true,
+    "extra": "✕\n\n오늘 기록\n\n12월 18일 금요일\n상태\n완료\n레벨\nLEVEL 1\n실행 시간\n2분\n체감 난이도\n기록 안 함\n다시 기록하기"
+  },
+  {
+    "name": "390x844 relog: 체감 난이도 '가뿐해요' short 라벨 표시 (긴 라벨 없음)",
+    "ok": true,
+    "extra": "✕\n\n오늘 기록\n\n12월 18일 금요일\n상태\n완료\n레벨\nLEVEL 1\n실행 시간\n2분\n체감 난이도\n가뿐해요\n다시 기록하기"
+  },
+  {
+    "name": "390x844 relog: 체감 난이도 '딱 좋아요' short 라벨 표시 (긴 라벨 없음)",
+    "ok": true,
+    "extra": "✕\n\n오늘 기록\n\n12월 18일 금요일\n상태\n완료\n레벨\nLEVEL 1\n실행 시간\n2분\n체감 난이도\n딱 좋아요\n다시 기록하기"
+  },
+  {
+    "name": "390x844 relog: 체감 난이도 '좀 버거워요' short 라벨 표시 (긴 라벨 없음)",
+    "ok": true,
+    "extra": "✕\n\n오늘 기록\n\n12월 18일 금요일\n상태\n완료\n레벨\nLEVEL 1\n실행 시간\n2분\n체감 난이도\n좀 버거워요\n다시 기록하기"
+  },
+  {
+    "name": "390x844 relog: 미실천으로 다시 기록하면 reason 유지 · difficulty 비움",
+    "ok": true,
+    "extra": "{\"status\": \"missed\", \"reason\": \"시간이 부족했어요.\", \"reasonKey\": \"\", \"difficulty\": \"\", \"level\": 1, \"at\": 1797575849063, \"met\": true, \"minutes\": 2}"
+  },
+  {
+    "name": "390x844 relog: 미실천 → 휴식 기록 시 reason·reasonKey·difficulty 비움",
+    "ok": true,
+    "extra": "{\"status\": \"rest\", \"reason\": \"\", \"reasonKey\": \"\", \"difficulty\": \"\", \"level\": 1, \"at\": 1797575850947, \"met\": true, \"minutes\": 2}"
+  },
+  {
+    "name": "390x844 relog: 휴식 기록 시트에 이유 행 없음 · 체감 난이도 '기록 안 함'",
+    "ok": true,
+    "extra": "✕\n\n오늘 기록\n\n12월 18일 금요일\n상태\n휴식\n레벨\nLEVEL 1\n실행 시간\n2분\n체감 난이도\n기록 안 함\n다시 기록하기"
+  },
+  {
     "name": "390x844: 콘솔·페이지 에러 0건",
     "ok": true,
     "extra": "[]"
@@ -153,6 +203,56 @@
     "name": "360x780 corrupt: '조금 했어요' 시트에 NaN·undefined 없음",
     "ok": true,
     "extra": "✕\n\n조금 했어요\n\n어디까지 했나요?\n\n최소 기준을 채우면 오늘은 성공이에요.\n\n최소 성공 기준\n1문장\n실제 실행 시간\n분\n기록 저장"
+  },
+  {
+    "name": "360x780 relog: 미실천 상태에 이유 표시",
+    "ok": true,
+    "extra": "성공 0일째\n·\n수정\n“나는 매일 일찍 일어나는 사람이다”\nLEVEL 1 · 오늘의 작은 행동\n아침 6시 기상 직후 · 내 방 책상에서\n영어 1문장 소리 내 읽기\n🌿\n습관을 위한 환경 만들기\n0/3\n책상 위에 교재와 이어폰 올려두기\n휴대폰 첫 화면에 영어 앱 놓기\n거울 옆에 영어 문장 한 줄 붙이기\n의지보다 환경이 좋은 습관을 만들어요.\n수정\n습관 성장 단"
+  },
+  {
+    "name": "360x780 relog: 미실천 기록 시트에 이유 행 · 체감 난이도 short 라벨(가뿐해요)",
+    "ok": true,
+    "extra": "✕\n\n오늘 기록\n\n12월 18일 금요일\n상태\n미실천\n레벨\nLEVEL 1\n실행 시간\n0분\n체감 난이도\n가뿐해요\n이유\n시간이 부족했어요.\n다시 기록하기"
+  },
+  {
+    "name": "360x780 relog: 미실천 → 완료 다시 기록 시 reason·reasonKey·difficulty 비움",
+    "ok": true,
+    "extra": "{\"status\": \"done\", \"reason\": \"\", \"reasonKey\": \"\", \"difficulty\": \"\", \"level\": 1, \"at\": 1797575864063, \"met\": true, \"minutes\": 2}"
+  },
+  {
+    "name": "360x780 relog: 완료 기록 시트에 이유 없음 · 체감 난이도 '기록 안 함'",
+    "ok": true,
+    "extra": "✕\n\n오늘 기록\n\n12월 18일 금요일\n상태\n완료\n레벨\nLEVEL 1\n실행 시간\n2분\n체감 난이도\n기록 안 함\n다시 기록하기"
+  },
+  {
+    "name": "360x780 relog: 체감 난이도 '가뿐해요' short 라벨 표시 (긴 라벨 없음)",
+    "ok": true,
+    "extra": "✕\n\n오늘 기록\n\n12월 18일 금요일\n상태\n완료\n레벨\nLEVEL 1\n실행 시간\n2분\n체감 난이도\n가뿐해요\n다시 기록하기"
+  },
+  {
+    "name": "360x780 relog: 체감 난이도 '딱 좋아요' short 라벨 표시 (긴 라벨 없음)",
+    "ok": true,
+    "extra": "✕\n\n오늘 기록\n\n12월 18일 금요일\n상태\n완료\n레벨\nLEVEL 1\n실행 시간\n2분\n체감 난이도\n딱 좋아요\n다시 기록하기"
+  },
+  {
+    "name": "360x780 relog: 체감 난이도 '좀 버거워요' short 라벨 표시 (긴 라벨 없음)",
+    "ok": true,
+    "extra": "✕\n\n오늘 기록\n\n12월 18일 금요일\n상태\n완료\n레벨\nLEVEL 1\n실행 시간\n2분\n체감 난이도\n좀 버거워요\n다시 기록하기"
+  },
+  {
+    "name": "360x780 relog: 미실천으로 다시 기록하면 reason 유지 · difficulty 비움",
+    "ok": true,
+    "extra": "{\"status\": \"missed\", \"reason\": \"시간이 부족했어요.\", \"reasonKey\": \"\", \"difficulty\": \"\", \"level\": 1, \"at\": 1797575871496, \"met\": true, \"minutes\": 2}"
+  },
+  {
+    "name": "360x780 relog: 미실천 → 휴식 기록 시 reason·reasonKey·difficulty 비움",
+    "ok": true,
+    "extra": "{\"status\": \"rest\", \"reason\": \"\", \"reasonKey\": \"\", \"difficulty\": \"\", \"level\": 1, \"at\": 1797575873395, \"met\": true, \"minutes\": 2}"
+  },
+  {
+    "name": "360x780 relog: 휴식 기록 시트에 이유 행 없음 · 체감 난이도 '기록 안 함'",
+    "ok": true,
+    "extra": "✕\n\n오늘 기록\n\n12월 18일 금요일\n상태\n휴식\n레벨\nLEVEL 1\n실행 시간\n2분\n체감 난이도\n기록 안 함\n다시 기록하기"
   },
   {
     "name": "360x780: 콘솔·페이지 에러 0건",

@@ -84,7 +84,7 @@ ul,ol{margin:0;padding:0;list-style:none}
   backdrop-filter:blur(8px);
 }
 .brand{display:flex;align-items:center;gap:8px;cursor:pointer;color:var(--sage-deep)}
-.brand-mark{display:flex;color:var(--sage);opacity:.9}
+.brand-mark{display:flex;flex-shrink:0;color:var(--sage);opacity:.9;line-height:0}
 .brand-text{font-size:13px;font-weight:600;letter-spacing:.1em;color:var(--sage-deep)}
 .icon-btn{
   width:40px;height:40px;display:grid;place-items:center;border-radius:50%;

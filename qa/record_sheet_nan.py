@@ -3,13 +3,16 @@
 - 신규 데이터 + 구버전/손상 저장값 모두에서 시트와 오늘 화면에 NaN·undefined가 노출되지 않는지 확인한다.
 - 시트 맨 아래에 '닫기' 버튼이 정상 표시되는지 확인한다.
 - 정체성 문구 글씨체·굵기가 '오늘은 어땠어요?' 시트 제목(.sheet h3)과 같은지 확인한다.
+- (v20261218-28) 미실천(이유 있음) → 완료로 다시 기록하면 오늘 기록 시트에 이유가 남지 않고
+  체감 난이도가 '기록 안 함'으로 초기화되는지, 난이도가 '가뿐해요/딱 좋아요/좀 버거워요' short 라벨로
+  보이는지, 미실천 → 휴식 기록에서도 이유가 남지 않는지 확인한다.
 사용: python3 qa/record_sheet_nan.py --base http://127.0.0.1:8765
 """
 import argparse, json, pathlib, sys
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-VERSION = "20261218-27"
+VERSION = "20261218-28"
 
 PAD = "const pad = n => String(n).padStart(2, '0');\nconst dkey = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());\nconst now = new Date();\nconst todayK = dkey(now);\nconst yest = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);\n"
 
@@ -57,6 +60,24 @@ INJECT_LEGACY = """() => {
       { level: 5, action: '운동 60분' }
     ]
   });
+  localStorage.setItem('tinyme.v1', JSON.stringify(s));
+  location.reload();
+}"""
+
+INJECT_RELOG = """() => {
+  const s = { version: 1, habits: [], activeId: null, lang: 'ko', dismissed: {},
+    evening: {enabled: true, time: '21:00', plans: {}, notified: {}},
+    donations: {items: []}, archive: [], createdAt: '2026-12-01' };
+  const h = window.TM.design('매일 아침 6시 영어 공부 1시간');
+  h.id = 'h1'; h.theme = 'sage'; h.identity = '나는 매일 일찍 일어나는 사람이다';
+  h.currentLevel = 1; h.createdAt = '2026-12-01';
+  const pad = n => String(n).padStart(2, '0');
+  const now = new Date();
+  const k = now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate());
+  h.logs = {};
+  /* 이전 미실천 기록(이유 + 체감 난이도 easy)이 남아 있는 상태 */
+  h.logs[k] = { status: 'missed', reason: '시간이 부족했어요.', reasonKey: 'time', difficulty: 'easy', level: 1, at: Date.now() };
+  s.habits.push(h); s.activeId = h.id;
   localStorage.setItem('tinyme.v1', JSON.stringify(s));
   location.reload();
 }"""
@@ -179,6 +200,98 @@ def main():
                       "NaN" not in part and "undefined" not in part and page.input_value("#partialMin").isdigit(), part[:200])
                 page.click('.sheet [data-action="closeSheet"]')
                 page.wait_for_timeout(350)
+
+            # ---------- 다시 기록: 이전 미실천 이유·체감 난이도 초기화 (v20261218-28) ----------
+            page.goto(url, wait_until="networkidle")
+            page.evaluate(INJECT_RELOG)
+            page.wait_for_selector("#questCard", timeout=15000)
+            page.wait_for_timeout(500)
+            today_txt = page.inner_text("#view-today")
+            check(f"{w}x{h} relog: 미실천 상태에 이유 표시",
+                  "오늘은 못 했어요" in today_txt and "시간이 부족했어요." in today_txt, today_txt[:200])
+            page.click('[data-action="openHabitRecordSheet"]')
+            page.wait_for_selector(".sheet h3", timeout=8000)
+            page.wait_for_timeout(300)
+            t_missed = page.inner_text(".sheet")
+            check(f"{w}x{h} relog: 미실천 기록 시트에 이유 행 · 체감 난이도 short 라벨(가뿐해요)",
+                  "미실천" in t_missed and "이유" in t_missed and "시간이 부족했어요." in t_missed and
+                  "가뿐해요" in t_missed and "아주 쉬웠어요." not in t_missed, t_missed[:300])
+
+            # 다시 기록하기 → 완료(pickDone) → 이전 이유·난이도 초기화
+            page.click('.sheet [data-action="openRecord"]')
+            page.wait_for_selector(".sheet .choice-list", timeout=8000)
+            page.click('.sheet [data-action="pickDone"]')
+            page.wait_for_selector(".gift-ok", timeout=6000)
+            page.wait_for_timeout(220)
+            page.click(".gift-ok")
+            page.wait_for_timeout(420)
+            log_done = page.evaluate("() => window.TM.logOf(window.TM.active().id, window.TM.dkey(window.TM.today()))")
+            check(f"{w}x{h} relog: 미실천 → 완료 다시 기록 시 reason·reasonKey·difficulty 비움",
+                  log_done.get("status") == "done" and not log_done.get("reason") and not log_done.get("reasonKey")
+                  and not log_done.get("difficulty"), json.dumps(log_done, ensure_ascii=False)[:300])
+            page.click('[data-action="openHabitRecordSheet"]')
+            page.wait_for_selector(".sheet h3", timeout=8000)
+            page.wait_for_timeout(300)
+            t_done = page.inner_text(".sheet")
+            check(f"{w}x{h} relog: 완료 기록 시트에 이유 없음 · 체감 난이도 '기록 안 함'",
+                  "완료" in t_done and "이유" not in t_done and "시간이 부족했어요." not in t_done and
+                  "기록 안 함" in t_done and "가뿐해요" not in t_done, t_done[:300])
+            page.screenshot(path=str(out / f"relog-done-{w}-sheet.png"))
+            page.click('.sheet [data-action="closeSheet"]')
+            page.wait_for_timeout(300)
+
+            # 완료 화면에서 느낌 칩을 고르면 오늘 기록 시트에 short 라벨로 보이고 고른 난이도는 유지
+            for key, short, label in (("easy", "가뿐해요", "아주 쉬웠어요."),
+                                       ("ok", "딱 좋아요", "적당했어요."),
+                                       ("hard", "좀 버거워요", "조금 어려웠어요.")):
+                page.click(f'[data-action="pickDifficulty"][data-value="{key}"]')
+                page.wait_for_timeout(280)
+                page.click('[data-action="openHabitRecordSheet"]')
+                page.wait_for_selector(".sheet h3", timeout=8000)
+                page.wait_for_timeout(250)
+                t_diff = page.inner_text(".sheet")
+                check(f"{w}x{h} relog: 체감 난이도 '{short}' short 라벨 표시 (긴 라벨 없음)",
+                      short in t_diff and label not in t_diff and "이유" not in t_diff, t_diff[:300])
+                page.click('.sheet [data-action="closeSheet"]')
+                page.wait_for_timeout(280)
+
+            # 미실천(이유 있음) → 휴식으로 다시 기록해도 이유·난이도가 남지 않음
+            page.click('[data-action="openHabitRecordSheet"]')
+            page.wait_for_selector('.sheet [data-action="openRecord"]', timeout=8000)
+            page.click('.sheet [data-action="openRecord"]')
+            page.wait_for_selector(".sheet .choice-list", timeout=8000)
+            page.click('.sheet [data-action="pickMissed"]')
+            page.wait_for_selector('[data-action="pickReason"]', timeout=8000)
+            page.click('.sheet [data-action="pickReason"][data-key="time"]')
+            page.wait_for_selector(".quote-box", timeout=8000)
+            page.wait_for_timeout(250)
+            log_missed = page.evaluate("() => window.TM.logOf(window.TM.active().id, window.TM.dkey(window.TM.today()))")
+            check(f"{w}x{h} relog: 미실천으로 다시 기록하면 reason 유지 · difficulty 비움",
+                  log_missed.get("status") == "missed" and log_missed.get("reason") == "시간이 부족했어요."
+                  and not log_missed.get("difficulty"), json.dumps(log_missed, ensure_ascii=False)[:300])
+            page.click('.sheet .sheet-foot [data-action="closeSheet"]')
+            page.wait_for_timeout(320)
+            page.click('[data-action="openHabitRecordSheet"]')
+            page.wait_for_selector('.sheet [data-action="openRecord"]', timeout=8000)
+            page.click('.sheet [data-action="openRecord"]')
+            page.wait_for_selector(".sheet .choice-list", timeout=8000)
+            page.click('.sheet [data-action="pickMissed"]')
+            page.wait_for_selector('[data-action="recordRest"]', timeout=8000)
+            page.click('.sheet [data-action="recordRest"]')
+            page.wait_for_timeout(450)
+            log_rest = page.evaluate("() => window.TM.logOf(window.TM.active().id, window.TM.dkey(window.TM.today()))")
+            check(f"{w}x{h} relog: 미실천 → 휴식 기록 시 reason·reasonKey·difficulty 비움",
+                  log_rest.get("status") == "rest" and not log_rest.get("reason") and not log_rest.get("reasonKey")
+                  and not log_rest.get("difficulty"), json.dumps(log_rest, ensure_ascii=False)[:300])
+            page.click('[data-action="openHabitRecordSheet"]')
+            page.wait_for_selector(".sheet h3", timeout=8000)
+            page.wait_for_timeout(250)
+            t_rest = page.inner_text(".sheet")
+            check(f"{w}x{h} relog: 휴식 기록 시트에 이유 행 없음 · 체감 난이도 '기록 안 함'",
+                  "휴식" in t_rest and "이유" not in t_rest and "시간이 부족했어요." not in t_rest
+                  and "기록 안 함" in t_rest, t_rest[:300])
+            page.click('.sheet [data-action="closeSheet"]')
+            page.wait_for_timeout(250)
 
             check(f"{w}x{h}: 콘솔·페이지 에러 0건", not pageerrors and not console_errors,
                   str(pageerrors[:2] + console_errors[:2]))

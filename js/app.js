@@ -935,9 +935,9 @@
   var TWO_MIN_STEPS = [
     { lv: '1단계', deg: '무척 쉬움', text: '밤 11시 폰 거실에 올려두기' },
     { lv: '2단계', deg: '쉬움', text: '11시 전 불 끄고 눕기' },
-    { lv: '3단계', deg: '중간', text: '아침 알람에 물 한 모금 마시기' },
-    { lv: '4단계', deg: '어려움', text: '일어나서 5분 가볍게 스트레칭' },
-    { lv: '5단계', deg: '무척 어려움', text: '매일 오전 6시에 상쾌하게 기상' }
+    { lv: '3단계', deg: '중간', text: '6시 알람에 거실 나와 물 한 잔' },
+    { lv: '4단계', deg: '어려움', text: '다시 안 눕고 10분 깨어있기' },
+    { lv: '5단계', deg: '무척 어려움', text: '매일 오전 6시 기상 완성' }
   ];
   function twoMinRuleHtml() {
     var steps = TWO_MIN_STEPS.map(function (s, i) {
@@ -1299,7 +1299,13 @@
     var h = S.active();
     var log = S.logOf(h.id, todayKey());
     if (!log) return recordSheetHtml();
-    var diff = log.difficulty ? ((D.DIFFICULTY.filter(function (d) { return d.key === log.difficulty; })[0] || {}).label || '') : '기록 안 함';
+    /* 완료 화면 느낌 칩과 같은 short 라벨(가뿐해요 · 딱 좋아요 · 좀 버거워요)로 보여 줍니다(v20261218-28). */
+    var diff = '기록 안 함';
+    if (log.difficulty) {
+      var dc = D.DIFFICULTY.filter(function (d) { return d.key === log.difficulty; })[0];
+      diff = dc ? (dc.short || dc.label || '') : '';
+      if (!diff) diff = '기록 안 함';
+    }
     return '<div class="sheet-grip"></div><button type="button" class="icon-btn sheet-close" data-action="closeSheet" aria-label="닫기">✕</button>' +
       '<p class="sheet-kicker">오늘 기록</p><h3>' + dateLabel(S.today()) + '</h3>' +
       '<div class="record-table">' +
@@ -1308,7 +1314,7 @@
       '<div class="record-row"><span class="rk">실행 시간</span><span class="rv">' + (log.minutes || 0) + '분</span></div>' +
       '<div class="record-row"><span class="rk">체감 난이도</span><span class="rv">' + esc(diff) + '</span></div>' +
       (S.isSuccess(log) && rewardOf(h, log.level || h.currentLevel) ? '<div class="record-row"><span class="rk">🎁 보상</span><span class="rv">' + esc(rewardOf(h, log.level || h.currentLevel)) + '</span></div>' : '') +
-      (log.reason ? '<div class="record-row"><span class="rk">이유</span><span class="rv">' + esc(log.reason) + '</span></div>' : '') +
+      (log.status === 'missed' && log.reason ? '<div class="record-row"><span class="rk">이유</span><span class="rv">' + esc(log.reason) + '</span></div>' : '') +
       '</div><div class="sheet-foot"><button type="button" class="btn btn-primary" data-action="openRecord">다시 기록하기</button></div>';
   }
   /* 레벨 업 시 다음 레벨(LV.2~5) 퀘스트를 정하는 시트.
@@ -1826,7 +1832,8 @@
     },
     recordRest: function () {
       var h = S.active();
-      S.setLog(h.id, todayKey(), { status: 'rest', reason: '휴식' });
+      /* 휴식 기록에는 이전 미실천 이유를 남기지 않습니다(v20261218-28). */
+      S.setLog(h.id, todayKey(), { status: 'rest' });
       closeSheet();
       render();
       toast('휴식으로 기록했어요. 내일 최소 기준만 채우면 돼요.');

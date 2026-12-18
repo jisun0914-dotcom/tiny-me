@@ -12,14 +12,14 @@ import pathlib
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-VERSION = "20261218-27"
+VERSION = "20261218-28"
 
 STEPS = [
     ("1단계", "무척 쉬움", "밤 11시 폰 거실에 올려두기"),
     ("2단계", "쉬움", "11시 전 불 끄고 눕기"),
-    ("3단계", "중간", "아침 알람에 물 한 모금 마시기"),
-    ("4단계", "어려움", "일어나서 5분 가볍게 스트레칭"),
-    ("5단계", "무척 어려움", "매일 오전 6시에 상쾌하게 기상"),
+    ("3단계", "중간", "6시 알람에 거실 나와 물 한 잔"),
+    ("4단계", "어려움", "다시 안 눕고 10분 깨어있기"),
+    ("5단계", "무척 어려움", "매일 오전 6시 기상 완성"),
 ]
 
 INJECT = """() => {
@@ -157,9 +157,9 @@ def main():
                 prep: ['알람 맞추기', '충전기 옮기기', '물컵 준비하기'],
               });
               const ai = A(
-                ['밤 11시 폰 거실에 올려두기','11시 전 불 끄고 눕기','아침 알람에 물 한 모금 마시기','일어나서 5분 가볍게 스트레칭','매일 오전 6시에 상쾌하게 기상'],
-                ['잠들기 전 밤 11시 전','밤 11시 전','아침 6시 알람이 울리면','아침 6시 알람이 울리면','아침 6시 알람이 울리면'],
-                ['거실 충전기 앞','침실 침대 위에서','침실 침대 옆에서','침실 침대 옆에서','침실 침대 옆에서']);
+                ['밤 11시 폰 거실에 올려두기','11시 전 불 끄고 눕기','6시 알람에 거실 나와 물 한 잔','다시 안 눕고 10분 깨어있기','매일 오전 6시 기상 완성'],
+                ['잠들기 전 밤 11시 전','밤 11시 전','아침 6시 알람이 울리면','물 한 잔 마신 직후','아침 6시 알람이 울리면'],
+                ['거실 충전기 앞','침실 침대 위에서','거실 정수기 앞에서','거실 식탁에서','거실 소파에서']);
               const ai2 = window.TM.designFromAI('오전 6시에 일찍 일어나기', ai);
               return {
                 tpl: { acts: tpl.actions, whens: tpl.whens, wheres: tpl.wheres, min: tpl.minSuccess },
@@ -173,44 +173,45 @@ def main():
             EXPECT_SIX = [
                 "밤 11시 폰 거실에 올려두기",
                 "11시 전 불 끄고 눕기",
-                "아침 알람에 물 한 모금 마시기",
-                "일어나서 5분 가볍게 스트레칭",
-                "매일 오전 6시에 상쾌하게 기상",
+                "6시 알람에 거실 나와 물 한 잔",
+                "다시 안 눕고 10분 깨어있기",
+                "매일 오전 6시 기상 완성",
             ]
             EXPECT_SEVEN = [
                 "밤 12시 폰 거실에 올려두기",
                 "12시 전 불 끄고 눕기",
-                "아침 알람에 물 한 모금 마시기",
-                "일어나서 5분 가볍게 스트레칭",
-                "매일 오전 7시에 상쾌하게 기상",
+                "7시 알람에 거실 나와 물 한 잔",
+                "다시 안 눕고 10분 깨어있기",
+                "매일 오전 7시 기상 완성",
             ]
             tpl = wake_design["tpl"]
-            check(f"{tag}: data.js wake 템플릿 5단계 actions·whens·wheres 일관 (1·2단계 분리)",
+            check(f"{tag}: data.js wake 템플릿 5단계 actions·whens·wheres 일관 (1·2단계 분리 · 3·4·5단계 거실 연결)",
                   tpl["acts"] == EXPECT_SIX and
-                  tpl["whens"] == ["잠들기 전 밤 11시 전", "밤 11시 전", "아침 6시 알람이 울리면", "아침 6시 알람이 울리면", "아침 6시 알람이 울리면"] and
-                  tpl["wheres"] == ["거실 충전기 앞", "침실 침대 위에서", "침실 침대 옆에서", "침실 침대 옆에서", "침실 침대 옆에서"] and
+                  tpl["whens"] == ["잠들기 전 밤 11시 전", "밤 11시 전", "아침 6시 알람이 울리면", "물 한 잔 마신 직후", "아침 6시 알람이 울리면"] and
+                  tpl["wheres"] == ["거실 충전기 앞", "침실 침대 위에서", "거실 정수기 앞에서", "거실 식탁에서", "거실 소파에서"] and
                   tpl["min"] == "밤 11시 폰 거실에 올려두기", str(tpl))
             for key in ("six", "seven", "miracle", "chip"):
                 wd = wake_design[key]
-                check(f"{tag}: 폴백 '{key}' → 기상 유형 · LV.1은 폰 거실에 올려두기(2분 이하) · LV.2는 불 끄고 눕기",
+                check(f"{tag}: 폴백 '{key}' → 기상 유형 · LV.1 폰 거실 · LV.2 불 끄고 눕기 · LV.3~5 거실 아침 루틴",
                       wd["type"] == "wake" and wd["mins"][0] <= 2 and
                       "폰 거실에 올려두기" in wd["acts"][0] and "불 끄고 눕기" in wd["acts"][1] and
                       all(x not in wd["acts"][0] for x in ["일어나", "기상", "세수", "스트레칭", "불 끄", "눕기"]) and
-                      "상쾌하게 기상" in wd["acts"][4] and
+                      "거실 나와 물 한 잔" in wd["acts"][2] and "다시 안 눕고 10분 깨어있기" in wd["acts"][3] and
+                      "기상 완성" in wd["acts"][4] and
                       wd["mins"] == sorted(wd["mins"]) and len(set(wd["mins"])) == 5 and
                       all(len(a) <= 20 for a in wd["acts"]),
                       str(wd))
-            check(f"{tag}: 폴백 '오전 6시' → 현실판 5단계(밤 11시 폰 → 11시 전 불 끄고 눕기 → 오전 6시 기상)",
+            check(f"{tag}: 폴백 '오전 6시' → 현실판 5단계(밤 11시 폰 → 11시 불 끄고 눕기 → 거실 물 한 잔 → 10분 깨어있기 → 오전 6시 기상 완성)",
                   wake_design["six"]["acts"] == EXPECT_SIX and wake_design["six"]["sizes"] == ["2분", "5분", "10분", "20분", "30분"],
                   str(wake_design["six"]))
             check(f"{tag}: 폴백 '오전 6시' 칩(매일 아침 6시 기상하기)도 같은 현실판 5단계",
                   wake_design["chip"]["acts"] == EXPECT_SIX and wake_design["miracle"]["acts"] == EXPECT_SIX, str(wake_design["chip"]))
-            check(f"{tag}: 폴백 '아침 7시' → 밤 12시 폰 → 12시 전 불 끄고 눕기 · LV.5 오전 7시 상쾌하게 기상",
+            check(f"{tag}: 폴백 '아침 7시' → 밤 12시 폰 → 12시 불 끄고 눕기 → 7시 알람 거실 물 한 잔 · LV.5 오전 7시 기상 완성",
                   wake_design["seven"]["acts"] == EXPECT_SEVEN, str(wake_design["seven"]))
-            check(f"{tag}: AI 설계(wake) LV.1 거실·LV.2 침실로 분리 · LV.3부터 아침 유지",
+            check(f"{tag}: AI 설계(wake) LV.1 거실·LV.2 침실 분리 · LV.3~5 거실 아침 루틴",
                   wake_design["ai2"] and
-                  wake_design["ai2"]["whens"][:3] == ["잠들기 전 밤 11시 전", "밤 11시 전", "아침 6시 알람이 울리면"] and
-                  wake_design["ai2"]["wheres"][:3] == ["거실 충전기 앞", "침실 침대 위에서", "침실 침대 옆에서"] and
+                  wake_design["ai2"]["whens"] == ["잠들기 전 밤 11시 전", "밤 11시 전", "아침 6시 알람이 울리면", "물 한 잔 마신 직후", "아침 6시 알람이 울리면"] and
+                  wake_design["ai2"]["wheres"] == ["거실 충전기 앞", "침실 침대 위에서", "거실 정수기 앞에서", "거실 식탁에서", "거실 소파에서"] and
                   wake_design["ai2"]["acts"] == EXPECT_SIX,
                   str(wake_design["ai2"]))
 

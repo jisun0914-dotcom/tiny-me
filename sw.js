@@ -1,5 +1,5 @@
 /* 습관나무 service worker — app shell cache, network-first so updates arrive */
-var CACHE = 'habitgarden-20261218-27';
+var CACHE = 'habitgarden-20261218-28';
 var ASSETS = [
   './',
   './index.html',

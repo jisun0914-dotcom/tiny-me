@@ -15,7 +15,7 @@ import time
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-VERSION = "20261218-27"
+VERSION = "20261218-28"
 
 
 def main():
@@ -820,7 +820,8 @@ def main():
         page.click('.tab[data-view="group"]')
         page.wait_for_selector("#view-group")
         page.wait_for_selector(".group-card", timeout=8000)
-        page.wait_for_function("() => !document.querySelector('#view-group .empty') || document.querySelectorAll('#view-group .cheer-card').length > 0 || document.querySelector('.group-offline')", timeout=12000)
+        # 응원 한 줄이 하나도 없는 모임(빈 목록)도 로딩이 끝난 정상 상태로 본다(v20261218-28: DB 시험 글 정리 뒤).
+        page.wait_for_function("() => { const g = document.querySelector('#view-group'); if (!g) return false; if (g.querySelector('.group-offline')) return true; if (g.querySelectorAll('.cheer-card').length > 0) return true; const e = g.querySelector('.group-card .empty'); return !!e && !/불러오는/.test(e.textContent); }", timeout=12000)
         page.wait_for_timeout(300)
         shot("17-group")
         check("모임 탭 = 이미 해내고 있는 사람들의 모임, 기본 선택은 내 습관 '영어'",

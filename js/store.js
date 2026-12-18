@@ -360,8 +360,8 @@ window.TM = (function () {
     return ap + ' ' + h12 + '시' + (minute ? ' ' + minute + '분' : '');
   }
   /* '일찍 일어나기 현실판' 5단계 — 1단계 밤에 폰 거실에 올려두기(방 밖 10초 관문)
-     → 2단계 불 끄고 눕기(실제 취침) → 3단계 아침 알람에 물 한 모금 → 4단계 5분 스트레칭 → 5단계 상쾌하게 기상.
-     목표 기상 시각에서 7시간 전을 전날 밤 시각으로 잡습니다(오전 6시 → 밤 11시). */
+     → 2단계 불 끄고 눕기(실제 취침) → 3단계 알람에 거실 나와 물 한 잔 → 4단계 다시 안 눕고 10분 깨어있기
+     → 5단계 기상 루틴 완성. 목표 기상 시각에서 7시간 전을 전날 밤 시각으로 잡습니다(오전 6시 → 밤 11시). */
   function wakeActions(text) {
     var w = parseWakeClock(text);
     var total = (w.hour * 60 + w.minute - 420 + 1440) % 1440;
@@ -369,12 +369,13 @@ window.TM = (function () {
     var bed = koreanClock(bedHour, bedMin);
     var bedShort = (bedHour % 12 || 12) + '시' + (bedMin ? ' ' + bedMin + '분' : '');
     var wake = koreanClock(w.hour, w.minute);
+    var wakeShort = (w.hour % 12 || 12) + '시' + (w.minute ? ' ' + w.minute + '분' : '');
     return [
       bed + ' 폰 거실에 올려두기',
       bedShort + ' 전 불 끄고 눕기',
-      '아침 알람에 물 한 모금 마시기',
-      '일어나서 5분 가볍게 스트레칭',
-      '매일 ' + wake + '에 상쾌하게 기상'
+      wakeShort + ' 알람에 거실 나와 물 한 잔',
+      '다시 안 눕고 10분 깨어있기',
+      '매일 ' + wake + ' 기상 완성'
     ];
   }
   function designLevels(type, target, goalText) {
@@ -475,7 +476,7 @@ window.TM = (function () {
     });
     if (levels.some(function (l) { return !l.action; })) return null;
     /* LV.1~4는 같은 '언제·어디서'로 자동 통일합니다. LV.5는 최종 단계라 AI가 준 값을 살립니다.
-       기상·수면 목표는 LV.1(밤·거실 충전기 앞) / LV.2(밤·침실 침대 위) / LV.3~5(아침)로
+       기상·수면 목표는 LV.1(밤·거실 충전기 앞) / LV.2(밤·침실 침대 위) / LV.3~5(아침·거실)로
        시간대와 장소가 달라 AI가 준 다섯 단계의 when·where를 그대로 둡니다. */
     var syncUpTo = type === 'wake' ? 1 : 4;
     for (var li = 1; li < syncUpTo; li++) {
@@ -593,7 +594,21 @@ window.TM = (function () {
     var next = Object.assign({}, prev, data, { at: Date.now() });
     /* 보너스 도전은 v20261218-21에서 없앴습니다. 예전 기록에 남은 bonus 표시는
        상태를 다시 기록할 때 함께 지웁니다. */
-    if (data && data.status) delete next.bonus;
+    if (data && data.status) {
+      delete next.bonus;
+      /* 상태를 다시 기록하면 이전 상태의 미실천 이유가 따라오지 않게 비웁니다(v20261218-28).
+         미실천(missed)은 이번에 새로 넘긴 이유만 남기고, 완료·부분·휴식은 이유를 지웁니다. */
+      if (data.status === 'missed') {
+        next.reason = data.reason || '';
+        next.reasonKey = data.reasonKey || '';
+      } else {
+        next.reason = '';
+        next.reasonKey = '';
+      }
+      /* 이전 체감 난이도도 비웁니다. 같은 호출에서 새로 고른 경우에만 남깁니다.
+         난이도만 고르는 pickDifficulty(status 없음)는 그대로 유지됩니다. */
+      if (data.difficulty === undefined) next.difficulty = '';
+    }
     h.logs[dateKey] = next;
     if (!h.logs[dateKey].level) h.logs[dateKey].level = h.currentLevel;
     save();
