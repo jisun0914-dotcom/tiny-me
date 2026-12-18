@@ -12,7 +12,7 @@ import pathlib
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-VERSION = "20261218-22"
+VERSION = "20261218-23"
 
 STEPS = [
     ("1단계", "무척 쉬움", "매일 밤 10시까지 집에 온다"),

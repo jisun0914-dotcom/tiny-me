@@ -669,13 +669,12 @@ ul,ol{margin:0;padding:0;list-style:none}
 .quest-card.is-cleared{border-color:var(--sage-line);box-shadow:var(--shadow-card),0 0 0 1px var(--sage-soft) inset}
 .quest-card.is-clearing{animation:cardPop .5s cubic-bezier(.2,1.3,.4,1)}
 @keyframes cardPop{0%{transform:scale(1)}35%{transform:scale(1.014)}100%{transform:scale(1)}}
-.quest-top{position:relative;display:flex;align-items:center;justify-content:space-between;gap:10px}
-.qt-label{font-size:12px;font-weight:500;color:var(--muted);letter-spacing:-.005em}
+.quest-top{position:relative;display:flex;align-items:center;justify-content:flex-end;gap:10px}
 .qt-topright{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:var(--faint);letter-spacing:.01em}
 .qt-topright .qt-sep{opacity:.65}
 .quest-edit{padding:6px 2px;margin:-6px -2px;border:0;border-radius:0;background:none;font-size:11.5px;font-weight:600;color:var(--muted);letter-spacing:.01em;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line)}
 .quest-edit:active{color:var(--sage-deep)}
-.quest-card .identity{margin:12px 0 0;text-align:center}
+.quest-card .identity{margin:6px 0 0;text-align:center}
 .quest-card .identity h1{font-family:var(--serif);font-size:20px;line-height:1.45;font-weight:500;letter-spacing:-.02em;color:var(--charcoal)}
 /* '내가 되고 싶은 사람' 문장은 카드 폭에 맞춰 한 줄로 (app.js fitIdentityLine) */
 .quest-card .identity h1.id-fit-nowrap{white-space:nowrap}
@@ -693,14 +692,11 @@ ul,ol{margin:0;padding:0;list-style:none}
   margin-top:4px;font-family:var(--sans);font-size:20px;line-height:1.3;font-weight:700;
   letter-spacing:-.02em;color:var(--sage-deep);word-break:keep-all;
 }
-.today-mission-box .tm-time{margin-top:5px;font-size:12px;line-height:1.4;color:var(--muted);letter-spacing:-.005em}
 .lv-setup-plan{margin-top:12px}
 .sheet .stage-cell.stage-act,.sheet .stage-cell.stage-reward{margin-top:6px}
 /* --- 습관 성장 단계 (헤드 + 5단 막대) --- */
 .stage-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
 .stage-k{font-size:12px;font-weight:500;color:var(--muted);letter-spacing:-.005em}
-.stage-days{font-size:11.5px;color:var(--muted);letter-spacing:.01em}
-.stage-days b{color:var(--sage-deep);font-weight:700}
 .quest-card .ladder{margin-top:7px}
 /* --- 첫 페이지 퀘스트 카드 안의 성장 나무 (박스 없이 타원 바닥 위에) --- */
 .quest-tree{position:relative;margin:7px 0 0;height:96px;border:0;border-radius:0;background:none;display:flex;align-items:flex-end;justify-content:center;overflow:hidden}

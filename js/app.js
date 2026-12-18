@@ -204,7 +204,7 @@
     out += '<button type="button" class="chip chip-add" data-action="addHabit">+ ' + S.t('addHabit') + '</button>';
     return '<div class="chip-row">' + out + '</div>';
   }
-  function ladderHtml(h, days) {
+  function ladderHtml(h) {
     var segs = '', labels = '';
     h.levels.forEach(function (l, i) {
       var locked = i >= h.currentLevel && !!l.locked;
@@ -212,8 +212,8 @@
       segs += '<span class="ladder-seg ' + cls + '"></span>';
       labels += '<span class="' + (i === h.currentLevel - 1 ? 'on' : (locked ? 'is-locked' : '')) + '"' + (locked ? ' aria-label="LV.' + l.level + ' 잠김"' : '') + '>' + (locked ? 'LV.' + l.level : esc(l.label)) + '</span>';
     });
-    return '<div class="stage-head"><span class="stage-k">습관 성장 단계</span>' +
-      '<span class="stage-days"><b class="num">' + (days || 0) + '</b>일 실천</span></div>' +
+    /* 단계 헤드 오른쪽의 'N일 실천'은 상단 '성공 N일째'와 중복이라 없앴습니다(v20261218-23). */
+    return '<div class="stage-head"><span class="stage-k">습관 성장 단계</span></div>' +
       '<div class="ladder">' + segs + '</div><div class="ladder-labels">' + labels + '</div>';
   }
   function bannerHtml(sg) {
@@ -297,10 +297,9 @@
     var sizeLabel = String(lvNow.label || '').trim();
     if (log.status === 'done') {
       line = '오늘도 해냈어요!';
-      sub = 'LEVEL ' + (log.level || h.currentLevel) + ' · ' + fmtMinutes(log.minutes) + ' 실천 완료';
+      /* 완료 카드의 'LEVEL n · m분 실천 완료' 요약 줄은 중복이라 없앴습니다(v20261218-23). */
     } else if (log.status === 'partial' && log.met) {
       line = '최소 습관 달성';
-      sub = 'LEVEL ' + (log.level || h.currentLevel) + ' · ' + fmtMinutes(log.minutes) + ' 실천 완료';
     } else if (log.status === 'partial') {
       line = '조금 했어요';
       sub = fmtMinutes(log.minutes) + ' 실행 · 최소 기준엔 못 미쳤어요';
@@ -329,7 +328,7 @@
     }
     return '<div class="record-panel' + (missed ? ' is-missed' : '') + (cleared ? ' is-cleared' : '') + '">' +
         '<div class="rp-head"><span class="mark" aria-hidden="true">' + mark + '</span><span class="rp-line">' + line + '</span></div>' +
-        '<p class="record-sub">' + sub + '</p>' +
+        (sub ? '<p class="record-sub">' + sub + '</p>' : '') +
         (cleared ? diffChipsHtml(log) : '') +
         (nextLine ? '<p class="rp-next">' + nextLine + '</p>' : '') +
         '<button type="button" class="rp-link" data-action="openHabitRecordSheet">오늘 기록 보기 <span aria-hidden="true">›</span></button>' +
@@ -388,9 +387,9 @@
     var log = S.logOf(h.id, todayKey());
     var cleared = !!(log && S.isSuccess(log));
     return '<div class="card today-card quest-card' + (cleared ? ' is-cleared' : '') + '" id="questCard">' +
+      /* 상단 왼쪽 '내가 되고 싶은 사람' 라벨은 없앴습니다(v20261218-23). 오른쪽에는 실제 성공(실천) 반복 횟수만 보여 줍니다. */
       '<div class="quest-top">' +
-        '<span class="qt-label">내가 되고 싶은 사람</span>' +
-        '<span class="qt-topright"><span class="date-label num">' + (h.maintain ? '유지 모드' : 'D+' + m.elapsed) + '</span>' +
+        '<span class="qt-topright"><span class="date-label num">' + (h.maintain ? '유지 모드' : '성공 ' + m.successDays + '일째') + '</span>' +
         '<span class="qt-sep" aria-hidden="true">·</span>' +
         '<button type="button" class="quest-edit" data-action="editHabit" data-id="' + h.id + '">' + S.t('edit') + '</button></span>' +
       '</div>' +
@@ -399,10 +398,9 @@
         '<div class="tm-kicker">LEVEL ' + h.currentLevel + ' · ' + esc(S.t('todayLabel')) + '</div>' +
         planLineHtml(lv) +
         '<h2 class="today-action">' + esc(lv.action) + '</h2>' +
-        '<div class="tm-time">예상 소요 시간 ' + esc(lv.label) + '</div>' +
       '</div>' +
       envCardHtml(h) +
-      ladderHtml(h, m.successDays) +
+      ladderHtml(h) +
       questTreeHtml(h, st) +
       (log ? questRecordHtml(h, log) : questActionsHtml()) +
       '</div>';

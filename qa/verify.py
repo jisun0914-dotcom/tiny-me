@@ -15,7 +15,7 @@ import time
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-VERSION = "20261218-22"
+VERSION = "20261218-23"
 
 
 def main():
@@ -239,23 +239,26 @@ def main():
           const top = document.querySelector('.quest-card .quest-top'); if (!top) return null;
           const label = top.querySelector('.qt-label'), date = top.querySelector('.date-label'), edit = top.querySelector('.quest-edit');
           const t = top.getBoundingClientRect();
-          const lr = label ? label.getBoundingClientRect() : null, rr = edit ? edit.getBoundingClientRect() : null;
+          const rr = edit ? edit.getBoundingClientRect() : null;
           const es = edit ? getComputedStyle(edit) : null;
-          return { label: label ? label.textContent.trim() : '', date: date ? date.textContent.trim() : '',
+          const tr = top.querySelector('.qt-topright');
+          return { label: label ? label.textContent.trim() : '', labelCount: top.querySelectorAll('.qt-label').length,
+                   date: date ? date.textContent.trim() : '',
                    edit: edit ? edit.textContent.trim() : '', editBorder: es ? es.borderTopWidth : '',
-                   editBg: es ? es.backgroundColor : '', labelLeft: lr ? Math.round(lr.left - t.left) : -99,
+                   editBg: es ? es.backgroundColor : '',
                    rightAlign: rr ? Math.round(t.right - rr.right) : -99,
+                   groupRight: tr ? Math.round(t.right - tr.getBoundingClientRect().right) : -99,
                    editAction: top.querySelectorAll('[data-action="editHabit"]').length };
         }""")
-        check("오늘 카드 상단 라벨 줄: 왼쪽 '내가 되고 싶은 사람' · 오른쪽 'D+1 · 수정'(테두리 없는 텍스트 버튼)",
-              bool(top_info) and top_info["label"] == "내가 되고 싶은 사람" and top_info["date"] == "D+1" and
+        check("오늘 카드 상단: 왼쪽 라벨 없음 · 오른쪽 '성공 0일째 · 수정'(오른쪽 정렬 · 테두리 없는 텍스트 버튼)",
+              bool(top_info) and top_info["labelCount"] == 0 and top_info["date"] == "성공 0일째" and
               top_info["edit"] == "수정" and top_info["editAction"] == 1 and
               top_info["editBorder"] == "0px" and top_info["editBg"] in ("rgba(0, 0, 0, 0)", "transparent") and
-              abs(top_info["labelLeft"]) <= 2 and abs(top_info["rightAlign"]) <= 4, str(top_info))
-        check("상단 라벨·문장 영역 정리 (옛 eyebrow·날짜/요일 표기 없음)",
-              page.locator(".quest-card .eyebrow").count() == 0 and
+              abs(top_info["rightAlign"]) <= 4 and abs(top_info["groupRight"]) <= 4, str(top_info))
+        check("상단 라벨·문장 영역 정리 (옛 eyebrow · '내가 되고 싶은 사람' 라벨 · 날짜/요일 표기 없음)",
+              page.locator(".quest-card .eyebrow, .quest-card .qt-label").count() == 0 and
               "월 " not in quest_text and "요일" not in quest_text and
-              quest_text.count("내가 되고 싶은 사람") == 1, quest_text[:160])
+              "내가 되고 싶은 사람" not in quest_text, quest_text[:160])
         check("오늘 카드에서 최종 목표 줄 제거", page.locator(".quest-card .goal-line").count() == 0 and "최종 목표" not in quest_text, quest_text[:200])
         ident_info = page.evaluate("""() => {
           const h1 = document.querySelector('.quest-card .identity h1'); if (!h1) return null;
@@ -300,18 +303,18 @@ def main():
                    lines: lines, radius: parseFloat(bs.borderRadius), borderW: bs.borderTopWidth,
                    bg: bs.backgroundColor, lvChips: box.querySelectorAll('.lv-chip').length,
                    kicker: kicker ? kicker.textContent.trim() : '', kickerColor: kcs ? kcs.color : '',
-                   time: timeEl ? timeEl.textContent.trim() : '',
+                   time: timeEl ? timeEl.textContent.trim() : '', timeCount: box.querySelectorAll('.tm-time').length,
+                   boxText: box.innerText,
                    order: !!(kicker.compareDocumentPosition(planEl) & Node.DOCUMENT_POSITION_FOLLOWING) &&
-                          !!(planEl.compareDocumentPosition(act) & Node.DOCUMENT_POSITION_FOLLOWING) &&
-                          !!(act.compareDocumentPosition(timeEl) & Node.DOCUMENT_POSITION_FOLLOWING) };
+                          !!(planEl.compareDocumentPosition(act) & Node.DOCUMENT_POSITION_FOLLOWING) };
         }""")
-        check("오늘 미션 박스: 테두리 없는 옅은 틴트 면 + 21px/700 행동 + 예상 소요 시간",
+        check("오늘 미션 박스: 테두리 없는 옅은 틴트 면 + 21px/700 행동 · '예상 소요 시간' 줄 없음 (v20261218-23)",
               bool(mission) and mission["action"] == "영어 1문장 소리 내 읽기" and
               20 <= mission["fs"] <= 21.5 and 600 <= mission["fw"] <= 700 and mission["lines"] == 1 and
               mission["radius"] >= 14 and mission["borderW"] == "0px" and (mission["bg"].startswith("rgb(") or mission["bg"].startswith("color(")) and
               mission["bg"] != "rgba(0, 0, 0, 0)" and
               mission["lvChips"] == 0 and mission["kicker"] == "LEVEL 1 · 오늘의 작은 행동" and
-              mission["time"] == "예상 소요 시간 2분" and mission["order"], str(mission))
+              mission["timeCount"] == 0 and mission["time"] == "" and "예상 소요 시간" not in mission["boxText"] and mission["order"], str(mission))
         env_saved = page.evaluate("""() => { const h = window.TM.active(); return { envs: h.envs, checked: h.envChecked, env: h.environment }; }""")
         check("선택·수정한 환경 세팅이 습관 데이터에 저장",
               env_saved["checked"] == [True, False, True] and env_saved["envs"][2] == "거실 책상 위에 영어 책 펼쳐 두기" and
@@ -351,9 +354,10 @@ def main():
         check("오늘 카드 성장 나무: 테두리·배경 박스 없이 SVG만 (높이 88~120px)",
               bool(tree_info) and tree_info["svg"] and 88 <= tree_info["h"] <= 120 and
               tree_info["boxBorder"] == "0px" and tree_info["boxBg"] == "rgba(0, 0, 0, 0)", str(tree_info))
-        check("성장 단계 헤드·실천일·나무 아래 한 줄 (씨앗 0일)",
+        check("성장 단계 헤드: '습관 성장 단계'만 · 'N일 실천' 없음(v20261218-23) · 나무 아래 한 줄 (씨앗)",
               tree_info["stageName"] == "씨앗" and tree_info["dataStage"] == "0" and
-              tree_info["days"].replace(" ", "") == "0일실천" and
+              tree_info["days"] == "" and page.locator("#questCard .stage-days").count() == 0 and
+              "일 실천" not in page.inner_text("#questCard .stage-head") and
               tree_info["note"] == "작은 행동이 나를 키우고 있어요." and
               "습관 성장 단계" in page.inner_text("#questCard .stage-head") and
               page.locator("#questCard .qt-stage, #questCard .qt-days").count() == 0, str(tree_info))
@@ -606,6 +610,10 @@ def main():
         page.wait_for_timeout(260)
         xp_after = xp_of(page)
         body = page.inner_text("#view-today")
+        check("클리어 뒤 상단 라벨: 실제 성공 횟수 '성공 1일째' (D+ 경과일 표기 없음)",
+              page.inner_text(".quest-card .date-label").strip() == "성공 1일째" and
+              "D+" not in page.inner_text(".quest-card .quest-top"),
+              page.inner_text(".quest-card .quest-top"))
         check("클리어 후 카드에 완료 패널 유지 · CLEAR 도장 없음",
               page.locator(".quest-card.is-cleared .record-panel").count() == 1 and
               page.locator(".quest-card .quest-stamp, .quest-card.is-cleared .quest-stamp").count() == 0)
@@ -614,9 +622,13 @@ def main():
         qs1 = page.evaluate("() => window.TM.todayQuests()")
         check("오늘 퀘스트 1/1 클리어 (데이터)", qs1["cleared"] == 1 and qs1["total"] == 1, str(qs1))
         check("클리어 뒤에도 상단 HUD 없음", page.locator(".quest-hud").count() == 0)
-        check("완료 기록 표시 (가운데 정렬 · 오늘도 해냈어요!)",
-              "오늘도 해냈어요!" in body and "LEVEL 1 · 2분 실천 완료" in body and "적당했어요" not in body and
-              page.evaluate("() => getComputedStyle(document.querySelector('.record-panel')).textAlign") == "center")
+        check("완료 기록 표시 (가운데 정렬 · 오늘도 해냈어요! · LEVEL 요약 줄 없음)",
+              "오늘도 해냈어요!" in body and "LEVEL 1 · 2분 실천 완료" not in body and
+              page.locator(".quest-card .record-sub").count() == 0 and "적당했어요" not in body and
+              page.evaluate("() => getComputedStyle(document.querySelector('.record-panel')).textAlign") == "center",
+              body[:200])
+        check("완료 카드: '오늘도 해냈어요!' 바로 아래에 '오늘의 실천은 어땠나요?' 이어짐 (v20261218-23)",
+              page.evaluate("() => { const h = document.querySelector('.quest-card .rp-head'); return !!(h && h.nextElementSibling && h.nextElementSibling.classList.contains('diff-pick')); }"))
         check("첫 클리어 후 나무가 씨앗 → 새싹으로 성장",
               page.get_attribute("#questCard .quest-tree", "data-stage") == "1" and
               page.get_attribute("#questCard .quest-tree", "data-stage-name") == "새싹")
@@ -660,8 +672,9 @@ def main():
         check("보너스 문구가 화면 어디에도 남지 않음",
               "보너스" not in easy_txt and "한 단계 더 도전해" not in easy_txt and "LV.2 · " not in easy_txt,
               easy_txt[:400])
-        check("완료 요약줄은 일반 완료 문구", "LEVEL 1 · 2분 실천 완료" in page.inner_text(".quest-card .record-sub"),
-              page.inner_text(".quest-card .record-sub"))
+        check("완료 카드에 LEVEL 요약 줄 없음 (v20261218-23)",
+              page.locator(".quest-card .record-sub").count() == 0 and "LEVEL 1 · 2분 실천 완료" not in easy_txt,
+              easy_txt[:300])
         shot("09-easy-no-bonus")
         log = page.evaluate("() => window.TM.logOf(window.TM.active().id, window.TM.dkey(window.TM.today()))")
         check("가뿐해요 기록에 bonus 표시 없음", not log.get("bonus"), str(log))
@@ -701,6 +714,9 @@ def main():
         body = page.inner_text("#view-today")
         log = page.evaluate("() => window.TM.logOf(window.TM.active().id, window.TM.dkey(window.TM.today()))")
         check("최소 성공 기준 달성 인정", "최소 습관 달성" in body)
+        check("최소 달성 카드에도 LEVEL 요약 줄 없음 · 바로 아래 난이도 질문",
+              page.locator(".quest-card .record-sub").count() == 0 and
+              page.evaluate("() => { const h = document.querySelector('.quest-card .rp-head'); return !!(h && h.nextElementSibling && h.nextElementSibling.classList.contains('diff-pick')); }"))
         check("다시 기록해도 bonus 표시 없음 (v20261218-21)", "bonus" not in log, str(log))
         check("최소 달성도 완료 패널로 표시 (CLEAR 도장 없음)",
               page.locator(".record-panel.is-cleared").count() == 1 and "CLEAR!" not in body)
@@ -984,8 +1000,11 @@ def main():
         check("누적 XP → LV 상승", lvl >= 6, f"LV={lvl}")
         qs = page.evaluate("() => window.TM.todayQuests()")
         check("오늘 퀘스트 클리어 요약 반영", qs["cleared"] >= 1 and qs["total"] >= 1, str(qs))
-        seeded_tree = page.evaluate("""() => { const t = document.querySelector('#questCard .quest-tree'); const d = document.querySelector('#questCard .stage-days'); return t ? { stage: t.getAttribute('data-stage-name'), dataStage: t.getAttribute('data-stage'), days: d ? d.textContent.trim() : '' } : null; }""")
-        check("30일 실천 후 오늘 카드 나무가 꽃과 열매 단계", bool(seeded_tree) and seeded_tree["stage"] == "꽃과 열매" and seeded_tree["dataStage"] == "4" and seeded_tree["days"].endswith("일 실천") and int(seeded_tree["days"].split("일")[0].strip()) >= 20, str(seeded_tree))
+        seeded_tree = page.evaluate("""() => { const t = document.querySelector('#questCard .quest-tree'); const d = document.querySelector('#questCard .stage-days'); const top = document.querySelector('#questCard .date-label'); return t ? { stage: t.getAttribute('data-stage-name'), dataStage: t.getAttribute('data-stage'), days: d ? d.textContent.trim() : '', top: top ? top.textContent.trim() : '' } : null; }""")
+        check("30일 실천 후 오늘 카드 나무가 꽃과 열매 단계 · 상단 '성공 N일째'가 횟수를 보여 줌 · 'N일 실천' 없음",
+              bool(seeded_tree) and seeded_tree["stage"] == "꽃과 열매" and seeded_tree["dataStage"] == "4" and
+              seeded_tree["days"] == "" and seeded_tree["top"].startswith("성공 ") and seeded_tree["top"].endswith("일째") and
+              int(seeded_tree["top"].replace("성공 ", "").replace("일째", "").strip()) >= 20, str(seeded_tree))
         check("30일 기록 주입 후에도 상단 HUD 없음", page.locator(".quest-hud").count() == 0)
         page.click('[data-action="acceptSuggestion"]')
         page.wait_for_selector(".sheet h3")
@@ -1006,8 +1025,9 @@ def main():
         page.wait_for_timeout(400)
         body = page.inner_text("#view-today")
         lv_now = page.evaluate("() => window.TM.active().currentLevel")
-        check("동의 후 LV.2 시트 저장 → LEVEL 2 시작",
-              lv_now == 2 and "영어 3문장 따라 말하기" in body and "예상 소요 시간 5분" in body and "거실 소파에서" in body, f"level={lv_now}")
+        check("동의 후 LV.2 시트 저장 → LEVEL 2 시작 (예상 소요 시간 줄 없음)",
+              lv_now == 2 and "영어 3문장 따라 말하기" in body and "거실 소파에서" in body and
+              page.locator(".today-mission-box .tm-time").count() == 0 and "예상 소요 시간" not in body, f"level={lv_now}")
         lv2 = page.evaluate("() => { const h = window.TM.active(); return { lv2: h.levels[1], locked: h.levels.map(l => !!l.locked) }; }")
         check("LV.2 확정 저장 (언제·어디서·행동·보상) · LV.3~5는 잠김",
               lv2["lv2"]["when"] == custom_when and lv2["lv2"]["where"] == "거실 소파에서" and

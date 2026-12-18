@@ -1,9 +1,12 @@
-"""완료(CLEAR) 화면 하단 디자인 QA — ?v=20261218-21 시안.
+"""완료(CLEAR) 화면 하단 디자인 QA — ?v=20261218-23 시안.
 
 확인 항목
   0. 카드 완료 영역에 '🎁 나를 위한 보상' 한 줄(알약)이 없음(v20261218-20에서 제거) · 선물상자 연출은 유지
   0-1. '보너스 도전' 줄(버튼)이 어느 난이도에서도 없음 — v20261218-21에서 보너스 도전 자체를 없앰(예전 bonus 기록도 일반 완료로 표시)
-  1. CLEAR 도장 제거 · 가운데 정렬 완료 패널 (✓ 오늘도 해냈어요! / 요약 한 줄 / 난이도 칩 / 내일 안내 / 오늘 기록 보기)
+  0-2. 완료 카드의 'LEVEL n · m분 실천 완료' 요약 줄(.record-sub) 없음 — v20261218-23에서 제거(최소 습관 달성에서도 없음).
+       '✓ 오늘도 해냈어요!' 바로 아래에 '오늘의 실천은 어땠나요?'(.diff-pick)가 이어짐.
+       조금 했어요 / 쉬어가기 / 못 했어요의 안내 서브텍스트는 그대로 유지.
+  1. CLEAR 도장 제거 · 가운데 정렬 완료 패널 (✓ 오늘도 해냈어요! / 난이도 칩 / 내일 안내 / 오늘 기록 보기)
   2. '다시 기록하기'는 카드 밖에서 사라지고 '오늘 기록 보기' 시트 안에만 있음
   3. 보너스 도전 줄·버튼은 모든 상태에서 없음
   4. 내일 안내 문구가 난이도 선택에 따라 바뀜
@@ -15,7 +18,7 @@ import argparse, json, pathlib, sys
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-VERSION = "20261218-22"
+VERSION = "20261218-23"
 
 INJECT = """(state) => {
   const s = { version: 1, habits: [], activeId: null, lang: 'ko', dismissed: {},
@@ -36,6 +39,9 @@ INJECT = """(state) => {
   /* 예전 버전이 남긴 bonus 기록도 일반 완료로만 그려야 합니다. */
   if (state === 'bonus') h.logs[k] = { status: 'done', met: true, minutes: h.levels[0].minutes, level: 1, at: Date.now(), bonus: true, difficulty: 'easy' };
   if (state === 'missed') h.logs[k] = { status: 'missed', reason: '바빠서' };
+  if (state === 'partialmet') h.logs[k] = { status: 'partial', met: true, minutes: h.levels[0].minutes, level: 1, at: Date.now() };
+  if (state === 'partial') h.logs[k] = { status: 'partial', met: false, minutes: h.levels[0].minutes, level: 1, at: Date.now() };
+  if (state === 'rest') h.logs[k] = { status: 'rest', level: 1, at: Date.now() };
   s.habits.push(h); s.activeId = h.id;
   localStorage.setItem('tinyme.v1', JSON.stringify(s));
   location.reload();
@@ -53,7 +59,10 @@ MEASURE = """() => {
     panelAlign: panel ? getComputedStyle(panel).textAlign : '',
     stamp: document.querySelectorAll('#questCard .quest-stamp').length,
     headLine: q('.rp-head .rp-line') ? q('.rp-head .rp-line').textContent.trim() : '',
+    topLabel: q('.quest-card .date-label') ? q('.quest-card .date-label').textContent.trim() : '',
     sub: q('.record-sub') ? q('.record-sub').textContent.trim() : '',
+    subCount: document.querySelectorAll('.record-panel .record-sub').length,
+    headNext: q('.rp-head') && q('.rp-head').nextElementSibling ? q('.rp-head').nextElementSibling.className : '',
     reward: q('.reward-got') ? q('.reward-got').textContent.replace(/\\s+/g, ' ').trim() : '',
     diffLabel: q('.diff-k') ? q('.diff-k').textContent.trim() : '',
     chips: document.querySelectorAll('.diff-chip').length,
@@ -123,12 +132,15 @@ def main():
                 rows.append(m)
                 tag = f"{w}x{h} {state}"
                 pan = m["panel"] or {}
+                check(f"{tag}: 상단 라벨은 경과일 D+ 대신 실제 성공 횟수",
+                      m["topLabel"] == ("성공 0일째" if state == "missed" else "성공 1일째"), m["topLabel"])
                 if state != "missed":
                     check(f"{tag}: CLEAR 도장 없음", m["stamp"] == 0, m["stamp"])
                     check(f"{tag}: 카드에 '다시 기록하기' 없음 (시트에만)", m["cardActions"] == 0, m["cardActions"])
-                    check(f"{tag}: 완료 패널 가운데 정렬 + 요약 한 줄",
+                    check(f"{tag}: 완료 패널 가운데 정렬 + LEVEL 요약 줄 없음 (v20261218-23)",
                           m["panelAlign"] == "center" and m["headLine"] == "오늘도 해냈어요!" and
-                          m["sub"].startswith("LEVEL 1") and m["sub"].endswith("실천 완료"), m)
+                          m["subCount"] == 0 and m["sub"] == "" and
+                          "diff-pick" in m["headNext"], m)
                     check(f"{tag}: 카드 완료 영역에 보상 알약 없음", m["reward"] == "", m["reward"])
                     check(f"{tag}: 난이도 칩 3개 · 질문 문구", m["chips"] == 3 and m["diffLabel"] == "오늘의 실천은 어땠나요?", m)
                     check(f"{tag}: 내일 안내 문구(난이도별)", m["next"] == EXPECT_NEXT[state], m["next"])
@@ -152,6 +164,30 @@ def main():
                     check(f"{tag}: '딱 좋아요'로 바꿔도 보너스 줄 없음",
                           after2["chipsOn"] == "딱 좋아요" and after2["next"] == EXPECT_NEXT["ok"] and
                           after2["bonusMini"] == 0, after2)
+            # 최소 습관 달성 / 조금 했어요 / 쉬어가기 — 요약 줄은 완료 상태에서만 없앴습니다.
+            for state in ("partialmet", "partial", "rest"):
+                page.goto(url, wait_until="networkidle")
+                page.evaluate(INJECT, state)
+                page.wait_for_selector("#questCard", timeout=15000)
+                page.wait_for_timeout(600)
+                m = page.evaluate(MEASURE)
+                m["state"] = state
+                m["viewport"] = f"{w}x{h}"
+                rows.append(m)
+                tag = f"{w}x{h} {state}"
+                check(f"{tag}: 상단 라벨은 실제 성공 횟수",
+                      m["topLabel"] == ("성공 1일째" if state == "partialmet" else "성공 0일째"), m["topLabel"])
+                if state == "partialmet":
+                    check(f"{tag}: 최소 습관 달성 — 완료 패널 · LEVEL 요약 줄 없음",
+                          m["panelAlign"] == "center" and m["headLine"] == "최소 습관 달성" and
+                          m["subCount"] == 0 and m["chips"] == 3 and "diff-pick" in m["headNext"], m)
+                elif state == "partial":
+                    check(f"{tag}: 조금 했어요 — 안내 서브텍스트 유지",
+                          m["headLine"] == "조금 했어요" and "최소 기준엔 못 미쳤어요" in m["sub"], m)
+                else:
+                    check(f"{tag}: 쉬어가기 — 안내 서브텍스트 유지",
+                          m["headLine"] == "오늘은 쉬어가요" and "계획된 휴식" in m["sub"], m)
+                page.screenshot(path=str(out / f"complete-{state}-{w}x{h}.png"))
             check(f"{w}x{h}: 콘솔·페이지 에러 0건", not errs, str(errs[:2]))
             ctx.close()
         b.close()
