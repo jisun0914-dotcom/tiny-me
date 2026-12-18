@@ -254,7 +254,7 @@
       "extra": "어떤 습관을\n시작할까요?"
     },
     {
-      "name": "390x844: 2단계 큰 제목 없음 · 안내 두 줄이 맨 위 (v20261218-36)",
+      "name": "390x844: 2단계 큰 제목 없음 · 안내 두 줄이 맨 위 (v20261218-35)",
       "ok": true,
       "extra": "{'h1Count': 0, 'firstIsLead': True, 'questWord': False, 'headText': '1단계\\n2분 안에 끝나는 크기', 'headInputs': 0, 'fsizeCount': 0, 'badgeLeft': 35, 'hintRight': 355, 'card': {'left': 22, 'right': 368, 'top': 171, 'bottom': 366}, 'overlayScrollW': 390, 'overlayClientW': 390, 'scrollTop': 0, 'stepsBottom': 100, 'leadTop': 118, 'vw': 390, 'phs': ['', '', '', ''], 'act': '하루 1,000원 저축하기', 'rewardLabel': '🎁 보상', 'rewardIcon': True, 'inputsCount': 4, 'fields': [True, True, True, True]}"
     },
@@ -409,7 +409,7 @@
       "extra": "어떤 습관을\n시작할까요?"
     },
     {
-      "name": "360x780: 2단계 큰 제목 없음 · 안내 두 줄이 맨 위 (v20261218-36)",
+      "name": "360x780: 2단계 큰 제목 없음 · 안내 두 줄이 맨 위 (v20261218-35)",
       "ok": true,
       "extra": "{'h1Count': 0, 'firstIsLead': True, 'questWord': False, 'headText': '1단계\\n2분 안에 끝나는 크기', 'headInputs': 0, 'fsizeCount': 0, 'badgeLeft': 35, 'hintRight': 325, 'card': {'left': 22, 'right': 338, 'top': 171, 'bottom': 363}, 'overlayScrollW': 360, 'overlayClientW': 360, 'scrollTop': 0, 'stepsBottom': 100, 'leadTop': 118, 'vw': 360, 'phs': ['', '', '', ''], 'act': '하루 1,000원 저축하기', 'rewardLabel': '🎁 보상', 'rewardIcon': True, 'inputsCount': 4, 'fields': [True, True, True, True]}"
     },
