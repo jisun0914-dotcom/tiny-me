@@ -15,7 +15,7 @@ import sys
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-VERSION = "20261218-26"
+VERSION = "20261218-27"
 
 INJECT = """(opts) => {
   const s = { version: 1, habits: [], activeId: null, lang: 'ko', dismissed: {},

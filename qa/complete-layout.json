@@ -518,9 +518,9 @@
     "extra": "{'cardBottom': 824, 'tabTop': 779, 'scrollY': 2, 'panelAlign': 'center', 'stamp': 0, 'headLine': '최소 습관 달성', 'topLabel': '성공 1일째', 'sub': '', 'subCount': 0, 'headNext': 'diff-pick', 'reward': '', 'diffLabel': '오늘의 실천은 어땠나요?', 'chips': 3, 'chipsOn': '', 'next': '오늘의 느낌을 눌러 주시면 내일 난이도를 맞춰 드려요.', 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보기 ›', 'cardActions': 0, 'panel': {'to"
   },
   {
-    "cardBottom": 781,
+    "cardBottom": 782,
     "tabTop": 779,
-    "scrollY": 3,
+    "scrollY": 2,
     "panelAlign": "center",
     "stamp": 0,
     "headLine": "조금 했어요",
@@ -539,8 +539,8 @@
     "linkText": "오늘 기록 보기 ›",
     "cardActions": 0,
     "panel": {
-      "top": 648,
-      "bottom": 764,
+      "top": 649,
+      "bottom": 765,
       "h": 116
     },
     "state": "partial",
@@ -554,7 +554,7 @@
   {
     "name": "390x844 partial: 조금 했어요 — 안내 서브텍스트 유지",
     "ok": true,
-    "extra": "{'cardBottom': 781, 'tabTop': 779, 'scrollY': 3, 'panelAlign': 'center', 'stamp': 0, 'headLine': '조금 했어요', 'topLabel': '성공 0일째', 'sub': '2분 실행 · 최소 기준엔 못 미쳤어요', 'subCount': 1, 'headNext': 'record-sub', 'reward': '', 'diffLabel': '', 'chips': 0, 'chipsOn': '', 'next': '내일은 2분부터 다시 시작해요. 🌱', 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보기 ›', 'cardActions': 0, 'panel': {'top': "
+    "extra": "{'cardBottom': 782, 'tabTop': 779, 'scrollY': 2, 'panelAlign': 'center', 'stamp': 0, 'headLine': '조금 했어요', 'topLabel': '성공 0일째', 'sub': '2분 실행 · 최소 기준엔 못 미쳤어요', 'subCount': 1, 'headNext': 'record-sub', 'reward': '', 'diffLabel': '', 'chips': 0, 'chipsOn': '', 'next': '내일은 2분부터 다시 시작해요. 🌱', 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보기 ›', 'cardActions': 0, 'panel': {'top': "
   },
   {
     "cardBottom": 752,

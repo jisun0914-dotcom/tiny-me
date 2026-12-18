@@ -359,8 +359,8 @@ window.TM = (function () {
     if (h12 === 0) h12 = 12;
     return ap + ' ' + h12 + '시' + (minute ? ' ' + minute + '분' : '');
   }
-  /* '일찍 일어나기 현실판' 5단계 — 전날 밤 폰 거실에 두고 눕기 → 방 불 끄고 눈 감기
-     → 아침 알람에 물 한 모금 → 5분 스트레칭 → 상쾌하게 기상.
+  /* '일찍 일어나기 현실판' 5단계 — 1단계 밤에 폰 거실에 올려두기(방 밖 10초 관문)
+     → 2단계 불 끄고 눕기(실제 취침) → 3단계 아침 알람에 물 한 모금 → 4단계 5분 스트레칭 → 5단계 상쾌하게 기상.
      목표 기상 시각에서 7시간 전을 전날 밤 시각으로 잡습니다(오전 6시 → 밤 11시). */
   function wakeActions(text) {
     var w = parseWakeClock(text);
@@ -370,8 +370,8 @@ window.TM = (function () {
     var bedShort = (bedHour % 12 || 12) + '시' + (bedMin ? ' ' + bedMin + '분' : '');
     var wake = koreanClock(w.hour, w.minute);
     return [
-      bed + ' 전 폰 거실에 두고 눕기',
-      bedShort + '에 방 불 끄고 눈 감기',
+      bed + ' 폰 거실에 올려두기',
+      bedShort + ' 전 불 끄고 눕기',
       '아침 알람에 물 한 모금 마시기',
       '일어나서 5분 가볍게 스트레칭',
       '매일 ' + wake + '에 상쾌하게 기상'
@@ -475,8 +475,9 @@ window.TM = (function () {
     });
     if (levels.some(function (l) { return !l.action; })) return null;
     /* LV.1~4는 같은 '언제·어디서'로 자동 통일합니다. LV.5는 최종 단계라 AI가 준 값을 살립니다.
-       기상·수면 목표는 LV.1~2(전날 밤)와 LV.3~5(아침)의 시간대가 달라 LV.3부터는 AI가 준 값을 그대로 둡니다. */
-    var syncUpTo = type === 'wake' ? 2 : 4;
+       기상·수면 목표는 LV.1(밤·거실 충전기 앞) / LV.2(밤·침실 침대 위) / LV.3~5(아침)로
+       시간대와 장소가 달라 AI가 준 다섯 단계의 when·where를 그대로 둡니다. */
+    var syncUpTo = type === 'wake' ? 1 : 4;
     for (var li = 1; li < syncUpTo; li++) {
       if (levels[0].when) levels[li].when = levels[0].when;
       if (levels[0].where) levels[li].where = levels[0].where;
