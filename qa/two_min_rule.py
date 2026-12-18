@@ -12,7 +12,7 @@ import pathlib
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-VERSION = "20261218-23"
+VERSION = "20261218-24"
 
 STEPS = [
     ("1단계", "무척 쉬움", "매일 밤 10시까지 집에 온다"),
@@ -85,6 +85,10 @@ MEASURE = """() => {
     badge: $('.rule2-badge') ? $('.rule2-badge').textContent.trim() : '',
     quote: $('.rule2-quote') ? $('.rule2-quote').textContent.replace(/\\s+/g, ' ').trim() : '',
     hint: $('.rule2-hint') ? $('.rule2-hint').textContent.replace(/\\s+/g, ' ').trim() : '',
+    hintLines: $('.rule2-hint') ? $('.rule2-hint').innerText.split(String.fromCharCode(10)).map(t => t.trim()).filter(Boolean) : [],
+    hintH: $('.rule2-hint') ? Math.round($('.rule2-hint').getBoundingClientRect().height * 10) / 10 : 0,
+    hintLineH: $('.rule2-hint') ? parseFloat(getComputedStyle($('.rule2-hint')).lineHeight) : 0,
+    hintOverflowX: $('.rule2-hint') ? ($('.rule2-hint').scrollWidth > $('.rule2-hint').clientWidth + 1) : true,
     title: $('.rule5-title') ? $('.rule5-title').textContent.replace(/\\s+/g, ' ').trim() : '',
     stepCount: steps.length,
     steps: steps.map(stepInfo),
@@ -203,6 +207,10 @@ def main():
             check(f"{tag}: 2분 규칙 핵심 문구", m["quote"] == "새로운 습관을 시작할 때, 그 일을 2분 이하로 해라.", m["quote"])
             check(f"{tag}: LV.1이 첫 단계 무척 쉬움이라는 안내",
                   "지금 정하는 LV.1이 첫 단계, 무척 쉬움이에요." in m["hint"], m["hint"])
+            check(f"{tag}: 2분 규칙 안내 두 문장이 각 한 줄씩 (v20261218-24)",
+                  m.get("hintLines") == ["지금 정하는 LV.1이 첫 단계, 무척 쉬움이에요.", "작은 시작이 5단계까지 이어져요."] and
+                  abs(m.get("hintH", 0) - 2 * m.get("hintLineH", 0)) <= 1.5 and not m.get("hintOverflowX", True),
+                  f"lines={m.get('hintLines')} h={m.get('hintH')} lh={m.get('hintLineH')} ovf={m.get('hintOverflowX')}")
             check(f"{tag}: 예시 제목 '일찍 일어난다'", m["title"] == "예시일찍 일어난다", m["title"])
             got = [(s["lv"], s["deg"], s["text"]) for s in m["steps"]]
             check(f"{tag}: '일찍 일어난다' 5단계 순서·문구", got == STEPS, str(got))

@@ -682,14 +682,15 @@ ul,ol{margin:0;padding:0;list-style:none}
 .quest-card .identity h1.id-fit-clamp{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 /* --- 오늘의 미션 박스 (테두리 없는 옅은 틴트 면) --- */
 .today-mission-box{
-  position:relative;margin:11px 0 0;padding:10px 15px 11px;
+  position:relative;margin:11px 0 0;padding:13px 15px 14px;
   border:0;border-radius:16px;
   background:color-mix(in srgb,var(--sage-soft) 68%,#fff);
 }
+/* 미션 박스 3줄(라벨 · 언제/어디서 · 핵심 행동) 사이 간격은 여유 있게 띄웁니다(v20261218-24). */
 .today-mission-box .tm-kicker{font-size:11.5px;font-weight:700;letter-spacing:.04em;line-height:1.4;color:var(--sage)}
-.today-mission-box .tm-plan{margin-top:4px;font-size:13.5px;font-weight:500;line-height:1.45;letter-spacing:-.01em;color:var(--charcoal);word-break:keep-all}
+.today-mission-box .tm-plan{margin-top:8px;font-size:13.5px;font-weight:500;line-height:1.5;letter-spacing:-.01em;color:var(--charcoal);word-break:keep-all}
 .today-mission-box .today-action{
-  margin-top:4px;font-family:var(--sans);font-size:20px;line-height:1.3;font-weight:700;
+  margin-top:10px;font-family:var(--sans);font-size:20px;line-height:1.42;font-weight:700;
   letter-spacing:-.02em;color:var(--sage-deep);word-break:keep-all;
 }
 .lv-setup-plan{margin-top:12px}
@@ -712,7 +713,7 @@ ul,ol{margin:0;padding:0;list-style:none}
 .quest-card .quest-link{padding:4px 2px}
 @media (max-width:380px){
   .today-card{padding:16px 18px 8px}
-  .today-mission-box{padding:8px 13px 9px}
+  .today-mission-box{padding:12px 13px 13px}
   .today-mission-box .today-action{font-size:19px}
   .quest-card .identity{margin-top:8px}
   .stage-head{margin-top:7px}

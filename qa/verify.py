@@ -15,7 +15,7 @@ import time
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-VERSION = "20261218-23"
+VERSION = "20261218-24"
 
 
 def main():
@@ -299,12 +299,16 @@ def main():
           const timeEl = box.querySelector('.tm-time');
           const kicker = box.querySelector('.tm-kicker'), kcs = kicker ? getComputedStyle(kicker) : null;
           const planEl = box.querySelector('.tm-plan');
+          const kr = kicker.getBoundingClientRect(), pr = planEl.getBoundingClientRect(), ar = act.getBoundingClientRect();
           return { action: act.textContent.trim(), fs: parseFloat(cs.fontSize), fw: parseInt(cs.fontWeight, 10),
                    lines: lines, radius: parseFloat(bs.borderRadius), borderW: bs.borderTopWidth,
                    bg: bs.backgroundColor, lvChips: box.querySelectorAll('.lv-chip').length,
                    kicker: kicker ? kicker.textContent.trim() : '', kickerColor: kcs ? kcs.color : '',
                    time: timeEl ? timeEl.textContent.trim() : '', timeCount: box.querySelectorAll('.tm-time').length,
                    boxText: box.innerText,
+                   gapKP: Math.round(pr.top - kr.bottom), gapPA: Math.round(ar.top - pr.bottom),
+                   actLH: Math.round(parseFloat(cs.lineHeight) / parseFloat(cs.fontSize) * 100) / 100,
+                   padTop: parseFloat(bs.paddingTop), padBottom: parseFloat(bs.paddingBottom),
                    order: !!(kicker.compareDocumentPosition(planEl) & Node.DOCUMENT_POSITION_FOLLOWING) &&
                           !!(planEl.compareDocumentPosition(act) & Node.DOCUMENT_POSITION_FOLLOWING) };
         }""")
@@ -315,6 +319,9 @@ def main():
               mission["bg"] != "rgba(0, 0, 0, 0)" and
               mission["lvChips"] == 0 and mission["kicker"] == "LEVEL 1 · 오늘의 작은 행동" and
               mission["timeCount"] == 0 and mission["time"] == "" and "예상 소요 시간" not in mission["boxText"] and mission["order"], str(mission))
+        check("오늘 미션 박스 3줄 간격 넓힘(v20261218-24): 라벨→언제/어디서 ≥6px · →행동 ≥8px · 행동 줄간격 ≥1.4 · 위아래 여백",
+              bool(mission) and mission["gapKP"] >= 6 and mission["gapPA"] >= 8 and mission["actLH"] >= 1.38 and
+              mission["padTop"] >= 12 and mission["padBottom"] >= 12, str(mission))
         env_saved = page.evaluate("""() => { const h = window.TM.active(); return { envs: h.envs, checked: h.envChecked, env: h.environment }; }""")
         check("선택·수정한 환경 세팅이 습관 데이터에 저장",
               env_saved["checked"] == [True, False, True] and env_saved["envs"][2] == "거실 책상 위에 영어 책 펼쳐 두기" and

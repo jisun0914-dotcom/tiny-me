@@ -949,7 +949,7 @@
     return '<div class="rule2" aria-label="2분 규칙">' +
       '<div class="rule2-head"><span class="rule2-badge">2분 규칙</span>' +
       '<p class="rule2-quote">새로운 습관을 시작할 때, 그 일을 <b>2분 이하</b>로 해라.</p></div>' +
-      '<p class="rule2-hint">지금 정하는 LV.1이 첫 단계, <b>무척 쉬움</b>이에요. 작은 시작이 5단계까지 이어져요.</p>' +
+      '<p class="rule2-hint">지금 정하는 LV.1이 첫 단계, <b>무척 쉬움</b>이에요.<br>작은 시작이 5단계까지 이어져요.</p>' +
       '<div class="rule5" aria-label="일찍 일어난다 5단계 예시">' +
         '<div class="rule5-title"><span class="rule5-kicker">예시</span>일찍 일어난다</div>' +
         '<ol class="rule5-list">' + steps + '</ol>' +
