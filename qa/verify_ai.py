@@ -20,7 +20,7 @@ import sys
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-VERSION = "20261218-37"
+VERSION = "20261219-38"
 
 
 def main():
@@ -118,11 +118,19 @@ def main():
         check("2단계 입력칸 4개 모두 빈칸으로 시작 (v20261218-37)",
               act1_0 == "" and when1_0 == "" and where1_0 == "" and reward1_0 == "",
               f"{act1_0!r} / {when1_0!r} / {where1_0!r} / {reward1_0!r}")
-        check("AI 추천 문구가 placeholder 흐린 예시로 표시 (언제·어디서·행동·보상)",
-              all(phs[:3]) and phs[3] == "자신을 위한 즉시적인 보상", str(phs))
-        lv1_when, lv1_where, lv1_act, lv1_reward = phs[0], phs[1], phs[2], ""
-        check("AI 설계 LV.1 언제·어디서 추천이 placeholder에 24자 이내로 들어옴",
-              bool(lv1_when) and bool(lv1_where) and len(lv1_when) <= 24 and len(lv1_where) <= 24, f"{lv1_when} / {lv1_where}")
+        ai_design_early = next((b.get("design") for b in ai_payloads if b.get("design")), None) or {}
+        ai_lv1 = (ai_design_early.get("levels") or [{}])[0]
+        ai_lv1_act = str(ai_lv1.get("action") or "").strip()
+        check("placeholder 흐린 예시: 언제·어디서·보상은 고정 가이드 문구, 행동은 AI 추천 행동 (v20261219-38)",
+              phs == ["매일 하는 습관(일) 뒤", "한 공간 한 가지 일만", ai_lv1_act, "자신을 위한 즉시적인 보상"] and bool(ai_lv1_act),
+              str(phs))
+        check("AI가 추천한 LV.1 언제·어디서는 placeholder에 노출되지 않고 고정 가이드 문구 유지 (v20261219-38)",
+              phs[0] == "매일 하는 습관(일) 뒤" and phs[1] == "한 공간 한 가지 일만" and
+              str(ai_lv1.get("when") or "").strip() not in phs and str(ai_lv1.get("where") or "").strip() not in phs,
+              f"{ai_lv1.get('when')} / {ai_lv1.get('where')} → {phs[:2]}")
+        lv1_when = str(ai_lv1.get("when") or "").strip()[:24] or "아침 커피 마신 직후"
+        lv1_where = str(ai_lv1.get("where") or "").strip()[:24] or "주방 식탁에서"
+        lv1_act, lv1_reward = phs[2], ""
         check("AI 설계여도 보상 입력칸은 빈칸으로 시작", reward1_0 == "", reward1_0)
         page.click('[data-action="obNext"]')
         page.wait_for_timeout(200)

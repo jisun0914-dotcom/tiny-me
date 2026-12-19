@@ -981,14 +981,17 @@
       '<p class="fine">' + (busy ? '보통 5초 안에 끝나요. 연결이 안 되면 기기 안 설계로 채워요.' : '설계된 내용은 다음 단계에서 모두 고칠 수 있어요.') + '</p>' +
       '</div>';
   }
-  /* v20261218-37: 2단계 입력칸은 빈칸으로 시작하고, AI/템플릿이 추천한 문구(언제·어디서·행동)와
-     보상 예시('자신을 위한 즉시적인 보상')를 흐린 placeholder로 보여 줍니다.
+  /* v20261219-38: 2단계 입력칸은 빈칸으로 시작하고, 흐린 placeholder 예시를 보여 줍니다.
+     - 언제·어디서·보상은 v34까지 쓰던 고정 가이드 문구 그대로(항상 같은 문구)
+     - 행동만 AI/템플릿이 추천한 해당 습관의 행동 문구(수정·단계 시트에서는 유형별 예시)
+     v20261218-37: 입력칸 빈칸 시작 + 추천 문구 흐린 예시
      v20261218-35: 위쪽 숫자·금액 입력칸(amount)은 없앴고, 단계 크기(amount·label·minutes)는
      행동 칸에 적은 숫자에서 읽습니다(store.js actionAmount). */
+  var WHEN_HINT = '매일 하는 습관(일) 뒤';
+  var WHERE_HINT = '한 공간 한 가지 일만';
   var REWARD_HINT = '자신을 위한 즉시적인 보상';
   function templatePlan(d, idx) {
     var cfg = D.TYPES[d && d.type] || D.TYPES.growth;
-    var whens = cfg.whens || [], wheres = cfg.wheres || [];
     var baseAct = '';
     try {
       var base = S.designLevels(cfg.key || (d && d.type) || 'growth', null, (d && d.goal) || '');
@@ -996,22 +999,23 @@
     } catch (e) { baseAct = ''; }
     if (!baseAct) baseAct = String((cfg.actions && cfg.actions[idx]) || '').trim();
     return {
-      when: String(whens[idx] || '').trim().slice(0, 24),
-      where: String(wheres[idx] || '').trim().slice(0, 24),
+      when: WHEN_HINT,
+      where: WHERE_HINT,
       action: baseAct.slice(0, 40),
       reward: REWARD_HINT
     };
   }
-  /* 새 습관 설계 중에는 AI/템플릿 추천값(ui.ob.hints)을, 수정·단계 시트에서는 유형별 예시 문구를
-     placeholder로 돌려줍니다. */
+  /* 언제·어디서·보상 placeholder는 항상 고정 가이드 문구입니다.
+     행동 placeholder만 새 습관 설계 중에는 AI/템플릿 추천값(ui.ob.hints), 수정·단계 시트에서는
+     유형별 예시 문구를 돌려줍니다. */
   function planHint(d, idx) {
     var tpl = templatePlan(d, idx);
     var o = ui.ob;
     var h = (o && o.draft === d && o.hints && o.hints[idx]) || null;
     if (!h) return tpl;
     return {
-      when: String(h.when || '').trim().slice(0, 24) || tpl.when,
-      where: String(h.where || '').trim().slice(0, 24) || tpl.where,
+      when: WHEN_HINT,
+      where: WHERE_HINT,
       action: String(h.action || '').trim().slice(0, 40) || tpl.action,
       reward: REWARD_HINT
     };
@@ -1458,7 +1462,8 @@
     var tgt = h.levels[to - 1] || {};
     var when = String(prev.when || tgt.when || '').trim();
     var where = String(prev.where || tgt.where || '').trim();
-    /* v20261218-37: 칸을 비워도 흐린 예시(placeholder)가 보이도록 유지합니다. */
+    /* v20261218-37: 칸을 비워도 흐린 예시(placeholder)가 보이도록 유지합니다.
+       v20261219-38: 언제·어디서는 고정 가이드 문구, 행동은 해당 단계 추천 행동. */
     var ph = planHint(h, to - 1);
     if (tgt.action) ph.action = String(tgt.action).trim().slice(0, 40);
     return '<div class="sheet-grip"></div><button type="button" class="icon-btn sheet-close" data-action="closeSheet" aria-label="닫기">✕</button>' +
@@ -1866,12 +1871,11 @@
         if (keepTheme) draft.theme = keepTheme;
         ui.ob.theme = draft.theme;
         /* v20261218-37: 2단계 4개 입력칸은 빈칸으로 시작합니다. AI/템플릿이 만들어 준
-           추천 문구(언제·어디서·행동)는 ui.ob.hints에 담아 placeholder로 보여 주고,
-           사용자가 직접 적도록 1단계(열린 단계)의 입력값만 비웁니다. */
+           추천 행동 문구는 ui.ob.hints에 담아 placeholder로 보여 주고(언제·어디서·보상
+           placeholder는 v20261219-38부터 고정 가이드 문구), 사용자가 직접 적도록
+           1단계(열린 단계)의 입력값만 비웁니다. */
         ui.ob.hints = (draft.levels || []).map(function (lv) {
           return {
-            when: String(lv.when || '').trim(),
-            where: String(lv.where || '').trim(),
             action: String(lv.action || '').trim()
           };
         });

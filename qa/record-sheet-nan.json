@@ -7,7 +7,7 @@
   {
     "name": "390x844 new: 오늘 기록 자세히 시트에 NaN·undefined 없음",
     "ok": true,
-    "extra": "✕\n\n오늘 기록\n\n12월 18일 금요일\n상태\n완료\n단계\n1단계\n실행 시간\n2분\n다시 기록하기"
+    "extra": "✕\n\n오늘 기록\n\n12월 19일 토요일\n상태\n완료\n단계\n1단계\n실행 시간\n2분\n다시 기록하기"
   },
   {
     "name": "390x844 new: '오늘은 어땠어요?' 시트에 NaN 없이 선택지 3개·닫기 버튼",
@@ -32,7 +32,7 @@
   {
     "name": "390x844 legacy: 오늘 기록 자세히 시트에 NaN·undefined 없음",
     "ok": true,
-    "extra": "✕\n\n오늘 기록\n\n12월 18일 금요일\n상태\n완료\n단계\n1단계\n실행 시간\n0분\n다시 기록하기"
+    "extra": "✕\n\n오늘 기록\n\n12월 19일 토요일\n상태\n완료\n단계\n1단계\n실행 시간\n0분\n다시 기록하기"
   },
   {
     "name": "390x844 legacy: '오늘은 어땠어요?' 시트에 NaN 없이 선택지 3개·닫기 버튼",
@@ -57,7 +57,7 @@
   {
     "name": "390x844 corrupt: 오늘 기록 자세히 시트에 NaN·undefined 없음",
     "ok": true,
-    "extra": "✕\n\n오늘 기록\n\n12월 18일 금요일\n상태\n완료\n단계\nx단계\n실행 시간\nabc분\n다시 기록하기"
+    "extra": "✕\n\n오늘 기록\n\n12월 19일 토요일\n상태\n완료\n단계\nx단계\n실행 시간\nabc분\n다시 기록하기"
   },
   {
     "name": "390x844 corrupt: '오늘은 어땠어요?' 시트에 NaN 없이 선택지 3개·닫기 버튼",
@@ -82,17 +82,17 @@
   {
     "name": "390x844 relog: 미실천 기록 시트에 이유 행만 · 체감 난이도 행 없음 (v20261218-29)",
     "ok": true,
-    "extra": "✕\n\n오늘 기록\n\n12월 18일 금요일\n상태\n미실천\n단계\n1단계\n실행 시간\n0분\n이유\n시간이 부족했어요.\n다시 기록하기"
+    "extra": "✕\n\n오늘 기록\n\n12월 19일 토요일\n상태\n미실천\n단계\n1단계\n실행 시간\n0분\n이유\n시간이 부족했어요.\n다시 기록하기"
   },
   {
     "name": "390x844 relog: 미실천 → 완료 다시 기록 시 reason·reasonKey·difficulty 비움",
     "ok": true,
-    "extra": "{\"status\": \"done\", \"reason\": \"\", \"reasonKey\": \"\", \"difficulty\": \"\", \"level\": 1, \"at\": 1797604236434, \"met\": true, \"minutes\": 2}"
+    "extra": "{\"status\": \"done\", \"reason\": \"\", \"reasonKey\": \"\", \"difficulty\": \"\", \"level\": 1, \"at\": 1797639271442, \"met\": true, \"minutes\": 2}"
   },
   {
     "name": "390x844 relog: 완료 기록 시트에 상태·단계·실행 시간만 · 이유·체감 난이도 행 없음",
     "ok": true,
-    "extra": "✕\n\n오늘 기록\n\n12월 18일 금요일\n상태\n완료\n단계\n1단계\n실행 시간\n2분\n다시 기록하기"
+    "extra": "✕\n\n오늘 기록\n\n12월 19일 토요일\n상태\n완료\n단계\n1단계\n실행 시간\n2분\n다시 기록하기"
   },
   {
     "name": "390x844 relog: 완료 화면에 체감 난이도 칩·질문·내일 안내 줄 없음 (v20261218-29)",
@@ -102,17 +102,17 @@
   {
     "name": "390x844 relog: 미실천으로 다시 기록하면 reason 유지 · difficulty 비움",
     "ok": true,
-    "extra": "{\"status\": \"missed\", \"reason\": \"시간이 부족했어요.\", \"reasonKey\": \"\", \"difficulty\": \"\", \"level\": 1, \"at\": 1797604240851, \"met\": true, \"minutes\": 2}"
+    "extra": "{\"status\": \"missed\", \"reason\": \"시간이 부족했어요.\", \"reasonKey\": \"\", \"difficulty\": \"\", \"level\": 1, \"at\": 1797639275791, \"met\": true, \"minutes\": 2}"
   },
   {
     "name": "390x844 relog: 미실천 → 휴식 기록 시 reason·reasonKey·difficulty 비움",
     "ok": true,
-    "extra": "{\"status\": \"rest\", \"reason\": \"\", \"reasonKey\": \"\", \"difficulty\": \"\", \"level\": 1, \"at\": 1797604242733, \"met\": true, \"minutes\": 2}"
+    "extra": "{\"status\": \"rest\", \"reason\": \"\", \"reasonKey\": \"\", \"difficulty\": \"\", \"level\": 1, \"at\": 1797639277658, \"met\": true, \"minutes\": 2}"
   },
   {
     "name": "390x844 relog: 휴식 기록 시트에 이유 행 없음 · 체감 난이도 행 없음",
     "ok": true,
-    "extra": "✕\n\n오늘 기록\n\n12월 18일 금요일\n상태\n휴식\n단계\n1단계\n실행 시간\n2분\n다시 기록하기"
+    "extra": "✕\n\n오늘 기록\n\n12월 19일 토요일\n상태\n휴식\n단계\n1단계\n실행 시간\n2분\n다시 기록하기"
   },
   {
     "name": "390x844: 콘솔·페이지 에러 0건",
@@ -127,7 +127,7 @@
   {
     "name": "360x780 new: 오늘 기록 자세히 시트에 NaN·undefined 없음",
     "ok": true,
-    "extra": "✕\n\n오늘 기록\n\n12월 18일 금요일\n상태\n완료\n단계\n1단계\n실행 시간\n2분\n다시 기록하기"
+    "extra": "✕\n\n오늘 기록\n\n12월 19일 토요일\n상태\n완료\n단계\n1단계\n실행 시간\n2분\n다시 기록하기"
   },
   {
     "name": "360x780 new: '오늘은 어땠어요?' 시트에 NaN 없이 선택지 3개·닫기 버튼",
@@ -152,7 +152,7 @@
   {
     "name": "360x780 legacy: 오늘 기록 자세히 시트에 NaN·undefined 없음",
     "ok": true,
-    "extra": "✕\n\n오늘 기록\n\n12월 18일 금요일\n상태\n완료\n단계\n1단계\n실행 시간\n0분\n다시 기록하기"
+    "extra": "✕\n\n오늘 기록\n\n12월 19일 토요일\n상태\n완료\n단계\n1단계\n실행 시간\n0분\n다시 기록하기"
   },
   {
     "name": "360x780 legacy: '오늘은 어땠어요?' 시트에 NaN 없이 선택지 3개·닫기 버튼",
@@ -177,7 +177,7 @@
   {
     "name": "360x780 corrupt: 오늘 기록 자세히 시트에 NaN·undefined 없음",
     "ok": true,
-    "extra": "✕\n\n오늘 기록\n\n12월 18일 금요일\n상태\n완료\n단계\nx단계\n실행 시간\nabc분\n다시 기록하기"
+    "extra": "✕\n\n오늘 기록\n\n12월 19일 토요일\n상태\n완료\n단계\nx단계\n실행 시간\nabc분\n다시 기록하기"
   },
   {
     "name": "360x780 corrupt: '오늘은 어땠어요?' 시트에 NaN 없이 선택지 3개·닫기 버튼",
@@ -202,17 +202,17 @@
   {
     "name": "360x780 relog: 미실천 기록 시트에 이유 행만 · 체감 난이도 행 없음 (v20261218-29)",
     "ok": true,
-    "extra": "✕\n\n오늘 기록\n\n12월 18일 금요일\n상태\n미실천\n단계\n1단계\n실행 시간\n0분\n이유\n시간이 부족했어요.\n다시 기록하기"
+    "extra": "✕\n\n오늘 기록\n\n12월 19일 토요일\n상태\n미실천\n단계\n1단계\n실행 시간\n0분\n이유\n시간이 부족했어요.\n다시 기록하기"
   },
   {
     "name": "360x780 relog: 미실천 → 완료 다시 기록 시 reason·reasonKey·difficulty 비움",
     "ok": true,
-    "extra": "{\"status\": \"done\", \"reason\": \"\", \"reasonKey\": \"\", \"difficulty\": \"\", \"level\": 1, \"at\": 1797604255382, \"met\": true, \"minutes\": 2}"
+    "extra": "{\"status\": \"done\", \"reason\": \"\", \"reasonKey\": \"\", \"difficulty\": \"\", \"level\": 1, \"at\": 1797639290091, \"met\": true, \"minutes\": 2}"
   },
   {
     "name": "360x780 relog: 완료 기록 시트에 상태·단계·실행 시간만 · 이유·체감 난이도 행 없음",
     "ok": true,
-    "extra": "✕\n\n오늘 기록\n\n12월 18일 금요일\n상태\n완료\n단계\n1단계\n실행 시간\n2분\n다시 기록하기"
+    "extra": "✕\n\n오늘 기록\n\n12월 19일 토요일\n상태\n완료\n단계\n1단계\n실행 시간\n2분\n다시 기록하기"
   },
   {
     "name": "360x780 relog: 완료 화면에 체감 난이도 칩·질문·내일 안내 줄 없음 (v20261218-29)",
@@ -222,17 +222,17 @@
   {
     "name": "360x780 relog: 미실천으로 다시 기록하면 reason 유지 · difficulty 비움",
     "ok": true,
-    "extra": "{\"status\": \"missed\", \"reason\": \"시간이 부족했어요.\", \"reasonKey\": \"\", \"difficulty\": \"\", \"level\": 1, \"at\": 1797604259717, \"met\": true, \"minutes\": 2}"
+    "extra": "{\"status\": \"missed\", \"reason\": \"시간이 부족했어요.\", \"reasonKey\": \"\", \"difficulty\": \"\", \"level\": 1, \"at\": 1797639294441, \"met\": true, \"minutes\": 2}"
   },
   {
     "name": "360x780 relog: 미실천 → 휴식 기록 시 reason·reasonKey·difficulty 비움",
     "ok": true,
-    "extra": "{\"status\": \"rest\", \"reason\": \"\", \"reasonKey\": \"\", \"difficulty\": \"\", \"level\": 1, \"at\": 1797604261666, \"met\": true, \"minutes\": 2}"
+    "extra": "{\"status\": \"rest\", \"reason\": \"\", \"reasonKey\": \"\", \"difficulty\": \"\", \"level\": 1, \"at\": 1797639296373, \"met\": true, \"minutes\": 2}"
   },
   {
     "name": "360x780 relog: 휴식 기록 시트에 이유 행 없음 · 체감 난이도 행 없음",
     "ok": true,
-    "extra": "✕\n\n오늘 기록\n\n12월 18일 금요일\n상태\n휴식\n단계\n1단계\n실행 시간\n2분\n다시 기록하기"
+    "extra": "✕\n\n오늘 기록\n\n12월 19일 토요일\n상태\n휴식\n단계\n1단계\n실행 시간\n2분\n다시 기록하기"
   },
   {
     "name": "360x780: 콘솔·페이지 에러 0건",

@@ -15,7 +15,7 @@ import time
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-VERSION = "20261218-37"
+VERSION = "20261219-38"
 
 
 def main():
@@ -134,8 +134,8 @@ def main():
         ph_now = page.evaluate("() => ['#fWhen1', '#fWhere1', '#fAct1', '#fReward1'].map(s => { const el = document.querySelector(s); return el ? (el.getAttribute('placeholder') || '') : null; })")
         check("2단계 입력칸(언제·어디서·행동·보상) 4개 모두 빈칸으로 시작 (v20261218-37)",
               act1_0 == "" and when1_0 == "" and where1_0 == "" and reward1_0 == "", f"{act1_0!r} / {when1_0!r} / {where1_0!r} / {reward1_0!r}")
-        check("추천 문구는 흐린 placeholder 예시로 표시 (언제·어디서·행동·보상, v20261218-37)",
-              ph_now == ["아침 6시 기상 직후", "내 방 책상에서", "영어 음원 틀고 2분 따라 말하기", "자신을 위한 즉시적인 보상"], str(ph_now))
+        check("흐린 placeholder 예시: 언제·어디서·보상은 고정 가이드 문구, 행동은 추천 행동 (v20261219-38)",
+              ph_now == ["매일 하는 습관(일) 뒤", "한 공간 한 가지 일만", "영어 음원 틀고 2분 따라 말하기", "자신을 위한 즉시적인 보상"], str(ph_now))
         lv1_act = ph_now[2]
         check("1단계 설계(2분) · 머리줄은 1단계 배지와 '2분 안에 끝나는 크기'만 (숫자·금액 입력칸 제거 v20261218-35)",
               lv1_act == "영어 음원 틀고 2분 따라 말하기" and head1 == "1단계2분안에끝나는크기", f"{head1} / {lv1_act}")
@@ -1049,8 +1049,8 @@ def main():
               page.locator(".ob h1").count() == 0 and "퀘스트" not in edit_text and "코스를 수정" not in edit_text and
               page.locator("#fSize1, .stage-size").count() == 0 and edit_vals == [custom_when, custom_where, lv1_act, "좋아하는 커피 한 잔"] and
               squash(page.inner_text(".stage-card .stage-head")) == "1단계2분안에끝나는크기", f"{edit_vals} / {edit_text[:100]}")
-        check("수정 2단계에도 빈칸용 placeholder 예시 유지 (v20261218-37)",
-              edit_ph == ["아침 6시 기상 직후", "내 방 책상에서", "영어 음원 틀고 2분 따라 말하기", "자신을 위한 즉시적인 보상"], str(edit_ph))
+        check("수정 2단계에도 빈칸용 placeholder 예시 유지 — 고정 가이드(언제·어디서·보상) + 행동 예시 (v20261219-38)",
+              edit_ph == ["매일 하는 습관(일) 뒤", "한 공간 한 가지 일만", "영어 음원 틀고 2분 따라 말하기", "자신을 위한 즉시적인 보상"], str(edit_ph))
         page.fill("#fAct1", "영어 음원 틀고 7분 따라 말하기")
         page.click('[data-action="obNext"]')
         page.wait_for_selector("#fGoal")
@@ -1167,7 +1167,7 @@ def main():
         check("상향 제안 카드 '다음 단계 도전하기' → 2단계 정하기 시트",
               "2단계를 정해요" in sheet_lv and "퀘스트" not in sheet_lv and
               page.locator("#lvWhen, #lvWhere, #lvAction, #lvReward").count() == 4 and
-              sheet_ph == ["아침 6시 기상 직후", "내 방 책상에서", "영어 음원 틀고 5분 따라 말하기", "자신을 위한 즉시적인 보상"],
+              sheet_ph == ["매일 하는 습관(일) 뒤", "한 공간 한 가지 일만", "영어 음원 틀고 5분 따라 말하기", "자신을 위한 즉시적인 보상"],
               f"{sheet_lv[:80]} / {sheet_ph}")
         check("시트에서 저장하기 전에는 레벨이 바뀌지 않음", page.evaluate("() => window.TM.active().currentLevel") == 1)
         check("2단계 시트 기본값: 이전 1단계 언제·어디서 + 추천 행동",
