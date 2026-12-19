@@ -16,7 +16,7 @@ import sys
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-VERSION = "20261219-40"
+VERSION = "20261219-41"
 
 SUGGEST = """(opts) => {
   const pad = n => String(n).padStart(2, '0');

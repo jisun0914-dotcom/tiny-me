@@ -20,7 +20,7 @@
     "extra": "{\"sheetText\": \"✕\\n\\n오늘의 기록\\n\\n오늘은 어땠어요?\\n\\n그대로 남기면 내일 난이도를 맞춰 드려요.\\n\\n완료했어요!\\n영어 음원 틀고 2분 따라 말하기\\n›\\n조금만 했어요.\\n최소 기준만\\n›\\n오늘은 못 했어요.\\n이유 남기기\\n›\\n닫기\", \"title\": \"오늘은 어땠어요?\", \"choices\": 3, \"linkText\": \"닫기\", \"doneDesc\": \"영어 음원 틀고 2분 따라 말하기\", \"lv1Action\": \"영어 음원 틀고 2분 따라 말하기\", \"lv1Label\": \"2분\", \"idFamily"
   },
   {
-    "name": "390x844 new: '완료했어요!' 아래 문구는 행동만 — 단계 크기 라벨('2분 ·' 등) 없음 (v20261219-40)",
+    "name": "390x844 new: '완료했어요!' 아래 문구는 행동만 — 단계 크기 라벨('2분 ·' 등) 없음 (v20261219-41)",
     "ok": true,
     "extra": "{\"sheetText\": \"✕\\n\\n오늘의 기록\\n\\n오늘은 어땠어요?\\n\\n그대로 남기면 내일 난이도를 맞춰 드려요.\\n\\n완료했어요!\\n영어 음원 틀고 2분 따라 말하기\\n›\\n조금만 했어요.\\n최소 기준만\\n›\\n오늘은 못 했어요.\\n이유 남기기\\n›\\n닫기\", \"title\": \"오늘은 어땠어요?\", \"choices\": 3, \"linkText\": \"닫기\", \"doneDesc\": \"영어 음원 틀고 2분 따라 말하기\", \"lv1Action\": \"영어 음원 틀고 2분 따라 말하기\", \"lv1Label\": \"2분\", \"idFamily"
   },
@@ -50,7 +50,7 @@
     "extra": "{\"sheetText\": \"✕\\n\\n오늘의 기록\\n\\n오늘은 어땠어요?\\n\\n그대로 남기면 내일 난이도를 맞춰 드려요.\\n\\n완료했어요!\\n스트레칭 2분\\n›\\n조금만 했어요.\\n최소 기준만\\n›\\n오늘은 못 했어요.\\n이유 남기기\\n›\\n닫기\", \"title\": \"오늘은 어땠어요?\", \"choices\": 3, \"linkText\": \"닫기\", \"doneDesc\": \"스트레칭 2분\", \"lv1Action\": \"스트레칭 2분\", \"lv1Label\": \"2분\", \"idFamily\": \"\\\"Noto Serif KR\\\", \\\"Nanum My"
   },
   {
-    "name": "390x844 legacy: '완료했어요!' 아래 문구는 행동만 — 단계 크기 라벨('2분 ·' 등) 없음 (v20261219-40)",
+    "name": "390x844 legacy: '완료했어요!' 아래 문구는 행동만 — 단계 크기 라벨('2분 ·' 등) 없음 (v20261219-41)",
     "ok": true,
     "extra": "{\"sheetText\": \"✕\\n\\n오늘의 기록\\n\\n오늘은 어땠어요?\\n\\n그대로 남기면 내일 난이도를 맞춰 드려요.\\n\\n완료했어요!\\n스트레칭 2분\\n›\\n조금만 했어요.\\n최소 기준만\\n›\\n오늘은 못 했어요.\\n이유 남기기\\n›\\n닫기\", \"title\": \"오늘은 어땠어요?\", \"choices\": 3, \"linkText\": \"닫기\", \"doneDesc\": \"스트레칭 2분\", \"lv1Action\": \"스트레칭 2분\", \"lv1Label\": \"2분\", \"idFamily\": \"\\\"Noto Serif KR\\\", \\\"Nanum My"
   },
@@ -80,7 +80,7 @@
     "extra": "{\"sheetText\": \"✕\\n\\n오늘의 기록\\n\\n오늘은 어땠어요?\\n\\n그대로 남기면 내일 난이도를 맞춰 드려요.\\n\\n완료했어요!\\n영어 1문장\\n›\\n조금만 했어요.\\n최소 기준만\\n›\\n오늘은 못 했어요.\\n이유 남기기\\n›\\n닫기\", \"title\": \"오늘은 어땠어요?\", \"choices\": 3, \"linkText\": \"닫기\", \"doneDesc\": \"영어 1문장\", \"lv1Action\": \"영어 1문장\", \"lv1Label\": \"\", \"idFamily\": \"\\\"Noto Serif KR\\\", \\\"Nanum Myeongj"
   },
   {
-    "name": "390x844 corrupt: '완료했어요!' 아래 문구는 행동만 — 단계 크기 라벨('2분 ·' 등) 없음 (v20261219-40)",
+    "name": "390x844 corrupt: '완료했어요!' 아래 문구는 행동만 — 단계 크기 라벨('2분 ·' 등) 없음 (v20261219-41)",
     "ok": true,
     "extra": "{\"sheetText\": \"✕\\n\\n오늘의 기록\\n\\n오늘은 어땠어요?\\n\\n그대로 남기면 내일 난이도를 맞춰 드려요.\\n\\n완료했어요!\\n영어 1문장\\n›\\n조금만 했어요.\\n최소 기준만\\n›\\n오늘은 못 했어요.\\n이유 남기기\\n›\\n닫기\", \"title\": \"오늘은 어땠어요?\", \"choices\": 3, \"linkText\": \"닫기\", \"doneDesc\": \"영어 1문장\", \"lv1Action\": \"영어 1문장\", \"lv1Label\": \"\", \"idFamily\": \"\\\"Noto Serif KR\\\", \\\"Nanum Myeongj"
   },
@@ -102,7 +102,7 @@
   {
     "name": "390x844 relog: 미실천 → 완료 다시 기록 시 reason·reasonKey·difficulty 비움",
     "ok": true,
-    "extra": "{\"status\": \"done\", \"reason\": \"\", \"reasonKey\": \"\", \"difficulty\": \"\", \"level\": 1, \"at\": 1797683426377, \"met\": true, \"minutes\": 2}"
+    "extra": "{\"status\": \"done\", \"reason\": \"\", \"reasonKey\": \"\", \"difficulty\": \"\", \"level\": 1, \"at\": 1797685045157, \"met\": true, \"minutes\": 2}"
   },
   {
     "name": "390x844 relog: 완료 기록 시트에 상태·단계·실행 시간만 · 이유·체감 난이도 행 없음",
@@ -117,12 +117,12 @@
   {
     "name": "390x844 relog: 미실천으로 다시 기록하면 reason 유지 · difficulty 비움",
     "ok": true,
-    "extra": "{\"status\": \"missed\", \"reason\": \"시간이 부족했어요.\", \"reasonKey\": \"\", \"difficulty\": \"\", \"level\": 1, \"at\": 1797683430843, \"met\": true, \"minutes\": 2}"
+    "extra": "{\"status\": \"missed\", \"reason\": \"시간이 부족했어요.\", \"reasonKey\": \"\", \"difficulty\": \"\", \"level\": 1, \"at\": 1797685049607, \"met\": true, \"minutes\": 2}"
   },
   {
     "name": "390x844 relog: 미실천 → 휴식 기록 시 reason·reasonKey·difficulty 비움",
     "ok": true,
-    "extra": "{\"status\": \"rest\", \"reason\": \"\", \"reasonKey\": \"\", \"difficulty\": \"\", \"level\": 1, \"at\": 1797683432709, \"met\": true, \"minutes\": 2}"
+    "extra": "{\"status\": \"rest\", \"reason\": \"\", \"reasonKey\": \"\", \"difficulty\": \"\", \"level\": 1, \"at\": 1797685051473, \"met\": true, \"minutes\": 2}"
   },
   {
     "name": "390x844 relog: 휴식 기록 시트에 이유 행 없음 · 체감 난이도 행 없음",
@@ -155,7 +155,7 @@
     "extra": "{\"sheetText\": \"✕\\n\\n오늘의 기록\\n\\n오늘은 어땠어요?\\n\\n그대로 남기면 내일 난이도를 맞춰 드려요.\\n\\n완료했어요!\\n영어 음원 틀고 2분 따라 말하기\\n›\\n조금만 했어요.\\n최소 기준만\\n›\\n오늘은 못 했어요.\\n이유 남기기\\n›\\n닫기\", \"title\": \"오늘은 어땠어요?\", \"choices\": 3, \"linkText\": \"닫기\", \"doneDesc\": \"영어 음원 틀고 2분 따라 말하기\", \"lv1Action\": \"영어 음원 틀고 2분 따라 말하기\", \"lv1Label\": \"2분\", \"idFamily"
   },
   {
-    "name": "360x780 new: '완료했어요!' 아래 문구는 행동만 — 단계 크기 라벨('2분 ·' 등) 없음 (v20261219-40)",
+    "name": "360x780 new: '완료했어요!' 아래 문구는 행동만 — 단계 크기 라벨('2분 ·' 등) 없음 (v20261219-41)",
     "ok": true,
     "extra": "{\"sheetText\": \"✕\\n\\n오늘의 기록\\n\\n오늘은 어땠어요?\\n\\n그대로 남기면 내일 난이도를 맞춰 드려요.\\n\\n완료했어요!\\n영어 음원 틀고 2분 따라 말하기\\n›\\n조금만 했어요.\\n최소 기준만\\n›\\n오늘은 못 했어요.\\n이유 남기기\\n›\\n닫기\", \"title\": \"오늘은 어땠어요?\", \"choices\": 3, \"linkText\": \"닫기\", \"doneDesc\": \"영어 음원 틀고 2분 따라 말하기\", \"lv1Action\": \"영어 음원 틀고 2분 따라 말하기\", \"lv1Label\": \"2분\", \"idFamily"
   },
@@ -185,7 +185,7 @@
     "extra": "{\"sheetText\": \"✕\\n\\n오늘의 기록\\n\\n오늘은 어땠어요?\\n\\n그대로 남기면 내일 난이도를 맞춰 드려요.\\n\\n완료했어요!\\n스트레칭 2분\\n›\\n조금만 했어요.\\n최소 기준만\\n›\\n오늘은 못 했어요.\\n이유 남기기\\n›\\n닫기\", \"title\": \"오늘은 어땠어요?\", \"choices\": 3, \"linkText\": \"닫기\", \"doneDesc\": \"스트레칭 2분\", \"lv1Action\": \"스트레칭 2분\", \"lv1Label\": \"2분\", \"idFamily\": \"\\\"Noto Serif KR\\\", \\\"Nanum My"
   },
   {
-    "name": "360x780 legacy: '완료했어요!' 아래 문구는 행동만 — 단계 크기 라벨('2분 ·' 등) 없음 (v20261219-40)",
+    "name": "360x780 legacy: '완료했어요!' 아래 문구는 행동만 — 단계 크기 라벨('2분 ·' 등) 없음 (v20261219-41)",
     "ok": true,
     "extra": "{\"sheetText\": \"✕\\n\\n오늘의 기록\\n\\n오늘은 어땠어요?\\n\\n그대로 남기면 내일 난이도를 맞춰 드려요.\\n\\n완료했어요!\\n스트레칭 2분\\n›\\n조금만 했어요.\\n최소 기준만\\n›\\n오늘은 못 했어요.\\n이유 남기기\\n›\\n닫기\", \"title\": \"오늘은 어땠어요?\", \"choices\": 3, \"linkText\": \"닫기\", \"doneDesc\": \"스트레칭 2분\", \"lv1Action\": \"스트레칭 2분\", \"lv1Label\": \"2분\", \"idFamily\": \"\\\"Noto Serif KR\\\", \\\"Nanum My"
   },
@@ -215,7 +215,7 @@
     "extra": "{\"sheetText\": \"✕\\n\\n오늘의 기록\\n\\n오늘은 어땠어요?\\n\\n그대로 남기면 내일 난이도를 맞춰 드려요.\\n\\n완료했어요!\\n영어 1문장\\n›\\n조금만 했어요.\\n최소 기준만\\n›\\n오늘은 못 했어요.\\n이유 남기기\\n›\\n닫기\", \"title\": \"오늘은 어땠어요?\", \"choices\": 3, \"linkText\": \"닫기\", \"doneDesc\": \"영어 1문장\", \"lv1Action\": \"영어 1문장\", \"lv1Label\": \"\", \"idFamily\": \"\\\"Noto Serif KR\\\", \\\"Nanum Myeongj"
   },
   {
-    "name": "360x780 corrupt: '완료했어요!' 아래 문구는 행동만 — 단계 크기 라벨('2분 ·' 등) 없음 (v20261219-40)",
+    "name": "360x780 corrupt: '완료했어요!' 아래 문구는 행동만 — 단계 크기 라벨('2분 ·' 등) 없음 (v20261219-41)",
     "ok": true,
     "extra": "{\"sheetText\": \"✕\\n\\n오늘의 기록\\n\\n오늘은 어땠어요?\\n\\n그대로 남기면 내일 난이도를 맞춰 드려요.\\n\\n완료했어요!\\n영어 1문장\\n›\\n조금만 했어요.\\n최소 기준만\\n›\\n오늘은 못 했어요.\\n이유 남기기\\n›\\n닫기\", \"title\": \"오늘은 어땠어요?\", \"choices\": 3, \"linkText\": \"닫기\", \"doneDesc\": \"영어 1문장\", \"lv1Action\": \"영어 1문장\", \"lv1Label\": \"\", \"idFamily\": \"\\\"Noto Serif KR\\\", \\\"Nanum Myeongj"
   },
@@ -237,7 +237,7 @@
   {
     "name": "360x780 relog: 미실천 → 완료 다시 기록 시 reason·reasonKey·difficulty 비움",
     "ok": true,
-    "extra": "{\"status\": \"done\", \"reason\": \"\", \"reasonKey\": \"\", \"difficulty\": \"\", \"level\": 1, \"at\": 1797683445543, \"met\": true, \"minutes\": 2}"
+    "extra": "{\"status\": \"done\", \"reason\": \"\", \"reasonKey\": \"\", \"difficulty\": \"\", \"level\": 1, \"at\": 1797685064140, \"met\": true, \"minutes\": 2}"
   },
   {
     "name": "360x780 relog: 완료 기록 시트에 상태·단계·실행 시간만 · 이유·체감 난이도 행 없음",
@@ -252,12 +252,12 @@
   {
     "name": "360x780 relog: 미실천으로 다시 기록하면 reason 유지 · difficulty 비움",
     "ok": true,
-    "extra": "{\"status\": \"missed\", \"reason\": \"시간이 부족했어요.\", \"reasonKey\": \"\", \"difficulty\": \"\", \"level\": 1, \"at\": 1797683449942, \"met\": true, \"minutes\": 2}"
+    "extra": "{\"status\": \"missed\", \"reason\": \"시간이 부족했어요.\", \"reasonKey\": \"\", \"difficulty\": \"\", \"level\": 1, \"at\": 1797685068606, \"met\": true, \"minutes\": 2}"
   },
   {
     "name": "360x780 relog: 미실천 → 휴식 기록 시 reason·reasonKey·difficulty 비움",
     "ok": true,
-    "extra": "{\"status\": \"rest\", \"reason\": \"\", \"reasonKey\": \"\", \"difficulty\": \"\", \"level\": 1, \"at\": 1797683451875, \"met\": true, \"minutes\": 2}"
+    "extra": "{\"status\": \"rest\", \"reason\": \"\", \"reasonKey\": \"\", \"difficulty\": \"\", \"level\": 1, \"at\": 1797685070555, \"met\": true, \"minutes\": 2}"
   },
   {
     "name": "360x780 relog: 휴식 기록 시트에 이유 행 없음 · 체감 난이도 행 없음",

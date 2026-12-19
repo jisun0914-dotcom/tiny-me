@@ -384,8 +384,10 @@
     var els = document.querySelectorAll('.quest-card .identity h1');
     for (var i = 0; i < els.length; i++) fitIdentityLine(els[i]);
   }
-  /* 두 번 거르기 주의 배너(v20261218-29) — 어제(습관 시작일 이후)가 성공 기록이 아니고
-     오늘도 아직 성공 기록이 없을 때「두 번 거르는 것은 새로운 습관의 시작이에요.」를 보여 줍니다. */
+  /* 두 번 거르기 주의 배너(v20261218-29 · 조건 변경 v20261219-41) — 그제·어제 이틀 모두
+     습관 시작일 이후이면서 성공 기록이 아니고, 오늘도 아직 성공 기록이 없을 때
+     「두 번 거르는 것은 새로운 습관의 시작이에요.」를 보여 줍니다.
+     v20261219-41: 실패 원인 분석 시트에서는 이 경고를 빼고, 메인 화면 배너만 2일 연속 미실천 시에 띄웁니다. */
   var SKIP_WARN_TEXT = '두 번 거르는 것은 새로운 습관의 시작이에요.';
   function skipWarnHtml(strong) {
     return '<p class="skip-warn' + (strong ? ' is-strong' : '') + '" role="status">' +
@@ -399,9 +401,14 @@
     if (yKey < created) return { valid: false, log: null };
     return { valid: true, log: S.logOf(h.id, yKey) };
   }
-  function yesterdaySkipped(h) {
-    var y = yesterdayLogOf(h);
-    return y.valid && !S.isSuccess(y.log);
+  /* 그제·어제 이틀 모두 습관 시작일 이후이고 성공 기록이 없을 때만 “두 번 거름”으로 봅니다. */
+  function twoDaySkipped(h) {
+    var created = String((h && h.createdAt) || '').slice(0, 10);
+    if (!created) return false;
+    var k2 = S.dkey(S.addDays(S.today(), -2));
+    var k1 = S.dkey(S.addDays(S.today(), -1));
+    if (k2 < created) return false;
+    return !S.isSuccess(S.logOf(h.id, k2)) && !S.isSuccess(S.logOf(h.id, k1));
   }
   function yesterdayMissed(h) {
     var y = yesterdayLogOf(h);
@@ -413,7 +420,7 @@
     var lv = h.levels[h.currentLevel - 1];
     var log = S.logOf(h.id, todayKey());
     var cleared = !!(log && S.isSuccess(log));
-    var showSkipWarn = !cleared && yesterdaySkipped(h);
+    var showSkipWarn = !cleared && twoDaySkipped(h);
     return '<div class="card today-card quest-card' + (cleared ? ' is-cleared' : '') + '" id="questCard">' +
       /* 상단 왼쪽 '내가 되고 싶은 사람' 라벨은 없앴습니다(v20261218-23). 오른쪽에는 실제 성공(실천) 반복 횟수만 보여 줍니다. */
       '<div class="quest-top">' +
@@ -1390,7 +1397,7 @@
     return '<div class="sheet-grip"></div><button type="button" class="icon-btn sheet-close" data-action="closeSheet" aria-label="닫기">✕</button>' +
       '<p class="sheet-kicker">이유</p><h3>오늘은 왜 못 했을까요?</h3>' +
       '<p class="sheet-desc">이유를 고르면 해결책과 조정 버튼이 나와요.</p>' +
-      skipWarnHtml(yesterdaySkipped(h)) +
+      (twoDaySkipped(h) ? skipWarnHtml(yesterdayMissed(h)) : '') +
       '<div class="reason-grid">' + D.REASONS.map(function (r) {
         return '<button type="button" class="reason" data-action="pickReason" data-key="' + r.key + '">' + r.label + '</button>';
       }).join('') + '</div>' +
@@ -1408,7 +1415,7 @@
     var canLower = h.currentLevel > 1;
     return '<div class="sheet-grip"></div><button type="button" class="icon-btn sheet-close" data-action="closeSheet" aria-label="닫기">✕</button>' +
       '<p class="sheet-kicker">실패 원인 분석</p><h3>' + esc(label) + '</h3>' +
-      skipWarnHtml(yesterdaySkipped(h)) +
+      /* v20261219-41: 실패 원인 분석 시트에서는 두 번 거르기 경고 박스를 보여 주지 않습니다. */
       '<div class="quote-box">“실패한 것이 아니라 나에게 맞는 방법을 찾고 있어요.”</div>' +
       '<div class="solution"><span class="k">이렇게 해보세요</span><p>' + esc(solution) + '</p></div>' +
       '<div class="fix-btns">' +

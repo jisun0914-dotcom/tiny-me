@@ -12,7 +12,7 @@ import argparse, json, pathlib, sys
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-VERSION = "20261219-40"
+VERSION = "20261219-41"
 
 PAD = "const pad = n => String(n).padStart(2, '0');\nconst dkey = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());\nconst now = new Date();\nconst todayK = dkey(now);\nconst yest = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);\n"
 
@@ -195,7 +195,7 @@ def main():
                       info["idFamily"] == info["sheetFamily"] and info["idWeight"] == info["sheetWeight"] == 500
                       and "Noto Serif KR" in info["idFamily"], json.dumps(info, ensure_ascii=False)[:300])
                 expect_desc = info["lv1Action"] or info["lv1Label"]
-                check(f"{w}x{h} {label}: '완료했어요!' 아래 문구는 행동만 — 단계 크기 라벨('2분 ·' 등) 없음 (v20261219-40)",
+                check(f"{w}x{h} {label}: '완료했어요!' 아래 문구는 행동만 — 단계 크기 라벨('2분 ·' 등) 없음 (v20261219-41)",
                       bool(expect_desc) and info["doneDesc"] == expect_desc and " · " not in info["doneDesc"],
                       json.dumps(info, ensure_ascii=False)[:300])
                 if label == "new":
