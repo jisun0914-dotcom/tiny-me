@@ -759,42 +759,42 @@
     "goal": "매일 책 30페이지 읽기",
     "identity": "나는 매일 책을 읽는 사람이다",
     "signal": "잠들기 전 침대에 눕기 전, 책을 펼치면",
-    "min": "책상 위 책 펼쳐 1쪽 읽기",
+    "min": "책 펼쳐 1쪽 읽기",
     "levels": [
       {
         "size": "1페이지",
         "min": 2,
         "when": "",
         "where": "",
-        "action": "책상 위 책 펼쳐 1쪽 읽기"
+        "action": "책 펼쳐 1쪽 읽기"
       },
       {
         "size": "3페이지",
         "min": 5,
         "when": "",
         "where": "",
-        "action": "책상 위 책 펼쳐 3쪽 읽기"
+        "action": "책 펼쳐 3쪽 읽기"
       },
       {
         "size": "10페이지",
         "min": 15,
         "when": "",
         "where": "",
-        "action": "책상 위 책 펼쳐 10쪽 읽기"
+        "action": "책 펼쳐 10쪽 읽기"
       },
       {
         "size": "15페이지",
         "min": 23,
         "when": "",
         "where": "",
-        "action": "책상 위 책 펼쳐 15쪽 읽기"
+        "action": "책 펼쳐 15쪽 읽기"
       },
       {
         "size": "30페이지",
         "min": 45,
         "when": "",
         "where": "",
-        "action": "책상 위 책 펼쳐 30쪽 읽기"
+        "action": "책 펼쳐 30쪽 읽기"
       }
     ]
   },
@@ -806,42 +806,42 @@
     "goal": "매일 1시간 운동하기",
     "identity": "나는 매일 몸을 움직이는 사람이다",
     "signal": "저녁 식사를 마치고 현관에서 운동화를 신으면",
-    "min": "집 근처 2분 걷기",
+    "min": "2분 걷기",
     "levels": [
       {
         "size": "2분",
         "min": 2,
         "when": "",
         "where": "",
-        "action": "집 근처 2분 걷기"
+        "action": "2분 걷기"
       },
       {
         "size": "5분",
         "min": 5,
         "when": "",
         "where": "",
-        "action": "집 근처 5분 걷기"
+        "action": "5분 걷기"
       },
       {
         "size": "10분",
         "min": 10,
         "when": "",
         "where": "",
-        "action": "집 근처 10분 걷기"
+        "action": "10분 걷기"
       },
       {
         "size": "20분",
         "min": 20,
         "when": "",
         "where": "",
-        "action": "집 근처 20분 걷기"
+        "action": "20분 걷기"
       },
       {
         "size": "60분",
         "min": 60,
         "when": "",
         "where": "",
-        "action": "집 근처 60분 걷기"
+        "action": "60분 걷기"
       }
     ]
   },
@@ -900,42 +900,42 @@
     "goal": "매일 1시간 스트레칭",
     "identity": "나는 매일 몸을 움직이는 사람이다",
     "signal": "저녁 식사를 마치고 현관에서 운동화를 신으면",
-    "min": "집 근처 2분 걷기",
+    "min": "2분 걷기",
     "levels": [
       {
         "size": "2분",
         "min": 2,
         "when": "",
         "where": "",
-        "action": "집 근처 2분 걷기"
+        "action": "2분 걷기"
       },
       {
         "size": "5분",
         "min": 5,
         "when": "",
         "where": "",
-        "action": "집 근처 5분 걷기"
+        "action": "5분 걷기"
       },
       {
         "size": "10분",
         "min": 10,
         "when": "",
         "where": "",
-        "action": "집 근처 10분 걷기"
+        "action": "10분 걷기"
       },
       {
         "size": "20분",
         "min": 20,
         "when": "",
         "where": "",
-        "action": "집 근처 20분 걷기"
+        "action": "20분 걷기"
       },
       {
         "size": "60분",
         "min": 60,
         "when": "",
         "where": "",
-        "action": "집 근처 60분 걷기"
+        "action": "60분 걷기"
       }
     ]
   },

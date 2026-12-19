@@ -15,7 +15,7 @@ import time
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-VERSION = "20261219-39"
+VERSION = "20261219-40"
 
 
 def main():
@@ -134,7 +134,7 @@ def main():
         ph_now = page.evaluate("() => ['#fWhen1', '#fWhere1', '#fAct1', '#fReward1'].map(s => { const el = document.querySelector(s); return el ? (el.getAttribute('placeholder') || '') : null; })")
         check("2단계 입력칸(언제·어디서·행동·보상) 4개 모두 빈칸으로 시작 (v20261218-37)",
               act1_0 == "" and when1_0 == "" and where1_0 == "" and reward1_0 == "", f"{act1_0!r} / {when1_0!r} / {where1_0!r} / {reward1_0!r}")
-        check("흐린 placeholder 예시: 언제·어디서·보상은 고정 가이드 문구, 행동은 추천 행동 (v20261219-39)",
+        check("흐린 placeholder 예시: 언제·어디서·보상은 고정 가이드 문구, 행동은 추천 행동 (v20261219-40)",
               ph_now == ["매일 하는 습관(일) 뒤", "한 공간 한 가지 일만", "영어 음원 틀고 2분 따라 말하기", "자신을 위한 즉시적인 보상"], str(ph_now))
         lv1_act = ph_now[2]
         check("1단계 설계(2분) · 머리줄은 1단계 배지와 '2분 안에 끝나는 크기'만 (숫자·금액 입력칸 제거 v20261218-35)",
@@ -748,7 +748,7 @@ def main():
           const h = window.TM.active(); const lv = (h.levels || [])[h.currentLevel - 1] || {};
           return { desc: d ? d.textContent.trim() : '', action: String(lv.action || '').trim(), label: String(lv.label || '').trim() };
         }""")
-        check("오늘의 기록 시트 '완료했어요!' 아래 문구는 행동만 — 앞쪽 단계 크기 라벨('2분 ·') 없음 (v20261219-39)",
+        check("오늘의 기록 시트 '완료했어요!' 아래 문구는 행동만 — 앞쪽 단계 크기 라벨('2분 ·') 없음 (v20261219-40)",
               bool(rec_desc["action"]) and rec_desc["desc"] == rec_desc["action"] and rec_desc["desc"] == lv1_act and
               " · " not in rec_desc["desc"] and (rec_desc["label"] + " · ") not in rec_sheet, str(rec_desc))
         check("정체성 문구 글씨체·굵기 = '오늘은 어땠어요?' 시트 제목과 동일 (Noto Serif KR · 500)",
@@ -1008,12 +1008,12 @@ def main():
         }""")
         dr = designs["reading"]; dd = designs["diet"]; ds = designs["saving"]; dx = designs["exercise"]; dt = designs["tidy"]; de = designs["english"]
         check("독서 목표 → 페이지 단위 설계", dr["type"] == "reading" and dr["sizes"] == ["1페이지", "3페이지", "10페이지", "15페이지", "30페이지"], str(dr["sizes"]))
-        check("독서 기본 설계: 기본 베이스 '책상 위 책 펼쳐 N쪽 읽기' · 쪽수만 증가 (v20261218-34)",
-              dr["acts"] == ["책상 위 책 펼쳐 1쪽 읽기", "책상 위 책 펼쳐 3쪽 읽기", "책상 위 책 펼쳐 10쪽 읽기", "책상 위 책 펼쳐 15쪽 읽기", "책상 위 책 펼쳐 30쪽 읽기"], str(dr["acts"]))
-        check("운동 기본 설계: 공원 대신 집 근처 N분 걷기 — 기본 베이스 동일·시간만 증가 (v20261218-34)",
+        check("독서 기본 설계: 기본 베이스 '책 펼쳐 N쪽 읽기' · 쪽수만 증가 · 장소 없음 (v20261219-40)",
+              dr["acts"] == ["책 펼쳐 1쪽 읽기", "책 펼쳐 3쪽 읽기", "책 펼쳐 10쪽 읽기", "책 펼쳐 15쪽 읽기", "책 펼쳐 30쪽 읽기"], str(dr["acts"]))
+        check("운동 기본 설계: 'N분 걷기' 순수 행동 — 공원·집 근처 같은 장소 중복 없음·시간만 증가 (v20261219-40)",
               dx["type"] == "exercise" and dx["sizes"] == ["2분", "5분", "10분", "20분", "30분"] and
               all("공원" not in (a + b) for a, b in zip(dx["acts"], dx["wheres"] + [""])) and
-              dx["acts"] == ["집 근처 2분 걷기", "집 근처 5분 걷기", "집 근처 10분 걷기", "집 근처 20분 걷기", "집 근처 30분 걷기"], str(dx))
+              dx["acts"] == ["2분 걷기", "5분 걷기", "10분 걷기", "20분 걷기", "30분 걷기"], str(dx))
         check("정리 기본 설계: 기본 베이스 '보이는 물건 N개 제자리에 두기' · 1단계 2분 이하 (v20261218-34)",
               dt["type"] == "tidy" and dt["sizes"] == ["1개", "3개", "5개", "10개", "15개"] and dt["mins"][0] <= 2 and
               dt["acts"] == ["보이는 물건 1개 제자리에 두기", "보이는 물건 3개 제자리에 두기", "보이는 물건 5개 제자리에 두기", "보이는 물건 10개 제자리에 두기", "보이는 물건 15개 제자리에 두기"], str(dt))
@@ -1028,6 +1028,37 @@ def main():
               ds["acts"] == ["하루 1,000원 저축하기", "하루 3,000원 저축하기", "하루 10,000원 저축하기", "하루 30,000원 저축하기", "하루 67,000원 저축하기"], str(ds["acts"]))
         check("기본 설계 언제·어디서는 모두 비워 둠", all(x == "" for x in dr["whens"] + dr["wheres"] + dd["whens"] + dd["wheres"] + ds["whens"] + ds["wheres"] + dx["whens"] + dx["wheres"] + dt["whens"] + dt["wheres"] + de["whens"] + de["wheres"]))
         check("기본 설계 보상도 빈 칸", all(x == "" for x in dr["rewards"] + dd["rewards"] + ds["rewards"] + dx["rewards"] + dt["rewards"] + de["rewards"]))
+
+        # ---------- 행동 칸 장소 중복 제거 (v20261219-40) ----------
+        all_acts = page.evaluate("""() => {
+          const goals = ['매일 아침 6시 영어 공부 1시간', '매일 책 30페이지 읽기', '매일 운동하기', '한달에 200만원 저축하기', '살을이번달5kg빼고싶어', '매일 물 8잔 마시기', '매일 10분 일기 쓰기', '집 안 깔끔하게 정리하기', '매일 10분 명상하기', '자기 성장 10분'];
+          const out = {};
+          goals.forEach(g => { const d = window.TM.design(g); out[d.type] = d.levels.map(l => l.action); });
+          return out;
+        }""")
+        place_words = ["집 근처", "집근처", "책상 위", "내 방", "방에서", "침실", "거실", "주방", "식탁", "욕실", "현관", "소파", "카페", "공원", "도서관", "매트 위"]
+        dups = {t: [a for a in acts if any(p in a for p in place_words)] for t, acts in all_acts.items()}
+        dups = {t: v for t, v in dups.items() if v}
+        check("기본 템플릿 10종 행동(action) 문구에 장소 표현 없음 — 장소는 어디서(where)에만 (v20261219-40)",
+              len(all_acts) == 10 and len(dups) == 0, str(dups))
+        strip_ai = page.evaluate("""() => {
+          const mk = (type, acts, wheres, whens, goal, unit) => ({ type, identity: '나는 매일 몸을 움직이는 사람이다', goal, unit: unit || '분',
+            levels: acts.map((a, i) => ({ action: a, amount: [2, 5, 10, 20, 30][i], minutes: [2, 5, 10, 20, 30][i], reward: '', when: (whens && whens[i]) || '저녁 식사 후', where: (wheres && wheres[i]) || '집 근처에서' })),
+            signal: '저녁 식사를 마치면', environment: '운동화를 현관에 꺼내 두기', envs: ['운동화와 운동복을 현관에 꺼내 두기', '스마트폰에 운동 알람 설정하기', '외출용 가방 미리 정리해 두기'], minSuccess: acts[0], prep: ['운동화 챙기기', '물 챙기기', '옷 챙기기'] });
+          const ex = window.TM.designFromAI('매일 운동하기', mk('exercise', ['집 근처 2분 걷기', '집 근처 5분 걷기', '집 근처 10분 걷기', '집 근처 20분 걷기', '집 근처 30분 걷기'], Array(5).fill('집 근처에서'), null, '매일 운동하기'));
+          const rd = window.TM.designFromAI('한 달에 책 2권 읽기', mk('reading', ['책상 위 책 펼쳐 1쪽 읽기', '책상 위 책 펼쳐 3쪽 읽기', '책상 위 책 펼쳐 10쪽 읽기', '책상 위 책 펼쳐 15쪽 읽기', '책상 위 책 펼쳐 20쪽 읽기'], Array(5).fill('내 방 책상에서'), null, '한 달에 책 2권 읽기', '페이지'));
+          const wr = window.TM.designFromAI('매일 10분 일기 쓰기', mk('writing', ['내 방 책상에 앉아 2분 일기 쓰기', '내 방 책상에 앉아 4분 일기 쓰기', '내 방 책상에 앉아 6분 일기 쓰기', '내 방 책상에 앉아 8분 일기 쓰기', '내 방 책상에 앉아 10분 일기 쓰기'], Array(5).fill('내 방 책상 앞에서'), null, '매일 10분 일기 쓰기'));
+          const wk = window.TM.designFromAI('매일 오전 6시에 일찍 일어나기', mk('wake', ['밤 11시 폰 거실에 올려두기', '11시 전 불 끄고 눕기', '6시 알람에 거실 나와 물 한 잔', '6시 알람에 거실 나와 물 한 잔 마시고 10분 안 자기', '6시 알람에 거실 나와 물 한 잔 마시고 완전히 깨기'], ['거실 충전기 앞', '침실 침대 위에서', '거실 정수기 앞에서', '거실 식탁에서', '거실 소파에서'], ['잠들기 전 밤 11시 전', '밤 11시 전', '아침 6시 알람이 울리면', '물 한 잔 마신 직후', '아침 6시 알람이 울리면'], '매일 오전 6시에 일찍 일어나기'));
+          const f = d => d ? d.levels.map(l => l.action) : null;
+          return { ex: f(ex), rd: f(rd), wr: f(wr), wk: f(wk), exMin: ex && ex.minSuccess, exWhere: ex && ex.levels.map(l => l.where) };
+        }""")
+        check("designFromAI 후처리: AI가 행동에 넣은 '집 근처'·'책상 위'·'내 방 책상에 앉아'를 떼어 순수 행동만 남김 (v20261219-40)",
+              strip_ai["ex"] == ["2분 걷기", "5분 걷기", "10분 걷기", "20분 걷기", "30분 걷기"] and
+              strip_ai["rd"] == ["책 펼쳐 1쪽 읽기", "책 펼쳐 3쪽 읽기", "책 펼쳐 10쪽 읽기", "책 펼쳐 15쪽 읽기", "책 펼쳐 20쪽 읽기"] and
+              strip_ai["wr"] == ["2분 일기 쓰기", "4분 일기 쓰기", "6분 일기 쓰기", "8분 일기 쓰기", "10분 일기 쓰기"] and
+              strip_ai["exMin"] == "2분 걷기" and strip_ai["exWhere"] == ["집 근처에서"] * 5, str(strip_ai))
+        check("designFromAI 후처리: 기상(wake) 행동의 '거실' 흐름은 그대로 유지 (v20261219-40)",
+              strip_ai["wk"] == ["밤 11시 폰 거실에 올려두기", "11시 전 불 끄고 눕기", "6시 알람에 거실 나와 물 한 잔", "6시 알람에 거실 나와 물 한 잔 마시고 10분 안 자기", "6시 알람에 거실 나와 물 한 잔 마시고 완전히 깨기"], str(strip_ai["wk"]))
 
         # ---------- 습관 테마 색 ----------
         themes = page.evaluate("() => window.TM_DATA.THEMES.map(t => ({key: t.key, sage: t.vars['--sage']}))")
@@ -1057,7 +1088,7 @@ def main():
               page.locator(".ob h1").count() == 0 and "퀘스트" not in edit_text and "코스를 수정" not in edit_text and
               page.locator("#fSize1, .stage-size").count() == 0 and edit_vals == [custom_when, custom_where, lv1_act, "좋아하는 커피 한 잔"] and
               squash(page.inner_text(".stage-card .stage-head")) == "1단계2분안에끝나는크기", f"{edit_vals} / {edit_text[:100]}")
-        check("수정 2단계에도 빈칸용 placeholder 예시 유지 — 고정 가이드(언제·어디서·보상) + 행동 예시 (v20261219-39)",
+        check("수정 2단계에도 빈칸용 placeholder 예시 유지 — 고정 가이드(언제·어디서·보상) + 행동 예시 (v20261219-40)",
               edit_ph == ["매일 하는 습관(일) 뒤", "한 공간 한 가지 일만", "영어 음원 틀고 2분 따라 말하기", "자신을 위한 즉시적인 보상"], str(edit_ph))
         page.fill("#fAct1", "영어 음원 틀고 7분 따라 말하기")
         page.click('[data-action="obNext"]')

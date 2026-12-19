@@ -80,7 +80,7 @@ window.TM = (function () {
     return list;
   }
   /* 행동 문구에 적힌 숫자를 읽습니다 — 크기 입력칸을 없앤 뒤(v20261218-35) 단계 크기(amount)와
-     표시(label)는 행동 문구가 기준입니다. 예: '하루 2,000원 저축하기' → 2000, '집 근처 5분 걷기' → 5.
+     표시(label)는 행동 문구가 기준입니다. 예: '하루 2,000원 저축하기' → 2000, '5분 걷기' → 5.
      숫자가 없으면 fallback(기존 크기)을 그대로 씁니다. */
   function actionAmount(action, unit, fallback) {
     var s = String(action || '').replace(/,/g, '');
@@ -332,9 +332,9 @@ window.TM = (function () {
       case 'english':
         return same5('영어 음원 틀고 ' + a + '분 따라 말하기');
       case 'reading':
-        return same5('책상 위 책 펼쳐 ' + a + '쪽 읽기');
+        return same5('책 펼쳐 ' + a + '쪽 읽기');
       case 'exercise':
-        return same5('집 근처 ' + a + '분 걷기');
+        return same5(a + '분 걷기');
       case 'saving':
         return same5('하루 ' + money + ' 저축하기');
       case 'diet':
@@ -352,6 +352,35 @@ window.TM = (function () {
       default:
         return same5('노트 펼쳐 ' + a + '분 배움 기록하기');
     }
+  }
+  /* v20261219-40: '어디서'(where) 칸이 따로 있으므로 행동(action) 문구 앞에 붙은 장소 표현을 떼어 냅니다.
+     예: '집 근처 2분 걷기' → '2분 걷기', '책상 위 책 펼쳐 1쪽 읽기' → '책 펼쳐 1쪽 읽기'.
+     장소가 행동의 핵심인 기상·수면(wake)은 부르는 쪽에서 제외합니다. */
+  var LEAD_PLACES = [
+    '거실 매트 위', '거실 매트 앞', '거실 식탁에서', '거실 식탁', '거실 소파에서', '거실 소파', '거실에서', '거실',
+    '내 방 책상 위', '내 방 책상 앞', '내 방 책상에서', '내 방 책상에 앉아', '내 방에서', '내 방',
+    '방 책상 위', '방 책상 앞', '방 책상에서', '방 책상에 앉아', '방에서',
+    '집 근처에서', '집 근처', '집 앞', '집 안', '집에서', '집 책상 위', '집 책상 앞', '집 책상에서', '집 책상에 앉아',
+    '책상 위', '책상 앞', '책상에서', '책상에 앉아',
+    '침실 침대 위', '침실 침대 앞', '침실에서', '침대 옆', '침대 위', '침대에서',
+    '매트 위에 앉아', '매트 위', '매트에서',
+    '주방 식탁에서', '주방 식탁', '주방에서', '주방', '식탁에서', '식탁 앞', '식탁 위',
+    '욕실 체중계 앞', '욕실에서', '화장실에서', '욕실',
+    '현관에서', '현관 앞', '현관', '소파에 앉아', '소파에서', '소파',
+    '카페에서', '도서관에서', '도서관', '공원에서', '공원', '사무실에서', '회사에서', '창가에서', '베란다에서'
+  ];
+  function stripLeadPlace(action) {
+    var s = String(action || '').replace(/\s+/g, ' ').trim();
+    for (var guard = 0; guard < 4; guard++) {
+      var hit = '';
+      for (var i = 0; i < LEAD_PLACES.length; i++) {
+        var p = LEAD_PLACES[i];
+        if (s.length > p.length && s.slice(0, p.length) === p && s.charAt(p.length) === ' ' && p.length > hit.length) hit = p;
+      }
+      if (!hit) break;
+      s = s.slice(hit.length).trim();
+    }
+    return s;
   }
   /* 저축 단계는 '오늘 하루' 금액의 사다리. 1,000원 → 3,000원 → 1만원 → 3만원 → 하루 목표액 */
   function savingAmounts(daily) {
@@ -509,8 +538,14 @@ window.TM = (function () {
       var unit = String((lv && lv.unit) || cfg.unit || '분');
       var amount = Math.max(1, parseInt(lv && lv.amount, 10) || (i + 1));
       var minutes = Math.max(1, parseInt(lv && lv.minutes, 10) || (unit === '분' ? amount : 2));
-      /* 기상 4·5단계처럼 긴 행동 문구도 잘리지 않도록 40자까지 보관합니다. (v20261218-31) */
-      var action = String(lv && lv.action || '').replace(/\s+/g, ' ').trim().slice(0, 40);
+      /* 기상 4·5단계처럼 긴 행동 문구도 잘리지 않도록 40자까지 보관합니다. (v20261218-31)
+         v20261219-40: AI가 행동에 장소('집 근처', '책상 위' 등)를 다시 넣어도 where와 겹치지 않게 떼어 냅니다(기상 제외). */
+      var action = String(lv && lv.action || '').replace(/\s+/g, ' ').trim();
+      if (type !== 'wake') {
+        var actionNoPlace = stripLeadPlace(action);
+        if (actionNoPlace.length >= 4) action = actionNoPlace;
+      }
+      action = action.slice(0, 40);
       /* 새 습관 보상은 자동으로 채우지 않고 빈 칸으로 둡니다. 사용자가 '자신을 위한 즉시적인 보상'을 직접 적어요. (v20261218-31) */
       var reward = '';
       /* 호환 필드(time/place/location)도 받아들이고, 비어 있으면 유형 가이드라인으로 채웁니다. */
@@ -1171,6 +1206,7 @@ window.TM = (function () {
     designLevels: designLevels,
     goalTitle: goalTitle,
     actionAmount: actionAmount,
+    stripLeadPlace: stripLeadPlace,
     levelLabel: levelLabel,
     themeOf: themeOf,
     nextTheme: nextTheme,

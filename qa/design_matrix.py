@@ -48,7 +48,7 @@ def main():
         page = ctx.new_page()
         page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
         page.on("pageerror", lambda e: errors.append(str(e)))
-        page.goto(args.base.rstrip("/") + "/?v=20261219-39", wait_until="networkidle")
+        page.goto(args.base.rstrip("/") + "/?v=20261219-40", wait_until="networkidle")
         page.wait_for_selector("#obGoal")
         rows = []
         for g in GOALS:

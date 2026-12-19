@@ -13,7 +13,7 @@ import pathlib
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-VERSION = "20261219-39"
+VERSION = "20261219-40"
 
 STEPS = [
     ("1단계", "무척 쉬움", "밤 11시 폰 거실에 올려두기"),
@@ -27,18 +27,18 @@ STEPS = [
 EXAMPLES = {
     "wake": {"goal": "매일 오전 6시에 일찍 일어나기", "title": "예시일찍 일어난다", "steps": STEPS},
     "reading": {"goal": "매일 책 읽기", "title": "예시매일 책 읽기", "steps": [
-        ("1단계", "무척 쉬움", "책상 위 책 펼쳐 1쪽 읽기"),
-        ("2단계", "쉬움", "책상 위 책 펼쳐 3쪽 읽기"),
-        ("3단계", "중간", "책상 위 책 펼쳐 10쪽 읽기"),
-        ("4단계", "어려움", "책상 위 책 펼쳐 15쪽 읽기"),
-        ("5단계", "무척 어려움", "책상 위 책 펼쳐 20쪽 읽기"),
+        ("1단계", "무척 쉬움", "책 펼쳐 1쪽 읽기"),
+        ("2단계", "쉬움", "책 펼쳐 3쪽 읽기"),
+        ("3단계", "중간", "책 펼쳐 10쪽 읽기"),
+        ("4단계", "어려움", "책 펼쳐 15쪽 읽기"),
+        ("5단계", "무척 어려움", "책 펼쳐 20쪽 읽기"),
     ]},
     "exercise": {"goal": "매일 운동하기", "title": "예시매일 운동하기", "steps": [
-        ("1단계", "무척 쉬움", "집 근처 2분 걷기"),
-        ("2단계", "쉬움", "집 근처 5분 걷기"),
-        ("3단계", "중간", "집 근처 10분 걷기"),
-        ("4단계", "어려움", "집 근처 20분 걷기"),
-        ("5단계", "무척 어려움", "집 근처 30분 걷기"),
+        ("1단계", "무척 쉬움", "2분 걷기"),
+        ("2단계", "쉬움", "5분 걷기"),
+        ("3단계", "중간", "10분 걷기"),
+        ("4단계", "어려움", "20분 걷기"),
+        ("5단계", "무척 어려움", "30분 걷기"),
     ]},
     "english": {"goal": "매일 아침 6시 영어 공부 1시간", "title": "예시영어 공부", "steps": [
         ("1단계", "무척 쉬움", "영어 음원 틀고 2분 따라 말하기"),
@@ -265,7 +265,7 @@ def main():
                   "".join(page.inner_text(".stage-card .stage-head").split()) == "1단계2분안에끝나는크기",
                   f"{page.input_value('#fAct1')!r} / {page.get_attribute('#fAct1', 'placeholder')!r} / {page.locator('#fSize1, .stage-size').count()} / {page.inner_text('.stage-card .stage-head')}")
             wake_phs = [page.get_attribute(s, "placeholder") for s in ("#fWhen1", "#fWhere1", "#fReward1")]
-            check(f"{tag}: 기상 설계에서도 언제·어디서·보상 placeholder는 고정 가이드 문구 (v20261219-39)",
+            check(f"{tag}: 기상 설계에서도 언제·어디서·보상 placeholder는 고정 가이드 문구 (v20261219-40)",
                   wake_phs == ["매일 하는 습관(일) 뒤", "한 공간 한 가지 일만", "자신을 위한 즉시적인 보상"], str(wake_phs))
             shot("step2-top")
 
