@@ -1,10 +1,10 @@
-"""습관나무 v20261219-38 QA — 2단계 설계 화면 정리 + 빈칸·흐린 예시(placeholder).
+"""습관나무 v20261219-39 QA — 2단계 설계 화면 정리 + 빈칸·흐린 예시(placeholder).
 
 - 390×844 / 360×780 두 뷰포트
 - 2단계 큰 제목('퀘스트 코스를 수정해요' / '1단계 퀘스트를 정해요') 제거 · 앱 화면에 '퀘스트' 문구 없음
 - 새 습관 2단계: 언제·어디서·행동·보상 4개 입력칸은 빈칸(value 없음), 흐린 placeholder 예시
   (저축: 매일 하는 습관(일) 뒤 / 한 공간 한 가지 일만 / 하루 1,000원 저축하기 / 자신을 위한 즉시적인 보상)
-- 언제·어디서·보상 placeholder는 항상 고정 가이드 문구(v20261219-38) · 행동만 추천 행동(유형별 예시)
+- 언제·어디서·보상 placeholder는 항상 고정 가이드 문구(v20261219-39) · 행동만 추천 행동(유형별 예시)
 - 빈 채 다음 → 흐린 예시를 참고해 직접 적어 달라는 안내 토스트 · 보상은 비워도 통과
 - 위쪽 숫자·금액 입력칸(#fSize) 제거 · 머리줄은 '1단계' 배지 + '2분 안에 끝나는 크기'만
 - 행동 칸의 숫자를 고치면 amount·label·minutes가 함께 반영(하루 2,000원 저축하기 등)
@@ -17,7 +17,7 @@ import pathlib
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-VERSION = "20261219-38"
+VERSION = "20261219-39"
 
 INJECT = """() => {
   const s = {
@@ -165,7 +165,7 @@ def main():
                   f"badge {layout['badgeLeft']} hintR {layout['hintRight']} card {layout['card']}")
             check(f"{tag}: 언제·어디서·행동·보상 입력칸 4개 모두 빈칸으로 시작 (v20261218-37)",
                   all(layout["fields"]) and layout["vals"] == ["", "", "", ""], str(layout["vals"]))
-            check(f"{tag}: 흐린 placeholder 예시 — 언제·어디서·보상은 고정 가이드 문구, 행동은 추천 행동 (v20261219-38)",
+            check(f"{tag}: 흐린 placeholder 예시 — 언제·어디서·보상은 고정 가이드 문구, 행동은 추천 행동 (v20261219-39)",
                   layout["phs"] == ["매일 하는 습관(일) 뒤", "한 공간 한 가지 일만", "하루 1,000원 저축하기", "자신을 위한 즉시적인 보상"], str(layout["phs"]))
             check(f"{tag}: 입력칸은 4개만 (언제·어디서·행동·보상) · 보상 라벨·아이콘 유지",
                   layout["inputsCount"] == 4 and layout["rewardIcon"] and "보상" in layout["rewardLabel"],
@@ -259,7 +259,7 @@ def main():
             shot("03-edit-step2")
             check(f"{tag}: 수정 2단계 제목·'퀘스트 코스' 문구 없음",
                   edit2["h1"] == 0 and "퀘스트" not in edit2["text"] and "코스를 수정" not in edit2["text"], edit2["text"][:120])
-            check(f"{tag}: 수정 2단계 숫자 입력칸 없음 · 저장된 값 채워짐 · placeholder 예시 유지 (v20261218-37 · 고정 가이드 v20261219-38)",
+            check(f"{tag}: 수정 2단계 숫자 입력칸 없음 · 저장된 값 채워짐 · placeholder 예시 유지 (v20261218-37 · 고정 가이드 v20261219-39)",
                   edit2["fsize"] == 0 and squash(edit2["head"]) == "1단계2분안에끝나는크기" and
                   edit2["vals"] == ["아침 커피 마신 직후", "주방 식탁에서", "하루 2,000원 저축하기", ""] and
                   edit2["phs"] == ["매일 하는 습관(일) 뒤", "한 공간 한 가지 일만", "하루 1,000원 저축하기", "자신을 위한 즉시적인 보상"],
@@ -312,7 +312,7 @@ def main():
             shot("04-level-sheet")
             check(f"{tag}: 단계 올리기 시트 제목 '2단계를 정해요' · '퀘스트' 문구 없음",
                   sheet["h3"] == "2단계를 정해요" and "퀘스트" not in sheet["text"], f"{sheet['h3']} / {sheet['text'][:120]}")
-            check(f"{tag}: 시트 입력칸 placeholder 예시 유지 — 고정 가이드 + 해당 단계 추천 행동 (v20261219-38)",
+            check(f"{tag}: 시트 입력칸 placeholder 예시 유지 — 고정 가이드 + 해당 단계 추천 행동 (v20261219-39)",
                   sheet["phs"] == ["매일 하는 습관(일) 뒤", "한 공간 한 가지 일만", "하루 2,000원 저축하기", "자신을 위한 즉시적인 보상"], str(sheet["phs"]))
             check(f"{tag}: 시트에 이전 단계 언제·어디서와 추천 행동 채워짐",
                   sheet["when"] == "아침 커피 마신 직후" and sheet["where"] == "주방 식탁에서" and "2,000원" in sheet["act"],

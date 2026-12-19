@@ -551,9 +551,9 @@
     "extra": "{'cardBottom': 792, 'tabTop': 779, 'scrollY': 0, 'panelAlign': 'center', 'stamp': 0, 'headLine': '조금 했어요', 'topLabel': '성공 0일째', 'sub': '2분 실행 · 최소 기준엔 못 미쳤어요', 'subCount': 1, 'headNext': 'record-sub', 'reward': '', 'diffLabel': '', 'chips': 0, 'chipsOn': '', 'next': '', 'nextCount': 0, 'diffPickCount': 0, 'diffActionCount': 0, 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보기 "
   },
   {
-    "cardBottom": 790,
+    "cardBottom": 789,
     "tabTop": 779,
-    "scrollY": 2,
+    "scrollY": 3,
     "panelAlign": "center",
     "stamp": 0,
     "headLine": "오늘은 쉬어가요",
@@ -575,8 +575,8 @@
     "linkText": "오늘 기록 보기 ›",
     "cardActions": 0,
     "panel": {
-      "top": 689,
-      "bottom": 773,
+      "top": 688,
+      "bottom": 772,
       "h": 84
     },
     "state": "rest",
@@ -590,7 +590,7 @@
   {
     "name": "390x844 rest: 쉬어가기 — 안내 서브텍스트 유지",
     "ok": true,
-    "extra": "{'cardBottom': 790, 'tabTop': 779, 'scrollY': 2, 'panelAlign': 'center', 'stamp': 0, 'headLine': '오늘은 쉬어가요', 'topLabel': '성공 0일째', 'sub': '계획된 휴식이에요. 나무는 그대로예요.', 'subCount': 1, 'headNext': 'record-sub', 'reward': '', 'diffLabel': '', 'chips': 0, 'chipsOn': '', 'next': '', 'nextCount': 0, 'diffPickCount': 0, 'diffActionCount': 0, 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보"
+    "extra": "{'cardBottom': 789, 'tabTop': 779, 'scrollY': 3, 'panelAlign': 'center', 'stamp': 0, 'headLine': '오늘은 쉬어가요', 'topLabel': '성공 0일째', 'sub': '계획된 휴식이에요. 나무는 그대로예요.', 'subCount': 1, 'headNext': 'record-sub', 'reward': '', 'diffLabel': '', 'chips': 0, 'chipsOn': '', 'next': '', 'nextCount': 0, 'diffPickCount': 0, 'diffActionCount': 0, 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보"
   },
   {
     "name": "390x844: 콘솔·페이지 에러 0건",
@@ -1119,9 +1119,9 @@
     "extra": "{'cardBottom': 758, 'tabTop': 715, 'scrollY': 0, 'panelAlign': 'center', 'stamp': 0, 'headLine': '조금 했어요', 'topLabel': '성공 0일째', 'sub': '2분 실행 · 최소 기준엔 못 미쳤어요', 'subCount': 1, 'headNext': 'record-sub', 'reward': '', 'diffLabel': '', 'chips': 0, 'chipsOn': '', 'next': '', 'nextCount': 0, 'diffPickCount': 0, 'diffActionCount': 0, 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보기 "
   },
   {
-    "cardBottom": 755,
+    "cardBottom": 756,
     "tabTop": 715,
-    "scrollY": 3,
+    "scrollY": 2,
     "panelAlign": "center",
     "stamp": 0,
     "headLine": "오늘은 쉬어가요",
@@ -1143,8 +1143,8 @@
     "linkText": "오늘 기록 보기 ›",
     "cardActions": 0,
     "panel": {
-      "top": 663,
-      "bottom": 746,
+      "top": 664,
+      "bottom": 747,
       "h": 84
     },
     "state": "rest",
@@ -1158,7 +1158,7 @@
   {
     "name": "360x780 rest: 쉬어가기 — 안내 서브텍스트 유지",
     "ok": true,
-    "extra": "{'cardBottom': 755, 'tabTop': 715, 'scrollY': 3, 'panelAlign': 'center', 'stamp': 0, 'headLine': '오늘은 쉬어가요', 'topLabel': '성공 0일째', 'sub': '계획된 휴식이에요. 나무는 그대로예요.', 'subCount': 1, 'headNext': 'record-sub', 'reward': '', 'diffLabel': '', 'chips': 0, 'chipsOn': '', 'next': '', 'nextCount': 0, 'diffPickCount': 0, 'diffActionCount': 0, 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보"
+    "extra": "{'cardBottom': 756, 'tabTop': 715, 'scrollY': 2, 'panelAlign': 'center', 'stamp': 0, 'headLine': '오늘은 쉬어가요', 'topLabel': '성공 0일째', 'sub': '계획된 휴식이에요. 나무는 그대로예요.', 'subCount': 1, 'headNext': 'record-sub', 'reward': '', 'diffLabel': '', 'chips': 0, 'chipsOn': '', 'next': '', 'nextCount': 0, 'diffPickCount': 0, 'diffActionCount': 0, 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보"
   },
   {
     "name": "360x780: 콘솔·페이지 에러 0건",

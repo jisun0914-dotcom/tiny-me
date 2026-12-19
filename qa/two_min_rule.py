@@ -13,7 +13,7 @@ import pathlib
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-VERSION = "20261219-38"
+VERSION = "20261219-39"
 
 STEPS = [
     ("1단계", "무척 쉬움", "밤 11시 폰 거실에 올려두기"),
@@ -265,7 +265,7 @@ def main():
                   "".join(page.inner_text(".stage-card .stage-head").split()) == "1단계2분안에끝나는크기",
                   f"{page.input_value('#fAct1')!r} / {page.get_attribute('#fAct1', 'placeholder')!r} / {page.locator('#fSize1, .stage-size').count()} / {page.inner_text('.stage-card .stage-head')}")
             wake_phs = [page.get_attribute(s, "placeholder") for s in ("#fWhen1", "#fWhere1", "#fReward1")]
-            check(f"{tag}: 기상 설계에서도 언제·어디서·보상 placeholder는 고정 가이드 문구 (v20261219-38)",
+            check(f"{tag}: 기상 설계에서도 언제·어디서·보상 placeholder는 고정 가이드 문구 (v20261219-39)",
                   wake_phs == ["매일 하는 습관(일) 뒤", "한 공간 한 가지 일만", "자신을 위한 즉시적인 보상"], str(wake_phs))
             shot("step2-top")
 

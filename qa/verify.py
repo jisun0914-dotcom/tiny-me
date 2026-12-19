@@ -15,7 +15,7 @@ import time
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-VERSION = "20261219-38"
+VERSION = "20261219-39"
 
 
 def main():
@@ -134,7 +134,7 @@ def main():
         ph_now = page.evaluate("() => ['#fWhen1', '#fWhere1', '#fAct1', '#fReward1'].map(s => { const el = document.querySelector(s); return el ? (el.getAttribute('placeholder') || '') : null; })")
         check("2단계 입력칸(언제·어디서·행동·보상) 4개 모두 빈칸으로 시작 (v20261218-37)",
               act1_0 == "" and when1_0 == "" and where1_0 == "" and reward1_0 == "", f"{act1_0!r} / {when1_0!r} / {where1_0!r} / {reward1_0!r}")
-        check("흐린 placeholder 예시: 언제·어디서·보상은 고정 가이드 문구, 행동은 추천 행동 (v20261219-38)",
+        check("흐린 placeholder 예시: 언제·어디서·보상은 고정 가이드 문구, 행동은 추천 행동 (v20261219-39)",
               ph_now == ["매일 하는 습관(일) 뒤", "한 공간 한 가지 일만", "영어 음원 틀고 2분 따라 말하기", "자신을 위한 즉시적인 보상"], str(ph_now))
         lv1_act = ph_now[2]
         check("1단계 설계(2분) · 머리줄은 1단계 배지와 '2분 안에 끝나는 크기'만 (숫자·금액 입력칸 제거 v20261218-35)",
@@ -743,6 +743,14 @@ def main():
               rec_style["sheetTitle"] == "오늘은 어땠어요?" and "NaN" not in rec_sheet and "undefined" not in rec_sheet and
               page.locator(".sheet .choice").count() == 3 and rec_style["linkText"].strip() == "닫기" and
               "완료했어요!" in rec_sheet and "조금만 했어요." in rec_sheet and "오늘은 못 했어요." in rec_sheet, rec_sheet[:240])
+        rec_desc = page.evaluate("""() => {
+          const d = document.querySelector('.sheet .choice[data-action="pickDone"] .desc');
+          const h = window.TM.active(); const lv = (h.levels || [])[h.currentLevel - 1] || {};
+          return { desc: d ? d.textContent.trim() : '', action: String(lv.action || '').trim(), label: String(lv.label || '').trim() };
+        }""")
+        check("오늘의 기록 시트 '완료했어요!' 아래 문구는 행동만 — 앞쪽 단계 크기 라벨('2분 ·') 없음 (v20261219-39)",
+              bool(rec_desc["action"]) and rec_desc["desc"] == rec_desc["action"] and rec_desc["desc"] == lv1_act and
+              " · " not in rec_desc["desc"] and (rec_desc["label"] + " · ") not in rec_sheet, str(rec_desc))
         check("정체성 문구 글씨체·굵기 = '오늘은 어땠어요?' 시트 제목과 동일 (Noto Serif KR · 500)",
               rec_style["idFamily"] == rec_style["sheetFamily"] and
               rec_style["idWeight"] == rec_style["sheetWeight"] == 500 and
@@ -1049,7 +1057,7 @@ def main():
               page.locator(".ob h1").count() == 0 and "퀘스트" not in edit_text and "코스를 수정" not in edit_text and
               page.locator("#fSize1, .stage-size").count() == 0 and edit_vals == [custom_when, custom_where, lv1_act, "좋아하는 커피 한 잔"] and
               squash(page.inner_text(".stage-card .stage-head")) == "1단계2분안에끝나는크기", f"{edit_vals} / {edit_text[:100]}")
-        check("수정 2단계에도 빈칸용 placeholder 예시 유지 — 고정 가이드(언제·어디서·보상) + 행동 예시 (v20261219-38)",
+        check("수정 2단계에도 빈칸용 placeholder 예시 유지 — 고정 가이드(언제·어디서·보상) + 행동 예시 (v20261219-39)",
               edit_ph == ["매일 하는 습관(일) 뒤", "한 공간 한 가지 일만", "영어 음원 틀고 2분 따라 말하기", "자신을 위한 즉시적인 보상"], str(edit_ph))
         page.fill("#fAct1", "영어 음원 틀고 7분 따라 말하기")
         page.click('[data-action="obNext"]')

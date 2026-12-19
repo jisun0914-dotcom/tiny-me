@@ -1348,7 +1348,10 @@
     var h = S.active() || {};
     var levels = Array.isArray(h.levels) ? h.levels : [];
     var lv = levels[(parseInt(h.currentLevel, 10) || 1) - 1] || {};
-    var desc = [lv.label, lv.action].filter(function (v) { return v != null && String(v).trim() !== ''; }).map(esc).join(' · ');
+    /* v20261219-39: '오늘은 어땠어요?' 선택지 아래에는 행동 문구만 보여 줍니다(예: '하루 1,000원 저축하기').
+       단계 크기 라벨(lv.label, 예: '1,000원')은 행동이 비어 있을 때만 대신 씁니다. */
+    var descText = String(lv.action == null ? '' : lv.action).trim() || String(lv.label == null ? '' : lv.label).trim();
+    var desc = descText ? esc(descText) : '';
     return '<div class="sheet-grip"></div><button type="button" class="icon-btn sheet-close" data-action="closeSheet" aria-label="닫기">✕</button>' +
       '<p class="sheet-kicker">오늘의 기록</p><h3>오늘은 어땠어요?</h3>' +
       '<p class="sheet-desc">그대로 남기면 내일 난이도를 맞춰 드려요.</p>' +

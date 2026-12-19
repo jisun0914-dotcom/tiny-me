@@ -20,7 +20,7 @@ import sys
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-VERSION = "20261219-38"
+VERSION = "20261219-39"
 
 
 def main():
@@ -121,10 +121,10 @@ def main():
         ai_design_early = next((b.get("design") for b in ai_payloads if b.get("design")), None) or {}
         ai_lv1 = (ai_design_early.get("levels") or [{}])[0]
         ai_lv1_act = str(ai_lv1.get("action") or "").strip()
-        check("placeholder 흐린 예시: 언제·어디서·보상은 고정 가이드 문구, 행동은 AI 추천 행동 (v20261219-38)",
+        check("placeholder 흐린 예시: 언제·어디서·보상은 고정 가이드 문구, 행동은 AI 추천 행동 (v20261219-39)",
               phs == ["매일 하는 습관(일) 뒤", "한 공간 한 가지 일만", ai_lv1_act, "자신을 위한 즉시적인 보상"] and bool(ai_lv1_act),
               str(phs))
-        check("AI가 추천한 LV.1 언제·어디서는 placeholder에 노출되지 않고 고정 가이드 문구 유지 (v20261219-38)",
+        check("AI가 추천한 LV.1 언제·어디서는 placeholder에 노출되지 않고 고정 가이드 문구 유지 (v20261219-39)",
               phs[0] == "매일 하는 습관(일) 뒤" and phs[1] == "한 공간 한 가지 일만" and
               str(ai_lv1.get("when") or "").strip() not in phs and str(ai_lv1.get("where") or "").strip() not in phs,
               f"{ai_lv1.get('when')} / {ai_lv1.get('where')} → {phs[:2]}")

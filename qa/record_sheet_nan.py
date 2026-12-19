@@ -12,7 +12,7 @@ import argparse, json, pathlib, sys
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-VERSION = "20261219-38"
+VERSION = "20261219-39"
 
 PAD = "const pad = n => String(n).padStart(2, '0');\nconst dkey = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());\nconst now = new Date();\nconst todayK = dkey(now);\nconst yest = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);\n"
 
@@ -117,11 +117,17 @@ CHECK_RECORD_SHEET = """() => {
   const sheet = document.querySelector('.sheet');
   const a = h1 ? getComputedStyle(h1) : null, b = h3 ? getComputedStyle(h3) : null;
   const link = sheet ? sheet.querySelector('.sheet-link') : null;
+  const d = sheet ? sheet.querySelector('.choice[data-action="pickDone"] .desc') : null;
+  const h0 = window.TM.active();
+  const lv = h0 ? ((h0.levels || [])[0] || {}) : {};
   return {
     sheetText: sheet ? sheet.innerText : '',
     title: h3 ? h3.textContent.trim() : '',
     choices: sheet ? sheet.querySelectorAll('.choice').length : 0,
     linkText: link ? link.textContent.trim() : '',
+    doneDesc: d ? d.textContent.trim() : '',
+    lv1Action: lv.action == null ? '' : String(lv.action).trim(),
+    lv1Label: lv.label == null ? '' : String(lv.label).trim(),
     idFamily: a ? a.fontFamily : '', idWeight: a ? parseInt(a.fontWeight, 10) : 0,
     sheetFamily: b ? b.fontFamily : '', sheetWeight: b ? parseInt(b.fontWeight, 10) : 0
   };
@@ -188,6 +194,10 @@ def main():
                 check(f"{w}x{h} {label}: 정체성 문구 글씨체·굵기 = 시트 제목과 동일",
                       info["idFamily"] == info["sheetFamily"] and info["idWeight"] == info["sheetWeight"] == 500
                       and "Noto Serif KR" in info["idFamily"], json.dumps(info, ensure_ascii=False)[:300])
+                expect_desc = info["lv1Action"] or info["lv1Label"]
+                check(f"{w}x{h} {label}: '완료했어요!' 아래 문구는 행동만 — 단계 크기 라벨('2분 ·' 등) 없음 (v20261219-39)",
+                      bool(expect_desc) and info["doneDesc"] == expect_desc and " · " not in info["doneDesc"],
+                      json.dumps(info, ensure_ascii=False)[:300])
                 if label == "new":
                     page.screenshot(path=str(out / f"nan-new-{w}-record.png"))
 
