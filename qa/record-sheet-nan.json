@@ -102,7 +102,7 @@
   {
     "name": "390x844 relog: 미실천 → 완료 다시 기록 시 reason·reasonKey·difficulty 비움",
     "ok": true,
-    "extra": "{\"status\": \"done\", \"reason\": \"\", \"reasonKey\": \"\", \"difficulty\": \"\", \"level\": 1, \"at\": 1797682923613, \"met\": true, \"minutes\": 2}"
+    "extra": "{\"status\": \"done\", \"reason\": \"\", \"reasonKey\": \"\", \"difficulty\": \"\", \"level\": 1, \"at\": 1797683426377, \"met\": true, \"minutes\": 2}"
   },
   {
     "name": "390x844 relog: 완료 기록 시트에 상태·단계·실행 시간만 · 이유·체감 난이도 행 없음",
@@ -117,12 +117,12 @@
   {
     "name": "390x844 relog: 미실천으로 다시 기록하면 reason 유지 · difficulty 비움",
     "ok": true,
-    "extra": "{\"status\": \"missed\", \"reason\": \"시간이 부족했어요.\", \"reasonKey\": \"\", \"difficulty\": \"\", \"level\": 1, \"at\": 1797682928013, \"met\": true, \"minutes\": 2}"
+    "extra": "{\"status\": \"missed\", \"reason\": \"시간이 부족했어요.\", \"reasonKey\": \"\", \"difficulty\": \"\", \"level\": 1, \"at\": 1797683430843, \"met\": true, \"minutes\": 2}"
   },
   {
     "name": "390x844 relog: 미실천 → 휴식 기록 시 reason·reasonKey·difficulty 비움",
     "ok": true,
-    "extra": "{\"status\": \"rest\", \"reason\": \"\", \"reasonKey\": \"\", \"difficulty\": \"\", \"level\": 1, \"at\": 1797682929879, \"met\": true, \"minutes\": 2}"
+    "extra": "{\"status\": \"rest\", \"reason\": \"\", \"reasonKey\": \"\", \"difficulty\": \"\", \"level\": 1, \"at\": 1797683432709, \"met\": true, \"minutes\": 2}"
   },
   {
     "name": "390x844 relog: 휴식 기록 시트에 이유 행 없음 · 체감 난이도 행 없음",
@@ -237,7 +237,7 @@
   {
     "name": "360x780 relog: 미실천 → 완료 다시 기록 시 reason·reasonKey·difficulty 비움",
     "ok": true,
-    "extra": "{\"status\": \"done\", \"reason\": \"\", \"reasonKey\": \"\", \"difficulty\": \"\", \"level\": 1, \"at\": 1797682942545, \"met\": true, \"minutes\": 2}"
+    "extra": "{\"status\": \"done\", \"reason\": \"\", \"reasonKey\": \"\", \"difficulty\": \"\", \"level\": 1, \"at\": 1797683445543, \"met\": true, \"minutes\": 2}"
   },
   {
     "name": "360x780 relog: 완료 기록 시트에 상태·단계·실행 시간만 · 이유·체감 난이도 행 없음",
@@ -252,12 +252,12 @@
   {
     "name": "360x780 relog: 미실천으로 다시 기록하면 reason 유지 · difficulty 비움",
     "ok": true,
-    "extra": "{\"status\": \"missed\", \"reason\": \"시간이 부족했어요.\", \"reasonKey\": \"\", \"difficulty\": \"\", \"level\": 1, \"at\": 1797682946912, \"met\": true, \"minutes\": 2}"
+    "extra": "{\"status\": \"missed\", \"reason\": \"시간이 부족했어요.\", \"reasonKey\": \"\", \"difficulty\": \"\", \"level\": 1, \"at\": 1797683449942, \"met\": true, \"minutes\": 2}"
   },
   {
     "name": "360x780 relog: 미실천 → 휴식 기록 시 reason·reasonKey·difficulty 비움",
     "ok": true,
-    "extra": "{\"status\": \"rest\", \"reason\": \"\", \"reasonKey\": \"\", \"difficulty\": \"\", \"level\": 1, \"at\": 1797682948845, \"met\": true, \"minutes\": 2}"
+    "extra": "{\"status\": \"rest\", \"reason\": \"\", \"reasonKey\": \"\", \"difficulty\": \"\", \"level\": 1, \"at\": 1797683451875, \"met\": true, \"minutes\": 2}"
   },
   {
     "name": "360x780 relog: 휴식 기록 시트에 이유 행 없음 · 체감 난이도 행 없음",
