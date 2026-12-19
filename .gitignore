@@ -6,3 +6,4 @@ qa/*-backup.json
 
 supabase/.temp/
 qa/identity-line.json
+__pycache__/
