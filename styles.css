@@ -83,8 +83,9 @@ ul,ol{margin:0;padding:0;list-style:none}
   background:linear-gradient(180deg,var(--ivory),color-mix(in srgb,var(--ivory) 70%,transparent) 74%,transparent);
   backdrop-filter:blur(8px);
 }
-.brand{display:flex;align-items:center;gap:8px;cursor:pointer;color:var(--sage-deep)}
-.brand-mark{display:flex;flex-shrink:0;color:var(--sage);opacity:.9;line-height:0}
+.brand{display:flex;align-items:center;gap:7px;cursor:pointer;color:var(--sage-deep)}
+.brand-mark{display:flex;flex-shrink:0;line-height:0}
+.brand-mark img{display:block;height:30px;width:auto;user-select:none;-webkit-user-drag:none}
 .brand-text{font-size:13px;font-weight:600;letter-spacing:.1em;color:var(--sage-deep)}
 .icon-btn{
   width:40px;height:40px;display:grid;place-items:center;border-radius:50%;
@@ -751,15 +752,19 @@ ul,ol{margin:0;padding:0;list-style:none}
 .quest-tree{position:relative;margin:7px 0 0;height:96px;border:0;border-radius:0;background:none;display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
 .quest-tree::before{content:"";position:absolute;left:50%;bottom:5px;width:156px;height:24px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(ellipse at 50% 50%,color-mix(in srgb,var(--sage-line) 62%,#fff) 0%,color-mix(in srgb,var(--sage-soft) 55%,transparent) 62%,transparent 100%);pointer-events:none}
 .qt-svg{position:relative;height:93px;width:93px;display:flex;align-items:flex-end;justify-content:center;transform-origin:50% 85%}
-.qt-svg svg{display:block;width:100%;height:100%}
+.qt-svg .qt-base{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;pointer-events:none;user-select:none;-webkit-user-drag:none;filter:drop-shadow(0 2px 2px rgba(70,80,60,.10))}
+.qt-svg .qt-deco{position:absolute;transform:translate(-50%,-50%);line-height:0;pointer-events:none}
+.qt-svg .qt-deco img{display:block;width:100%;height:auto;user-select:none;-webkit-user-drag:none;filter:drop-shadow(0 1px 1px rgba(80,60,40,.22))}
 .quest-tree.is-watering::before{background:radial-gradient(ellipse at 50% 50%,var(--sage-line) 0%,var(--sage-soft) 62%,transparent 100%)}
 .quest-tree.is-watering .qt-svg{animation:treeDrink 1s cubic-bezier(.2,.9,.3,1) both}
 .tree-note{margin-top:2px;text-align:center;font-size:12px;line-height:1.5;color:var(--muted);letter-spacing:-.005em}
-/* 성장 코스 미리 공지(v20261222-43) — 박스·배지 없이 한 줄, 오늘 단계만 부드럽게 강조 */
-.growth-guide{margin:4px 0 0;text-align:center;font-size:10.5px;line-height:1.55;color:var(--faint);letter-spacing:-.01em}
+/* 성장 코스 모토·과정(v20261222-44) — 박스·배지 없이 나무 아래 미니멀 한 줄들 */
+.growth-motto{margin:4px 0 0;text-align:center;font-family:var(--serif);font-size:13px;font-weight:600;line-height:1.45;color:var(--sage-deep);letter-spacing:-.01em}
+.growth-guide{margin:1px 0 0;text-align:center;font-size:10.5px;line-height:1.55;color:var(--faint);letter-spacing:-.01em}
 .growth-guide .gg{white-space:nowrap}
 .growth-guide .gg.is-now{color:var(--sage-deep);font-weight:700}
-.growth-next{margin-top:1px;text-align:center;font-size:11px;line-height:1.5;color:var(--sage-deep);font-weight:600;letter-spacing:-.005em}
+.growth-next{margin-top:2px;text-align:center;font-size:11px;line-height:1.45;color:var(--sage-deep);font-weight:600;letter-spacing:-.005em}
+.growth-next.is-done{font-size:12.5px;font-weight:800;color:var(--sage-deep);letter-spacing:.005em}
 .quest-card .actions{margin-top:12px}
 .quest-card .quest-link{padding:4px 2px}
 @media (max-width:380px){
@@ -771,7 +776,8 @@ ul,ol{margin:0;padding:0;list-style:none}
   .quest-tree{height:84px;margin-top:5px}
   .qt-svg{height:81px;width:81px}
   .tree-note{margin-top:1px}
-  .growth-guide{margin-top:3px;font-size:10px}
+  .growth-motto{margin-top:3px;font-size:12.5px}
+  .growth-guide{margin-top:0;font-size:10px}
   .quest-card .actions{margin-top:8px}
   .diff-chip{min-height:31px}
   .rp-next{font-size:11.5px;padding:5px 10px}

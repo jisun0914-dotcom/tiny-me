@@ -1,110 +1,125 @@
 {
-  "version": "20261222-43",
-  "passed": 32,
-  "total": 32,
+  "version": "20261222-44",
+  "passed": 37,
+  "total": 37,
   "results": [
     {
-      "name": "store 헬퍼 표: 0~35일 20개 날짜 (씨앗→새싹→어린나무→큰 나무→꽃 12→열매 15)",
+      "name": "store 헬퍼 표: 0~70일 22개 날짜 (씨앗→새싹→어린나무→큰 나무→꽃 30→열매 30)",
       "ok": true,
       "detail": ""
     },
     {
-      "name": "0일: 씨앗 · 꽃 0 · 열매 0 · '내일은 새싹!' · 기부 UI 없음",
+      "name": "6 + 30 + 30 = 66 곡선 전 구간(0~80일) 공식 정합: 꽃=d-6(7~36=30송이) · 열매=d-36(37~66=30알)",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "0일: 씨앗 · 꽃 0 · 열매 0 · 펠트 나무 seed.webp + 오버레이 0개 · '내일은 새싹!'",
       "ok": true,
       "detail": ""
     },
     {
-      "name": "1일: 새싹 · 꽃 0 · 열매 0 · '내일은 어린나무!' · 기부 UI 없음",
+      "name": "1일: 새싹 · 꽃 0 · 열매 0 · 펠트 나무 sprout.webp + 오버레이 0개 · '내일은 어린나무!'",
       "ok": true,
       "detail": ""
     },
     {
-      "name": "2일: 어린나무 · 꽃 0 · 열매 0 · '내일은 큰 나무!' · 기부 UI 없음",
+      "name": "2일: 어린나무 · 꽃 0 · 열매 0 · 펠트 나무 sapling.webp + 오버레이 0개 · '내일은 어린나무가 더 자라요!'",
       "ok": true,
       "detail": ""
     },
     {
-      "name": "3일: 큰 나무 · 꽃 0 · 열매 0 · '내일은 꽃 1송이째!' · 기부 UI 없음",
+      "name": "3일: 어린나무 · 꽃 0 · 열매 0 · 펠트 나무 sapling.webp + 오버레이 0개 · '내일은 큰 나무!'",
       "ok": true,
       "detail": ""
     },
     {
-      "name": "4일: 꽃과 열매 · 꽃 1 · 열매 0 · '내일은 꽃 2송이째!' · 기부 UI 없음",
+      "name": "4일: 큰 나무 · 꽃 0 · 열매 0 · 펠트 나무 tree.webp + 오버레이 0개 · '내일은 큰 나무가 더 자라요!'",
       "ok": true,
       "detail": ""
     },
     {
-      "name": "6일: 꽃과 열매 · 꽃 3 · 열매 0 · '내일은 꽃 4송이째!' · 기부 UI 없음",
+      "name": "6일: 큰 나무 · 꽃 0 · 열매 0 · 펠트 나무 tree.webp + 오버레이 0개 · '내일은 꽃 1송이째!'",
       "ok": true,
       "detail": ""
     },
     {
-      "name": "8일: 꽃과 열매 · 꽃 5 · 열매 0 · '내일은 꽃 6송이째!' · 기부 UI 없음",
+      "name": "7일: 꽃나무 · 꽃 1 · 열매 0 · 펠트 나무 tree.webp + 오버레이 1개 · '내일은 꽃 2송이째!'",
       "ok": true,
       "detail": ""
     },
     {
-      "name": "9일: 꽃과 열매 · 꽃 6 · 열매 0 · '내일은 꽃 7송이째!' · 기부 UI 없음",
+      "name": "10일: 꽃나무 · 꽃 4 · 열매 0 · 펠트 나무 tree.webp + 오버레이 4개 · '내일은 꽃 5송이째!'",
       "ok": true,
       "detail": ""
     },
     {
-      "name": "12일: 꽃과 열매 · 꽃 9 · 열매 0 · '내일은 꽃 10송이째!' · 기부 UI 없음",
+      "name": "15일: 꽃나무 · 꽃 9 · 열매 0 · 펠트 나무 tree.webp + 오버레이 9개 · '내일은 꽃 10송이째!'",
       "ok": true,
       "detail": ""
     },
     {
-      "name": "14일: 꽃과 열매 · 꽃 11 · 열매 0 · '내일은 꽃 12송이째!' · 기부 UI 없음",
+      "name": "18일: 꽃나무 · 꽃 12 · 열매 0 · 펠트 나무 tree.webp + 오버레이 12개 · '내일은 꽃 13송이째!'",
       "ok": true,
       "detail": ""
     },
     {
-      "name": "15일: 꽃과 열매 · 꽃 12 · 열매 0 · '내일은 꽃이 열매로 바뀌어요!' · 기부 UI 없음",
+      "name": "21일: 꽃나무 · 꽃 15 · 열매 0 · 펠트 나무 tree.webp + 오버레이 15개 · '내일은 꽃 16송이째!'",
       "ok": true,
       "detail": ""
     },
     {
-      "name": "16일: 꽃과 열매 · 꽃 11 · 열매 1 · '내일은 열매 2알째!' · 기부 UI 없음",
+      "name": "22일: 꽃나무 · 꽃 16 · 열매 0 · 펠트 나무 tree.webp + 오버레이 16개 · '내일은 꽃 17송이째!'",
       "ok": true,
       "detail": ""
     },
     {
-      "name": "18일: 꽃과 열매 · 꽃 9 · 열매 3 · '내일은 열매 4알째!' · 기부 UI 없음",
+      "name": "30일: 꽃나무 · 꽃 24 · 열매 0 · 펠트 나무 tree.webp + 오버레이 24개 · '내일은 꽃 25송이째!'",
       "ok": true,
       "detail": ""
     },
     {
-      "name": "21일: 꽃과 열매 · 꽃 6 · 열매 6 · '내일은 열매 7알째!' · 기부 UI 없음",
+      "name": "35일: 꽃나무 · 꽃 29 · 열매 0 · 펠트 나무 tree.webp + 오버레이 29개 · '내일은 꽃 30송이째!'",
       "ok": true,
       "detail": ""
     },
     {
-      "name": "24일: 꽃과 열매 · 꽃 3 · 열매 9 · '내일은 열매 10알째!' · 기부 UI 없음",
+      "name": "36일: 꽃나무 · 꽃 30 · 열매 0 · 펠트 나무 tree.webp + 오버레이 30개 · '꽃나무 완성!'",
       "ok": true,
       "detail": ""
     },
     {
-      "name": "27일: 꽃과 열매 · 꽃 0 · 열매 12 · '내일은 열매 13알째!' · 기부 UI 없음",
+      "name": "37일: 습관나무 · 꽃 29 · 열매 1 · 펠트 나무 tree.webp + 오버레이 30개 · '내일은 열매 2알째!'",
       "ok": true,
       "detail": ""
     },
     {
-      "name": "28일: 꽃과 열매 · 꽃 0 · 열매 13 · '내일은 열매 14알째!' · 기부 UI 없음",
+      "name": "40일: 습관나무 · 꽃 26 · 열매 4 · 펠트 나무 tree.webp + 오버레이 30개 · '내일은 열매 5알째!'",
       "ok": true,
       "detail": ""
     },
     {
-      "name": "29일: 꽃과 열매 · 꽃 0 · 열매 14 · '내일은 열매 15알 완성!' · 기부 UI 없음",
+      "name": "45일: 습관나무 · 꽃 21 · 열매 9 · 펠트 나무 tree.webp + 오버레이 30개 · '내일은 열매 10알째!'",
       "ok": true,
       "detail": ""
     },
     {
-      "name": "30일: 꽃과 열매 · 꽃 0 · 열매 15 · '완성' · 기부 UI 없음",
+      "name": "51일: 습관나무 · 꽃 15 · 열매 15 · 펠트 나무 tree.webp + 오버레이 30개 · '내일은 열매 16알째!'",
       "ok": true,
       "detail": ""
     },
     {
-      "name": "35일: 꽃과 열매 · 꽃 0 · 열매 15 · '완성' · 기부 UI 없음",
+      "name": "65일: 습관나무 · 꽃 1 · 열매 29 · 펠트 나무 tree.webp + 오버레이 30개 · '내일은 열매 30알째!'",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "66일: 습관나무 · 꽃 0 · 열매 30 · 펠트 나무 tree.webp + 오버레이 30개 · '습관나무 완성!'",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "70일: 습관나무 · 꽃 0 · 열매 30 · 펠트 나무 tree.webp + 오버레이 30개 · '습관나무 완성!'",
       "ok": true,
       "detail": ""
     },
@@ -119,39 +134,49 @@
       "detail": "이미 해내고 있는 사람들의 모임\n\n내 상황을 나누고, 서로에게 피드백을 남겨요.\n\n운동\n아침기상\n독서\n영어\n저축\n식습관\n마음챙김\n물마시기\n기록\n정리\n자기성장\n\n나의 습관 · 🌳 아침 6시 영어 공부 1시간 · 성공 "
     },
     {
-      "name": "위젯 syncState 0일: flowerCount 0 · fruitCount 0 · nextMilestone '내일은 새싹!'",
+      "name": "브랜드 대표 이미지: 상단 미니 로고(logo.webp) 로딩 · OG 이미지 · PNG 파비콘 · apple-touch-icon",
       "ok": true,
-      "detail": "{\"title\": \"아침 6시 영어 공부 1시간\", \"successDays\": 0, \"stage\": 0, \"stageName\": \"씨앗\", \"flowerCount\": 0, \"fruitCount\": 0, \"nextMilestone\": \"내일은 새싹!\", \"completedToday\": false, \"accentHex\": \"#3E6B45\", \"date\": \"2026-12-22\", \"habitType\": \"english\", \"maintain\": false}"
+      "detail": "{\"logoSrc\": \"./assets/trees/logo.webp?v=20261222-44\", \"logoOk\": true, \"logoH\": 30, \"og\": \"https://jisun0914-dotcom.github.io/tiny-me/og-image.png?v=20261222-44\", \"icon\": \"./icons/icon-192.png?v=20261222-44\", \"apple\": \"./icons/apple-touch-icon.png?v=20261222-44\"}"
     },
     {
-      "name": "위젯 syncState 16일: flowerCount 11 · fruitCount 1 · nextMilestone '내일은 열매 2알째!'",
+      "name": "위젯 syncState 0일: day 0 · goalDays 66 · flowerTotal 0 · fruitTotal 0 · '내일은 새싹!'",
       "ok": true,
-      "detail": "{\"title\": \"아침 6시 영어 공부 1시간\", \"successDays\": 16, \"stage\": 4, \"stageName\": \"꽃과 열매\", \"flowerCount\": 11, \"fruitCount\": 1, \"nextMilestone\": \"내일은 열매 2알째!\", \"completedToday\": true, \"accentHex\": \"#3E6B45\", \"date\": \"2026-12-22\", \"habitType\": \"english\", \"maintain\": false}"
+      "detail": "{\"title\": \"아침 6시 영어 공부 1시간\", \"successDays\": 0, \"day\": 0, \"goalDays\": 66, \"stage\": 0, \"stageName\": \"씨앗\", \"flowerCount\": 0, \"fruitCount\": 0, \"flowerTotal\": 0, \"fruitTotal\": 0, \"nextMilestone\": \"내일은 새싹!\", \"completedToday\": false, \"accentHex\": \"#3E6B45\", \"date\": \"2026-12-23\", \"habitType\": \"english\", \"maintain\": false}"
     },
     {
-      "name": "위젯 syncState 30일: flowerCount 0 · fruitCount 15 · nextMilestone ''",
+      "name": "위젯 syncState 36일: day 36 · goalDays 66 · flowerTotal 30 · fruitTotal 0 · '꽃나무 완성!'",
       "ok": true,
-      "detail": "{\"title\": \"아침 6시 영어 공부 1시간\", \"successDays\": 30, \"stage\": 4, \"stageName\": \"꽃과 열매\", \"flowerCount\": 0, \"fruitCount\": 15, \"nextMilestone\": \"\", \"completedToday\": true, \"accentHex\": \"#3E6B45\", \"date\": \"2026-12-22\", \"habitType\": \"english\", \"maintain\": false}"
+      "detail": "{\"title\": \"아침 6시 영어 공부 1시간\", \"successDays\": 36, \"day\": 36, \"goalDays\": 66, \"stage\": 4, \"stageName\": \"꽃나무\", \"flowerCount\": 30, \"fruitCount\": 0, \"flowerTotal\": 30, \"fruitTotal\": 0, \"nextMilestone\": \"꽃나무 완성!\", \"completedToday\": true, \"accentHex\": \"#3E6B45\", \"date\": \"2026-12-23\", \"habitType\": \"english\", \"maintain\": false}"
     },
     {
-      "name": "360px 4일: 가로 넘침 없음 · 성장 코스 카드 안에 들어감(꽃 1 · 열매 0)",
+      "name": "위젯 syncState 40일: day 40 · goalDays 66 · flowerTotal 26 · fruitTotal 4 · '내일은 열매 5알째!'",
       "ok": true,
-      "detail": "{\"scrollW\": 360, \"innerW\": 360, \"guideInside\": true, \"gold\": 1, \"fruit\": 0}"
+      "detail": "{\"title\": \"아침 6시 영어 공부 1시간\", \"successDays\": 40, \"day\": 40, \"goalDays\": 66, \"stage\": 5, \"stageName\": \"습관나무\", \"flowerCount\": 26, \"fruitCount\": 4, \"flowerTotal\": 26, \"fruitTotal\": 4, \"nextMilestone\": \"내일은 열매 5알째!\", \"completedToday\": true, \"accentHex\": \"#3E6B45\", \"date\": \"2026-12-23\", \"habitType\": \"english\", \"maintain\": false}"
     },
     {
-      "name": "360px 15일: 가로 넘침 없음 · 성장 코스 카드 안에 들어감(꽃 12 · 열매 0)",
+      "name": "위젯 syncState 66일: day 66 · goalDays 66 · flowerTotal 0 · fruitTotal 30 · '습관나무 완성!'",
       "ok": true,
-      "detail": "{\"scrollW\": 360, \"innerW\": 360, \"guideInside\": true, \"gold\": 12, \"fruit\": 0}"
+      "detail": "{\"title\": \"아침 6시 영어 공부 1시간\", \"successDays\": 66, \"day\": 66, \"goalDays\": 66, \"stage\": 5, \"stageName\": \"습관나무\", \"flowerCount\": 0, \"fruitCount\": 30, \"flowerTotal\": 0, \"fruitTotal\": 30, \"nextMilestone\": \"습관나무 완성!\", \"completedToday\": true, \"accentHex\": \"#3E6B45\", \"date\": \"2026-12-23\", \"habitType\": \"english\", \"maintain\": false}"
     },
     {
-      "name": "360px 18일: 가로 넘침 없음 · 성장 코스 카드 안에 들어감(꽃 9 · 열매 3)",
+      "name": "360px 7일: 가로 넘침 없음 · 모토·성장 코스 카드 안에 들어감(꽃 1 · 열매 0)",
       "ok": true,
-      "detail": "{\"scrollW\": 360, \"innerW\": 360, \"guideInside\": true, \"gold\": 9, \"fruit\": 3}"
+      "detail": "{\"scrollW\": 360, \"innerW\": 360, \"guideInside\": true, \"flowerEls\": 1, \"fruitEls\": 0, \"motto\": \"66\\uc77c\\uac04 \\uc2b5\\uad00\\ub098\\ubb34 \\ud0a4\\uc6b0\\uae30\"}"
     },
     {
-      "name": "360px 30일: 가로 넘침 없음 · 성장 코스 카드 안에 들어감(꽃 0 · 열매 15)",
+      "name": "360px 36일: 가로 넘침 없음 · 모토·성장 코스 카드 안에 들어감(꽃 30 · 열매 0)",
       "ok": true,
-      "detail": "{\"scrollW\": 360, \"innerW\": 360, \"guideInside\": true, \"gold\": 0, \"fruit\": 15}"
+      "detail": "{\"scrollW\": 360, \"innerW\": 360, \"guideInside\": true, \"flowerEls\": 30, \"fruitEls\": 0, \"motto\": \"66\\uc77c\\uac04 \\uc2b5\\uad00\\ub098\\ubb34 \\ud0a4\\uc6b0\\uae30\"}"
+    },
+    {
+      "name": "360px 37일: 가로 넘침 없음 · 모토·성장 코스 카드 안에 들어감(꽃 29 · 열매 1)",
+      "ok": true,
+      "detail": "{\"scrollW\": 360, \"innerW\": 360, \"guideInside\": true, \"flowerEls\": 29, \"fruitEls\": 1, \"motto\": \"66\\uc77c\\uac04 \\uc2b5\\uad00\\ub098\\ubb34 \\ud0a4\\uc6b0\\uae30\"}"
+    },
+    {
+      "name": "360px 66일: 가로 넘침 없음 · 모토·성장 코스 카드 안에 들어감(꽃 0 · 열매 30)",
+      "ok": true,
+      "detail": "{\"scrollW\": 360, \"innerW\": 360, \"guideInside\": true, \"flowerEls\": 0, \"fruitEls\": 30, \"motto\": \"66\\uc77c\\uac04 \\uc2b5\\uad00\\ub098\\ubb34 \\ud0a4\\uc6b0\\uae30\"}"
     },
     {
       "name": "pageerror 없음",

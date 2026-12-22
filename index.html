@@ -4,27 +4,43 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
 <title>습관나무 · 작은 행동이 만드는 새로운 나</title>
-<meta name="description" content="제임스 클리어의 아주 작은 습관 원리로 오늘의 2분을 설계하는 성인용 습관 코칭 앱, 습관나무">
+<meta name="description" content="66일간 습관나무 키우기 — 씨에서 나무까지 6일, 꽃나무 30일, 습관나무 30일. 제임스 클리어의 아주 작은 습관 원리로 오늘의 2분을 설계하는 성인용 습관 코칭 앱, 습관나무">
 <meta name="theme-color" content="#FAF8F3">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="습관나무">
-<link rel="manifest" href="./manifest.json?v=20261222-43">
-<link rel="icon" href="./icons/icon.svg?v=20261222-43" type="image/svg+xml">
-<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png?v=20261222-43">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="습관나무">
+<meta property="og:title" content="습관나무 · 66일간 습관나무 키우기">
+<meta property="og:description" content="씨에서 나무까지 6일 · 꽃나무 30일 · 습관나무 30일. 2분부터 시작하는 66일 습관 코칭으로 나만의 한 그루 나무를 완성해요.">
+<meta property="og:url" content="https://jisun0914-dotcom.github.io/tiny-me/">
+<meta property="og:image" content="https://jisun0914-dotcom.github.io/tiny-me/og-image.png?v=20261222-44">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="세이지 양모 펠트 나무 위에 크림빛 꽃과 산호빛 열매가 열린 습관나무">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="습관나무 · 66일간 습관나무 키우기">
+<meta name="twitter:description" content="씨에서 나무까지 6일 · 꽃나무 30일 · 습관나무 30일. 2분부터 시작하는 66일 습관 코칭.">
+<meta name="twitter:image" content="https://jisun0914-dotcom.github.io/tiny-me/og-image.png?v=20261222-44">
+<link rel="manifest" href="./manifest.json?v=20261222-44">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=20261222-44">
+<link rel="icon" type="image/png" sizes="64x64" href="./icons/favicon-64.png?v=20261222-44">
+<link rel="icon" type="image/svg+xml" href="./icons/icon.svg?v=20261222-44">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png?v=20261222-44">
+<link rel="preload" as="image" href="./assets/trees/tree.webp?v=20261222-44" type="image/webp">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700&family=Noto+Serif+KR:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="./styles.css?v=20261222-43">
+<link rel="stylesheet" href="./styles.css?v=20261222-44">
 </head>
 <body>
 <div class="app-shell" id="appShell">
   <header class="topbar" id="topbar">
     <div class="brand" data-action="goToday">
       <span class="brand-mark" aria-hidden="true">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none"><path d="M12 21.2v-6.3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M11.3 21.2h1.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M12 17.8c-1.6-.4-2.8-1.3-3.5-2.8M12 16.4c1.5-.3 2.6-1.1 3.3-2.5" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/><g fill="currentColor" opacity=".86"><circle cx="12" cy="7.5" r="5"/><circle cx="7" cy="10.5" r="4.6"/><circle cx="17" cy="10.5" r="4.6"/><circle cx="8.8" cy="14" r="4"/><circle cx="15.2" cy="14" r="4"/></g><g fill="var(--ivory)" opacity=".42"><ellipse cx="12" cy="6.6" rx="3.9" ry="3.5"/><ellipse cx="8.7" cy="13.6" rx="2.9" ry="2.8"/></g><circle cx="8.2" cy="10.8" r="1.35" fill="#F2D27A"/><circle cx="16" cy="10" r="1.35" fill="#F2D27A"/><circle cx="16" cy="10" r=".55" fill="#FFFCF2"/><circle cx="14.8" cy="14.1" r="1.2" fill="#F2D27A"/></svg>
+        <img src="./assets/trees/logo.webp?v=20261222-44" alt="" width="99" height="120" draggable="false">
       </span>
       <span class="brand-text">습관나무</span>
     </div>
@@ -61,10 +77,10 @@
 <div class="overlay-root" id="overlayRoot"></div>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="./js/data.js?v=20261222-43"></script>
-<script src="./js/store.js?v=20261222-43"></script>
-<script src="./js/ai.js?v=20261222-43"></script>
-<script src="./js/app.js?v=20261222-43"></script>
-<script src="./js/native-bridge.js?v=20261222-43"></script>
+<script src="./js/data.js?v=20261222-44"></script>
+<script src="./js/store.js?v=20261222-44"></script>
+<script src="./js/ai.js?v=20261222-44"></script>
+<script src="./js/app.js?v=20261222-44"></script>
+<script src="./js/native-bridge.js?v=20261222-44"></script>
 </body>
 </html>

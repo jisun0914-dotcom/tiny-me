@@ -5,7 +5,7 @@
     "extra": "True"
   },
   {
-    "cardBottom": 550,
+    "cardBottom": 588,
     "tabTop": 779,
     "scrollY": 0,
     "panelAlign": "center",
@@ -29,8 +29,8 @@
     "linkText": "오늘 기록 보기 ›",
     "cardActions": 0,
     "panel": {
-      "top": 497,
-      "bottom": 533,
+      "top": 535,
+      "bottom": 571,
       "h": 36
     },
     "state": "hard",
@@ -54,7 +54,7 @@
   {
     "name": "390x844 hard: 완료 패널 가운데 정렬 + LEVEL 요약 줄 없음 (v20261218-23)",
     "ok": true,
-    "extra": "{'cardBottom': 550, 'tabTop': 779, 'scrollY': 0, 'panelAlign': 'center', 'stamp': 0, 'headLine': '오늘도 해냈어요!', 'topLabel': '성공 1일째', 'sub': '', 'subCount': 0, 'headNext': 'rp-link', 'reward': '', 'diffLabel': '', 'chips': 0, 'chipsOn': '', 'next': '', 'nextCount': 0, 'diffPickCount': 0, 'diffActionCount': 0, 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보기 ›', 'cardActions': 0,"
+    "extra": "{'cardBottom': 588, 'tabTop': 779, 'scrollY': 0, 'panelAlign': 'center', 'stamp': 0, 'headLine': '오늘도 해냈어요!', 'topLabel': '성공 1일째', 'sub': '', 'subCount': 0, 'headNext': 'rp-link', 'reward': '', 'diffLabel': '', 'chips': 0, 'chipsOn': '', 'next': '', 'nextCount': 0, 'diffPickCount': 0, 'diffActionCount': 0, 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보기 ›', 'cardActions': 0,"
   },
   {
     "name": "390x844 hard: 카드 완료 영역에 보상 알약 없음",
@@ -69,17 +69,17 @@
   {
     "name": "390x844 hard: 체감 난이도 질문·칩·내일 안내 줄 없음 (v20261218-29)",
     "ok": true,
-    "extra": "{'cardBottom': 550, 'tabTop': 779, 'scrollY': 0, 'panelAlign': 'center', 'stamp': 0, 'headLine': '오늘도 해냈어요!', 'topLabel': '성공 1일째', 'sub': '', 'subCount': 0, 'headNext': 'rp-link', 'reward': '', 'diffLabel': '', 'chips': 0, 'chipsOn': '', 'next': '', 'nextCount': 0, 'diffPickCount': 0, 'diffActionCount': 0, 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보기 ›', 'cardActions': 0,"
+    "extra": "{'cardBottom': 588, 'tabTop': 779, 'scrollY': 0, 'panelAlign': 'center', 'stamp': 0, 'headLine': '오늘도 해냈어요!', 'topLabel': '성공 1일째', 'sub': '', 'subCount': 0, 'headNext': 'rp-link', 'reward': '', 'diffLabel': '', 'chips': 0, 'chipsOn': '', 'next': '', 'nextCount': 0, 'diffPickCount': 0, 'diffActionCount': 0, 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보기 ›', 'cardActions': 0,"
   },
   {
     "name": "390x844 hard: 보너스 도전 줄·버튼 없음 (v20261218-21 제거)",
     "ok": true,
-    "extra": "{'cardBottom': 550, 'tabTop': 779, 'scrollY': 0, 'panelAlign': 'center', 'stamp': 0, 'headLine': '오늘도 해냈어요!', 'topLabel': '성공 1일째', 'sub': '', 'subCount': 0, 'headNext': 'rp-link', 'reward': '', 'diffLabel': '', 'chips': 0, 'chipsOn': '', 'next': '', 'nextCount': 0, 'diffPickCount': 0, 'diffActionCount': 0, 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보기 ›', 'cardActions': 0,"
+    "extra": "{'cardBottom': 588, 'tabTop': 779, 'scrollY': 0, 'panelAlign': 'center', 'stamp': 0, 'headLine': '오늘도 해냈어요!', 'topLabel': '성공 1일째', 'sub': '', 'subCount': 0, 'headNext': 'rp-link', 'reward': '', 'diffLabel': '', 'chips': 0, 'chipsOn': '', 'next': '', 'nextCount': 0, 'diffPickCount': 0, 'diffActionCount': 0, 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보기 ›', 'cardActions': 0,"
   },
   {
     "name": "390x844 hard: 390×844 완료 블록이 탭바 위 (스크롤 없이)",
     "ok": true,
-    "extra": "{'cardBottom': 550, 'tabTop': 779, 'scrollY': 0, 'panelAlign': 'center', 'stamp': 0, 'headLine': '오늘도 해냈어요!', 'topLabel': '성공 1일째', 'sub': '', 'subCount': 0, 'headNext': 'rp-link', 'reward': '', 'diffLabel': '', 'chips': 0, 'chipsOn': '', 'next': '', 'nextCount': 0, 'diffPickCount': 0, 'diffActionCount': 0, 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보기 ›', 'cardActions': 0,"
+    "extra": "{'cardBottom': 588, 'tabTop': 779, 'scrollY': 0, 'panelAlign': 'center', 'stamp': 0, 'headLine': '오늘도 해냈어요!', 'topLabel': '성공 1일째', 'sub': '', 'subCount': 0, 'headNext': 'rp-link', 'reward': '', 'diffLabel': '', 'chips': 0, 'chipsOn': '', 'next': '', 'nextCount': 0, 'diffPickCount': 0, 'diffActionCount': 0, 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보기 ›', 'cardActions': 0,"
   },
   {
     "name": "390x844 ok: 환경 카드 기본 펼침",
@@ -87,7 +87,7 @@
     "extra": "True"
   },
   {
-    "cardBottom": 550,
+    "cardBottom": 588,
     "tabTop": 779,
     "scrollY": 0,
     "panelAlign": "center",
@@ -111,8 +111,8 @@
     "linkText": "오늘 기록 보기 ›",
     "cardActions": 0,
     "panel": {
-      "top": 497,
-      "bottom": 533,
+      "top": 535,
+      "bottom": 571,
       "h": 36
     },
     "state": "ok",
@@ -136,7 +136,7 @@
   {
     "name": "390x844 ok: 완료 패널 가운데 정렬 + LEVEL 요약 줄 없음 (v20261218-23)",
     "ok": true,
-    "extra": "{'cardBottom': 550, 'tabTop': 779, 'scrollY': 0, 'panelAlign': 'center', 'stamp': 0, 'headLine': '오늘도 해냈어요!', 'topLabel': '성공 1일째', 'sub': '', 'subCount': 0, 'headNext': 'rp-link', 'reward': '', 'diffLabel': '', 'chips': 0, 'chipsOn': '', 'next': '', 'nextCount': 0, 'diffPickCount': 0, 'diffActionCount': 0, 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보기 ›', 'cardActions': 0,"
+    "extra": "{'cardBottom': 588, 'tabTop': 779, 'scrollY': 0, 'panelAlign': 'center', 'stamp': 0, 'headLine': '오늘도 해냈어요!', 'topLabel': '성공 1일째', 'sub': '', 'subCount': 0, 'headNext': 'rp-link', 'reward': '', 'diffLabel': '', 'chips': 0, 'chipsOn': '', 'next': '', 'nextCount': 0, 'diffPickCount': 0, 'diffActionCount': 0, 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보기 ›', 'cardActions': 0,"
   },
   {
     "name": "390x844 ok: 카드 완료 영역에 보상 알약 없음",
@@ -151,17 +151,17 @@
   {
     "name": "390x844 ok: 체감 난이도 질문·칩·내일 안내 줄 없음 (v20261218-29)",
     "ok": true,
-    "extra": "{'cardBottom': 550, 'tabTop': 779, 'scrollY': 0, 'panelAlign': 'center', 'stamp': 0, 'headLine': '오늘도 해냈어요!', 'topLabel': '성공 1일째', 'sub': '', 'subCount': 0, 'headNext': 'rp-link', 'reward': '', 'diffLabel': '', 'chips': 0, 'chipsOn': '', 'next': '', 'nextCount': 0, 'diffPickCount': 0, 'diffActionCount': 0, 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보기 ›', 'cardActions': 0,"
+    "extra": "{'cardBottom': 588, 'tabTop': 779, 'scrollY': 0, 'panelAlign': 'center', 'stamp': 0, 'headLine': '오늘도 해냈어요!', 'topLabel': '성공 1일째', 'sub': '', 'subCount': 0, 'headNext': 'rp-link', 'reward': '', 'diffLabel': '', 'chips': 0, 'chipsOn': '', 'next': '', 'nextCount': 0, 'diffPickCount': 0, 'diffActionCount': 0, 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보기 ›', 'cardActions': 0,"
   },
   {
     "name": "390x844 ok: 보너스 도전 줄·버튼 없음 (v20261218-21 제거)",
     "ok": true,
-    "extra": "{'cardBottom': 550, 'tabTop': 779, 'scrollY': 0, 'panelAlign': 'center', 'stamp': 0, 'headLine': '오늘도 해냈어요!', 'topLabel': '성공 1일째', 'sub': '', 'subCount': 0, 'headNext': 'rp-link', 'reward': '', 'diffLabel': '', 'chips': 0, 'chipsOn': '', 'next': '', 'nextCount': 0, 'diffPickCount': 0, 'diffActionCount': 0, 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보기 ›', 'cardActions': 0,"
+    "extra": "{'cardBottom': 588, 'tabTop': 779, 'scrollY': 0, 'panelAlign': 'center', 'stamp': 0, 'headLine': '오늘도 해냈어요!', 'topLabel': '성공 1일째', 'sub': '', 'subCount': 0, 'headNext': 'rp-link', 'reward': '', 'diffLabel': '', 'chips': 0, 'chipsOn': '', 'next': '', 'nextCount': 0, 'diffPickCount': 0, 'diffActionCount': 0, 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보기 ›', 'cardActions': 0,"
   },
   {
     "name": "390x844 ok: 390×844 완료 블록이 탭바 위 (스크롤 없이)",
     "ok": true,
-    "extra": "{'cardBottom': 550, 'tabTop': 779, 'scrollY': 0, 'panelAlign': 'center', 'stamp': 0, 'headLine': '오늘도 해냈어요!', 'topLabel': '성공 1일째', 'sub': '', 'subCount': 0, 'headNext': 'rp-link', 'reward': '', 'diffLabel': '', 'chips': 0, 'chipsOn': '', 'next': '', 'nextCount': 0, 'diffPickCount': 0, 'diffActionCount': 0, 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보기 ›', 'cardActions': 0,"
+    "extra": "{'cardBottom': 588, 'tabTop': 779, 'scrollY': 0, 'panelAlign': 'center', 'stamp': 0, 'headLine': '오늘도 해냈어요!', 'topLabel': '성공 1일째', 'sub': '', 'subCount': 0, 'headNext': 'rp-link', 'reward': '', 'diffLabel': '', 'chips': 0, 'chipsOn': '', 'next': '', 'nextCount': 0, 'diffPickCount': 0, 'diffActionCount': 0, 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보기 ›', 'cardActions': 0,"
   },
   {
     "name": "390x844 easy: 환경 카드 기본 펼침",
@@ -169,7 +169,7 @@
     "extra": "True"
   },
   {
-    "cardBottom": 550,
+    "cardBottom": 588,
     "tabTop": 779,
     "scrollY": 0,
     "panelAlign": "center",
@@ -193,8 +193,8 @@
     "linkText": "오늘 기록 보기 ›",
     "cardActions": 0,
     "panel": {
-      "top": 497,
-      "bottom": 533,
+      "top": 535,
+      "bottom": 571,
       "h": 36
     },
     "state": "easy",
@@ -218,7 +218,7 @@
   {
     "name": "390x844 easy: 완료 패널 가운데 정렬 + LEVEL 요약 줄 없음 (v20261218-23)",
     "ok": true,
-    "extra": "{'cardBottom': 550, 'tabTop': 779, 'scrollY': 0, 'panelAlign': 'center', 'stamp': 0, 'headLine': '오늘도 해냈어요!', 'topLabel': '성공 1일째', 'sub': '', 'subCount': 0, 'headNext': 'rp-link', 'reward': '', 'diffLabel': '', 'chips': 0, 'chipsOn': '', 'next': '', 'nextCount': 0, 'diffPickCount': 0, 'diffActionCount': 0, 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보기 ›', 'cardActions': 0,"
+    "extra": "{'cardBottom': 588, 'tabTop': 779, 'scrollY': 0, 'panelAlign': 'center', 'stamp': 0, 'headLine': '오늘도 해냈어요!', 'topLabel': '성공 1일째', 'sub': '', 'subCount': 0, 'headNext': 'rp-link', 'reward': '', 'diffLabel': '', 'chips': 0, 'chipsOn': '', 'next': '', 'nextCount': 0, 'diffPickCount': 0, 'diffActionCount': 0, 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보기 ›', 'cardActions': 0,"
   },
   {
     "name": "390x844 easy: 카드 완료 영역에 보상 알약 없음",
@@ -233,17 +233,17 @@
   {
     "name": "390x844 easy: 체감 난이도 질문·칩·내일 안내 줄 없음 (v20261218-29)",
     "ok": true,
-    "extra": "{'cardBottom': 550, 'tabTop': 779, 'scrollY': 0, 'panelAlign': 'center', 'stamp': 0, 'headLine': '오늘도 해냈어요!', 'topLabel': '성공 1일째', 'sub': '', 'subCount': 0, 'headNext': 'rp-link', 'reward': '', 'diffLabel': '', 'chips': 0, 'chipsOn': '', 'next': '', 'nextCount': 0, 'diffPickCount': 0, 'diffActionCount': 0, 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보기 ›', 'cardActions': 0,"
+    "extra": "{'cardBottom': 588, 'tabTop': 779, 'scrollY': 0, 'panelAlign': 'center', 'stamp': 0, 'headLine': '오늘도 해냈어요!', 'topLabel': '성공 1일째', 'sub': '', 'subCount': 0, 'headNext': 'rp-link', 'reward': '', 'diffLabel': '', 'chips': 0, 'chipsOn': '', 'next': '', 'nextCount': 0, 'diffPickCount': 0, 'diffActionCount': 0, 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보기 ›', 'cardActions': 0,"
   },
   {
     "name": "390x844 easy: 보너스 도전 줄·버튼 없음 (v20261218-21 제거)",
     "ok": true,
-    "extra": "{'cardBottom': 550, 'tabTop': 779, 'scrollY': 0, 'panelAlign': 'center', 'stamp': 0, 'headLine': '오늘도 해냈어요!', 'topLabel': '성공 1일째', 'sub': '', 'subCount': 0, 'headNext': 'rp-link', 'reward': '', 'diffLabel': '', 'chips': 0, 'chipsOn': '', 'next': '', 'nextCount': 0, 'diffPickCount': 0, 'diffActionCount': 0, 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보기 ›', 'cardActions': 0,"
+    "extra": "{'cardBottom': 588, 'tabTop': 779, 'scrollY': 0, 'panelAlign': 'center', 'stamp': 0, 'headLine': '오늘도 해냈어요!', 'topLabel': '성공 1일째', 'sub': '', 'subCount': 0, 'headNext': 'rp-link', 'reward': '', 'diffLabel': '', 'chips': 0, 'chipsOn': '', 'next': '', 'nextCount': 0, 'diffPickCount': 0, 'diffActionCount': 0, 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보기 ›', 'cardActions': 0,"
   },
   {
     "name": "390x844 easy: 390×844 완료 블록이 탭바 위 (스크롤 없이)",
     "ok": true,
-    "extra": "{'cardBottom': 550, 'tabTop': 779, 'scrollY': 0, 'panelAlign': 'center', 'stamp': 0, 'headLine': '오늘도 해냈어요!', 'topLabel': '성공 1일째', 'sub': '', 'subCount': 0, 'headNext': 'rp-link', 'reward': '', 'diffLabel': '', 'chips': 0, 'chipsOn': '', 'next': '', 'nextCount': 0, 'diffPickCount': 0, 'diffActionCount': 0, 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보기 ›', 'cardActions': 0,"
+    "extra": "{'cardBottom': 588, 'tabTop': 779, 'scrollY': 0, 'panelAlign': 'center', 'stamp': 0, 'headLine': '오늘도 해냈어요!', 'topLabel': '성공 1일째', 'sub': '', 'subCount': 0, 'headNext': 'rp-link', 'reward': '', 'diffLabel': '', 'chips': 0, 'chipsOn': '', 'next': '', 'nextCount': 0, 'diffPickCount': 0, 'diffActionCount': 0, 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보기 ›', 'cardActions': 0,"
   },
   {
     "name": "390x844 nodiff: 환경 카드 기본 펼침",
@@ -251,7 +251,7 @@
     "extra": "True"
   },
   {
-    "cardBottom": 550,
+    "cardBottom": 588,
     "tabTop": 779,
     "scrollY": 0,
     "panelAlign": "center",
@@ -275,8 +275,8 @@
     "linkText": "오늘 기록 보기 ›",
     "cardActions": 0,
     "panel": {
-      "top": 497,
-      "bottom": 533,
+      "top": 535,
+      "bottom": 571,
       "h": 36
     },
     "state": "nodiff",
@@ -300,7 +300,7 @@
   {
     "name": "390x844 nodiff: 완료 패널 가운데 정렬 + LEVEL 요약 줄 없음 (v20261218-23)",
     "ok": true,
-    "extra": "{'cardBottom': 550, 'tabTop': 779, 'scrollY': 0, 'panelAlign': 'center', 'stamp': 0, 'headLine': '오늘도 해냈어요!', 'topLabel': '성공 1일째', 'sub': '', 'subCount': 0, 'headNext': 'rp-link', 'reward': '', 'diffLabel': '', 'chips': 0, 'chipsOn': '', 'next': '', 'nextCount': 0, 'diffPickCount': 0, 'diffActionCount': 0, 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보기 ›', 'cardActions': 0,"
+    "extra": "{'cardBottom': 588, 'tabTop': 779, 'scrollY': 0, 'panelAlign': 'center', 'stamp': 0, 'headLine': '오늘도 해냈어요!', 'topLabel': '성공 1일째', 'sub': '', 'subCount': 0, 'headNext': 'rp-link', 'reward': '', 'diffLabel': '', 'chips': 0, 'chipsOn': '', 'next': '', 'nextCount': 0, 'diffPickCount': 0, 'diffActionCount': 0, 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보기 ›', 'cardActions': 0,"
   },
   {
     "name": "390x844 nodiff: 카드 완료 영역에 보상 알약 없음",
@@ -315,17 +315,17 @@
   {
     "name": "390x844 nodiff: 체감 난이도 질문·칩·내일 안내 줄 없음 (v20261218-29)",
     "ok": true,
-    "extra": "{'cardBottom': 550, 'tabTop': 779, 'scrollY': 0, 'panelAlign': 'center', 'stamp': 0, 'headLine': '오늘도 해냈어요!', 'topLabel': '성공 1일째', 'sub': '', 'subCount': 0, 'headNext': 'rp-link', 'reward': '', 'diffLabel': '', 'chips': 0, 'chipsOn': '', 'next': '', 'nextCount': 0, 'diffPickCount': 0, 'diffActionCount': 0, 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보기 ›', 'cardActions': 0,"
+    "extra": "{'cardBottom': 588, 'tabTop': 779, 'scrollY': 0, 'panelAlign': 'center', 'stamp': 0, 'headLine': '오늘도 해냈어요!', 'topLabel': '성공 1일째', 'sub': '', 'subCount': 0, 'headNext': 'rp-link', 'reward': '', 'diffLabel': '', 'chips': 0, 'chipsOn': '', 'next': '', 'nextCount': 0, 'diffPickCount': 0, 'diffActionCount': 0, 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보기 ›', 'cardActions': 0,"
   },
   {
     "name": "390x844 nodiff: 보너스 도전 줄·버튼 없음 (v20261218-21 제거)",
     "ok": true,
-    "extra": "{'cardBottom': 550, 'tabTop': 779, 'scrollY': 0, 'panelAlign': 'center', 'stamp': 0, 'headLine': '오늘도 해냈어요!', 'topLabel': '성공 1일째', 'sub': '', 'subCount': 0, 'headNext': 'rp-link', 'reward': '', 'diffLabel': '', 'chips': 0, 'chipsOn': '', 'next': '', 'nextCount': 0, 'diffPickCount': 0, 'diffActionCount': 0, 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보기 ›', 'cardActions': 0,"
+    "extra": "{'cardBottom': 588, 'tabTop': 779, 'scrollY': 0, 'panelAlign': 'center', 'stamp': 0, 'headLine': '오늘도 해냈어요!', 'topLabel': '성공 1일째', 'sub': '', 'subCount': 0, 'headNext': 'rp-link', 'reward': '', 'diffLabel': '', 'chips': 0, 'chipsOn': '', 'next': '', 'nextCount': 0, 'diffPickCount': 0, 'diffActionCount': 0, 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보기 ›', 'cardActions': 0,"
   },
   {
     "name": "390x844 nodiff: 390×844 완료 블록이 탭바 위 (스크롤 없이)",
     "ok": true,
-    "extra": "{'cardBottom': 550, 'tabTop': 779, 'scrollY': 0, 'panelAlign': 'center', 'stamp': 0, 'headLine': '오늘도 해냈어요!', 'topLabel': '성공 1일째', 'sub': '', 'subCount': 0, 'headNext': 'rp-link', 'reward': '', 'diffLabel': '', 'chips': 0, 'chipsOn': '', 'next': '', 'nextCount': 0, 'diffPickCount': 0, 'diffActionCount': 0, 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보기 ›', 'cardActions': 0,"
+    "extra": "{'cardBottom': 588, 'tabTop': 779, 'scrollY': 0, 'panelAlign': 'center', 'stamp': 0, 'headLine': '오늘도 해냈어요!', 'topLabel': '성공 1일째', 'sub': '', 'subCount': 0, 'headNext': 'rp-link', 'reward': '', 'diffLabel': '', 'chips': 0, 'chipsOn': '', 'next': '', 'nextCount': 0, 'diffPickCount': 0, 'diffActionCount': 0, 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보기 ›', 'cardActions': 0,"
   },
   {
     "name": "390x844 bonus: 환경 카드 기본 펼침",
@@ -333,7 +333,7 @@
     "extra": "True"
   },
   {
-    "cardBottom": 550,
+    "cardBottom": 588,
     "tabTop": 779,
     "scrollY": 0,
     "panelAlign": "center",
@@ -357,8 +357,8 @@
     "linkText": "오늘 기록 보기 ›",
     "cardActions": 0,
     "panel": {
-      "top": 497,
-      "bottom": 533,
+      "top": 535,
+      "bottom": 571,
       "h": 36
     },
     "state": "bonus",
@@ -382,7 +382,7 @@
   {
     "name": "390x844 bonus: 완료 패널 가운데 정렬 + LEVEL 요약 줄 없음 (v20261218-23)",
     "ok": true,
-    "extra": "{'cardBottom': 550, 'tabTop': 779, 'scrollY': 0, 'panelAlign': 'center', 'stamp': 0, 'headLine': '오늘도 해냈어요!', 'topLabel': '성공 1일째', 'sub': '', 'subCount': 0, 'headNext': 'rp-link', 'reward': '', 'diffLabel': '', 'chips': 0, 'chipsOn': '', 'next': '', 'nextCount': 0, 'diffPickCount': 0, 'diffActionCount': 0, 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보기 ›', 'cardActions': 0,"
+    "extra": "{'cardBottom': 588, 'tabTop': 779, 'scrollY': 0, 'panelAlign': 'center', 'stamp': 0, 'headLine': '오늘도 해냈어요!', 'topLabel': '성공 1일째', 'sub': '', 'subCount': 0, 'headNext': 'rp-link', 'reward': '', 'diffLabel': '', 'chips': 0, 'chipsOn': '', 'next': '', 'nextCount': 0, 'diffPickCount': 0, 'diffActionCount': 0, 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보기 ›', 'cardActions': 0,"
   },
   {
     "name": "390x844 bonus: 카드 완료 영역에 보상 알약 없음",
@@ -397,17 +397,17 @@
   {
     "name": "390x844 bonus: 체감 난이도 질문·칩·내일 안내 줄 없음 (v20261218-29)",
     "ok": true,
-    "extra": "{'cardBottom': 550, 'tabTop': 779, 'scrollY': 0, 'panelAlign': 'center', 'stamp': 0, 'headLine': '오늘도 해냈어요!', 'topLabel': '성공 1일째', 'sub': '', 'subCount': 0, 'headNext': 'rp-link', 'reward': '', 'diffLabel': '', 'chips': 0, 'chipsOn': '', 'next': '', 'nextCount': 0, 'diffPickCount': 0, 'diffActionCount': 0, 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보기 ›', 'cardActions': 0,"
+    "extra": "{'cardBottom': 588, 'tabTop': 779, 'scrollY': 0, 'panelAlign': 'center', 'stamp': 0, 'headLine': '오늘도 해냈어요!', 'topLabel': '성공 1일째', 'sub': '', 'subCount': 0, 'headNext': 'rp-link', 'reward': '', 'diffLabel': '', 'chips': 0, 'chipsOn': '', 'next': '', 'nextCount': 0, 'diffPickCount': 0, 'diffActionCount': 0, 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보기 ›', 'cardActions': 0,"
   },
   {
     "name": "390x844 bonus: 보너스 도전 줄·버튼 없음 (v20261218-21 제거)",
     "ok": true,
-    "extra": "{'cardBottom': 550, 'tabTop': 779, 'scrollY': 0, 'panelAlign': 'center', 'stamp': 0, 'headLine': '오늘도 해냈어요!', 'topLabel': '성공 1일째', 'sub': '', 'subCount': 0, 'headNext': 'rp-link', 'reward': '', 'diffLabel': '', 'chips': 0, 'chipsOn': '', 'next': '', 'nextCount': 0, 'diffPickCount': 0, 'diffActionCount': 0, 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보기 ›', 'cardActions': 0,"
+    "extra": "{'cardBottom': 588, 'tabTop': 779, 'scrollY': 0, 'panelAlign': 'center', 'stamp': 0, 'headLine': '오늘도 해냈어요!', 'topLabel': '성공 1일째', 'sub': '', 'subCount': 0, 'headNext': 'rp-link', 'reward': '', 'diffLabel': '', 'chips': 0, 'chipsOn': '', 'next': '', 'nextCount': 0, 'diffPickCount': 0, 'diffActionCount': 0, 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보기 ›', 'cardActions': 0,"
   },
   {
     "name": "390x844 bonus: 390×844 완료 블록이 탭바 위 (스크롤 없이)",
     "ok": true,
-    "extra": "{'cardBottom': 550, 'tabTop': 779, 'scrollY': 0, 'panelAlign': 'center', 'stamp': 0, 'headLine': '오늘도 해냈어요!', 'topLabel': '성공 1일째', 'sub': '', 'subCount': 0, 'headNext': 'rp-link', 'reward': '', 'diffLabel': '', 'chips': 0, 'chipsOn': '', 'next': '', 'nextCount': 0, 'diffPickCount': 0, 'diffActionCount': 0, 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보기 ›', 'cardActions': 0,"
+    "extra": "{'cardBottom': 588, 'tabTop': 779, 'scrollY': 0, 'panelAlign': 'center', 'stamp': 0, 'headLine': '오늘도 해냈어요!', 'topLabel': '성공 1일째', 'sub': '', 'subCount': 0, 'headNext': 'rp-link', 'reward': '', 'diffLabel': '', 'chips': 0, 'chipsOn': '', 'next': '', 'nextCount': 0, 'diffPickCount': 0, 'diffActionCount': 0, 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보기 ›', 'cardActions': 0,"
   },
   {
     "name": "390x844 missed: 환경 카드 기본 펼침",
@@ -415,7 +415,7 @@
     "extra": "True"
   },
   {
-    "cardBottom": 638,
+    "cardBottom": 676,
     "tabTop": 779,
     "scrollY": 0,
     "panelAlign": "center",
@@ -439,8 +439,8 @@
     "linkText": "오늘 기록 보기 ›",
     "cardActions": 0,
     "panel": {
-      "top": 538,
-      "bottom": 621,
+      "top": 576,
+      "bottom": 659,
       "h": 84
     },
     "state": "missed",
@@ -454,20 +454,20 @@
   {
     "name": "390x844 missed: 체감 난이도 질문·칩·내일 안내 줄 없음 (v20261218-29)",
     "ok": true,
-    "extra": "{'cardBottom': 638, 'tabTop': 779, 'scrollY': 0, 'panelAlign': 'center', 'stamp': 0, 'headLine': '오늘은 못 했어요', 'topLabel': '성공 0일째', 'sub': '이유 · 바빠서', 'subCount': 1, 'headNext': 'record-sub', 'reward': '', 'diffLabel': '', 'chips': 0, 'chipsOn': '', 'next': '', 'nextCount': 0, 'diffPickCount': 0, 'diffActionCount': 0, 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보기 ›', 'cardA"
+    "extra": "{'cardBottom': 676, 'tabTop': 779, 'scrollY': 0, 'panelAlign': 'center', 'stamp': 0, 'headLine': '오늘은 못 했어요', 'topLabel': '성공 0일째', 'sub': '이유 · 바빠서', 'subCount': 1, 'headNext': 'record-sub', 'reward': '', 'diffLabel': '', 'chips': 0, 'chipsOn': '', 'next': '', 'nextCount': 0, 'diffPickCount': 0, 'diffActionCount': 0, 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보기 ›', 'cardA"
   },
   {
     "name": "390x844 missed: 보너스 도전 줄·버튼 없음 (v20261218-21 제거)",
     "ok": true,
-    "extra": "{'cardBottom': 638, 'tabTop': 779, 'scrollY': 0, 'panelAlign': 'center', 'stamp': 0, 'headLine': '오늘은 못 했어요', 'topLabel': '성공 0일째', 'sub': '이유 · 바빠서', 'subCount': 1, 'headNext': 'record-sub', 'reward': '', 'diffLabel': '', 'chips': 0, 'chipsOn': '', 'next': '', 'nextCount': 0, 'diffPickCount': 0, 'diffActionCount': 0, 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보기 ›', 'cardA"
+    "extra": "{'cardBottom': 676, 'tabTop': 779, 'scrollY': 0, 'panelAlign': 'center', 'stamp': 0, 'headLine': '오늘은 못 했어요', 'topLabel': '성공 0일째', 'sub': '이유 · 바빠서', 'subCount': 1, 'headNext': 'record-sub', 'reward': '', 'diffLabel': '', 'chips': 0, 'chipsOn': '', 'next': '', 'nextCount': 0, 'diffPickCount': 0, 'diffActionCount': 0, 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보기 ›', 'cardA"
   },
   {
     "name": "390x844 missed: 390×844 완료 블록이 탭바 위 (스크롤 없이)",
     "ok": true,
-    "extra": "{'cardBottom': 638, 'tabTop': 779, 'scrollY': 0, 'panelAlign': 'center', 'stamp': 0, 'headLine': '오늘은 못 했어요', 'topLabel': '성공 0일째', 'sub': '이유 · 바빠서', 'subCount': 1, 'headNext': 'record-sub', 'reward': '', 'diffLabel': '', 'chips': 0, 'chipsOn': '', 'next': '', 'nextCount': 0, 'diffPickCount': 0, 'diffActionCount': 0, 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보기 ›', 'cardA"
+    "extra": "{'cardBottom': 676, 'tabTop': 779, 'scrollY': 0, 'panelAlign': 'center', 'stamp': 0, 'headLine': '오늘은 못 했어요', 'topLabel': '성공 0일째', 'sub': '이유 · 바빠서', 'subCount': 1, 'headNext': 'record-sub', 'reward': '', 'diffLabel': '', 'chips': 0, 'chipsOn': '', 'next': '', 'nextCount': 0, 'diffPickCount': 0, 'diffActionCount': 0, 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보기 ›', 'cardA"
   },
   {
-    "cardBottom": 704,
+    "cardBottom": 742,
     "tabTop": 779,
     "scrollY": 0,
     "panelAlign": "center",
@@ -491,8 +491,8 @@
     "linkText": "오늘 기록 보기 ›",
     "cardActions": 0,
     "panel": {
-      "top": 651,
-      "bottom": 687,
+      "top": 689,
+      "bottom": 725,
       "h": 36
     },
     "state": "partialmet",
@@ -506,10 +506,10 @@
   {
     "name": "390x844 partialmet: 최소 습관 달성 — 완료 패널 · LEVEL 요약 줄·난이도 칩 없음",
     "ok": true,
-    "extra": "{'cardBottom': 704, 'tabTop': 779, 'scrollY': 0, 'panelAlign': 'center', 'stamp': 0, 'headLine': '최소 습관 달성', 'topLabel': '성공 1일째', 'sub': '', 'subCount': 0, 'headNext': 'rp-link', 'reward': '', 'diffLabel': '', 'chips': 0, 'chipsOn': '', 'next': '', 'nextCount': 0, 'diffPickCount': 0, 'diffActionCount': 0, 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보기 ›', 'cardActions': 0, "
+    "extra": "{'cardBottom': 742, 'tabTop': 779, 'scrollY': 0, 'panelAlign': 'center', 'stamp': 0, 'headLine': '최소 습관 달성', 'topLabel': '성공 1일째', 'sub': '', 'subCount': 0, 'headNext': 'rp-link', 'reward': '', 'diffLabel': '', 'chips': 0, 'chipsOn': '', 'next': '', 'nextCount': 0, 'diffPickCount': 0, 'diffActionCount': 0, 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보기 ›', 'cardActions': 0, "
   },
   {
-    "cardBottom": 792,
+    "cardBottom": 830,
     "tabTop": 779,
     "scrollY": 0,
     "panelAlign": "center",
@@ -533,8 +533,8 @@
     "linkText": "오늘 기록 보기 ›",
     "cardActions": 0,
     "panel": {
-      "top": 691,
-      "bottom": 775,
+      "top": 729,
+      "bottom": 813,
       "h": 84
     },
     "state": "partial",
@@ -548,10 +548,10 @@
   {
     "name": "390x844 partial: 조금 했어요 — 안내 서브텍스트 유지",
     "ok": true,
-    "extra": "{'cardBottom': 792, 'tabTop': 779, 'scrollY': 0, 'panelAlign': 'center', 'stamp': 0, 'headLine': '조금 했어요', 'topLabel': '성공 0일째', 'sub': '2분 실행 · 최소 기준엔 못 미쳤어요', 'subCount': 1, 'headNext': 'record-sub', 'reward': '', 'diffLabel': '', 'chips': 0, 'chipsOn': '', 'next': '', 'nextCount': 0, 'diffPickCount': 0, 'diffActionCount': 0, 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보기 "
+    "extra": "{'cardBottom': 830, 'tabTop': 779, 'scrollY': 0, 'panelAlign': 'center', 'stamp': 0, 'headLine': '조금 했어요', 'topLabel': '성공 0일째', 'sub': '2분 실행 · 최소 기준엔 못 미쳤어요', 'subCount': 1, 'headNext': 'record-sub', 'reward': '', 'diffLabel': '', 'chips': 0, 'chipsOn': '', 'next': '', 'nextCount': 0, 'diffPickCount': 0, 'diffActionCount': 0, 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보기 "
   },
   {
-    "cardBottom": 790,
+    "cardBottom": 828,
     "tabTop": 779,
     "scrollY": 2,
     "panelAlign": "center",
@@ -575,8 +575,8 @@
     "linkText": "오늘 기록 보기 ›",
     "cardActions": 0,
     "panel": {
-      "top": 689,
-      "bottom": 773,
+      "top": 727,
+      "bottom": 811,
       "h": 84
     },
     "state": "rest",
@@ -590,7 +590,7 @@
   {
     "name": "390x844 rest: 쉬어가기 — 안내 서브텍스트 유지",
     "ok": true,
-    "extra": "{'cardBottom': 790, 'tabTop': 779, 'scrollY': 2, 'panelAlign': 'center', 'stamp': 0, 'headLine': '오늘은 쉬어가요', 'topLabel': '성공 0일째', 'sub': '계획된 휴식이에요. 나무는 그대로예요.', 'subCount': 1, 'headNext': 'record-sub', 'reward': '', 'diffLabel': '', 'chips': 0, 'chipsOn': '', 'next': '', 'nextCount': 0, 'diffPickCount': 0, 'diffActionCount': 0, 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보"
+    "extra": "{'cardBottom': 828, 'tabTop': 779, 'scrollY': 2, 'panelAlign': 'center', 'stamp': 0, 'headLine': '오늘은 쉬어가요', 'topLabel': '성공 0일째', 'sub': '계획된 휴식이에요. 나무는 그대로예요.', 'subCount': 1, 'headNext': 'record-sub', 'reward': '', 'diffLabel': '', 'chips': 0, 'chipsOn': '', 'next': '', 'nextCount': 0, 'diffPickCount': 0, 'diffActionCount': 0, 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보"
   },
   {
     "name": "390x844: 콘솔·페이지 에러 0건",
@@ -603,7 +603,7 @@
     "extra": "True"
   },
   {
-    "cardBottom": 519,
+    "cardBottom": 570,
     "tabTop": 715,
     "scrollY": 0,
     "panelAlign": "center",
@@ -627,8 +627,8 @@
     "linkText": "오늘 기록 보기 ›",
     "cardActions": 0,
     "panel": {
-      "top": 475,
-      "bottom": 510,
+      "top": 526,
+      "bottom": 561,
       "h": 36
     },
     "state": "hard",
@@ -652,7 +652,7 @@
   {
     "name": "360x780 hard: 완료 패널 가운데 정렬 + LEVEL 요약 줄 없음 (v20261218-23)",
     "ok": true,
-    "extra": "{'cardBottom': 519, 'tabTop': 715, 'scrollY': 0, 'panelAlign': 'center', 'stamp': 0, 'headLine': '오늘도 해냈어요!', 'topLabel': '성공 1일째', 'sub': '', 'subCount': 0, 'headNext': 'rp-link', 'reward': '', 'diffLabel': '', 'chips': 0, 'chipsOn': '', 'next': '', 'nextCount': 0, 'diffPickCount': 0, 'diffActionCount': 0, 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보기 ›', 'cardActions': 0,"
+    "extra": "{'cardBottom': 570, 'tabTop': 715, 'scrollY': 0, 'panelAlign': 'center', 'stamp': 0, 'headLine': '오늘도 해냈어요!', 'topLabel': '성공 1일째', 'sub': '', 'subCount': 0, 'headNext': 'rp-link', 'reward': '', 'diffLabel': '', 'chips': 0, 'chipsOn': '', 'next': '', 'nextCount': 0, 'diffPickCount': 0, 'diffActionCount': 0, 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보기 ›', 'cardActions': 0,"
   },
   {
     "name": "360x780 hard: 카드 완료 영역에 보상 알약 없음",
@@ -667,12 +667,12 @@
   {
     "name": "360x780 hard: 체감 난이도 질문·칩·내일 안내 줄 없음 (v20261218-29)",
     "ok": true,
-    "extra": "{'cardBottom': 519, 'tabTop': 715, 'scrollY': 0, 'panelAlign': 'center', 'stamp': 0, 'headLine': '오늘도 해냈어요!', 'topLabel': '성공 1일째', 'sub': '', 'subCount': 0, 'headNext': 'rp-link', 'reward': '', 'diffLabel': '', 'chips': 0, 'chipsOn': '', 'next': '', 'nextCount': 0, 'diffPickCount': 0, 'diffActionCount': 0, 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보기 ›', 'cardActions': 0,"
+    "extra": "{'cardBottom': 570, 'tabTop': 715, 'scrollY': 0, 'panelAlign': 'center', 'stamp': 0, 'headLine': '오늘도 해냈어요!', 'topLabel': '성공 1일째', 'sub': '', 'subCount': 0, 'headNext': 'rp-link', 'reward': '', 'diffLabel': '', 'chips': 0, 'chipsOn': '', 'next': '', 'nextCount': 0, 'diffPickCount': 0, 'diffActionCount': 0, 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보기 ›', 'cardActions': 0,"
   },
   {
     "name": "360x780 hard: 보너스 도전 줄·버튼 없음 (v20261218-21 제거)",
     "ok": true,
-    "extra": "{'cardBottom': 519, 'tabTop': 715, 'scrollY': 0, 'panelAlign': 'center', 'stamp': 0, 'headLine': '오늘도 해냈어요!', 'topLabel': '성공 1일째', 'sub': '', 'subCount': 0, 'headNext': 'rp-link', 'reward': '', 'diffLabel': '', 'chips': 0, 'chipsOn': '', 'next': '', 'nextCount': 0, 'diffPickCount': 0, 'diffActionCount': 0, 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보기 ›', 'cardActions': 0,"
+    "extra": "{'cardBottom': 570, 'tabTop': 715, 'scrollY': 0, 'panelAlign': 'center', 'stamp': 0, 'headLine': '오늘도 해냈어요!', 'topLabel': '성공 1일째', 'sub': '', 'subCount': 0, 'headNext': 'rp-link', 'reward': '', 'diffLabel': '', 'chips': 0, 'chipsOn': '', 'next': '', 'nextCount': 0, 'diffPickCount': 0, 'diffActionCount': 0, 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보기 ›', 'cardActions': 0,"
   },
   {
     "name": "360x780 ok: 환경 카드 기본 펼침",
@@ -680,7 +680,7 @@
     "extra": "True"
   },
   {
-    "cardBottom": 519,
+    "cardBottom": 570,
     "tabTop": 715,
     "scrollY": 0,
     "panelAlign": "center",
@@ -704,8 +704,8 @@
     "linkText": "오늘 기록 보기 ›",
     "cardActions": 0,
     "panel": {
-      "top": 475,
-      "bottom": 510,
+      "top": 526,
+      "bottom": 561,
       "h": 36
     },
     "state": "ok",
@@ -729,7 +729,7 @@
   {
     "name": "360x780 ok: 완료 패널 가운데 정렬 + LEVEL 요약 줄 없음 (v20261218-23)",
     "ok": true,
-    "extra": "{'cardBottom': 519, 'tabTop': 715, 'scrollY': 0, 'panelAlign': 'center', 'stamp': 0, 'headLine': '오늘도 해냈어요!', 'topLabel': '성공 1일째', 'sub': '', 'subCount': 0, 'headNext': 'rp-link', 'reward': '', 'diffLabel': '', 'chips': 0, 'chipsOn': '', 'next': '', 'nextCount': 0, 'diffPickCount': 0, 'diffActionCount': 0, 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보기 ›', 'cardActions': 0,"
+    "extra": "{'cardBottom': 570, 'tabTop': 715, 'scrollY': 0, 'panelAlign': 'center', 'stamp': 0, 'headLine': '오늘도 해냈어요!', 'topLabel': '성공 1일째', 'sub': '', 'subCount': 0, 'headNext': 'rp-link', 'reward': '', 'diffLabel': '', 'chips': 0, 'chipsOn': '', 'next': '', 'nextCount': 0, 'diffPickCount': 0, 'diffActionCount': 0, 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보기 ›', 'cardActions': 0,"
   },
   {
     "name": "360x780 ok: 카드 완료 영역에 보상 알약 없음",
@@ -744,12 +744,12 @@
   {
     "name": "360x780 ok: 체감 난이도 질문·칩·내일 안내 줄 없음 (v20261218-29)",
     "ok": true,
-    "extra": "{'cardBottom': 519, 'tabTop': 715, 'scrollY': 0, 'panelAlign': 'center', 'stamp': 0, 'headLine': '오늘도 해냈어요!', 'topLabel': '성공 1일째', 'sub': '', 'subCount': 0, 'headNext': 'rp-link', 'reward': '', 'diffLabel': '', 'chips': 0, 'chipsOn': '', 'next': '', 'nextCount': 0, 'diffPickCount': 0, 'diffActionCount': 0, 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보기 ›', 'cardActions': 0,"
+    "extra": "{'cardBottom': 570, 'tabTop': 715, 'scrollY': 0, 'panelAlign': 'center', 'stamp': 0, 'headLine': '오늘도 해냈어요!', 'topLabel': '성공 1일째', 'sub': '', 'subCount': 0, 'headNext': 'rp-link', 'reward': '', 'diffLabel': '', 'chips': 0, 'chipsOn': '', 'next': '', 'nextCount': 0, 'diffPickCount': 0, 'diffActionCount': 0, 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보기 ›', 'cardActions': 0,"
   },
   {
     "name": "360x780 ok: 보너스 도전 줄·버튼 없음 (v20261218-21 제거)",
     "ok": true,
-    "extra": "{'cardBottom': 519, 'tabTop': 715, 'scrollY': 0, 'panelAlign': 'center', 'stamp': 0, 'headLine': '오늘도 해냈어요!', 'topLabel': '성공 1일째', 'sub': '', 'subCount': 0, 'headNext': 'rp-link', 'reward': '', 'diffLabel': '', 'chips': 0, 'chipsOn': '', 'next': '', 'nextCount': 0, 'diffPickCount': 0, 'diffActionCount': 0, 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보기 ›', 'cardActions': 0,"
+    "extra": "{'cardBottom': 570, 'tabTop': 715, 'scrollY': 0, 'panelAlign': 'center', 'stamp': 0, 'headLine': '오늘도 해냈어요!', 'topLabel': '성공 1일째', 'sub': '', 'subCount': 0, 'headNext': 'rp-link', 'reward': '', 'diffLabel': '', 'chips': 0, 'chipsOn': '', 'next': '', 'nextCount': 0, 'diffPickCount': 0, 'diffActionCount': 0, 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보기 ›', 'cardActions': 0,"
   },
   {
     "name": "360x780 easy: 환경 카드 기본 펼침",
@@ -757,7 +757,7 @@
     "extra": "True"
   },
   {
-    "cardBottom": 519,
+    "cardBottom": 570,
     "tabTop": 715,
     "scrollY": 0,
     "panelAlign": "center",
@@ -781,8 +781,8 @@
     "linkText": "오늘 기록 보기 ›",
     "cardActions": 0,
     "panel": {
-      "top": 475,
-      "bottom": 510,
+      "top": 526,
+      "bottom": 561,
       "h": 36
     },
     "state": "easy",
@@ -806,7 +806,7 @@
   {
     "name": "360x780 easy: 완료 패널 가운데 정렬 + LEVEL 요약 줄 없음 (v20261218-23)",
     "ok": true,
-    "extra": "{'cardBottom': 519, 'tabTop': 715, 'scrollY': 0, 'panelAlign': 'center', 'stamp': 0, 'headLine': '오늘도 해냈어요!', 'topLabel': '성공 1일째', 'sub': '', 'subCount': 0, 'headNext': 'rp-link', 'reward': '', 'diffLabel': '', 'chips': 0, 'chipsOn': '', 'next': '', 'nextCount': 0, 'diffPickCount': 0, 'diffActionCount': 0, 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보기 ›', 'cardActions': 0,"
+    "extra": "{'cardBottom': 570, 'tabTop': 715, 'scrollY': 0, 'panelAlign': 'center', 'stamp': 0, 'headLine': '오늘도 해냈어요!', 'topLabel': '성공 1일째', 'sub': '', 'subCount': 0, 'headNext': 'rp-link', 'reward': '', 'diffLabel': '', 'chips': 0, 'chipsOn': '', 'next': '', 'nextCount': 0, 'diffPickCount': 0, 'diffActionCount': 0, 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보기 ›', 'cardActions': 0,"
   },
   {
     "name": "360x780 easy: 카드 완료 영역에 보상 알약 없음",
@@ -821,12 +821,12 @@
   {
     "name": "360x780 easy: 체감 난이도 질문·칩·내일 안내 줄 없음 (v20261218-29)",
     "ok": true,
-    "extra": "{'cardBottom': 519, 'tabTop': 715, 'scrollY': 0, 'panelAlign': 'center', 'stamp': 0, 'headLine': '오늘도 해냈어요!', 'topLabel': '성공 1일째', 'sub': '', 'subCount': 0, 'headNext': 'rp-link', 'reward': '', 'diffLabel': '', 'chips': 0, 'chipsOn': '', 'next': '', 'nextCount': 0, 'diffPickCount': 0, 'diffActionCount': 0, 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보기 ›', 'cardActions': 0,"
+    "extra": "{'cardBottom': 570, 'tabTop': 715, 'scrollY': 0, 'panelAlign': 'center', 'stamp': 0, 'headLine': '오늘도 해냈어요!', 'topLabel': '성공 1일째', 'sub': '', 'subCount': 0, 'headNext': 'rp-link', 'reward': '', 'diffLabel': '', 'chips': 0, 'chipsOn': '', 'next': '', 'nextCount': 0, 'diffPickCount': 0, 'diffActionCount': 0, 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보기 ›', 'cardActions': 0,"
   },
   {
     "name": "360x780 easy: 보너스 도전 줄·버튼 없음 (v20261218-21 제거)",
     "ok": true,
-    "extra": "{'cardBottom': 519, 'tabTop': 715, 'scrollY': 0, 'panelAlign': 'center', 'stamp': 0, 'headLine': '오늘도 해냈어요!', 'topLabel': '성공 1일째', 'sub': '', 'subCount': 0, 'headNext': 'rp-link', 'reward': '', 'diffLabel': '', 'chips': 0, 'chipsOn': '', 'next': '', 'nextCount': 0, 'diffPickCount': 0, 'diffActionCount': 0, 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보기 ›', 'cardActions': 0,"
+    "extra": "{'cardBottom': 570, 'tabTop': 715, 'scrollY': 0, 'panelAlign': 'center', 'stamp': 0, 'headLine': '오늘도 해냈어요!', 'topLabel': '성공 1일째', 'sub': '', 'subCount': 0, 'headNext': 'rp-link', 'reward': '', 'diffLabel': '', 'chips': 0, 'chipsOn': '', 'next': '', 'nextCount': 0, 'diffPickCount': 0, 'diffActionCount': 0, 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보기 ›', 'cardActions': 0,"
   },
   {
     "name": "360x780 nodiff: 환경 카드 기본 펼침",
@@ -834,7 +834,7 @@
     "extra": "True"
   },
   {
-    "cardBottom": 519,
+    "cardBottom": 570,
     "tabTop": 715,
     "scrollY": 0,
     "panelAlign": "center",
@@ -858,8 +858,8 @@
     "linkText": "오늘 기록 보기 ›",
     "cardActions": 0,
     "panel": {
-      "top": 475,
-      "bottom": 510,
+      "top": 526,
+      "bottom": 561,
       "h": 36
     },
     "state": "nodiff",
@@ -883,7 +883,7 @@
   {
     "name": "360x780 nodiff: 완료 패널 가운데 정렬 + LEVEL 요약 줄 없음 (v20261218-23)",
     "ok": true,
-    "extra": "{'cardBottom': 519, 'tabTop': 715, 'scrollY': 0, 'panelAlign': 'center', 'stamp': 0, 'headLine': '오늘도 해냈어요!', 'topLabel': '성공 1일째', 'sub': '', 'subCount': 0, 'headNext': 'rp-link', 'reward': '', 'diffLabel': '', 'chips': 0, 'chipsOn': '', 'next': '', 'nextCount': 0, 'diffPickCount': 0, 'diffActionCount': 0, 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보기 ›', 'cardActions': 0,"
+    "extra": "{'cardBottom': 570, 'tabTop': 715, 'scrollY': 0, 'panelAlign': 'center', 'stamp': 0, 'headLine': '오늘도 해냈어요!', 'topLabel': '성공 1일째', 'sub': '', 'subCount': 0, 'headNext': 'rp-link', 'reward': '', 'diffLabel': '', 'chips': 0, 'chipsOn': '', 'next': '', 'nextCount': 0, 'diffPickCount': 0, 'diffActionCount': 0, 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보기 ›', 'cardActions': 0,"
   },
   {
     "name": "360x780 nodiff: 카드 완료 영역에 보상 알약 없음",
@@ -898,12 +898,12 @@
   {
     "name": "360x780 nodiff: 체감 난이도 질문·칩·내일 안내 줄 없음 (v20261218-29)",
     "ok": true,
-    "extra": "{'cardBottom': 519, 'tabTop': 715, 'scrollY': 0, 'panelAlign': 'center', 'stamp': 0, 'headLine': '오늘도 해냈어요!', 'topLabel': '성공 1일째', 'sub': '', 'subCount': 0, 'headNext': 'rp-link', 'reward': '', 'diffLabel': '', 'chips': 0, 'chipsOn': '', 'next': '', 'nextCount': 0, 'diffPickCount': 0, 'diffActionCount': 0, 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보기 ›', 'cardActions': 0,"
+    "extra": "{'cardBottom': 570, 'tabTop': 715, 'scrollY': 0, 'panelAlign': 'center', 'stamp': 0, 'headLine': '오늘도 해냈어요!', 'topLabel': '성공 1일째', 'sub': '', 'subCount': 0, 'headNext': 'rp-link', 'reward': '', 'diffLabel': '', 'chips': 0, 'chipsOn': '', 'next': '', 'nextCount': 0, 'diffPickCount': 0, 'diffActionCount': 0, 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보기 ›', 'cardActions': 0,"
   },
   {
     "name": "360x780 nodiff: 보너스 도전 줄·버튼 없음 (v20261218-21 제거)",
     "ok": true,
-    "extra": "{'cardBottom': 519, 'tabTop': 715, 'scrollY': 0, 'panelAlign': 'center', 'stamp': 0, 'headLine': '오늘도 해냈어요!', 'topLabel': '성공 1일째', 'sub': '', 'subCount': 0, 'headNext': 'rp-link', 'reward': '', 'diffLabel': '', 'chips': 0, 'chipsOn': '', 'next': '', 'nextCount': 0, 'diffPickCount': 0, 'diffActionCount': 0, 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보기 ›', 'cardActions': 0,"
+    "extra": "{'cardBottom': 570, 'tabTop': 715, 'scrollY': 0, 'panelAlign': 'center', 'stamp': 0, 'headLine': '오늘도 해냈어요!', 'topLabel': '성공 1일째', 'sub': '', 'subCount': 0, 'headNext': 'rp-link', 'reward': '', 'diffLabel': '', 'chips': 0, 'chipsOn': '', 'next': '', 'nextCount': 0, 'diffPickCount': 0, 'diffActionCount': 0, 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보기 ›', 'cardActions': 0,"
   },
   {
     "name": "360x780 bonus: 환경 카드 기본 펼침",
@@ -911,7 +911,7 @@
     "extra": "True"
   },
   {
-    "cardBottom": 519,
+    "cardBottom": 570,
     "tabTop": 715,
     "scrollY": 0,
     "panelAlign": "center",
@@ -935,8 +935,8 @@
     "linkText": "오늘 기록 보기 ›",
     "cardActions": 0,
     "panel": {
-      "top": 475,
-      "bottom": 510,
+      "top": 526,
+      "bottom": 561,
       "h": 36
     },
     "state": "bonus",
@@ -960,7 +960,7 @@
   {
     "name": "360x780 bonus: 완료 패널 가운데 정렬 + LEVEL 요약 줄 없음 (v20261218-23)",
     "ok": true,
-    "extra": "{'cardBottom': 519, 'tabTop': 715, 'scrollY': 0, 'panelAlign': 'center', 'stamp': 0, 'headLine': '오늘도 해냈어요!', 'topLabel': '성공 1일째', 'sub': '', 'subCount': 0, 'headNext': 'rp-link', 'reward': '', 'diffLabel': '', 'chips': 0, 'chipsOn': '', 'next': '', 'nextCount': 0, 'diffPickCount': 0, 'diffActionCount': 0, 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보기 ›', 'cardActions': 0,"
+    "extra": "{'cardBottom': 570, 'tabTop': 715, 'scrollY': 0, 'panelAlign': 'center', 'stamp': 0, 'headLine': '오늘도 해냈어요!', 'topLabel': '성공 1일째', 'sub': '', 'subCount': 0, 'headNext': 'rp-link', 'reward': '', 'diffLabel': '', 'chips': 0, 'chipsOn': '', 'next': '', 'nextCount': 0, 'diffPickCount': 0, 'diffActionCount': 0, 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보기 ›', 'cardActions': 0,"
   },
   {
     "name": "360x780 bonus: 카드 완료 영역에 보상 알약 없음",
@@ -975,12 +975,12 @@
   {
     "name": "360x780 bonus: 체감 난이도 질문·칩·내일 안내 줄 없음 (v20261218-29)",
     "ok": true,
-    "extra": "{'cardBottom': 519, 'tabTop': 715, 'scrollY': 0, 'panelAlign': 'center', 'stamp': 0, 'headLine': '오늘도 해냈어요!', 'topLabel': '성공 1일째', 'sub': '', 'subCount': 0, 'headNext': 'rp-link', 'reward': '', 'diffLabel': '', 'chips': 0, 'chipsOn': '', 'next': '', 'nextCount': 0, 'diffPickCount': 0, 'diffActionCount': 0, 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보기 ›', 'cardActions': 0,"
+    "extra": "{'cardBottom': 570, 'tabTop': 715, 'scrollY': 0, 'panelAlign': 'center', 'stamp': 0, 'headLine': '오늘도 해냈어요!', 'topLabel': '성공 1일째', 'sub': '', 'subCount': 0, 'headNext': 'rp-link', 'reward': '', 'diffLabel': '', 'chips': 0, 'chipsOn': '', 'next': '', 'nextCount': 0, 'diffPickCount': 0, 'diffActionCount': 0, 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보기 ›', 'cardActions': 0,"
   },
   {
     "name": "360x780 bonus: 보너스 도전 줄·버튼 없음 (v20261218-21 제거)",
     "ok": true,
-    "extra": "{'cardBottom': 519, 'tabTop': 715, 'scrollY': 0, 'panelAlign': 'center', 'stamp': 0, 'headLine': '오늘도 해냈어요!', 'topLabel': '성공 1일째', 'sub': '', 'subCount': 0, 'headNext': 'rp-link', 'reward': '', 'diffLabel': '', 'chips': 0, 'chipsOn': '', 'next': '', 'nextCount': 0, 'diffPickCount': 0, 'diffActionCount': 0, 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보기 ›', 'cardActions': 0,"
+    "extra": "{'cardBottom': 570, 'tabTop': 715, 'scrollY': 0, 'panelAlign': 'center', 'stamp': 0, 'headLine': '오늘도 해냈어요!', 'topLabel': '성공 1일째', 'sub': '', 'subCount': 0, 'headNext': 'rp-link', 'reward': '', 'diffLabel': '', 'chips': 0, 'chipsOn': '', 'next': '', 'nextCount': 0, 'diffPickCount': 0, 'diffActionCount': 0, 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보기 ›', 'cardActions': 0,"
   },
   {
     "name": "360x780 missed: 환경 카드 기본 펼침",
@@ -988,7 +988,7 @@
     "extra": "True"
   },
   {
-    "cardBottom": 605,
+    "cardBottom": 656,
     "tabTop": 715,
     "scrollY": 0,
     "panelAlign": "center",
@@ -1012,8 +1012,8 @@
     "linkText": "오늘 기록 보기 ›",
     "cardActions": 0,
     "panel": {
-      "top": 512,
-      "bottom": 596,
+      "top": 563,
+      "bottom": 647,
       "h": 84
     },
     "state": "missed",
@@ -1027,15 +1027,15 @@
   {
     "name": "360x780 missed: 체감 난이도 질문·칩·내일 안내 줄 없음 (v20261218-29)",
     "ok": true,
-    "extra": "{'cardBottom': 605, 'tabTop': 715, 'scrollY': 0, 'panelAlign': 'center', 'stamp': 0, 'headLine': '오늘은 못 했어요', 'topLabel': '성공 0일째', 'sub': '이유 · 바빠서', 'subCount': 1, 'headNext': 'record-sub', 'reward': '', 'diffLabel': '', 'chips': 0, 'chipsOn': '', 'next': '', 'nextCount': 0, 'diffPickCount': 0, 'diffActionCount': 0, 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보기 ›', 'cardA"
+    "extra": "{'cardBottom': 656, 'tabTop': 715, 'scrollY': 0, 'panelAlign': 'center', 'stamp': 0, 'headLine': '오늘은 못 했어요', 'topLabel': '성공 0일째', 'sub': '이유 · 바빠서', 'subCount': 1, 'headNext': 'record-sub', 'reward': '', 'diffLabel': '', 'chips': 0, 'chipsOn': '', 'next': '', 'nextCount': 0, 'diffPickCount': 0, 'diffActionCount': 0, 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보기 ›', 'cardA"
   },
   {
     "name": "360x780 missed: 보너스 도전 줄·버튼 없음 (v20261218-21 제거)",
     "ok": true,
-    "extra": "{'cardBottom': 605, 'tabTop': 715, 'scrollY': 0, 'panelAlign': 'center', 'stamp': 0, 'headLine': '오늘은 못 했어요', 'topLabel': '성공 0일째', 'sub': '이유 · 바빠서', 'subCount': 1, 'headNext': 'record-sub', 'reward': '', 'diffLabel': '', 'chips': 0, 'chipsOn': '', 'next': '', 'nextCount': 0, 'diffPickCount': 0, 'diffActionCount': 0, 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보기 ›', 'cardA"
+    "extra": "{'cardBottom': 656, 'tabTop': 715, 'scrollY': 0, 'panelAlign': 'center', 'stamp': 0, 'headLine': '오늘은 못 했어요', 'topLabel': '성공 0일째', 'sub': '이유 · 바빠서', 'subCount': 1, 'headNext': 'record-sub', 'reward': '', 'diffLabel': '', 'chips': 0, 'chipsOn': '', 'next': '', 'nextCount': 0, 'diffPickCount': 0, 'diffActionCount': 0, 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보기 ›', 'cardA"
   },
   {
-    "cardBottom": 673,
+    "cardBottom": 724,
     "tabTop": 715,
     "scrollY": 0,
     "panelAlign": "center",
@@ -1059,8 +1059,8 @@
     "linkText": "오늘 기록 보기 ›",
     "cardActions": 0,
     "panel": {
-      "top": 628,
-      "bottom": 664,
+      "top": 679,
+      "bottom": 715,
       "h": 36
     },
     "state": "partialmet",
@@ -1074,12 +1074,12 @@
   {
     "name": "360x780 partialmet: 최소 습관 달성 — 완료 패널 · LEVEL 요약 줄·난이도 칩 없음",
     "ok": true,
-    "extra": "{'cardBottom': 673, 'tabTop': 715, 'scrollY': 0, 'panelAlign': 'center', 'stamp': 0, 'headLine': '최소 습관 달성', 'topLabel': '성공 1일째', 'sub': '', 'subCount': 0, 'headNext': 'rp-link', 'reward': '', 'diffLabel': '', 'chips': 0, 'chipsOn': '', 'next': '', 'nextCount': 0, 'diffPickCount': 0, 'diffActionCount': 0, 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보기 ›', 'cardActions': 0, "
+    "extra": "{'cardBottom': 724, 'tabTop': 715, 'scrollY': 0, 'panelAlign': 'center', 'stamp': 0, 'headLine': '최소 습관 달성', 'topLabel': '성공 1일째', 'sub': '', 'subCount': 0, 'headNext': 'rp-link', 'reward': '', 'diffLabel': '', 'chips': 0, 'chipsOn': '', 'next': '', 'nextCount': 0, 'diffPickCount': 0, 'diffActionCount': 0, 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보기 ›', 'cardActions': 0, "
   },
   {
-    "cardBottom": 758,
+    "cardBottom": 807,
     "tabTop": 715,
-    "scrollY": 0,
+    "scrollY": 2,
     "panelAlign": "center",
     "stamp": 0,
     "headLine": "조금 했어요",
@@ -1101,8 +1101,8 @@
     "linkText": "오늘 기록 보기 ›",
     "cardActions": 0,
     "panel": {
-      "top": 666,
-      "bottom": 749,
+      "top": 715,
+      "bottom": 798,
       "h": 84
     },
     "state": "partial",
@@ -1116,12 +1116,12 @@
   {
     "name": "360x780 partial: 조금 했어요 — 안내 서브텍스트 유지",
     "ok": true,
-    "extra": "{'cardBottom': 758, 'tabTop': 715, 'scrollY': 0, 'panelAlign': 'center', 'stamp': 0, 'headLine': '조금 했어요', 'topLabel': '성공 0일째', 'sub': '2분 실행 · 최소 기준엔 못 미쳤어요', 'subCount': 1, 'headNext': 'record-sub', 'reward': '', 'diffLabel': '', 'chips': 0, 'chipsOn': '', 'next': '', 'nextCount': 0, 'diffPickCount': 0, 'diffActionCount': 0, 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보기 "
+    "extra": "{'cardBottom': 807, 'tabTop': 715, 'scrollY': 2, 'panelAlign': 'center', 'stamp': 0, 'headLine': '조금 했어요', 'topLabel': '성공 0일째', 'sub': '2분 실행 · 최소 기준엔 못 미쳤어요', 'subCount': 1, 'headNext': 'record-sub', 'reward': '', 'diffLabel': '', 'chips': 0, 'chipsOn': '', 'next': '', 'nextCount': 0, 'diffPickCount': 0, 'diffActionCount': 0, 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보기 "
   },
   {
-    "cardBottom": 756,
+    "cardBottom": 809,
     "tabTop": 715,
-    "scrollY": 2,
+    "scrollY": 0,
     "panelAlign": "center",
     "stamp": 0,
     "headLine": "오늘은 쉬어가요",
@@ -1143,8 +1143,8 @@
     "linkText": "오늘 기록 보기 ›",
     "cardActions": 0,
     "panel": {
-      "top": 664,
-      "bottom": 747,
+      "top": 717,
+      "bottom": 800,
       "h": 84
     },
     "state": "rest",
@@ -1158,7 +1158,7 @@
   {
     "name": "360x780 rest: 쉬어가기 — 안내 서브텍스트 유지",
     "ok": true,
-    "extra": "{'cardBottom': 756, 'tabTop': 715, 'scrollY': 2, 'panelAlign': 'center', 'stamp': 0, 'headLine': '오늘은 쉬어가요', 'topLabel': '성공 0일째', 'sub': '계획된 휴식이에요. 나무는 그대로예요.', 'subCount': 1, 'headNext': 'record-sub', 'reward': '', 'diffLabel': '', 'chips': 0, 'chipsOn': '', 'next': '', 'nextCount': 0, 'diffPickCount': 0, 'diffActionCount': 0, 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보"
+    "extra": "{'cardBottom': 809, 'tabTop': 715, 'scrollY': 0, 'panelAlign': 'center', 'stamp': 0, 'headLine': '오늘은 쉬어가요', 'topLabel': '성공 0일째', 'sub': '계획된 휴식이에요. 나무는 그대로예요.', 'subCount': 1, 'headNext': 'record-sub', 'reward': '', 'diffLabel': '', 'chips': 0, 'chipsOn': '', 'next': '', 'nextCount': 0, 'diffPickCount': 0, 'diffActionCount': 0, 'bonusMini': 0, 'bonusText': '', 'oldBonus': 0, 'linkText': '오늘 기록 보"
   },
   {
     "name": "360x780: 콘솔·페이지 에러 0건",

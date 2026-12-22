@@ -1,4 +1,4 @@
-"""습관나무 v20261222-43 로컬 QA — 홈 화면 위젯 앱 브리지 + 2단계 빈칸 → placeholder 자동 적용.
+"""습관나무 v20261222-44 로컬 QA — 홈 화면 위젯 앱 브리지 + 2단계 빈칸 → placeholder 자동 적용.
 
 확인 항목
 1. 일반 브라우저(window.HabitTreeNative 없음): 앱은 그대로 동작하고 브리지는 아무 일도 하지 않는다.
@@ -6,7 +6,7 @@
 3. 수정 2단계: 칸을 비우고 다음·저장 → placeholder 값으로 저장된다.
 4. window.HabitTreeNative 목:
    - 앱 시작 시 consumePendingCheckin()으로 받은 오늘 날짜가 실제 완료 기록이 되어 성공 N일째·나무 단계가 맞춰진다.
-   - render 마다 syncState(json)가 불리고 payload(title·successDays·stage·completedToday·accentHex·date)가 맞다.
+   - render 마다 syncState(json)가 불리고 payload(title·day·goalDays 66·successDays·stage·stageName·flowerCount·fruitCount·flowerTotal·fruitTotal·nextMilestone·completedToday·accentHex·date)가 맞다.
    - 이미 완료된 날짜를 다시 받으면 중복으로 세지 않는다.
 """
 import functools
@@ -18,7 +18,7 @@ import threading
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-VERSION = "20261222-43"
+VERSION = "20261222-44"
 WHEN_HINT = "매일 하는 습관(일) 뒤"
 WHERE_HINT = "한 공간 한 가지 일만"
 REWARD_HINT = "자신을 위한 즉시적인 보상"
@@ -166,14 +166,16 @@ def main():
                    label: document.querySelector('.date-label').textContent };
         }""")
         last = after["last"] or {}
-        check("위젯 완료(pending) → 앱 시작 시 오늘 완료로 기록 · 성공 3일째 · 큰 나무(단계 3 · 30일 완성형)",
-              after["successDays"] == 3 and after["stage"] == 3 and after["todayDone"] and after["label"] == "성공 3일째",
+        check("위젯 완료(pending) → 앱 시작 시 오늘 완료로 기록 · 성공 3일째 · 어린나무(단계 2 · 66일 완성형)",
+              after["successDays"] == 3 and after["stage"] == 2 and after["todayDone"] and after["label"] == "성공 3일째",
               json.dumps(after, ensure_ascii=False))
-        check("syncState payload: title·successDays·stage·flowerCount·fruitCount·nextMilestone·completedToday·accentHex·date",
-              last.get("title") == "아침 6시 영어 공부 1시간" and last.get("successDays") == 3 and last.get("stage") == 3 and
+        check("syncState payload: title·day·goalDays·successDays·stage·stageName·flowerCount·fruitCount·flowerTotal·fruitTotal·nextMilestone·completedToday·accentHex·date",
+              last.get("title") == "아침 6시 영어 공부 1시간" and last.get("successDays") == 3 and last.get("day") == 3 and
+              last.get("goalDays") == 66 and last.get("stage") == 2 and
               last.get("completedToday") is True and last.get("accentHex") == "#3E6B45" and last.get("date") == today and
-              last.get("habitType") == "english" and last.get("stageName") == "큰 나무" and
-              last.get("flowerCount") == 0 and last.get("fruitCount") == 0 and last.get("nextMilestone") == "내일은 꽃 1송이째!",
+              last.get("habitType") == "english" and last.get("stageName") == "어린나무" and
+              last.get("flowerCount") == 0 and last.get("fruitCount") == 0 and
+              last.get("flowerTotal") == 0 and last.get("fruitTotal") == 0 and last.get("nextMilestone") == "내일은 큰 나무!",
               json.dumps(last, ensure_ascii=False))
         check("위젯 완료는 한 번만 소비됨", after["consumed"] == 1, after["consumed"])
 
@@ -190,10 +192,33 @@ def main():
         page.wait_for_selector(".today-card", timeout=15000)
         page.wait_for_timeout(200)
         multi = page.evaluate("() => { const h = window.TM.active(); const m = window.TM.metrics(h); return { successDays: m.successDays, last: window.__nativeCalls.sync[window.__nativeCalls.sync.length-1] }; }")
-        check("위젯 완료 여러 날(쉼표) → 중복 없이 모두 반영 · 성공 5일째 · 꽃 2송이(꽃과 열매 단계 4)",
-              multi["successDays"] == 5 and multi["last"]["successDays"] == 5 and multi["last"]["stage"] == 4 and multi["last"]["stageName"] == "꽃과 열매" and
-              multi["last"]["flowerCount"] == 2 and multi["last"]["fruitCount"] == 0 and multi["last"]["nextMilestone"] == "내일은 꽃 3송이째!",
+        check("위젯 완료 여러 날(쉼표) → 중복 없이 모두 반영 · 성공 5일째 · 큰 나무(큰 나무 단계 3 · 꽃 0)",
+              multi["successDays"] == 5 and multi["last"]["successDays"] == 5 and multi["last"]["day"] == 5 and
+              multi["last"]["stage"] == 3 and multi["last"]["stageName"] == "큰 나무" and
+              multi["last"]["flowerCount"] == 0 and multi["last"]["fruitCount"] == 0 and
+              multi["last"]["flowerTotal"] == 0 and multi["last"]["fruitTotal"] == 0 and
+              multi["last"]["nextMilestone"] == "내일은 큰 나무가 더 자라요!",
               json.dumps(multi, ensure_ascii=False))
+
+        # 이틀 더 반영해 7일째 — 꽃이 피는 나무(단계 4), 꽃 1송이
+        page.evaluate("""() => {
+          const pad = n => String(n).padStart(2, '0');
+          const key = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+          const now = new Date();
+          const back5 = key(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 5));
+          const back6 = key(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6));
+          sessionStorage.setItem('__pending', back5 + ',' + back6);
+        }""")
+        page.reload(wait_until="domcontentloaded")
+        page.wait_for_selector(".today-card", timeout=15000)
+        page.wait_for_timeout(200)
+        week = page.evaluate("() => { const h = window.TM.active(); const m = window.TM.metrics(h); return { successDays: m.successDays, last: window.__nativeCalls.sync[window.__nativeCalls.sync.length-1] }; }")
+        check("위젯 완료 이틀 더 → 성공 7일째 · 꽃나무(단계 4) · 꽃 1송이 · 다음 '내일은 꽃 2송이째!'",
+              week["successDays"] == 7 and week["last"]["day"] == 7 and week["last"]["stage"] == 4 and
+              week["last"]["stageName"] == "꽃나무" and week["last"]["flowerCount"] == 1 and
+              week["last"]["flowerTotal"] == 1 and week["last"]["fruitCount"] == 0 and week["last"]["fruitTotal"] == 0 and
+              week["last"]["nextMilestone"] == "내일은 꽃 2송이째!",
+              json.dumps(week, ensure_ascii=False))
 
         # 이미 완료된 날짜를 다시 받아도 중복으로 세지 않는다
         page.evaluate("(t) => { sessionStorage.setItem('__pending', t); }", today)
@@ -202,7 +227,8 @@ def main():
         page.wait_for_timeout(200)
         again = page.evaluate("() => { const h = window.TM.active(); const m = window.TM.metrics(h); return { successDays: m.successDays, calls: window.__nativeCalls.sync.length, last: window.__nativeCalls.sync[window.__nativeCalls.sync.length-1] }; }")
         check("이미 완료된 날짜 재수신 → 중복 증가 없음 · syncState 계속 호출",
-              again["successDays"] == 5 and again["calls"] >= 1 and again["last"]["completedToday"] is True and again["last"]["successDays"] == 5,
+              again["successDays"] == 7 and again["calls"] >= 1 and again["last"]["completedToday"] is True and
+              again["last"]["successDays"] == 7 and again["last"]["flowerCount"] == 1,
               json.dumps(again, ensure_ascii=False))
 
         # 습관이 없을 때는 pending 을 소비하지 않는다
@@ -211,8 +237,8 @@ def main():
         page.wait_for_selector("#obGoal", timeout=15000)
         page.wait_for_timeout(200)
         empty = page.evaluate("() => { return { consumed: window.__nativeCalls.consumed, pending: sessionStorage.getItem('__pending'), last: window.__nativeCalls.sync[window.__nativeCalls.sync.length-1] }; }")
-        check("습관 없는 첫 실행: pending 을 소비하지 않고 보관 · 빈 상태 sync",
-              empty["consumed"] == 0 and empty["pending"] == today and empty["last"] is not None and empty["last"]["title"] == "" and empty["last"]["successDays"] == 0 and empty["last"]["stage"] == 0 and empty["last"]["flowerCount"] == 0 and empty["last"]["fruitCount"] == 0 and empty["last"]["nextMilestone"] == "내일은 새싹!",
+        check("습관 없는 첫 실행: pending 을 소비하지 않고 보관 · 빈 상태 sync(day 0 · goalDays 66)",
+              empty["consumed"] == 0 and empty["pending"] == today and empty["last"] is not None and empty["last"]["title"] == "" and empty["last"]["successDays"] == 0 and empty["last"]["day"] == 0 and empty["last"]["goalDays"] == 66 and empty["last"]["stage"] == 0 and empty["last"]["flowerCount"] == 0 and empty["last"]["fruitCount"] == 0 and empty["last"]["flowerTotal"] == 0 and empty["last"]["fruitTotal"] == 0 and empty["last"]["nextMilestone"] == "내일은 새싹!",
               json.dumps(empty, ensure_ascii=False))
         ctx.close()
         b.close()

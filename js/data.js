@@ -348,7 +348,7 @@ window.TM_DATA = (function () {
     { key: 'hard', label: '조금 어려웠어요.', short: '좀 버거워요', desc: '다음엔 조절이 필요해요' }
   ];
 
-  var STAGE_NAMES = ['씨앗', '새싹', '어린나무', '큰 나무', '꽃과 열매'];
+  var STAGE_NAMES = ['씨앗', '새싹', '어린나무', '큰 나무', '꽃나무', '습관나무'];
 
   /* 열매 기부 테마 — 실제 송금이 아니라 앱 안에서 남기는 기부 약속입니다. */
   var DONATION_THEMES = [
@@ -385,7 +385,7 @@ window.TM_DATA = (function () {
   };
 
   return {
-    APP: { name: '습관나무', slogan: '작은 행동이 만드는 새로운 나.', version: '20261222-43' },
+    APP: { name: '습관나무', slogan: '작은 행동이 만드는 새로운 나.', motto: '66일간 습관나무 키우기', version: '20261222-44' },
     TYPES: TYPES,
     THEMES: THEMES,
     CHIPS: CHIPS,

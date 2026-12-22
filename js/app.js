@@ -140,72 +140,37 @@
   }
 
   /* ---------------- trees ---------------- */
-  /* 성장 코스(v20261222-43 '딱 30일 완성형') — 수관 위 15개 자리.
-     0~11번 자리에 꽃이 피고(꽃 1~12송이), 16일째부터 같은 자리가 하나씩 열매로 바뀝니다.
-     12~14번 자리는 28~30일 마지막 3알이 열리는 자리입니다. */
-  var TREE_SLOTS = [
-    [49, 56], [71, 56], [47, 47], [73, 47], [42, 65], [78, 65], [36, 56], [84, 56],
-    [55, 65], [65, 65], [48, 73], [72, 73], [60, 38], [55, 79], [65, 79]
-  ];
-  function treeSvg(h, idx, opts) {
-    var cfg = D.TYPES[h.type] || D.TYPES.growth;
-    var tone = cfg.tone, leaf = cfg.leafTone, gold = '#F2D27A', trunk = '#9A8266';
-    var o = opts || {};
-    var flowers = o.flowerCount != null ? Math.max(0, Math.min(12, parseInt(o.flowerCount, 10) || 0)) : (idx === 4 ? 12 : 0);
-    var fruits = o.fruitCount != null ? Math.max(0, Math.min(15, parseInt(o.fruitCount, 10) || 0)) : 0;
-    var s = '<svg viewBox="0 0 120 120" role="img" aria-label="' + esc(h.title) + ' 나무">';
-    s += '<path d="M16 103h88" stroke="#E6E1D4" stroke-width="1.6" stroke-linecap="round"/>';
-    if (idx === 0) {
-      s += '<g transform="translate(60 103) scale(1.85) translate(-60 -103)">';
-      s += '<path d="M44 103.5h32" stroke="#E2DCCD" stroke-width="1.2" fill="none"/>';
-      s += '<ellipse cx="60" cy="97.5" rx="10.5" ry="7.2" fill="' + trunk + '"/>';
-      s += '<path d="M55.5 97.5c2.8-2 6.2-2 9 0" stroke="#7B6A55" stroke-width="1.2" fill="none" opacity=".5"/>';
-      s += '<circle cx="56" cy="95" r="1.5" fill="#FBF7EC" opacity=".8"/>';
-      s += '<path d="M45 87c4.5-10 25.5-10 30 0" stroke="' + leaf + '" stroke-width="1.3" stroke-linecap="round" stroke-dasharray="2.5 4.5" fill="none" opacity=".6"/>';
-      s += '</g>';
-    } else if (idx === 1) {
-      s += '<g transform="translate(60 103) scale(1.4) translate(-60 -103)">';
-      s += '<path d="M60 103c0-7 0-11 0-15" stroke="' + trunk + '" stroke-width="2" stroke-linecap="round"/>';
-      s += '<path d="M60 92c-7-.6-11-4.4-11-9 6 0 10 3.6 11 9Z" fill="' + leaf + '"/>';
-      s += '<path d="M60 88c6.4-.5 10.4-4 10.4-8.6-5.6 0-9.5 3.4-10.4 8.6Z" fill="' + tone + '"/>';
-      s += '<path d="M55 99c3-1.4 7-1.4 10 0" stroke="#DED8C8" stroke-width="1" fill="none"/>';
-      s += '</g>';
-    } else if (idx === 2) {
-      s += '<path d="M60 103c-1-10 0-17 1-24" stroke="' + trunk + '" stroke-width="2.4" stroke-linecap="round"/>';
-      s += '<ellipse cx="61" cy="65" rx="13" ry="13.5" fill="' + leaf + '"/>';
-      s += '<ellipse cx="51" cy="73" rx="11" ry="11.5" fill="' + tone + '"/>';
-      s += '<ellipse cx="71" cy="73" rx="11.5" ry="12" fill="' + tone + '"/>';
-      s += '<path d="M60 78v-7" stroke="#6E7F62" stroke-width="1" opacity=".28"/>';
-      s += '<path d="M54 88c3-1.4 7-1.4 10 0" stroke="#DED8C8" stroke-width="1" fill="none"/>';
-    } else if (idx === 3) {
-      s += '<path d="M60 103c-1-16 0-26 1-37" stroke="' + trunk + '" stroke-width="3" stroke-linecap="round"/>';
-      s += '<path d="M60.5 79c-6-2-10-5.5-12.5-10.5M61 70c5.5-2 9.5-5.5 12-10.5" stroke="' + trunk + '" stroke-width="1.8" stroke-linecap="round" fill="none"/>';
-      s += '<ellipse cx="45" cy="63" rx="13" ry="12.5" fill="' + tone + '"/>';
-      s += '<ellipse cx="75" cy="63" rx="13" ry="12.5" fill="' + tone + '"/>';
-      s += '<ellipse cx="60" cy="50" rx="16" ry="15" fill="' + leaf + '"/>';
-      s += '<ellipse cx="52" cy="74" rx="10" ry="9.5" fill="' + leaf + '" opacity=".92"/>';
-      s += '<ellipse cx="69" cy="74" rx="10" ry="9.5" fill="' + tone + '" opacity=".95"/>';
-      s += '<path d="M54 88c3.5-1.5 8-1.5 11.5 0" stroke="#DED8C8" stroke-width="1" fill="none"/>';
-    } else {
-      s += '<path d="M60 103c-1-17 0-29 1-41" stroke="' + trunk + '" stroke-width="3.2" stroke-linecap="round"/>';
-      s += '<path d="M60.5 78c-7-2-11.5-6-14-12M61 68c6.5-2 11-6 13.5-12" stroke="' + trunk + '" stroke-width="1.8" stroke-linecap="round" fill="none"/>';
-      s += '<ellipse cx="43" cy="61" rx="14" ry="13" fill="' + tone + '"/>';
-      s += '<ellipse cx="77" cy="61" rx="14" ry="13" fill="' + tone + '"/>';
-      s += '<ellipse cx="60" cy="46" rx="17" ry="16" fill="' + leaf + '"/>';
-      s += '<ellipse cx="50" cy="73" rx="11" ry="10" fill="' + leaf + '"/>';
-      s += '<ellipse cx="71" cy="73" rx="11" ry="10" fill="' + tone + '"/>';
-      for (var i = 0; i < TREE_SLOTS.length; i++) {
-        var p = TREE_SLOTS[i];
-        if (i < fruits) {
-          s += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="2.9" fill="#E07A5F"/>';
-          s += '<circle cx="' + (p[0] - 0.9) + '" cy="' + (p[1] - 1) + '" r="0.95" fill="#FFEADE" opacity=".9"/>';
-        } else if (i < fruits + flowers) {
-          s += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="3.1" fill="' + gold + '"/>';
-          s += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="1.15" fill="#FFFCF2"/>';
-        }
-      }
+  /* 3D 양모 펠트 나무(v20261222-44 '66일간 습관나무 키우기' · 6 + 30 + 30 = 66) — 지선님 확정 시안 그대로.
+     단계별 본체 이미지(seed/sprout/sapling/tree) 위에 수관 15슬롯×2겹 = 30자리의
+     펠트 꽃(최대 30송이) · 펠트 열매(최대 30알)를 오버레이로 얹습니다. 좌표는 860×860 정사각 캔버스.
+     [x, y, 크기배율, tier] — tier 0 = 1차 큰 꽃 15자리, tier 1 = 2차 곁꽃 15자리.
+     꽃 1~15송이 → 1차, 16~30송이 → 2차(36일 꽃나무 완성!), 37일부터 같은 순서로 열매로 변신(66일 습관나무 완성!). */
+  var TREE_CANVAS = 860;
+  var TREE_SLOTS = [[386, 118, 1.0, 0], [474, 118, 1.0, 0], [290, 162, 0.98, 0], [570, 162, 0.98, 0], [180, 235, 0.95, 0], [680, 235, 0.95, 0], [374, 232, 1.0, 0], [486, 232, 1.0, 0], [270, 292, 0.98, 0], [590, 292, 0.98, 0], [150, 338, 0.92, 0], [710, 338, 0.92, 0], [338, 372, 1.0, 0], [522, 372, 1.0, 0], [430, 322, 1.0, 0], [366, 148, 0.86, 1], [494, 148, 0.86, 1], [260, 182, 0.843, 1], [600, 182, 0.843, 1], [214, 259, 0.817, 1], [646, 259, 0.817, 1], [404, 262, 0.86, 1], [456, 262, 0.86, 1], [240, 314, 0.843, 1], [620, 314, 0.843, 1], [184, 360, 0.791, 1], [676, 360, 0.791, 1], [310, 390, 0.86, 1], [550, 390, 0.86, 1], [430, 364, 0.86, 1]];
+  var TREE_ART_V = '20261222-44';
+  function treeDecoHtml(kind, p, diameter) {
+    var w = (diameter / TREE_CANVAS * 100);
+    var left = (p[0] / TREE_CANVAS * 100), top = (p[1] / TREE_CANVAS * 100);
+    return '<span class="qt-deco qt-' + kind + '" style="left:' + left.toFixed(3) + '%;top:' + top.toFixed(3) + '%;width:' + w.toFixed(3) + '%">' +
+      '<img src="./assets/trees/' + kind + '.webp?v=' + TREE_ART_V + '" alt="" draggable="false"></span>';
+  }
+  function treeArtHtml(st, g) {
+    var idx = st.index;
+    var base = idx <= 0 ? 'seed' : (idx === 1 ? 'sprout' : (idx === 2 ? 'sapling' : 'tree'));
+    var fr = Math.max(0, Math.min(TREE_SLOTS.length, parseInt(g.fruitCount, 10) || 0));
+    var fl = Math.max(0, Math.min(TREE_SLOTS.length - fr, parseInt(g.flowerCount, 10) || 0));
+    var s = '<img class="qt-base" src="./assets/trees/' + base + '.webp?v=' + TREE_ART_V + '" alt="" draggable="false">';
+    var i, p, dd;
+    for (i = 0; i < fr; i++) {
+      p = TREE_SLOTS[i];
+      dd = (p[3] === 0 ? 40 : 34) * p[2];
+      s += treeDecoHtml('fruit', p, dd);
     }
-    s += '</svg>';
+    for (i = fr; i < fr + fl; i++) {
+      p = TREE_SLOTS[i];
+      dd = (p[3] === 0 ? 62 : 46) * p[2];
+      s += treeDecoHtml('flower', p, dd);
+    }
     return s;
   }
 
@@ -353,29 +318,31 @@
     if (!parts.length) return '';
     return '<div class="tm-plan">' + esc(parts.join(' · ')) + '</div>';
   }
-  /* 성장 코스 미리 공지(v20261222-43) — 나무 아래 미니멀 한 줄 + 오늘의 다음 안내 한 줄.
-     지선님 확정: 1일 새싹 · 2일 어린나무 · 3일 큰 나무 · 4~15일 꽃 · 16~30일 열매(딱 30일 완성형). */
-  var GROWTH_COURSE = ['0일 씨앗', '1일 새싹', '2일 어린나무', '3일 큰 나무', '4~15일 꽃', '16~30일 열매'];
+  /* 성장 코스 미리 공지(v20261222-44) — 나무 아래 미니멀 한 줄들, 박스·배지 없음.
+     모토: 66일간 습관나무 키우기 · 과정: 씨에서 나무까지 6일 · 꽃나무 30일(7~36일) · 습관나무 30일(37~66일)
+     36일째 '꽃나무 완성!', 66일째 '습관나무 완성!' 축하 한 줄을 굵게 강조합니다. */
+  var GROWTH_MOTTO = '66일간 습관나무 키우기';
+  var GROWTH_COURSE = ['씨에서 나무까지 6일', '꽃나무 30일(7~36일)', '습관나무 30일(37~66일)'];
   function growthCourseIndex(d) {
-    if (d <= 0) return 0;
-    if (d <= 3) return d;
-    if (d <= 15) return 4;
-    return 5;
+    if (d <= 6) return 0;
+    if (d <= 36) return 1;
+    return 2;
   }
   function growthGuideHtml(g) {
     var now = growthCourseIndex(g.successDays);
-    return '<p class="growth-guide" aria-label="성장 코스">' + GROWTH_COURSE.map(function (t, i) {
+    var done = (g.successDays === 36 || g.successDays >= 66);
+    return '<p class="growth-motto">' + GROWTH_MOTTO + '</p>' +
+      '<p class="growth-guide" aria-label="성장 코스">' + GROWTH_COURSE.map(function (t, i) {
       return '<span class="gg' + (i === now ? ' is-now' : '') + '">' + t + '</span>';
     }).join(' · ') + '</p>' +
-      (g.nextMilestone ? '<p class="growth-next">' + esc(g.nextMilestone) + '</p>' : '');
+      (g.nextMilestone ? '<p class="growth-next' + (done ? ' is-done' : '') + '">' + esc(g.nextMilestone) + '</p>' : '');
   }
   function questTreeHtml(h, st) {
     st = st || S.stage(h);
     var g = S.growthOf(st.successDays != null ? st.successDays : S.metrics(h).successDays);
-    return '<div class="quest-tree" id="questTree" data-stage="' + st.index + '" data-stage-name="' + esc(st.name) + '" data-flowers="' + g.flowerCount + '" data-fruits="' + g.fruitCount + '">' +
-      '<div class="qt-svg">' + treeSvg(h, st.index, { flowerCount: g.flowerCount, fruitCount: g.fruitCount }) + '</div>' +
+    return '<div class="quest-tree" id="questTree" data-stage="' + st.index + '" data-stage-name="' + esc(st.name) + '" data-flowers="' + g.flowerCount + '" data-fruits="' + g.fruitCount + '" data-day="' + g.successDays + '">' +
+      '<div class="qt-svg">' + treeArtHtml(st, g) + '</div>' +
       '</div>' +
-      '<p class="tree-note">작은 행동이 나를 키우고 있어요.</p>' +
       growthGuideHtml(g);
   }
   /* 오늘 카드의 '내가 되고 싶은 사람' 문장을 카드 폭에 맞춰 한 줄로 만든다.

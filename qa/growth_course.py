@@ -1,16 +1,19 @@
-"""습관나무 v20261222-43 로컬 QA — '딱 30일 완성형' 성장 코스 · 매일 꽃/열매 · 열매 기부 UI 숨김.
+"""습관나무 v20261222-44 로컬 QA — '66일간 습관나무 키우기' 성장 코스(6 + 30 + 30 = 66) · 3D 펠트 나무 · 꽃/열매 오버레이 · 열매 기부 UI 숨김.
 
 확인 항목
-1. store 헬퍼: stageIndex · flowerCount · fruitCount · nextMilestone 표(0~35일)
-   - 0일 씨앗 · 1일 새싹 · 2일 어린나무 · 3일 큰 나무
-   - 4~15일 꽃 1~12송이 · 16~27일 꽃이 하나씩 열매로(꽃 11→0, 열매 1→12)
-   - 28~30일 열매 13~15알 만개(30일 이후 15알 유지)
-2. 화면: 오늘 카드 나무 SVG에 실제 꽃(금)·열매(산호) 원이 flowerCount·fruitCount 만큼 그려짐
-   - 성장 코스 한 줄(0일 씨앗 · 1일 새싹 · 2일 어린나무 · 3일 큰 나무 · 4~15일 꽃 · 16~30일 열매)과
-     현재 단계 강조(.is-now) · 다음 안내 한 줄(.growth-next)
+1. store 헬퍼: stageIndex · flowerCount · fruitCount · nextMilestone 표(0~70일)
+   - 0일 씨앗 · 1일 새싹 · 2~3일 어린나무 · 4~6일 큰 나무(6일째 나무 완성)
+   - 7~36일 꽃나무 30일: flowerCount = d - 6 (7일 1송이 → 36일 30송이 · 꽃나무 완성!)
+   - 37~66일 습관나무 30일: fruitCount = d - 36 (37일 1알 → 66일 30알 · 습관나무 완성!)
+     이 기간에는 핀 꽃이 하루에 하나씩 열매로 바뀐다(꽃 29→0송이)
+2. 화면: 오늘 카드 나무가 3D 양모 펠트 이미지(seed/sprout/sapling/tree.webp) + 수관 위
+   펠트 꽃(.qt-flower)·열매(.qt-fruit) 오버레이로 그려지고, 개수가 flowerCount·fruitCount 와 같다
+   - 모토 '66일간 습관나무 키우기' 한 줄 + 성장 코스 한 줄
+     ('씨에서 나무까지 6일 · 꽃나무 30일(7~36일) · 습관나무 30일(37~66일)')과 현재 단계 강조(.is-now)
+   - 다음 안내 한 줄(.growth-next) · 36일 '꽃나무 완성!' · 66일 '습관나무 완성!' 은 .is-done 강조
 3. 열매 기부 UI 완전 숨김: qt-give · 기부·수확 문구 · openDonate 없음 (store 의 donations 데이터는 보존)
-4. 위젯 브리지 syncState payload: flowerCount · fruitCount · nextMilestone 포함
-5. 390×844에서 가로 넘침 없음 · pageerror 0
+4. 위젯 브리지 syncState payload: day · goalDays(66) · flowerTotal · fruitTotal · flowerCount · fruitCount · nextMilestone
+5. 390×844·360×780에서 가로 넘침 없음 · pageerror 0 · 이미지 로딩 실패 0
 6. 각 날짜 화면 캡처: qa/shots/growth/day-NN.png
 """
 import functools
@@ -22,34 +25,42 @@ import threading
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-VERSION = "20261222-43"
+VERSION = "20261222-44"
 SHOTS = ROOT / "qa" / "shots" / "growth"
-COURSE = ["0일 씨앗", "1일 새싹", "2일 어린나무", "3일 큰 나무", "4~15일 꽃", "16~30일 열매"]
+MOTTO = "66일간 습관나무 키우기"
+COURSE = ["씨에서 나무까지 6일", "꽃나무 30일(7~36일)", "습관나무 30일(37~66일)"]
 
 # days → (stageIndex, stageName, flowerCount, fruitCount, nextMilestone, currentChipIndex)
 TABLE = {
     0: (0, "씨앗", 0, 0, "내일은 새싹!", 0),
-    1: (1, "새싹", 0, 0, "내일은 어린나무!", 1),
-    2: (2, "어린나무", 0, 0, "내일은 큰 나무!", 2),
-    3: (3, "큰 나무", 0, 0, "내일은 꽃 1송이째!", 3),
-    4: (4, "꽃과 열매", 1, 0, "내일은 꽃 2송이째!", 4),
-    6: (4, "꽃과 열매", 3, 0, "내일은 꽃 4송이째!", 4),
-    8: (4, "꽃과 열매", 5, 0, "내일은 꽃 6송이째!", 4),
-    9: (4, "꽃과 열매", 6, 0, "내일은 꽃 7송이째!", 4),
-    12: (4, "꽃과 열매", 9, 0, "내일은 꽃 10송이째!", 4),
-    14: (4, "꽃과 열매", 11, 0, "내일은 꽃 12송이째!", 4),
-    15: (4, "꽃과 열매", 12, 0, "내일은 꽃이 열매로 바뀌어요!", 4),
-    16: (4, "꽃과 열매", 11, 1, "내일은 열매 2알째!", 5),
-    18: (4, "꽃과 열매", 9, 3, "내일은 열매 4알째!", 5),
-    21: (4, "꽃과 열매", 6, 6, "내일은 열매 7알째!", 5),
-    24: (4, "꽃과 열매", 3, 9, "내일은 열매 10알째!", 5),
-    27: (4, "꽃과 열매", 0, 12, "내일은 열매 13알째!", 5),
-    28: (4, "꽃과 열매", 0, 13, "내일은 열매 14알째!", 5),
-    29: (4, "꽃과 열매", 0, 14, "내일은 열매 15알 완성!", 5),
-    30: (4, "꽃과 열매", 0, 15, "", 5),
-    35: (4, "꽃과 열매", 0, 15, "", 5),
+    1: (1, "새싹", 0, 0, "내일은 어린나무!", 0),
+    2: (2, "어린나무", 0, 0, "내일은 어린나무가 더 자라요!", 0),
+    3: (2, "어린나무", 0, 0, "내일은 큰 나무!", 0),
+    4: (3, "큰 나무", 0, 0, "내일은 큰 나무가 더 자라요!", 0),
+    6: (3, "큰 나무", 0, 0, "내일은 꽃 1송이째!", 0),
+    7: (4, "꽃나무", 1, 0, "내일은 꽃 2송이째!", 1),
+    10: (4, "꽃나무", 4, 0, "내일은 꽃 5송이째!", 1),
+    15: (4, "꽃나무", 9, 0, "내일은 꽃 10송이째!", 1),
+    18: (4, "꽃나무", 12, 0, "내일은 꽃 13송이째!", 1),
+    21: (4, "꽃나무", 15, 0, "내일은 꽃 16송이째!", 1),
+    22: (4, "꽃나무", 16, 0, "내일은 꽃 17송이째!", 1),
+    30: (4, "꽃나무", 24, 0, "내일은 꽃 25송이째!", 1),
+    35: (4, "꽃나무", 29, 0, "내일은 꽃 30송이째!", 1),
+    36: (4, "꽃나무", 30, 0, "꽃나무 완성!", 1),
+    37: (5, "습관나무", 29, 1, "내일은 열매 2알째!", 2),
+    40: (5, "습관나무", 26, 4, "내일은 열매 5알째!", 2),
+    45: (5, "습관나무", 21, 9, "내일은 열매 10알째!", 2),
+    51: (5, "습관나무", 15, 15, "내일은 열매 16알째!", 2),
+    65: (5, "습관나무", 1, 29, "내일은 열매 30알째!", 2),
+    66: (5, "습관나무", 0, 30, "습관나무 완성!", 2),
+    70: (5, "습관나무", 0, 30, "습관나무 완성!", 2),
 }
-SHOT_DAYS = [0, 1, 2, 3, 4, 6, 8, 9, 12, 15, 16, 18, 24, 27, 30]
+SHOT_DAYS = [0, 1, 2, 3, 4, 6, 7, 10, 15, 18, 21, 30, 35, 36, 37, 40, 45, 51, 65, 66]
+
+
+def base_for(stage):
+    return {0: "seed", 1: "sprout", 2: "sapling", 3: "tree", 4: "tree", 5: "tree"}[stage]
+
 
 results = []
 
@@ -103,11 +114,13 @@ SEED = """(days) => {
 
 SNAP = """() => {
   const t = document.querySelector('#questTree');
-  const svg = t ? t.querySelector('svg') : null;
-  const circles = svg ? Array.from(svg.querySelectorAll('circle')) : [];
-  const gold = circles.filter(c => (c.getAttribute('fill') || '').toUpperCase() === '#F2D27A').length;
-  const fruit = circles.filter(c => (c.getAttribute('fill') || '').toUpperCase() === '#E07A5F').length;
+  const base = t ? t.querySelector('img.qt-base') : null;
+  const flowers = t ? t.querySelectorAll('.qt-deco.qt-flower') : [];
+  const fruits = t ? t.querySelectorAll('.qt-deco.qt-fruit') : [];
+  const imgs = t ? Array.from(t.querySelectorAll('img')) : [];
+  const imgsOk = imgs.length > 0 && imgs.every(i => i.complete && i.naturalWidth > 0);
   const guide = document.querySelector('.growth-guide');
+  const motto = document.querySelector('.growth-motto');
   const chips = guide ? Array.from(guide.querySelectorAll('.gg')).map(e => e.textContent.trim()) : [];
   const nowEl = guide ? guide.querySelector('.gg.is-now') : null;
   const nextEl = document.querySelector('.growth-next');
@@ -115,18 +128,23 @@ SNAP = """() => {
   const card = document.querySelector('#questCard');
   const cr = card ? card.getBoundingClientRect() : null;
   const gr = guide ? guide.getBoundingClientRect() : null;
+  const mr = motto ? motto.getBoundingClientRect() : null;
   return {
     stage: t ? t.getAttribute('data-stage') : null,
     stageName: t ? t.getAttribute('data-stage-name') : null,
     flowers: t ? t.getAttribute('data-flowers') : null,
     fruits: t ? t.getAttribute('data-fruits') : null,
-    gold: gold, fruit: fruit,
+    baseSrc: base ? base.getAttribute('src') : '',
+    baseOk: !!(base && base.complete && base.naturalWidth > 0),
+    flowerEls: flowers.length, fruitEls: fruits.length,
+    imgsOk: imgsOk, imgCount: imgs.length,
     chips: chips, now: nowEl ? nowEl.textContent.trim() : null,
     nowIndex: nowEl ? Array.from(guide.querySelectorAll('.gg')).indexOf(nowEl) : -1,
+    motto: motto ? motto.textContent.trim() : '',
     next: nextEl ? nextEl.textContent.trim() : '',
+    nextDone: !!(nextEl && nextEl.classList.contains('is-done')),
     label: label ? label.textContent.trim() : '',
-    guideInside: !!(cr && gr && gr.left >= cr.left - 0.5 && gr.right <= cr.right + 0.5),
-    guideLines: guide ? Math.round(guide.getBoundingClientRect().height / parseFloat(getComputedStyle(guide).lineHeight)) : 0,
+    guideInside: !!(cr && gr && gr.left >= cr.left - 0.5 && gr.right <= cr.right + 0.5 && mr && mr.left >= cr.left - 0.5 && mr.right <= cr.right + 0.5),
     text: document.body.innerText,
     givers: document.querySelectorAll('.qt-give, [data-action="openDonate"], [data-action="donateTo"]').length,
     scrollW: document.documentElement.scrollWidth, innerW: window.innerWidth
@@ -138,7 +156,8 @@ def seed_day(page, days):
     page.evaluate(SEED, days)
     page.reload(wait_until="domcontentloaded")
     page.wait_for_selector("#questCard", timeout=15000)
-    page.wait_for_timeout(180)
+    page.wait_for_function("() => { const b = document.querySelector('#questTree img.qt-base'); return b && b.complete && b.naturalWidth > 0; }", timeout=8000)
+    page.wait_for_timeout(120)
 
 
 def main():
@@ -175,29 +194,46 @@ def main():
             g = got[str(d)]
             if not (g["stage"] == idx and g["name"] == name and g["flower"] == fl and g["fruit"] == fr and g["next"] == nxt):
                 bad.append(f"{d}일 got={g} want=({idx},{name},{fl},{fr},{nxt!r})")
-        check(f"store 헬퍼 표: 0~35일 {len(TABLE)}개 날짜 (씨앗→새싹→어린나무→큰 나무→꽃 12→열매 15)", not bad, " / ".join(bad[:4]))
+        check(f"store 헬퍼 표: 0~70일 {len(TABLE)}개 날짜 (씨앗→새싹→어린나무→큰 나무→꽃 30→열매 30)", not bad, " / ".join(bad[:4]))
+        full = page.evaluate("""() => {
+          const S = window.TM; const errs = [];
+          for (let d = 0; d <= 80; d++) {
+            const st = S.stageIndex(d), fl = S.flowerCount(d), fr = S.fruitCount(d);
+            if (d <= 0 && !(st === 0 && fl === 0 && fr === 0)) errs.push(d);
+            if (d === 1 && st !== 1) errs.push(d);
+            if (d >= 2 && d <= 3 && st !== 2) errs.push(d);
+            if (d >= 4 && d <= 6 && st !== 3) errs.push(d);
+            if (d >= 7 && d <= 36 && !(st === 4 && fl === d - 6 && fr === 0)) errs.push(d);
+            if (d >= 37 && d <= 66 && !(st === 5 && fl === 66 - d && fr === d - 36)) errs.push(d);
+            if (d >= 66 && !(fl === 0 && fr === 30)) errs.push(d);
+          }
+          return errs;
+        }""")
+        check("6 + 30 + 30 = 66 곡선 전 구간(0~80일) 공식 정합: 꽃=d-6(7~36=30송이) · 열매=d-36(37~66=30알)", not full, full[:8])
 
         # ---------- 2) 화면 확인 + 캡처 ----------
         for d in sorted(TABLE.keys()):
             seed_day(page, d)
             s = page.evaluate(SNAP)
             idx, name, fl, fr, nxt, chip = TABLE[d]
+            done_expected = (d == 36 or d >= 66)
             ok_meta = (s["stage"] == str(idx) and s["stageName"] == name and s["flowers"] == str(fl) and s["fruits"] == str(fr))
-            ok_svg = (s["gold"] == fl and s["fruit"] == fr)
-            ok_guide = (s["chips"] == COURSE and s["nowIndex"] == chip)
-            ok_next = (s["next"] == nxt)
+            ok_art = (base_for(idx) in s["baseSrc"] and s["baseOk"] and s["imgsOk"]
+                      and s["flowerEls"] == fl and s["fruitEls"] == fr)
+            ok_guide = (s["chips"] == COURSE and s["nowIndex"] == chip and s["motto"] == MOTTO)
+            ok_next = (s["next"] == nxt and s["nextDone"] == done_expected)
             ok_label = (s["label"] == f"성공 {d}일째")
             ok_ui = (s["givers"] == 0 and "기부" not in s["text"] and "수확" not in s["text"])
             ok_layout = (s["scrollW"] <= s["innerW"] and s["guideInside"])
-            if not (ok_meta and ok_svg and ok_guide and ok_next and ok_label and ok_ui and ok_layout):
-                check(f"{d}일 화면", False, json.dumps({k: s[k] for k in ("stage", "stageName", "flowers", "fruits", "gold", "fruit", "now", "nowIndex", "next", "label", "guideInside", "givers", "scrollW")}, ensure_ascii=False))
+            if not (ok_meta and ok_art and ok_guide and ok_next and ok_label and ok_ui and ok_layout):
+                check(f"{d}일 화면", False, json.dumps({k: s[k] for k in ("stage", "stageName", "flowers", "fruits", "baseSrc", "baseOk", "flowerEls", "fruitEls", "imgsOk", "motto", "now", "nowIndex", "next", "nextDone", "label", "guideInside", "givers", "scrollW")}, ensure_ascii=False))
             else:
-                check(f"{d}일: {name} · 꽃 {fl} · 열매 {fr} · '{nxt or '완성'}' · 기부 UI 없음", True)
+                check(f"{d}일: {name} · 꽃 {fl} · 열매 {fr} · 펠트 나무 {base_for(idx)}.webp + 오버레이 {fl + fr}개 · '{nxt}'", True)
             if d in SHOT_DAYS:
                 page.locator("#questCard").screenshot(path=str(SHOTS / f"day-{d:02d}.png"))
 
         # ---------- 3) 열매 기부 UI 숨김 + 저장 구조 보존 ----------
-        seed_day(page, 30)
+        seed_day(page, 36)
         store_ok = page.evaluate("""() => {
           const S = window.TM;
           return { donateFn: typeof S.donate === 'function', info: !!S.fruitInfo(S.active()), donations: !!S.get().donations.items,
@@ -213,14 +249,35 @@ def main():
         page.click('.tab[data-view="today"]')
         page.wait_for_timeout(200)
 
+        # ---------- 3-1) 브랜드 대표 이미지: 상단 로고 · 아이콘 · OG 메타 ----------
+        brand = page.evaluate("""() => {
+          const logo = document.querySelector('.brand-mark img');
+          const og = document.querySelector('meta[property="og:image"]');
+          const icon = document.querySelector('link[rel="icon"][type="image/png"]');
+          const apple = document.querySelector('link[rel="apple-touch-icon"]');
+          return {
+            logoSrc: logo ? logo.getAttribute('src') : '', logoOk: !!(logo && logo.complete && logo.naturalWidth > 0),
+            logoH: logo ? Math.round(logo.getBoundingClientRect().height) : 0,
+            og: og ? og.getAttribute('content') : '', icon: icon ? icon.getAttribute('href') : '',
+            apple: apple ? apple.getAttribute('href') : ''
+          };
+        }""")
+        check("브랜드 대표 이미지: 상단 미니 로고(logo.webp) 로딩 · OG 이미지 · PNG 파비콘 · apple-touch-icon",
+              brand["logoOk"] and "logo.webp" in brand["logoSrc"] and 20 <= brand["logoH"] <= 36 and
+              brand["og"].endswith("/og-image.png?v=20261222-44") and "icon-192.png" in brand["icon"] and "apple-touch-icon.png" in brand["apple"],
+              json.dumps(brand, ensure_ascii=False))
+
         # ---------- 4) 위젯 브리지 payload ----------
-        for d in (0, 16, 30):
+        for d in (0, 36, 40, 66):
             seed_day(page, d)
             last = page.evaluate("() => window.__nativeCalls.sync[window.__nativeCalls.sync.length - 1] || null")
             idx, name, fl, fr, nxt, _chip = TABLE[d]
-            check(f"위젯 syncState {d}일: flowerCount {fl} · fruitCount {fr} · nextMilestone '{nxt}'",
-                  bool(last) and last.get("successDays") == d and last.get("stage") == idx and last.get("stageName") == name
-                  and last.get("flowerCount") == fl and last.get("fruitCount") == fr and last.get("nextMilestone") == nxt,
+            check(f"위젯 syncState {d}일: day {d} · goalDays 66 · flowerTotal {fl} · fruitTotal {fr} · '{nxt}'",
+                  bool(last) and last.get("successDays") == d and last.get("day") == d and last.get("goalDays") == 66
+                  and last.get("stage") == idx and last.get("stageName") == name
+                  and last.get("flowerCount") == fl and last.get("fruitCount") == fr
+                  and last.get("flowerTotal") == fl and last.get("fruitTotal") == fr
+                  and last.get("nextMilestone") == nxt,
                   json.dumps(last, ensure_ascii=False))
 
         # ---------- 5) 360px 좁은 화면 가로 넘침/가이드 확인 ----------
@@ -231,17 +288,19 @@ def main():
         pg2.on("pageerror", lambda e: perrs.append(str(e)))
         pg2.goto(base, wait_until="domcontentloaded")
         pg2.wait_for_selector("#obGoal", timeout=15000)
-        for d in (4, 15, 18, 30):
+        for d in (7, 36, 37, 66):
             pg2.evaluate(SEED, d)
             pg2.reload(wait_until="domcontentloaded")
             pg2.wait_for_selector("#questCard", timeout=15000)
-            pg2.wait_for_timeout(150)
+            pg2.wait_for_function("() => { const b = document.querySelector('#questTree img.qt-base'); return b && b.complete && b.naturalWidth > 0; }", timeout=8000)
+            pg2.wait_for_timeout(120)
             s2 = pg2.evaluate(SNAP)
-            check(f"360px {d}일: 가로 넘침 없음 · 성장 코스 카드 안에 들어감(꽃 {s2['gold']} · 열매 {s2['fruit']})",
-                  s2["scrollW"] <= s2["innerW"] and s2["guideInside"] and s2["gold"] == TABLE[d][2] and s2["fruit"] == TABLE[d][3],
-                  json.dumps({k: s2[k] for k in ("scrollW", "innerW", "guideInside", "gold", "fruit")}))
-            if d == 15:
-                pg2.locator("#questCard").screenshot(path=str(SHOTS / "day-15-360.png"))
+            check(f"360px {d}일: 가로 넘침 없음 · 모토·성장 코스 카드 안에 들어감(꽃 {s2['flowerEls']} · 열매 {s2['fruitEls']})",
+                  s2["scrollW"] <= s2["innerW"] and s2["guideInside"] and s2["flowerEls"] == TABLE[d][2] and s2["fruitEls"] == TABLE[d][3]
+                  and s2["motto"] == MOTTO and s2["chips"] == COURSE,
+                  json.dumps({k: s2[k] for k in ("scrollW", "innerW", "guideInside", "flowerEls", "fruitEls", "motto")}))
+            if d == 36:
+                pg2.locator("#questCard").screenshot(path=str(SHOTS / "day-36-360.png"))
         ctx2.close()
         ctx.close()
         b.close()

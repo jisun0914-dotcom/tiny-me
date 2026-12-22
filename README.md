@@ -2,25 +2,32 @@
 
 작은 행동이 만드는 새로운 나. 제임스 클리어의 《아주 작은 습관의 힘》 원리를 적용한 성인용 습관 코칭 모바일 웹앱입니다.
 
-- 라이브: https://jisun0914-dotcom.github.io/tiny-me/?v=20261222-43
+- 라이브: https://jisun0914-dotcom.github.io/tiny-me/?v=20261222-44
 - 모바일 390×844·360×780 기준, 하단 2탭(**오늘 · 모임**) · 한 번에 습관 1개
 - 화면 톤: 아이보리 바탕 + 습관 테마 색 · **일일 습관 카드 게임 UI**(LV · CLEAR 도장)
 - 기록은 브라우저 `localStorage`에만 저장됩니다. AI 설계·코칭은 Gemini(서버), 모임의 상황 글·댓글 피드백은 Supabase에 저장됩니다.
 
-## 성장 코스 '딱 30일 완성형' · 열매 기부 UI 숨김 (20261222-43)
+## 성장 코스 '66일간 습관나무 키우기' · 3D 양모 펠트 나무 · 공식 대표 이미지 (20261222-44)
 
-- 지선님 확정(2026-12-22 23:16·23:17): **0일 씨앗 → 1일 새싹 → 2일 어린나무 → 3일 큰 나무 → 4~15일 매일 꽃 1송이(최대 12송이) → 16~27일 핀 꽃이 매일 1송이씩 열매로(꽃 11→0 · 열매 1→12) → 28~30일 마지막 3알이 더 열려 30일째 열매 15알 만개**(이후 15알 유지).
-- `js/store.js`: `stageIndex(d)`(0 / 1 / 2 / 3 / 4일~), `flowerCount(d)`, `fruitCount(d)`, `nextMilestone(d)`, `growthOf(d)` 헬퍼 추가. `fruitInfo` 수확 계산도 같은 공식(16일 첫 열매 · 매일 1알 · 최대 15알)으로 정합.
-- `js/app.js`: `treeSvg(h, idx, {flowerCount, fruitCount})` — 수관 위 15개 자리(`TREE_SLOTS`)에 금빛 꽃 1~12송이가 차례로 피고, 16일째부터 같은 자리가 하나씩 산호빛 열매로 바뀌며, 28~30일 마지막 3알이 추가로 열립니다(11종 유형 그대로).
-- 오늘 카드 나무 아래 성장 코스 미리 공지 한 줄 `0일 씨앗 · 1일 새싹 · 2일 어린나무 · 3일 큰 나무 · 4~15일 꽃 · 16~30일 열매`(오늘 단계만 굵게 강조) + 다음 안내 한 줄(`내일은 꽃 2송이째!`, `내일은 꽃이 열매로 바뀌어요!`, `내일은 열매 3알째!` … 30일 완성 뒤에는 숨김).
-- **열매 기부 UI 숨김**(지선님 "기부는 나중에 생각하자 빼줘"): 오늘 카드 `🍎 열매 기부` 버튼, 기부 카드·시트, 기록 시트의 열매 줄, `openDonate`·`donateTo` 핸들러를 모두 제거. `store`의 `donations` 저장 구조와 `donate()` 함수는 기존 데이터 보존을 위해 그대로 둠.
-- `js/native-bridge.js`: `syncState` payload에 `flowerCount`·`fruitCount`·`nextMilestone` 추가. `stage`·`stageName`은 새 코스 기준(1일 새싹 · 2일 어린나무 · 3일 큰 나무 · 4일~ 꽃과 열매).
-- 로컬 QA: `qa/growth_course.py` **32/32** (`qa/growth_course.json`, 0·1·2·3·4·6·8·9·12·15·16·18·24·27·30일 화면 캡처 `qa/shots/growth/`), `qa/widget_bridge.py` **14/14** (`qa/widget_bridge.json`).
+- 지선님 확정(2026-12-22 23:37 `"2번느낌으로 1안으로가자"` → 시안 `"굳"`, 23:48 모토·날짜 수학, 23:49 `"명시해주자"`):
+  **모토 `66일간 습관나무 키우기` — 씨에서 나무까지 6일 · 꽃나무 30일 · 습관나무 30일 (6 + 30 + 30 = 66)**.
+  - **0일** 씨앗 → **1일** 새싹 → **2~3일** 어린나무 → **4~6일** 큰 나무(6일째 나무 완성!)
+  - **7~36일 꽃나무 30일**: `flowerTotal = d - 6` (7일 1송이 → 36일 30송이 · **`꽃나무 완성!`**)
+  - **37~66일 습관나무 30일**: `fruitTotal = d - 36` (37일 1알 → 66일 30알 · **`습관나무 완성!`**). 37일부터는 핀 꽃이 하루에 하나씩 매트 산호빛 펠트 열매로 바뀝니다(꽃 29→0송이).
+- `js/store.js`: `stageIndex(d)`(0 씨앗 / 1 새싹 / 2~3 어린나무 / 4~6 큰 나무 / 7~36 꽃나무 / 37~ 습관나무), `flowerCount(d)`, `fruitCount(d)`, `nextMilestone(d)`(36일 `꽃나무 완성!` · 66일 `습관나무 완성!`), `growthOf(d)` 갱신. `fruitInfo` 수확 계산도 같은 공식(37일 첫 열매 · 매일 1알 · 최대 30알)으로 정합.
+- **3D 양모 펠트 나무 에셋** (`assets/trees/`, `tools/gen_trees.py`): 지선님 확정 시안(`downloads/habit-tree-3d-sample.png`)에서 파생한 3D 펠트 이미지 6종 — `seed.webp`(0일) · `sprout.webp`(1일) · `sapling.webp`(2~3일) · `tree.webp`(4~6일, 꽃·열매 없는 본체) · `flower.webp`(크림 골드 펠트 꽃) · `fruit.webp`(매트 산호빛 펠트 열매). 크림 배경(`#FAF8F3` 계열)은 배경 추정 + 색거리 소프트 매트로 투명하게 누끼(경계 페더링·배경색 혼입 제거), 860×860 같은 축척·지면선 캔버스. 전부 합쳐 약 44KB(WebP).
+- `js/app.js`: 기존 SVG 나무 `treeSvg`를 3D 펠트 렌더링 `treeArtHtml`로 교체 — 단계별 본체 이미지 위에 수관 15슬롯×2겹 = **30자리**(`TREE_SLOTS`, 좌우 대칭)에 펠트 꽃(1차 큰 꽃 15 + 2차 곁꽃 15, 최대 30송이) · 펠트 열매(최대 30알)를 오버레이. 꽃 1~15 → 1차, 16~30 → 2차(36일 만개), 37일부터 같은 순서로 열매로 변신. 11종 습관 유형 모두 같은 공식 세이지 톤의 공식 펠트 나무를 씁니다.
+- 오늘 카드 나무 아래 미니멀 한 줄들(박스·배지 없음): 모토 `66일간 습관나무 키우기` → 성장 코스 `씨에서 나무까지 6일 · 꽃나무 30일(7~36일) · 습관나무 30일(37~66일)`(현재 구간만 굵게 `.is-now`) → 다음 안내 한 줄(`내일은 꽃 2송이째!` … 36일 `꽃나무 완성!` · 66일 `습관나무 완성!`은 `.is-done`으로 강조).
+- **공식 대표 이미지** (`tools/gen_icons.py`): 지선님 확정 시안 `habit-tree-3d-sample.png`를 브랜드 아이덴티티로 반영 — `icons/icon-512.png`·`icon-192.png`·`apple-touch-icon.png`·`icon-maskable-512.png`·`favicon-64.png`·`icon.svg`, 상단 미니 로고 `assets/trees/logo.webp`(30px), 링크 미리보기 `og-image.png`(1200×630) + `og:`/`twitter:` 메타.
+- `js/native-bridge.js`: `syncState` payload에 `day`·`goalDays: 66`·`flowerTotal`·`fruitTotal` 추가(기존 `flowerCount`·`fruitCount`·`nextMilestone` 유지). `stage`·`stageName`은 새 코스 기준(1일 새싹 · 2~3일 어린나무 · 4~6일 큰 나무 · 7~36일 꽃나무 · 37일~ 습관나무).
+- **열매 기부 UI 숨김 유지**(지선님 "기부는 나중에 생각하자 빼줘"): 오늘 카드 `🍎 열매 기부` 버튼, 기부 카드·시트, 기록 시트의 열매 줄, `openDonate`·`donateTo` 핸들러 없음. `store`의 `donations` 저장 구조와 `donate()` 함수는 기존 데이터 보존을 위해 그대로 둠.
+- 로컬 QA: `qa/growth_course.py` **37/37** (`qa/growth_course.json`, 0·1·2·3·4·6·7·10·15·18·21·30·35·36·37·40·45·51·65·66일 화면 캡처 `qa/shots/growth/`), `qa/widget_bridge.py` **15/15** (`qa/widget_bridge.json`). 회귀: `complete_layout` 118/118 · `skip_warn` 92/92 · `level_suggestion` 72/72 · `gift_reward` 22/22 (360×780 `identity_line`은 기존 `아주김 4px` 1건만 남음).
+- `sw.js` 캐시 `habitgarden-20261222-44`에 새 펠트 에셋·아이콘 추가, `manifest.json` 아이콘도 새 대표 이미지로 갱신.
 
 ## 안드로이드 홈 화면 위젯 앱 브리지 (20261222-42)
 
 - 안드로이드 앱 **습관나무**(`kr.lookmal.habittree`, 홈 화면 2×2 위젯)의 WebView에서만 동작하는 최소 연동 코드입니다. 일반 웹 방문자에게는 아무 영향이 없습니다(`window.HabitTreeNative`가 있을 때만 동작).
-- `js/native-bridge.js`: 앱 시작 시 `HabitTreeNative.consumePendingCheckin()`으로 위젯에서 먼저 누른 완료 날짜를 받아 실제 `store.setLog` 완료 기록으로 반영하고(`recordDone`과 같은 기록), `render()`가 끝날 때마다 활성 습관 요약(`title`·`successDays`·`stage`·`stageName`·`flowerCount`·`fruitCount`·`nextMilestone`·`completedToday`·`accentHex`·`date`·`habitType`)을 `HabitTreeNative.syncState(json)`로 보냅니다. 습관이 아직 없으면 위젯의 대기 날짜를 소비하지 않고 보관합니다.
+- `js/native-bridge.js`: 앱 시작 시 `HabitTreeNative.consumePendingCheckin()`으로 위젯에서 먼저 누른 완료 날짜를 받아 실제 `store.setLog` 완료 기록으로 반영하고(`recordDone`과 같은 기록), `render()`가 끝날 때마다 활성 습관 요약(`title`·`successDays`·`day`·`goalDays`(66)·`stage`·`stageName`·`flowerCount`·`fruitCount`·`flowerTotal`·`fruitTotal`·`nextMilestone`·`completedToday`·`accentHex`·`date`·`habitType`)을 `HabitTreeNative.syncState(json)`로 보냅니다. 습관이 아직 없으면 위젯의 대기 날짜를 소비하지 않고 보관합니다.
 - 2단계(온보딩·수정)와 단계 올리기 시트에서 `언제`·`어디서`·`행동`·`보상` 칸을 비워 둔 채 `다음`/저장을 누르면 그 칸에 보이던 흐린 예시(`placeholder`) 값을 그대로 채워 저장합니다(`readLevels`·`saveLevelSetup`).
 - 로컬 QA: `qa/widget_bridge.py` (14/14 통과) — 결과 `qa/widget_bridge.json` (v20261222-43 성장 코스 기준으로 갱신). 참고로 `qa/verify.py`·`qa/step2_cleanup.py` 는 v20261219-41 시점의 '빈칸 다음 → 안내 토스트' 기준을 담고 있어 v20261222-42의 placeholder 자동 적용과 다릅니다.
 

@@ -812,41 +812,46 @@ window.TM = (function () {
     m.topReason = Object.keys(m.reasons).sort(function (a, b) { return m.reasons[b] - m.reasons[a]; })[0] || null;
     return m;
   }
-  /* ---------------- 성장 코스 (v20261222-43 '딱 30일 완성형') ----------------
-     0일 씨앗 → 1일 새싹 → 2일 어린나무 → 3일 큰 나무
-     → 4~15일 매일 꽃 1송이씩 피어남(최대 12송이)
-     → 16~27일 핀 꽃이 매일 1송이씩 열매로 바뀜(16일 꽃 11·열매 1 … 27일 꽃 0·열매 12)
-     → 28~30일 마지막 3알이 더 열려 30일째 열매 15알 만개(이후 15알 유지) */
-  var FLOWER_FROM = 4, FLOWER_MAX = 12, FRUIT_FROM = 16, FRUIT_MAX = 15, COMPLETE_DAY = 30;
+  /* ---------------- 성장 코스 (v20261222-44 '66일간 습관나무 키우기' · 6 + 30 + 30 = 66) ----------------
+     모토: 66일간 습관나무 키우기 — 씨에서 나무까지 6일 · 꽃나무 30일 · 습관나무 30일.
+     0일 씨앗 → 1일 새싹 → 2~3일 어린나무 → 4~6일 큰 나무(6일째 나무 완성)
+     → 7~36일(30일) 꽃나무: 매일 꽃 1송이씩 피어 36일째 꽃 30송이 · 꽃나무 완성(flowerCount = d - 6)
+     → 37~66일(30일) 습관나무: 핀 꽃이 매일 1송이씩 열매로 바뀌어 66일째 열매 30알 · 습관나무 완성
+        (fruitCount = d - 36, 1→30알). 이후 66일 완성 상태(꽃 0 · 열매 30)를 유지합니다. */
+  var FLOWER_FROM = 7, FLOWER_MAX = 30, FRUIT_FROM = 37, FRUIT_MAX = 30, COMPLETE_DAY = 66;
   function clamp(n, lo, hi) { n = parseInt(n, 10) || 0; return Math.max(lo, Math.min(hi, n)); }
   function stageIndex(successDays) {
     var d = Math.max(0, parseInt(successDays, 10) || 0);
-    if (d <= 0) return 0;
-    if (d <= 3) return d;             /* 1 새싹 · 2 어린나무 · 3 큰 나무 */
-    return 4;                          /* 4일부터 꽃과 열매 */
+    if (d <= 0) return 0;            /* 씨앗 */
+    if (d === 1) return 1;           /* 새싹 */
+    if (d <= 3) return 2;            /* 어린나무 (2~3일) */
+    if (d <= 6) return 3;            /* 큰 나무 (4~6일 · 6일째 나무 완성) */
+    if (d <= 36) return 4;           /* 꽃나무 (7~36일 · 꽃나무 완성) */
+    return 5;                        /* 습관나무 (37~66일 · 습관나무 완성) */
   }
   function flowerCount(successDays) {
     var d = Math.max(0, parseInt(successDays, 10) || 0);
-    if (d <= 3) return 0;
-    if (d <= 15) return d - 3;        /* 4일 1송이 … 15일 12송이 */
-    if (d <= 27) return 27 - d;       /* 16일 11송이 … 27일 0송이 (꽃 → 열매) */
+    if (d < FLOWER_FROM) return 0;
+    if (d <= 36) return d - 6;        /* 7일 1송이 … 36일 30송이 */
+    if (d <= 66) return 66 - d;       /* 37일 29송이 … 66일 0송이 (매일 1송이씩 열매로) */
     return 0;
   }
   function fruitCount(successDays) {
     var d = Math.max(0, parseInt(successDays, 10) || 0);
-    return clamp(d - 15, 0, FRUIT_MAX); /* 16일 1알 … 30일 15알 만개, 이후 15알 유지 */
+    return clamp(d - 36, 0, FRUIT_MAX); /* 37일 1알 … 66일 30알 만개, 이후 30알 유지 */
   }
   function nextMilestone(successDays) {
     var d = Math.max(0, parseInt(successDays, 10) || 0);
     if (d <= 0) return '내일은 새싹!';
     if (d === 1) return '내일은 어린나무!';
-    if (d === 2) return '내일은 큰 나무!';
-    if (d === 3) return '내일은 꽃 1송이째!';
-    if (d < 15) return '내일은 꽃 ' + (d - 2) + '송이째!';
-    if (d === 15) return '내일은 꽃이 열매로 바뀌어요!';
-    if (d < 29) return '내일은 열매 ' + (d - 14) + '알째!';
-    if (d === 29) return '내일은 열매 15알 완성!';
-    return '';
+    if (d === 2) return '내일은 어린나무가 더 자라요!';
+    if (d === 3) return '내일은 큰 나무!';
+    if (d === 4 || d === 5) return '내일은 큰 나무가 더 자라요!';
+    if (d === 6) return '내일은 꽃 1송이째!';
+    if (d < 36) return '내일은 꽃 ' + (d - 5) + '송이째!';
+    if (d === 36) return '꽃나무 완성!';
+    if (d < COMPLETE_DAY) return '내일은 열매 ' + (d - 35) + '알째!';
+    return '습관나무 완성!';
   }
   function growthOf(successDays) {
     var d = Math.max(0, parseInt(successDays, 10) || 0);
@@ -1138,9 +1143,9 @@ window.TM = (function () {
   }
 
   /* ---------------- 열매 수확 (성장 정원 저장 구조) ----------------
-     v20261222-43 '딱 30일 완성형'부터는 16일째부터 매일 1알씩 열매가 맺혀
-     30일째 15알로 완성됩니다. 열매 기부 UI는 잠시 숨겼지만 기존 저장 데이터는 그대로 보존합니다. */
-  var FRUIT_BASE = FRUIT_FROM;   /* 16일째 첫 열매 */
+     v20261222-44 '66일간 습관나무 키우기'부터는 37일째부터 매일 1알씩 열매가 맺혀
+     66일째 30알로 완성됩니다. 열매 기부 UI는 계속 숨김 상태지만 기존 저장 데이터는 그대로 보존합니다. */
+  var FRUIT_BASE = FRUIT_FROM;   /* 37일째 첫 열매 */
   var FRUIT_STEP = 1;            /* 이후 매일 1알 */
   function donationThemes() { return D.DONATION_THEMES; }
   function donationItems() { return state.donations.items; }
