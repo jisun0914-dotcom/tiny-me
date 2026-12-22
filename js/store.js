@@ -812,12 +812,50 @@ window.TM = (function () {
     m.topReason = Object.keys(m.reasons).sort(function (a, b) { return m.reasons[b] - m.reasons[a]; })[0] || null;
     return m;
   }
+  /* ---------------- 성장 코스 (v20261222-43 '딱 30일 완성형') ----------------
+     0일 씨앗 → 1일 새싹 → 2일 어린나무 → 3일 큰 나무
+     → 4~15일 매일 꽃 1송이씩 피어남(최대 12송이)
+     → 16~27일 핀 꽃이 매일 1송이씩 열매로 바뀜(16일 꽃 11·열매 1 … 27일 꽃 0·열매 12)
+     → 28~30일 마지막 3알이 더 열려 30일째 열매 15알 만개(이후 15알 유지) */
+  var FLOWER_FROM = 4, FLOWER_MAX = 12, FRUIT_FROM = 16, FRUIT_MAX = 15, COMPLETE_DAY = 30;
+  function clamp(n, lo, hi) { n = parseInt(n, 10) || 0; return Math.max(lo, Math.min(hi, n)); }
   function stageIndex(successDays) {
-    if (successDays <= 0) return 0;
-    if (successDays <= 3) return 1;
-    if (successDays <= 9) return 2;
-    if (successDays <= 24) return 3;
-    return 4;
+    var d = Math.max(0, parseInt(successDays, 10) || 0);
+    if (d <= 0) return 0;
+    if (d <= 3) return d;             /* 1 새싹 · 2 어린나무 · 3 큰 나무 */
+    return 4;                          /* 4일부터 꽃과 열매 */
+  }
+  function flowerCount(successDays) {
+    var d = Math.max(0, parseInt(successDays, 10) || 0);
+    if (d <= 3) return 0;
+    if (d <= 15) return d - 3;        /* 4일 1송이 … 15일 12송이 */
+    if (d <= 27) return 27 - d;       /* 16일 11송이 … 27일 0송이 (꽃 → 열매) */
+    return 0;
+  }
+  function fruitCount(successDays) {
+    var d = Math.max(0, parseInt(successDays, 10) || 0);
+    return clamp(d - 15, 0, FRUIT_MAX); /* 16일 1알 … 30일 15알 만개, 이후 15알 유지 */
+  }
+  function nextMilestone(successDays) {
+    var d = Math.max(0, parseInt(successDays, 10) || 0);
+    if (d <= 0) return '내일은 새싹!';
+    if (d === 1) return '내일은 어린나무!';
+    if (d === 2) return '내일은 큰 나무!';
+    if (d === 3) return '내일은 꽃 1송이째!';
+    if (d < 15) return '내일은 꽃 ' + (d - 2) + '송이째!';
+    if (d === 15) return '내일은 꽃이 열매로 바뀌어요!';
+    if (d < 29) return '내일은 열매 ' + (d - 14) + '알째!';
+    if (d === 29) return '내일은 열매 15알 완성!';
+    return '';
+  }
+  function growthOf(successDays) {
+    var d = Math.max(0, parseInt(successDays, 10) || 0);
+    var idx = stageIndex(d);
+    return {
+      successDays: d, stage: idx, stageName: D.STAGE_NAMES[idx],
+      flowerCount: flowerCount(d), fruitCount: fruitCount(d),
+      nextMilestone: nextMilestone(d), complete: d >= COMPLETE_DAY
+    };
   }
   function stage(h, ref) {
     var m = metrics(h, ref);
@@ -1099,11 +1137,11 @@ window.TM = (function () {
     return out;
   }
 
-  /* ---------------- 열매 기부 (성장 정원) ----------------
-     나무가 '꽃과 열매' 단계(누적 30일 실천)에 오르면 열매가 1개 맺히고,
-     이후 10일 실천마다 1개씩 더 맺힙니다. 기부해도 실천 기록과 나무 단계는 그대로입니다. */
-  var FRUIT_BASE = 30;
-  var FRUIT_STEP = 10;
+  /* ---------------- 열매 수확 (성장 정원 저장 구조) ----------------
+     v20261222-43 '딱 30일 완성형'부터는 16일째부터 매일 1알씩 열매가 맺혀
+     30일째 15알로 완성됩니다. 열매 기부 UI는 잠시 숨겼지만 기존 저장 데이터는 그대로 보존합니다. */
+  var FRUIT_BASE = FRUIT_FROM;   /* 16일째 첫 열매 */
+  var FRUIT_STEP = 1;            /* 이후 매일 1알 */
   function donationThemes() { return D.DONATION_THEMES; }
   function donationItems() { return state.donations.items; }
   function totalDonated() { return state.donations.items.length; }
@@ -1113,7 +1151,7 @@ window.TM = (function () {
   function fruitInfo(h, ref) {
     var m = metrics(h, ref);
     var days = m.successDays;
-    var earned = days < FRUIT_BASE ? 0 : 1 + Math.floor((days - FRUIT_BASE) / FRUIT_STEP);
+    var earned = fruitCount(days);
     var donated = donatedOf(h.id);
     var available = Math.max(0, earned - donated);
     var nextIn = 0;
@@ -1121,7 +1159,8 @@ window.TM = (function () {
     else nextIn = FRUIT_STEP - ((days - FRUIT_BASE) % FRUIT_STEP);
     return {
       earned: earned, donated: donated, available: available, nextIn: nextIn,
-      stage: stageIndex(days), successDays: days
+      stage: stageIndex(days), successDays: days,
+      flowerCount: flowerCount(days), fruitCount: fruitCount(days)
     };
   }
   function donate(habitId, themeKey) {
@@ -1222,6 +1261,10 @@ window.TM = (function () {
     todayQuests: todayQuests,
     stage: stage,
     stageIndex: stageIndex,
+    flowerCount: flowerCount,
+    fruitCount: fruitCount,
+    nextMilestone: nextMilestone,
+    growthOf: growthOf,
     suggestion: suggestion,
     dismissSuggestion: dismissSuggestion,
     applyLevel: applyLevel,

@@ -1,4 +1,4 @@
-"""습관나무 v20261222-42 로컬 QA — 홈 화면 위젯 앱 브리지 + 2단계 빈칸 → placeholder 자동 적용.
+"""습관나무 v20261222-43 로컬 QA — 홈 화면 위젯 앱 브리지 + 2단계 빈칸 → placeholder 자동 적용.
 
 확인 항목
 1. 일반 브라우저(window.HabitTreeNative 없음): 앱은 그대로 동작하고 브리지는 아무 일도 하지 않는다.
@@ -18,7 +18,7 @@ import threading
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-VERSION = "20261222-42"
+VERSION = "20261222-43"
 WHEN_HINT = "매일 하는 습관(일) 뒤"
 WHERE_HINT = "한 공간 한 가지 일만"
 REWARD_HINT = "자신을 위한 즉시적인 보상"
@@ -166,13 +166,14 @@ def main():
                    label: document.querySelector('.date-label').textContent };
         }""")
         last = after["last"] or {}
-        check("위젯 완료(pending) → 앱 시작 시 오늘 완료로 기록 · 성공 3일째 · 새싹(단계 1)",
-              after["successDays"] == 3 and after["stage"] == 1 and after["todayDone"] and after["label"] == "성공 3일째",
+        check("위젯 완료(pending) → 앱 시작 시 오늘 완료로 기록 · 성공 3일째 · 큰 나무(단계 3 · 30일 완성형)",
+              after["successDays"] == 3 and after["stage"] == 3 and after["todayDone"] and after["label"] == "성공 3일째",
               json.dumps(after, ensure_ascii=False))
-        check("syncState payload: title·successDays·stage·completedToday·accentHex·date",
-              last.get("title") == "아침 6시 영어 공부 1시간" and last.get("successDays") == 3 and last.get("stage") == 1 and
+        check("syncState payload: title·successDays·stage·flowerCount·fruitCount·nextMilestone·completedToday·accentHex·date",
+              last.get("title") == "아침 6시 영어 공부 1시간" and last.get("successDays") == 3 and last.get("stage") == 3 and
               last.get("completedToday") is True and last.get("accentHex") == "#3E6B45" and last.get("date") == today and
-              last.get("habitType") == "english" and last.get("stageName") == "새싹",
+              last.get("habitType") == "english" and last.get("stageName") == "큰 나무" and
+              last.get("flowerCount") == 0 and last.get("fruitCount") == 0 and last.get("nextMilestone") == "내일은 꽃 1송이째!",
               json.dumps(last, ensure_ascii=False))
         check("위젯 완료는 한 번만 소비됨", after["consumed"] == 1, after["consumed"])
 
@@ -189,8 +190,9 @@ def main():
         page.wait_for_selector(".today-card", timeout=15000)
         page.wait_for_timeout(200)
         multi = page.evaluate("() => { const h = window.TM.active(); const m = window.TM.metrics(h); return { successDays: m.successDays, last: window.__nativeCalls.sync[window.__nativeCalls.sync.length-1] }; }")
-        check("위젯 완료 여러 날(쉼표) → 중복 없이 모두 반영 · 성공 5일째 · 어린나무(단계 2)",
-              multi["successDays"] == 5 and multi["last"]["successDays"] == 5 and multi["last"]["stage"] == 2 and multi["last"]["stageName"] == "어린나무",
+        check("위젯 완료 여러 날(쉼표) → 중복 없이 모두 반영 · 성공 5일째 · 꽃 2송이(꽃과 열매 단계 4)",
+              multi["successDays"] == 5 and multi["last"]["successDays"] == 5 and multi["last"]["stage"] == 4 and multi["last"]["stageName"] == "꽃과 열매" and
+              multi["last"]["flowerCount"] == 2 and multi["last"]["fruitCount"] == 0 and multi["last"]["nextMilestone"] == "내일은 꽃 3송이째!",
               json.dumps(multi, ensure_ascii=False))
 
         # 이미 완료된 날짜를 다시 받아도 중복으로 세지 않는다
@@ -210,7 +212,7 @@ def main():
         page.wait_for_timeout(200)
         empty = page.evaluate("() => { return { consumed: window.__nativeCalls.consumed, pending: sessionStorage.getItem('__pending'), last: window.__nativeCalls.sync[window.__nativeCalls.sync.length-1] }; }")
         check("습관 없는 첫 실행: pending 을 소비하지 않고 보관 · 빈 상태 sync",
-              empty["consumed"] == 0 and empty["pending"] == today and empty["last"] is not None and empty["last"]["title"] == "" and empty["last"]["successDays"] == 0 and empty["last"]["stage"] == 0,
+              empty["consumed"] == 0 and empty["pending"] == today and empty["last"] is not None and empty["last"]["title"] == "" and empty["last"]["successDays"] == 0 and empty["last"]["stage"] == 0 and empty["last"]["flowerCount"] == 0 and empty["last"]["fruitCount"] == 0 and empty["last"]["nextMilestone"] == "내일은 새싹!",
               json.dumps(empty, ensure_ascii=False))
         ctx.close()
         b.close()

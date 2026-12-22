@@ -1,0 +1,167 @@
+{
+  "version": "20261222-43",
+  "passed": 32,
+  "total": 32,
+  "results": [
+    {
+      "name": "store 헬퍼 표: 0~35일 20개 날짜 (씨앗→새싹→어린나무→큰 나무→꽃 12→열매 15)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "0일: 씨앗 · 꽃 0 · 열매 0 · '내일은 새싹!' · 기부 UI 없음",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1일: 새싹 · 꽃 0 · 열매 0 · '내일은 어린나무!' · 기부 UI 없음",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "2일: 어린나무 · 꽃 0 · 열매 0 · '내일은 큰 나무!' · 기부 UI 없음",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "3일: 큰 나무 · 꽃 0 · 열매 0 · '내일은 꽃 1송이째!' · 기부 UI 없음",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "4일: 꽃과 열매 · 꽃 1 · 열매 0 · '내일은 꽃 2송이째!' · 기부 UI 없음",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "6일: 꽃과 열매 · 꽃 3 · 열매 0 · '내일은 꽃 4송이째!' · 기부 UI 없음",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "8일: 꽃과 열매 · 꽃 5 · 열매 0 · '내일은 꽃 6송이째!' · 기부 UI 없음",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "9일: 꽃과 열매 · 꽃 6 · 열매 0 · '내일은 꽃 7송이째!' · 기부 UI 없음",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "12일: 꽃과 열매 · 꽃 9 · 열매 0 · '내일은 꽃 10송이째!' · 기부 UI 없음",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "14일: 꽃과 열매 · 꽃 11 · 열매 0 · '내일은 꽃 12송이째!' · 기부 UI 없음",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "15일: 꽃과 열매 · 꽃 12 · 열매 0 · '내일은 꽃이 열매로 바뀌어요!' · 기부 UI 없음",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "16일: 꽃과 열매 · 꽃 11 · 열매 1 · '내일은 열매 2알째!' · 기부 UI 없음",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "18일: 꽃과 열매 · 꽃 9 · 열매 3 · '내일은 열매 4알째!' · 기부 UI 없음",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "21일: 꽃과 열매 · 꽃 6 · 열매 6 · '내일은 열매 7알째!' · 기부 UI 없음",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "24일: 꽃과 열매 · 꽃 3 · 열매 9 · '내일은 열매 10알째!' · 기부 UI 없음",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "27일: 꽃과 열매 · 꽃 0 · 열매 12 · '내일은 열매 13알째!' · 기부 UI 없음",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "28일: 꽃과 열매 · 꽃 0 · 열매 13 · '내일은 열매 14알째!' · 기부 UI 없음",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "29일: 꽃과 열매 · 꽃 0 · 열매 14 · '내일은 열매 15알 완성!' · 기부 UI 없음",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "30일: 꽃과 열매 · 꽃 0 · 열매 15 · '완성' · 기부 UI 없음",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "35일: 꽃과 열매 · 꽃 0 · 열매 15 · '완성' · 기부 UI 없음",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "열매 기부 UI 완전 숨김(오늘 화면에 qt-give·openDonate·기부·수확 없음)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "모임 탭은 그대로 열리고 기부 문구 없음",
+      "ok": true,
+      "detail": "이미 해내고 있는 사람들의 모임\n\n내 상황을 나누고, 서로에게 피드백을 남겨요.\n\n운동\n아침기상\n독서\n영어\n저축\n식습관\n마음챙김\n물마시기\n기록\n정리\n자기성장\n\n나의 습관 · 🌳 아침 6시 영어 공부 1시간 · 성공 "
+    },
+    {
+      "name": "위젯 syncState 0일: flowerCount 0 · fruitCount 0 · nextMilestone '내일은 새싹!'",
+      "ok": true,
+      "detail": "{\"title\": \"아침 6시 영어 공부 1시간\", \"successDays\": 0, \"stage\": 0, \"stageName\": \"씨앗\", \"flowerCount\": 0, \"fruitCount\": 0, \"nextMilestone\": \"내일은 새싹!\", \"completedToday\": false, \"accentHex\": \"#3E6B45\", \"date\": \"2026-12-22\", \"habitType\": \"english\", \"maintain\": false}"
+    },
+    {
+      "name": "위젯 syncState 16일: flowerCount 11 · fruitCount 1 · nextMilestone '내일은 열매 2알째!'",
+      "ok": true,
+      "detail": "{\"title\": \"아침 6시 영어 공부 1시간\", \"successDays\": 16, \"stage\": 4, \"stageName\": \"꽃과 열매\", \"flowerCount\": 11, \"fruitCount\": 1, \"nextMilestone\": \"내일은 열매 2알째!\", \"completedToday\": true, \"accentHex\": \"#3E6B45\", \"date\": \"2026-12-22\", \"habitType\": \"english\", \"maintain\": false}"
+    },
+    {
+      "name": "위젯 syncState 30일: flowerCount 0 · fruitCount 15 · nextMilestone ''",
+      "ok": true,
+      "detail": "{\"title\": \"아침 6시 영어 공부 1시간\", \"successDays\": 30, \"stage\": 4, \"stageName\": \"꽃과 열매\", \"flowerCount\": 0, \"fruitCount\": 15, \"nextMilestone\": \"\", \"completedToday\": true, \"accentHex\": \"#3E6B45\", \"date\": \"2026-12-22\", \"habitType\": \"english\", \"maintain\": false}"
+    },
+    {
+      "name": "360px 4일: 가로 넘침 없음 · 성장 코스 카드 안에 들어감(꽃 1 · 열매 0)",
+      "ok": true,
+      "detail": "{\"scrollW\": 360, \"innerW\": 360, \"guideInside\": true, \"gold\": 1, \"fruit\": 0}"
+    },
+    {
+      "name": "360px 15일: 가로 넘침 없음 · 성장 코스 카드 안에 들어감(꽃 12 · 열매 0)",
+      "ok": true,
+      "detail": "{\"scrollW\": 360, \"innerW\": 360, \"guideInside\": true, \"gold\": 12, \"fruit\": 0}"
+    },
+    {
+      "name": "360px 18일: 가로 넘침 없음 · 성장 코스 카드 안에 들어감(꽃 9 · 열매 3)",
+      "ok": true,
+      "detail": "{\"scrollW\": 360, \"innerW\": 360, \"guideInside\": true, \"gold\": 9, \"fruit\": 3}"
+    },
+    {
+      "name": "360px 30일: 가로 넘침 없음 · 성장 코스 카드 안에 들어감(꽃 0 · 열매 15)",
+      "ok": true,
+      "detail": "{\"scrollW\": 360, \"innerW\": 360, \"guideInside\": true, \"gold\": 0, \"fruit\": 15}"
+    },
+    {
+      "name": "pageerror 없음",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "console error 없음(차단된 외부 요청 제외)",
+      "ok": true,
+      "detail": "[]"
+    }
+  ]
+}

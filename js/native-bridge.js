@@ -1,4 +1,4 @@
-/* 습관나무 — 안드로이드 홈 화면 위젯 앱(습관나무 위젯) 브리지 (v20261222-42)
+/* 습관나무 — 안드로이드 홈 화면 위젯 앱(습관나무 위젯) 브리지 (v20261222-43)
    WebView 가 window.HabitTreeNative 를 주입했을 때만 동작합니다.
    일반 브라우저 방문자에게는 아무 일도 하지 않습니다. */
 (function () {
@@ -41,7 +41,9 @@
     return applied;
   }
 
-  /* 현재 활성 습관의 요약을 홈 화면 위젯으로 보낸다. */
+  /* 현재 활성 습관의 요약을 홈 화면 위젯으로 보낸다.
+     v20261222-43: '딱 30일 완성형' 성장 코스(꽃 1~12 · 열매 1~15)와 다음 안내를 함께 보내
+     위젯과 앱 화면이 100% 같은 나무를 그리게 합니다. */
   function sync() {
     var N = nativeObj();
     var S = window.TM;
@@ -49,18 +51,22 @@
     var todayKey = S.dkey(S.today());
     var payload = {
       title: '', successDays: 0, stage: 0, stageName: S.D.STAGE_NAMES[0],
+      flowerCount: 0, fruitCount: 0, nextMilestone: S.nextMilestone(0),
       completedToday: false, accentHex: '#3E6B45', date: todayKey,
       habitType: 'growth', maintain: false
     };
     var h = S.active();
     if (h) {
       var m = S.metrics(h);
-      var idx = S.stageIndex(m.successDays);
+      var g = S.growthOf(m.successDays);
       var th = S.themeOf(h.theme);
       payload.title = strip(h.title);
-      payload.successDays = m.successDays;
-      payload.stage = idx;
-      payload.stageName = S.D.STAGE_NAMES[idx] || S.D.STAGE_NAMES[0];
+      payload.successDays = g.successDays;
+      payload.stage = g.stage;
+      payload.stageName = g.stageName || S.D.STAGE_NAMES[0];
+      payload.flowerCount = g.flowerCount;
+      payload.fruitCount = g.fruitCount;
+      payload.nextMilestone = g.nextMilestone;
       payload.completedToday = S.isSuccess(S.logOf(h.id, todayKey));
       payload.accentHex = (th && th.vars && th.vars['--sage']) || '#3E6B45';
       payload.habitType = h.type || 'growth';

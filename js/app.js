@@ -140,9 +140,19 @@
   }
 
   /* ---------------- trees ---------------- */
-  function treeSvg(h, idx) {
+  /* 성장 코스(v20261222-43 '딱 30일 완성형') — 수관 위 15개 자리.
+     0~11번 자리에 꽃이 피고(꽃 1~12송이), 16일째부터 같은 자리가 하나씩 열매로 바뀝니다.
+     12~14번 자리는 28~30일 마지막 3알이 열리는 자리입니다. */
+  var TREE_SLOTS = [
+    [49, 56], [71, 56], [47, 47], [73, 47], [42, 65], [78, 65], [36, 56], [84, 56],
+    [55, 65], [65, 65], [48, 73], [72, 73], [60, 38], [55, 79], [65, 79]
+  ];
+  function treeSvg(h, idx, opts) {
     var cfg = D.TYPES[h.type] || D.TYPES.growth;
     var tone = cfg.tone, leaf = cfg.leafTone, gold = '#F2D27A', trunk = '#9A8266';
+    var o = opts || {};
+    var flowers = o.flowerCount != null ? Math.max(0, Math.min(12, parseInt(o.flowerCount, 10) || 0)) : (idx === 4 ? 12 : 0);
+    var fruits = o.fruitCount != null ? Math.max(0, Math.min(15, parseInt(o.fruitCount, 10) || 0)) : 0;
     var s = '<svg viewBox="0 0 120 120" role="img" aria-label="' + esc(h.title) + ' 나무">';
     s += '<path d="M16 103h88" stroke="#E6E1D4" stroke-width="1.6" stroke-linecap="round"/>';
     if (idx === 0) {
@@ -184,16 +194,16 @@
       s += '<ellipse cx="60" cy="46" rx="17" ry="16" fill="' + leaf + '"/>';
       s += '<ellipse cx="50" cy="73" rx="11" ry="10" fill="' + leaf + '"/>';
       s += '<ellipse cx="71" cy="73" rx="11" ry="10" fill="' + tone + '"/>';
-      var flowers = [[45, 57], [58, 41], [73, 57], [60, 66], [68, 68], [50, 67], [63, 54]];
-      flowers.forEach(function (p, i) {
-        if (i % 3 === 2) {
-          s += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="2.2" fill="#FBF7EC"/><circle cx="' + p[0] + '" cy="' + p[1] + '" r="3.8" fill="' + gold + '" opacity=".55"/>';
-        } else {
+      for (var i = 0; i < TREE_SLOTS.length; i++) {
+        var p = TREE_SLOTS[i];
+        if (i < fruits) {
+          s += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="2.9" fill="#E07A5F"/>';
+          s += '<circle cx="' + (p[0] - 0.9) + '" cy="' + (p[1] - 1) + '" r="0.95" fill="#FFEADE" opacity=".9"/>';
+        } else if (i < fruits + flowers) {
           s += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="3.1" fill="' + gold + '"/>';
-          s += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="1.1" fill="#FFFCF2"/>';
+          s += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="1.15" fill="#FFFCF2"/>';
         }
-      });
-      s += '<circle cx="82" cy="86" r="2" fill="' + gold + '" opacity=".55"/><circle cx="38" cy="90" r="1.6" fill="' + gold + '" opacity=".45"/>';
+      }
     }
     s += '</svg>';
     return s;
@@ -343,14 +353,30 @@
     if (!parts.length) return '';
     return '<div class="tm-plan">' + esc(parts.join(' · ')) + '</div>';
   }
+  /* 성장 코스 미리 공지(v20261222-43) — 나무 아래 미니멀 한 줄 + 오늘의 다음 안내 한 줄.
+     지선님 확정: 1일 새싹 · 2일 어린나무 · 3일 큰 나무 · 4~15일 꽃 · 16~30일 열매(딱 30일 완성형). */
+  var GROWTH_COURSE = ['0일 씨앗', '1일 새싹', '2일 어린나무', '3일 큰 나무', '4~15일 꽃', '16~30일 열매'];
+  function growthCourseIndex(d) {
+    if (d <= 0) return 0;
+    if (d <= 3) return d;
+    if (d <= 15) return 4;
+    return 5;
+  }
+  function growthGuideHtml(g) {
+    var now = growthCourseIndex(g.successDays);
+    return '<p class="growth-guide" aria-label="성장 코스">' + GROWTH_COURSE.map(function (t, i) {
+      return '<span class="gg' + (i === now ? ' is-now' : '') + '">' + t + '</span>';
+    }).join(' · ') + '</p>' +
+      (g.nextMilestone ? '<p class="growth-next">' + esc(g.nextMilestone) + '</p>' : '');
+  }
   function questTreeHtml(h, st) {
     st = st || S.stage(h);
-    var fi = S.fruitInfo(h);
-    return '<div class="quest-tree" id="questTree" data-stage="' + st.index + '" data-stage-name="' + esc(st.name) + '">' +
-      '<div class="qt-svg">' + treeSvg(h, st.index) + '</div>' +
-      (fi.available > 0 ? '<button type="button" class="qt-give" data-action="openDonate" data-id="' + h.id + '">🍎 열매 기부</button>' : '') +
+    var g = S.growthOf(st.successDays != null ? st.successDays : S.metrics(h).successDays);
+    return '<div class="quest-tree" id="questTree" data-stage="' + st.index + '" data-stage-name="' + esc(st.name) + '" data-flowers="' + g.flowerCount + '" data-fruits="' + g.fruitCount + '">' +
+      '<div class="qt-svg">' + treeSvg(h, st.index, { flowerCount: g.flowerCount, fruitCount: g.fruitCount }) + '</div>' +
       '</div>' +
-      '<p class="tree-note">작은 행동이 나를 키우고 있어요.</p>';
+      '<p class="tree-note">작은 행동이 나를 키우고 있어요.</p>' +
+      growthGuideHtml(g);
   }
   /* 오늘 카드의 '내가 되고 싶은 사람' 문장을 카드 폭에 맞춰 한 줄로 만든다.
      - 기본 20px 에서 시작해, 한 줄에 들어갈 때까지 글자 크기를 줄인다(하한 12px, 세리프 500 기준).
@@ -519,8 +545,7 @@
     if (!h) return '';
     var sg = S.suggestion(h);
     var st = S.stage(h);
-    var fi = S.fruitInfo(h);
-    var canRestart = st.index >= 4 || fi.donated > 0;
+    var canRestart = st.index >= 4 || S.fruitInfo(h).donated > 0;
     var html = '';
     html += bannerHtml(sg);
     html += questCardHtml(h);
@@ -683,49 +708,9 @@
       '<button type="button" class="sheet-link" data-action="closeSheet">닫기</button>';
   }
 
-  /* ---------------- 열매 기부 (성장 정원) ---------------- */
-  function donationSummaryHtml() {
-    var total = S.totalDonated();
-    var readyList = [];
-    S.habits().forEach(function (x) {
-      var fi = S.fruitInfo(x);
-      if (fi.available > 0) readyList.push({ h: x, fi: fi });
-    });
-    var ready = readyList.reduce(function (n, r) { return n + r.fi.available; }, 0);
-    var items = S.donationItems().slice().sort(function (a, b) { return (b.at || 0) - (a.at || 0); });
-    var list = items.length ? '<div class="donate-records">' + items.slice(0, 4).map(function (d) {
-      return '<div class="donate-rec"><span class="dt">' + esc(d.themeLabel) + '</span><span class="dd num">' + esc(d.date) + '</span></div>';
-    }).join('') + '</div>' : '';
-    var readyHtml = readyList.length ? '<div class="donate-ready">' + readyList.map(function (r) {
-      return '<div class="donate-ready-row"><span class="dr-body"><span class="dr-name">' + esc(r.h.title) + '</span><span class="dr-fruit">열매 ' + r.fi.available + '개</span></span>' +
-        '<button type="button" class="btn btn-butter" data-action="openDonate" data-id="' + r.h.id + '">수확하고 기부하기</button></div>';
-    }).join('') + '</div>' : '';
-    return '<div class="card donate-card">' +
-      '<div class="card-head"><h2>열매 기부</h2>' + (ready ? '<span class="pill-note">수확 가능 ' + ready + '개</span>' : '') + '</div>' +
-      readyHtml +
-      '<div class="donate-total"><b class="num">' + total + '</b><span>개 기부했어요</span></div>' +
-      list +
-      '<p class="donate-note">' + (ready ? '꽃과 열매 단계 나무에서 열매를 수확해 기부할 수 있어요. ' : '열매는 꽃과 열매 단계(누적 30일 실천)부터 맺혀요. ') + '기부해도 나무는 그대로 자라요. 실제 단체 후원 연결은 제휴 뒤에 열려요.</p>' +
-      '</div>';
-  }
-  function donateSheetHtml(h) {
-    return '<div class="sheet-grip"></div><button type="button" class="icon-btn sheet-close" data-action="closeSheet" aria-label="닫기">✕</button>' +
-      '<p class="sheet-kicker">열매 기부</p><h3>열매 1개를 어디에 기부할까요?</h3>' +
-      '<p class="sheet-desc">「' + esc(h.title) + '」 나무에서 맺은 열매예요. 기부해도 나무는 그대로예요.</p>' +
-      '<div class="choice-list">' + S.donationThemes().map(function (t) {
-        return '<button type="button" class="choice" data-action="donateTo" data-id="' + h.id + '" data-theme="' + t.key + '"><span>' + esc(t.label) + '<span class="desc">' + esc(t.line) + '</span></span><span class="arrow">›</span></button>';
-      }).join('') + '</div>' +
-      '<p class="donate-note">지금은 앱 안에 남기는 기부 약속이에요. 실제 단체 후원금 전달은 제휴 뒤에 열려요.</p>' +
-      '<button type="button" class="sheet-link" data-action="closeSheet">닫기</button>';
-  }
-  function donateDoneSheetHtml(res) {
-    return '<div class="sheet-grip"></div><button type="button" class="icon-btn sheet-close" data-action="closeSheet" aria-label="닫기">✕</button>' +
-      '<p class="sheet-kicker">기부 완료</p><h3>열매 1개를 기부했어요</h3>' +
-      '<p class="sheet-desc">' + esc(res.record.themeLabel) + ' · ' + esc(res.record.habitTitle) + '</p>' +
-      '<div class="quote-box">지금까지 기부한 열매 ' + res.total + '개</div>' +
-      '<p class="donate-note">나무는 시들지 않고 다음 열매를 향해 계속 자라요.</p>' +
-      '<div class="sheet-foot"><button type="button" class="btn btn-primary" data-action="closeSheet">확인</button></div>';
-  }
+  /* ---------------- 열매 (저장값 표시만) ----------------
+     v20261222-43: 지선님 "기부는 나중에 생각하자 빼줘" — 열매 기부 관련 화면(버튼·카드·시트)은 모두 걷어냈습니다.
+     store의 donations 저장 구조는 기존 사용자 데이터 보존을 위해 그대로 둡니다. */
 
   /* ---------------- growth ---------------- */
   function calBounds(h) {
@@ -791,7 +776,6 @@
     html += S.habits().length > 1 ? '<div class="mini-select">' + S.habits().map(function (x) {
       return '<button type="button" class="mini-chip' + (x.id === h.id ? ' is-active' : '') + '" data-action="pickHabit" data-id="' + x.id + '">' + esc(x.title) + '</button>';
     }).join('') + '</div>' : '';
-    html += donationSummaryHtml();
     html += '<div class="card"><div class="card-head"><h2>' + S.t('records') + '</h2><span class="sub" style="margin:0">' + esc(h.title) + '</span></div>' +
       calendarHtml(h) + '</div>';
     return html;
@@ -1437,11 +1421,7 @@
   function habitSheetHtml(h) {
     var m = S.metrics(h);
     var st = S.stage(h);
-    var fi = S.fruitInfo(h);
     var lv = h.levels[h.currentLevel - 1];
-    var fruitLine = fi.stage >= 4
-      ? '기부 ' + fi.donated + '개 · 수확 가능 ' + fi.available + '개'
-      : '실천 ' + fi.nextIn + '일 더 하면 맺혀요';
     return '<div class="sheet-grip"></div><button type="button" class="icon-btn sheet-close" data-action="closeSheet" aria-label="닫기">✕</button>' +
       '<p class="sheet-kicker">' + (D.TYPES[h.type] || D.TYPES.growth).tree + '</p><h3>' + esc(h.title) + '</h3>' +
       '<p class="sheet-desc">' + esc(h.identity) + '</p>' +
@@ -1451,10 +1431,8 @@
       '<div class="record-row"><span class="rk">이번 주 실행률</span><span class="rv">' + m.weekRate + '%</span></div>' +
       '<div class="record-row"><span class="rk">현재 단계</span><span class="rv">' + h.currentLevel + '단계 · ' + esc(lv.label) + '</span></div>' +
       '<div class="record-row"><span class="rk">최소 달성</span><span class="rv">' + m.minDays + '일</span></div>' +
-      '<div class="record-row"><span class="rk">열매</span><span class="rv">' + fruitLine + '</span></div>' +
       '</div>' +
       '<div class="sheet-foot">' +
-      (fi.available > 0 ? '<button type="button" class="btn btn-butter" data-action="openDonate" data-id="' + h.id + '">열매 수확하고 기부하기</button>' : '') +
       '<button type="button" class="btn btn-primary" data-action="openHabitRecords" data-id="' + h.id + '">성장 기록 보기</button>' +
       '<button type="button" class="btn btn-ghost" data-action="editHabit" data-id="' + h.id + '">습관 수정</button>' +
       '</div>';
@@ -2176,21 +2154,6 @@
       ui.view = 'today';
       closeSheet();
       render();
-    },
-    openDonate: function (el) {
-      var h = S.habit(el.dataset.id) || S.active();
-      if (!h) return;
-      var fi = S.fruitInfo(h);
-      if (fi.available < 1) { toast('지금은 기부할 열매가 없어요.'); return; }
-      openSheet(donateSheetHtml(h));
-    },
-    donateTo: function (el) {
-      var h = S.habit(el.dataset.id);
-      if (!h) return;
-      var res = S.donate(h.id, el.dataset.theme);
-      if (!res) { toast('지금은 기부할 열매가 없어요.'); closeSheet(); render(); return; }
-      render();
-      openSheet(donateDoneSheetHtml(res));
     },
     refreshCoachAI: function () {
       ui.coachDraft = null;

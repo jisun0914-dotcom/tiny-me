@@ -752,11 +752,14 @@ ul,ol{margin:0;padding:0;list-style:none}
 .quest-tree::before{content:"";position:absolute;left:50%;bottom:5px;width:156px;height:24px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(ellipse at 50% 50%,color-mix(in srgb,var(--sage-line) 62%,#fff) 0%,color-mix(in srgb,var(--sage-soft) 55%,transparent) 62%,transparent 100%);pointer-events:none}
 .qt-svg{position:relative;height:93px;width:93px;display:flex;align-items:flex-end;justify-content:center;transform-origin:50% 85%}
 .qt-svg svg{display:block;width:100%;height:100%}
-.qt-give{position:absolute;right:2px;bottom:6px;z-index:2;padding:5px 10px;border-radius:999px;border:1px solid var(--butter);background:rgba(255,255,255,.93);font-size:10.5px;font-weight:700;color:#6B5416;box-shadow:0 2px 7px -4px rgba(36,42,36,.45)}
-.qt-give:active{transform:translateY(1px)}
 .quest-tree.is-watering::before{background:radial-gradient(ellipse at 50% 50%,var(--sage-line) 0%,var(--sage-soft) 62%,transparent 100%)}
 .quest-tree.is-watering .qt-svg{animation:treeDrink 1s cubic-bezier(.2,.9,.3,1) both}
 .tree-note{margin-top:2px;text-align:center;font-size:12px;line-height:1.5;color:var(--muted);letter-spacing:-.005em}
+/* 성장 코스 미리 공지(v20261222-43) — 박스·배지 없이 한 줄, 오늘 단계만 부드럽게 강조 */
+.growth-guide{margin:4px 0 0;text-align:center;font-size:10.5px;line-height:1.55;color:var(--faint);letter-spacing:-.01em}
+.growth-guide .gg{white-space:nowrap}
+.growth-guide .gg.is-now{color:var(--sage-deep);font-weight:700}
+.growth-next{margin-top:1px;text-align:center;font-size:11px;line-height:1.5;color:var(--sage-deep);font-weight:600;letter-spacing:-.005em}
 .quest-card .actions{margin-top:12px}
 .quest-card .quest-link{padding:4px 2px}
 @media (max-width:380px){
@@ -768,6 +771,7 @@ ul,ol{margin:0;padding:0;list-style:none}
   .quest-tree{height:84px;margin-top:5px}
   .qt-svg{height:81px;width:81px}
   .tree-note{margin-top:1px}
+  .growth-guide{margin-top:3px;font-size:10px}
   .quest-card .actions{margin-top:8px}
   .diff-chip{min-height:31px}
   .rp-next{font-size:11.5px;padding:5px 10px}
