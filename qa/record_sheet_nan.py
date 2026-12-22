@@ -252,8 +252,8 @@ def main():
             page.screenshot(path=str(out / f"relog-done-{w}-sheet.png"))
             page.click('.sheet [data-action="closeSheet"]')
             page.wait_for_timeout(300)
-            comp_txt = page.inner_text("#questCard")
-            check(f"{w}x{h} relog: 완료 화면에 체감 난이도 칩·질문·내일 안내 줄 없음 (v20261218-29)",
+            comp_txt = page.evaluate("""() => { const c = document.querySelector('#questCard').cloneNode(true); c.querySelectorAll('.growth-next').forEach(e => e.remove()); return c.innerText; }""")
+            check(f"{w}x{h} relog: 완료 화면에 체감 난이도 칩·질문·난이도별 내일 안내 줄 없음 (v20261218-29 · 성장 코스 .growth-next 제외)",
                   page.locator(".quest-card .diff-chip, .quest-card .diff-pick, .quest-card .rp-next").count() == 0 and
                   "오늘의 실천은 어땠나요" not in comp_txt and "내일" not in comp_txt, comp_txt[:300])
 

@@ -21,7 +21,7 @@
 - **공식 대표 이미지** (`tools/gen_icons.py`): 지선님 확정 시안 `habit-tree-3d-sample.png`를 브랜드 아이덴티티로 반영 — `icons/icon-512.png`·`icon-192.png`·`apple-touch-icon.png`·`icon-maskable-512.png`·`favicon-64.png`·`icon.svg`, 상단 미니 로고 `assets/trees/logo.webp`(30px), 링크 미리보기 `og-image.png`(1200×630) + `og:`/`twitter:` 메타.
 - `js/native-bridge.js`: `syncState` payload에 `day`·`goalDays: 66`·`flowerTotal`·`fruitTotal` 추가(기존 `flowerCount`·`fruitCount`·`nextMilestone` 유지). `stage`·`stageName`은 새 코스 기준(1일 새싹 · 2~3일 어린나무 · 4~6일 큰 나무 · 7~36일 꽃나무 · 37일~ 습관나무).
 - **열매 기부 UI 숨김 유지**(지선님 "기부는 나중에 생각하자 빼줘"): 오늘 카드 `🍎 열매 기부` 버튼, 기부 카드·시트, 기록 시트의 열매 줄, `openDonate`·`donateTo` 핸들러 없음. `store`의 `donations` 저장 구조와 `donate()` 함수는 기존 데이터 보존을 위해 그대로 둠.
-- 로컬 QA: `qa/growth_course.py` **37/37** (`qa/growth_course.json`, 0·1·2·3·4·6·7·10·15·18·21·30·35·36·37·40·45·51·65·66일 화면 캡처 `qa/shots/growth/`), `qa/widget_bridge.py` **15/15** (`qa/widget_bridge.json`). 회귀: `complete_layout` 118/118 · `skip_warn` 92/92 · `level_suggestion` 72/72 · `gift_reward` 22/22 (360×780 `identity_line`은 기존 `아주김 4px` 1건만 남음).
+- 로컬 QA: `qa/growth_course.py` **37/37** (`qa/growth_course.json`, 0·1·2·3·4·6·7·10·15·18·21·30·35·36·37·40·45·51·65·66일 화면 캡처 `qa/shots/growth/`), `qa/widget_bridge.py` **15/15** (`qa/widget_bridge.json`). 회귀: `complete_layout` 118/118 · `skip_warn` 92/92 · `level_suggestion` 72/72 · `gift_reward` 22/22 · `record_sheet_nan` 54/54(성장 코스 `.growth-next` 제외하도록 검사 범위만 정리) · `group_feedback` 79/79 · `verify_theme` 15/15 · `verify_auto_theme` 11/11 (360×780 `identity_line`은 기존 `아주김 4px` 1건만 남음).
 - `sw.js` 캐시 `habitgarden-20261222-44`에 새 펠트 에셋·아이콘 추가, `manifest.json` 아이콘도 새 대표 이미지로 갱신.
 
 ## 안드로이드 홈 화면 위젯 앱 브리지 (20261222-42)
