@@ -1,7 +1,7 @@
 {
   "version": "20261222-42",
-  "passed": 13,
-  "total": 13,
+  "passed": 14,
+  "total": 14,
   "results": [
     {
       "name": "일반 브라우저: HabitTreeNative 없음 · TM_NATIVE 정의됨",
@@ -54,9 +54,14 @@
       "detail": "1"
     },
     {
+      "name": "위젯 완료 여러 날(쉼표) → 중복 없이 모두 반영 · 성공 5일째 · 어린나무(단계 2)",
+      "ok": true,
+      "detail": "{\"successDays\": 5, \"last\": {\"title\": \"아침 6시 영어 공부 1시간\", \"successDays\": 5, \"stage\": 2, \"stageName\": \"어린나무\", \"completedToday\": true, \"accentHex\": \"#3E6B45\", \"date\": \"2026-12-22\", \"habitType\": \"english\", \"maintain\": false}}"
+    },
+    {
       "name": "이미 완료된 날짜 재수신 → 중복 증가 없음 · syncState 계속 호출",
       "ok": true,
-      "detail": "{\"successDays\": 3, \"calls\": 1, \"last\": {\"title\": \"아침 6시 영어 공부 1시간\", \"successDays\": 3, \"stage\": 1, \"stageName\": \"새싹\", \"completedToday\": true, \"accentHex\": \"#3E6B45\", \"date\": \"2026-12-22\", \"habitType\": \"english\", \"maintain\": false}}"
+      "detail": "{\"successDays\": 5, \"calls\": 1, \"last\": {\"title\": \"아침 6시 영어 공부 1시간\", \"successDays\": 5, \"stage\": 2, \"stageName\": \"어린나무\", \"completedToday\": true, \"accentHex\": \"#3E6B45\", \"date\": \"2026-12-22\", \"habitType\": \"english\", \"maintain\": false}}"
     },
     {
       "name": "습관 없는 첫 실행: pending 을 소비하지 않고 보관 · 빈 상태 sync",

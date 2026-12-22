@@ -176,6 +176,23 @@ def main():
               json.dumps(last, ensure_ascii=False))
         check("위젯 완료는 한 번만 소비됨", after["consumed"] == 1, after["consumed"])
 
+        # 위젯에서 여러 날을 누른 채 앱을 열지 않았다면 쉼표로 이어진 날짜를 모두 반영한다
+        page.evaluate("""() => {
+          const pad = n => String(n).padStart(2, '0');
+          const key = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+          const now = new Date();
+          const yday = key(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1));
+          const d2 = key(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 4));
+          sessionStorage.setItem('__pending', yday + ',' + d2 + ',' + yday);
+        }""")
+        page.reload(wait_until="domcontentloaded")
+        page.wait_for_selector(".today-card", timeout=15000)
+        page.wait_for_timeout(200)
+        multi = page.evaluate("() => { const h = window.TM.active(); const m = window.TM.metrics(h); return { successDays: m.successDays, last: window.__nativeCalls.sync[window.__nativeCalls.sync.length-1] }; }")
+        check("위젯 완료 여러 날(쉼표) → 중복 없이 모두 반영 · 성공 5일째 · 어린나무(단계 2)",
+              multi["successDays"] == 5 and multi["last"]["successDays"] == 5 and multi["last"]["stage"] == 2 and multi["last"]["stageName"] == "어린나무",
+              json.dumps(multi, ensure_ascii=False))
+
         # 이미 완료된 날짜를 다시 받아도 중복으로 세지 않는다
         page.evaluate("(t) => { sessionStorage.setItem('__pending', t); }", today)
         page.reload(wait_until="domcontentloaded")
@@ -183,7 +200,7 @@ def main():
         page.wait_for_timeout(200)
         again = page.evaluate("() => { const h = window.TM.active(); const m = window.TM.metrics(h); return { successDays: m.successDays, calls: window.__nativeCalls.sync.length, last: window.__nativeCalls.sync[window.__nativeCalls.sync.length-1] }; }")
         check("이미 완료된 날짜 재수신 → 중복 증가 없음 · syncState 계속 호출",
-              again["successDays"] == 3 and again["calls"] >= 1 and again["last"]["completedToday"] is True and again["last"]["successDays"] == 3,
+              again["successDays"] == 5 and again["calls"] >= 1 and again["last"]["completedToday"] is True and again["last"]["successDays"] == 5,
               json.dumps(again, ensure_ascii=False))
 
         # 습관이 없을 때는 pending 을 소비하지 않는다

@@ -11,7 +11,7 @@
   function strip(s) { return String(s == null ? '' : s).replace(/\s+/g, ' ').trim(); }
   function validDate(s) { return /^\d{4}-\d{2}-\d{2}$/.test(String(s || '')); }
 
-  /* 위젯에서 먼저 누른 완료(pendingCheckinDate)를 실제 기록으로 반영한다.
+  /* 위젯에서 먼저 누른 완료(pendingCheckinDate, 여러 날이면 쉼표로 이어짐)를 실제 기록으로 반영한다.
      앱의 '오늘 완료'(recordDone)와 같은 store 기록을 남기므로 성공 N일째·나무 단계가
      앱을 열자마자 그대로 맞춰진다. */
   function applyPending() {
@@ -22,17 +22,23 @@
     var h = S.active();
     /* 습관이 아직 없으면 아직 소비하지 않고 남겨 두었다가, 습관이 생긴 뒤 다음 실행에서 반영한다. */
     if (!h) return false;
-    var date = '';
-    try { date = String(N.consumePendingCheckin() || ''); } catch (e) { date = ''; }
-    date = date.slice(0, 10);
-    if (!validDate(date)) return false;
-    if (date > S.dkey(S.today())) return false;
+    var raw = '';
+    try { raw = String(N.consumePendingCheckin() || ''); } catch (e) { raw = ''; }
+    var dates = raw.split(',');
+    var todayKey = S.dkey(S.today());
     var created = String(h.createdAt || '').slice(0, 10);
-    if (created && date < created) return false;
-    if (S.isSuccess(S.logOf(h.id, date))) return false;
     var lv = (h.levels && h.levels[(h.currentLevel || 1) - 1]) || {};
-    S.setLog(h.id, date, { status: 'done', met: true, minutes: lv.minutes, level: h.currentLevel });
-    return true;
+    var applied = false;
+    for (var i = 0; i < dates.length; i++) {
+      var date = dates[i].trim().slice(0, 10);
+      if (!validDate(date)) continue;
+      if (date > todayKey) continue;
+      if (created && date < created) continue;
+      if (S.isSuccess(S.logOf(h.id, date))) continue;
+      S.setLog(h.id, date, { status: 'done', met: true, minutes: lv.minutes, level: h.currentLevel });
+      applied = true;
+    }
+    return applied;
   }
 
   /* 현재 활성 습관의 요약을 홈 화면 위젯으로 보낸다. */
