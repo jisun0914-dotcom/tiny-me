@@ -2,10 +2,17 @@
 
 작은 행동이 만드는 새로운 나. 제임스 클리어의 《아주 작은 습관의 힘》 원리를 적용한 성인용 습관 코칭 모바일 웹앱입니다.
 
-- 라이브: https://jisun0914-dotcom.github.io/tiny-me/?v=20261219-41
+- 라이브: https://jisun0914-dotcom.github.io/tiny-me/?v=20261222-42
 - 모바일 390×844·360×780 기준, 하단 2탭(**오늘 · 모임**) · 한 번에 습관 1개
 - 화면 톤: 아이보리 바탕 + 습관 테마 색 · **일일 습관 카드 게임 UI**(LV · CLEAR 도장)
 - 기록은 브라우저 `localStorage`에만 저장됩니다. AI 설계·코칭은 Gemini(서버), 모임의 상황 글·댓글 피드백은 Supabase에 저장됩니다.
+
+## 안드로이드 홈 화면 위젯 앱 브리지 (20261222-42)
+
+- 안드로이드 앱 **습관나무**(`kr.lookmal.habittree`, 홈 화면 2×2 위젯)의 WebView에서만 동작하는 최소 연동 코드입니다. 일반 웹 방문자에게는 아무 영향이 없습니다(`window.HabitTreeNative`가 있을 때만 동작).
+- `js/native-bridge.js`: 앱 시작 시 `HabitTreeNative.consumePendingCheckin()`으로 위젯에서 먼저 누른 완료 날짜를 받아 실제 `store.setLog` 완료 기록으로 반영하고(`recordDone`과 같은 기록), `render()`가 끝날 때마다 활성 습관 요약(`title`·`successDays`·`stage`·`completedToday`·`accentHex`·`date`·`habitType`)을 `HabitTreeNative.syncState(json)`로 보냅니다. 습관이 아직 없으면 위젯의 대기 날짜를 소비하지 않고 보관합니다.
+- 2단계(온보딩·수정)와 단계 올리기 시트에서 `언제`·`어디서`·`행동`·`보상` 칸을 비워 둔 채 `다음`/저장을 누르면 그 칸에 보이던 흐린 예시(`placeholder`) 값을 그대로 채워 저장합니다(`readLevels`·`saveLevelSetup`).
+- 로컬 QA: `qa/widget_bridge.py` (13/13 통과) — 결과 `qa/widget_bridge.json`.
 
 ## 기능
 

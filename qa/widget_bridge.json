@@ -1,0 +1,72 @@
+{
+  "version": "20261222-42",
+  "passed": 13,
+  "total": 13,
+  "results": [
+    {
+      "name": "일반 브라우저: HabitTreeNative 없음 · TM_NATIVE 정의됨",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "온보딩 2단계: 4개 칸 빈칸 · placeholder 그대로 유지 (v20261219-41)",
+      "ok": true,
+      "detail": "['매일 하는 습관(일) 뒤', '한 공간 한 가지 일만', '영어 음원 틀고 2분 따라 말하기', '자신을 위한 즉시적인 보상']"
+    },
+    {
+      "name": "온보딩 2단계: 모두 빈칸으로 다음 → 안내 토스트 없이 3/3 진행",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "온보딩 저장: 빈칸 4개가 placeholder 문구로 채워져 저장됨",
+      "ok": true,
+      "detail": "{\"when\": \"매일 하는 습관(일) 뒤\", \"where\": \"한 공간 한 가지 일만\", \"action\": \"영어 음원 틀고 2분 따라 말하기\", \"reward\": \"자신을 위한 즉시적인 보상\", \"min\": \"영어 음원 틀고 2분 따라 말하기\", \"amt\": 2}"
+    },
+    {
+      "name": "오늘 카드에 저장된 1단계 행동·언제·어디서 표시",
+      "ok": true,
+      "detail": "성공 0일째\n·\n수정\n“나는 매일 영어를 공부하는 사람이다”\n1단계 · 오늘의 작은 행동\n매일 하는 습관(일) 뒤 · 한 공간 한 가지 일만\n영어 음원 틀고 2분 따라 말하기\n🌿\n습관을 위한 환경 만들기\n0/3\n책상 위에 교재와 이어폰 올려두기\n휴대폰 첫 화면에 영어 앱 놓기\n거울 옆에 영어 문장 한 줄 붙이기\n의지보다 환경이 좋은 습관을 만들어요.\n수정\n"
+    },
+    {
+      "name": "일반 브라우저: sync 는 HabitTreeNative 없이도 오류 없음",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "수정 2단계: 비운 칸 → placeholder 값으로 저장",
+      "ok": true,
+      "detail": "{\"when\": \"매일 하는 습관(일) 뒤\", \"where\": \"한 공간 한 가지 일만\", \"action\": \"영어 음원 틀고 2분 따라 말하기\", \"reward\": \"자신을 위한 즉시적인 보상\"}"
+    },
+    {
+      "name": "위젯 완료(pending) → 앱 시작 시 오늘 완료로 기록 · 성공 3일째 · 새싹(단계 1)",
+      "ok": true,
+      "detail": "{\"successDays\": 3, \"stage\": 1, \"todayDone\": true, \"consumed\": 1, \"last\": {\"title\": \"아침 6시 영어 공부 1시간\", \"successDays\": 3, \"stage\": 1, \"stageName\": \"새싹\", \"completedToday\": true, \"accentHex\": \"#3E6B45\", \"date\": \"2026-12-22\", \"habitType\": \"english\", \"maintain\": false}, \"label\": \"성공 3일째\"}"
+    },
+    {
+      "name": "syncState payload: title·successDays·stage·completedToday·accentHex·date",
+      "ok": true,
+      "detail": "{\"title\": \"아침 6시 영어 공부 1시간\", \"successDays\": 3, \"stage\": 1, \"stageName\": \"새싹\", \"completedToday\": true, \"accentHex\": \"#3E6B45\", \"date\": \"2026-12-22\", \"habitType\": \"english\", \"maintain\": false}"
+    },
+    {
+      "name": "위젯 완료는 한 번만 소비됨",
+      "ok": true,
+      "detail": "1"
+    },
+    {
+      "name": "이미 완료된 날짜 재수신 → 중복 증가 없음 · syncState 계속 호출",
+      "ok": true,
+      "detail": "{\"successDays\": 3, \"calls\": 1, \"last\": {\"title\": \"아침 6시 영어 공부 1시간\", \"successDays\": 3, \"stage\": 1, \"stageName\": \"새싹\", \"completedToday\": true, \"accentHex\": \"#3E6B45\", \"date\": \"2026-12-22\", \"habitType\": \"english\", \"maintain\": false}}"
+    },
+    {
+      "name": "습관 없는 첫 실행: pending 을 소비하지 않고 보관 · 빈 상태 sync",
+      "ok": true,
+      "detail": "{\"consumed\": 0, \"pending\": \"2026-12-22\", \"last\": {\"title\": \"\", \"successDays\": 0, \"stage\": 0, \"stageName\": \"씨앗\", \"completedToday\": false, \"accentHex\": \"#3E6B45\", \"date\": \"2026-12-22\", \"habitType\": \"growth\", \"maintain\": false}}"
+    },
+    {
+      "name": "pageerror 없음",
+      "ok": true,
+      "detail": "[]"
+    }
+  ]
+}

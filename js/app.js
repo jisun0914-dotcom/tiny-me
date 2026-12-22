@@ -1172,6 +1172,14 @@
     if (o.draft) ensureIdentity(o.draft);
     return !!o.draft;
   }
+  /* 입력칸 값(trim)이 비어 있으면 칸에 보이는 placeholder 문구를 fallback으로 돌려줍니다.
+     입력칸이 없는 단계(잠긴 추천 단계·다른 탭)는 이전 저장값을 그대로 씁니다. (v20261222-42) */
+  function fieldTextOrPlaceholder(el, prevValue, maxLen) {
+    var v = el ? String(el.value || '') : String(prevValue || '');
+    v = v.replace(/\s+/g, ' ').trim();
+    if (el && !v) v = String(el.getAttribute('placeholder') || '').replace(/\s+/g, ' ').trim();
+    return maxLen ? v.slice(0, maxLen) : v;
+  }
   function readLevels(d) {
     var unit = d.levels[0].unit;
     var mins = (D.TYPES[d.type] || {}).mins || [];
@@ -1185,10 +1193,11 @@
       var locked = i > 1 && !!prev.locked;
       /* v20261218-37: 입력칸이 있는 단계는 칸에 적힌 값 그대로(빈칸이면 빈칸)를 씁니다.
          입력칸이 없는 단계(잠긴 추천 단계·다른 탭)는 이전 저장값/추천값을 그대로 둡니다. */
-      var act = String(actEl ? actEl.value : (prev.action || '')).replace(/\s+/g, ' ').trim();
-      var reward = String(rewardEl ? rewardEl.value : (prev.reward || '')).replace(/\s+/g, ' ').trim().slice(0, 40);
-      var when = String(whenEl ? whenEl.value : (prev.when || '')).replace(/\s+/g, ' ').trim();
-      var where = String(whereEl ? whereEl.value : (prev.where || '')).replace(/\s+/g, ' ').trim();
+      /* v20261222-42: 입력칸을 비워 둔 채 다음·저장을 누르면 그 칸에 보이던 흐린 예시(placeholder) 값을 그대로 씁니다. */
+      var act = fieldTextOrPlaceholder(actEl, prev.action, 40);
+      var reward = fieldTextOrPlaceholder(rewardEl, prev.reward, 40);
+      var when = fieldTextOrPlaceholder(whenEl, prev.when, 24);
+      var where = fieldTextOrPlaceholder(whereEl, prev.where, 24);
       if (!locked && (!act || !when || !where) && !bad) {
         bad = i;
         badPart = (!when && !where) ? '언제·어디서' : (!when ? '언제' : (!where ? '어디서' : '행동'));
@@ -2091,9 +2100,15 @@
       if (!h) return;
       var to = Math.min(5, Math.max(1, parseInt(el.dataset.level, 10) || 0));
       if (!to) return;
-      var getV = function (id) { var x = document.getElementById(id); return String(x ? x.value : '').replace(/\s+/g, ' ').trim(); };
-      var when = getV('lvWhen').slice(0, 24), where = getV('lvWhere').slice(0, 24);
-      var act = getV('lvAction').slice(0, 40), reward = getV('lvReward').slice(0, 40);
+      /* v20261222-42: 칸을 비워 둔 채 저장하면 흐린 예시(placeholder) 값을 그대로 씁니다. */
+      var getV = function (id, maxLen) {
+        var x = document.getElementById(id);
+        var v = x ? String(x.value || '').replace(/\s+/g, ' ').trim() : '';
+        if (x && !v) v = String(x.getAttribute('placeholder') || '').replace(/\s+/g, ' ').trim();
+        return maxLen ? v.slice(0, maxLen) : v;
+      };
+      var when = getV('lvWhen', 24), where = getV('lvWhere', 24);
+      var act = getV('lvAction', 40), reward = getV('lvReward', 40);
       if (!when) { toast('언제 할지 적어 주세요.'); var w = document.getElementById('lvWhen'); if (w) w.focus(); return; }
       if (!where) { toast('어디서 할지 적어 주세요.'); var p = document.getElementById('lvWhere'); if (p) p.focus(); return; }
       if (!act) { toast('어떤 행동을 할지 적어 주세요.'); var a = document.getElementById('lvAction'); if (a) a.focus(); return; }
@@ -2383,6 +2398,8 @@
       if (on) chipRow.scrollLeft = Math.max(0, on.offsetLeft - 10);
     }
     scheduleNotify();
+    /* 홈 화면 위젯 앱(안드로이드)이 있으면 현재 상태를 위젯에 넘깁니다. 일반 웹에서는 아무 일도 하지 않습니다. */
+    if (window.TM_NATIVE && window.TM_NATIVE.sync) { try { window.TM_NATIVE.sync(); } catch (e) {} }
   }
   function setTabbarLabels() {
     var tabs = document.querySelectorAll('.tab');
@@ -2556,6 +2573,8 @@
     window.addEventListener('resize', fitIdentityLines);
     window.addEventListener('orientationchange', function () { setTimeout(fitIdentityLines, 120); });
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitIdentityLines);
+    /* 위젯에서 먼저 누른 오늘 완료를 앱 기록에 반영한 뒤 첫 화면을 그립니다. (안드로이드 위젯 앱에서만 동작) */
+    if (window.TM_NATIVE && window.TM_NATIVE.applyPending) { try { window.TM_NATIVE.applyPending(); } catch (e) {} }
     if (!S.habits().length) {
       startOb();
     } else {
