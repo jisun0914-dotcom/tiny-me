@@ -12,7 +12,7 @@
 - 안드로이드 앱 **습관나무**(`kr.lookmal.habittree`, 홈 화면 2×2 위젯)의 WebView에서만 동작하는 최소 연동 코드입니다. 일반 웹 방문자에게는 아무 영향이 없습니다(`window.HabitTreeNative`가 있을 때만 동작).
 - `js/native-bridge.js`: 앱 시작 시 `HabitTreeNative.consumePendingCheckin()`으로 위젯에서 먼저 누른 완료 날짜를 받아 실제 `store.setLog` 완료 기록으로 반영하고(`recordDone`과 같은 기록), `render()`가 끝날 때마다 활성 습관 요약(`title`·`successDays`·`stage`·`completedToday`·`accentHex`·`date`·`habitType`)을 `HabitTreeNative.syncState(json)`로 보냅니다. 습관이 아직 없으면 위젯의 대기 날짜를 소비하지 않고 보관합니다.
 - 2단계(온보딩·수정)와 단계 올리기 시트에서 `언제`·`어디서`·`행동`·`보상` 칸을 비워 둔 채 `다음`/저장을 누르면 그 칸에 보이던 흐린 예시(`placeholder`) 값을 그대로 채워 저장합니다(`readLevels`·`saveLevelSetup`).
-- 로컬 QA: `qa/widget_bridge.py` (13/13 통과) — 결과 `qa/widget_bridge.json`.
+- 로컬 QA: `qa/widget_bridge.py` (14/14 통과) — 결과 `qa/widget_bridge.json`. 참고로 `qa/verify.py`·`qa/step2_cleanup.py` 는 v20261219-41 시점의 '빈칸 다음 → 안내 토스트' 기준을 담고 있어 v20261222-42의 placeholder 자동 적용과 다릅니다.
 
 ## 기능
 
