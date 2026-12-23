@@ -152,19 +152,26 @@ window.TM = (function () {
     h.goal = h.goal || h.title;
     h.signal = h.signal || D.TYPES[type].signal;
     h.environment = h.environment || D.TYPES[type].environment;
-    /* 환경 세팅 예시 3개 — 없던 구데이터·백업은 유형별 예시로 채우고, 체크 상태는 기본 선택입니다. */
+    /* 환경 세팅 — 저장된 개수 그대로(1개~여러 개) 보관합니다. 없던 구데이터·백업만 유형별 예시로 채우고, 체크 상태는 기본 선택입니다. (v20261223-45) */
     var envTpl = D.TYPES[type].envs || [];
     var envSrc = Array.isArray(h.envs) ? h.envs : [];
-    h.envs = [];
-    for (var ei = 0; ei < 3; ei++) h.envs.push(String(envSrc[ei] || envTpl[ei] || '').replace(/\s+/g, ' ').trim().slice(0, 60));
     var envCk = Array.isArray(h.envChecked) ? h.envChecked : [];
-    h.envChecked = h.envs.map(function (_, i) { return envCk[i] === undefined ? true : !!envCk[i]; });
-    /* '습관을 위한 환경 만들기' 카드의 날짜별 체크 상태 — 최근 14일만 보관합니다. */
+    var hasEnv = envSrc.some(function (x) { return !!String(x || '').trim(); });
+    var envUse = hasEnv ? envSrc : envTpl;
+    h.envs = [];
+    h.envChecked = [];
+    for (var ei = 0; ei < envUse.length; ei++) {
+      var envText = String(envUse[ei] || '').replace(/\s+/g, ' ').trim().slice(0, 60);
+      if (!envText) continue;
+      h.envs.push(envText);
+      h.envChecked.push(envCk[ei] === undefined ? true : !!envCk[ei]);
+    }
+    /* '습관을 위한 환경 만들기' 카드의 날짜별 체크 상태 — 최근 14일만 보관합니다. 항목 수만큼 그대로 둡니다. */
     var envDoneSrc = (h.envDone && typeof h.envDone === 'object' && !Array.isArray(h.envDone)) ? h.envDone : {};
     var envDone = {};
     Object.keys(envDoneSrc).sort().slice(-14).forEach(function (k) {
       var v = envDoneSrc[k];
-      if (Array.isArray(v)) envDone[k] = [!!v[0], !!v[1], !!v[2]];
+      if (Array.isArray(v)) envDone[k] = v.map(function (b) { return !!b; });
     });
     h.envDone = envDone;
     h.levels = (Array.isArray(h.levels) && h.levels.length === 5) ? h.levels : designLevels(type, null);

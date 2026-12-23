@@ -1,0 +1,177 @@
+{
+  "version": "20261223-45",
+  "passed": 34,
+  "total": 34,
+  "results": [
+    {
+      "name": "3/3 처음: 환경 세팅 줄 1개만 표시",
+      "ok": true,
+      "detail": "[{'value': '책상 위에 교재와 이어폰 올려두기', 'ph': '환경 세팅 예시', 'checked': True, 'on': True, 'del': False}]"
+    },
+    {
+      "name": "3/3 처음: 첫 추천 문구가 채워져 있고 체크 기본 선택",
+      "ok": true,
+      "detail": "[{'value': '책상 위에 교재와 이어폰 올려두기', 'ph': '환경 세팅 예시', 'checked': True, 'on': True, 'del': False}]"
+    },
+    {
+      "name": "3/3 처음: 줄 1개일 때 삭제 버튼 없음 · '+ 추가' 버튼 있음",
+      "ok": true,
+      "detail": "[{'value': '책상 위에 교재와 이어폰 올려두기', 'ph': '환경 세팅 예시', 'checked': True, 'on': True, 'del': False}]"
+    },
+    {
+      "name": "3/3 안내 문구: '3개' 문구 제거 · '환경 세팅과 최종 목표만 정하면 돼요.'",
+      "ok": true,
+      "detail": "최소 성공 기준 (1단계)은 1단계 행동으로 자동 설정돼요.\n환경 세팅과 최종 목표만 정하면 돼요."
+    },
+    {
+      "name": "+ 추가 1번: 2줄 · 새 줄은 빈칸 + 2번째 추천 placeholder · 삭제 버튼 2개",
+      "ok": true,
+      "detail": "[{'value': '책상 위에 교재와 이어폰 올려두기', 'ph': '환경 세팅 예시', 'checked': True, 'on': True, 'del': True}, {'value': '', 'ph': '휴대폰 첫 화면에 영어 앱 놓기', 'checked': True, 'on': True, 'del': True}]"
+    },
+    {
+      "name": "+ 추가 1번: 새 줄에 포커스",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "+ 추가 2번: 3줄 · 3번째 줄 placeholder = 3번째 추천",
+      "ok": true,
+      "detail": "[{'value': '책상 위에 교재와 이어폰 올려두기', 'ph': '환경 세팅 예시', 'checked': True, 'on': True, 'del': True}, {'value': '', 'ph': '휴대폰 첫 화면에 영어 앱 놓기', 'checked': True, 'on': True, 'del': True}, {'value': '', 'ph': '거울 옆에 영어 문장 한 줄 붙이기', 'checked': True, 'on': True, 'del': True}]"
+    },
+    {
+      "name": "+ 추가 3번: 4줄 · 추천이 없는 줄은 '환경 세팅 예시' placeholder",
+      "ok": true,
+      "detail": "[{'value': '책상 위에 교재와 이어폰 올려두기', 'ph': '환경 세팅 예시', 'checked': True, 'on': True, 'del': True}, {'value': '', 'ph': '휴대폰 첫 화면에 영어 앱 놓기', 'checked': True, 'on': True, 'del': True}, {'value': '', 'ph': '거울 옆에 영어 문장 한 줄 붙이기', 'checked': True, 'on': True, 'del': True}, {'value': '', 'ph': '환경 세팅 예시', 'checked': True, 'on': True, 'del': True}]"
+    },
+    {
+      "name": "4번째 줄 삭제: 3줄 · 입력값·체크 해제 상태 그대로 유지",
+      "ok": true,
+      "detail": "[{'value': '책상 위에 교재와 이어폰 올려두기', 'ph': '환경 세팅 예시', 'checked': True, 'on': True, 'del': True}, {'value': '휴대폰 거치대 옆에 교재 놓기', 'ph': '휴대폰 첫 화면에 영어 앱 놓기', 'checked': True, 'on': True, 'del': True}, {'value': '', 'ph': '거울 옆에 영어 문장 한 줄 붙이기', 'checked': False, 'on': False, 'del': True}]"
+    },
+    {
+      "name": "2번째 줄 삭제: 2줄 · 남은 줄 값·체크 상태 유지(빈 3번째 줄이 2번째로 이동)",
+      "ok": true,
+      "detail": "[{'value': '책상 위에 교재와 이어폰 올려두기', 'ph': '환경 세팅 예시', 'checked': True, 'on': True, 'del': True}, {'value': '', 'ph': '휴대폰 첫 화면에 영어 앱 놓기', 'checked': False, 'on': False, 'del': True}]"
+    },
+    {
+      "name": "한 줄까지 삭제: 1줄 · 삭제 버튼 사라짐",
+      "ok": true,
+      "detail": "[{'value': '책상 위에 교재와 이어폰 올려두기', 'ph': '환경 세팅 예시', 'checked': True, 'on': True, 'del': False}]"
+    },
+    {
+      "name": "1개만 저장: habit.envs = [첫 추천 1개] · envChecked = [True]",
+      "ok": true,
+      "detail": "{'envs': ['책상 위에 교재와 이어폰 올려두기'], 'checked': [True], 'count': '0/1', 'open': True, 'rows': [{'text': '책상 위에 교재와 이어폰 올려두기', 'on': False}], 'design': False, 'toast': '습관을 시작했어요. 오늘 2분부터 해볼까요?'}"
+    },
+    {
+      "name": "오늘 탭 환경 카드: 0/1 · 1줄 · 문구 일치",
+      "ok": true,
+      "detail": "{'envs': ['책상 위에 교재와 이어폰 올려두기'], 'checked': [True], 'count': '0/1', 'open': True, 'rows': [{'text': '책상 위에 교재와 이어폰 올려두기', 'on': False}], 'design': False, 'toast': '습관을 시작했어요. 오늘 2분부터 해볼까요?'}"
+    },
+    {
+      "name": "오늘 탭 환경 체크: 1/1 · is-on",
+      "ok": true,
+      "detail": "{'envs': ['책상 위에 교재와 이어폰 올려두기'], 'checked': [True], 'count': '1/1', 'open': True, 'rows': [{'text': '책상 위에 교재와 이어폰 올려두기', 'on': True}], 'design': False, 'toast': '습관을 시작했어요. 오늘 2분부터 해볼까요?'}"
+    },
+    {
+      "name": "새로고침 후에도 1줄 · 오늘 체크 유지(1/1)",
+      "ok": true,
+      "detail": "{'envs': ['책상 위에 교재와 이어폰 올려두기'], 'checked': [True], 'count': '1/1', 'open': True, 'rows': [{'text': '책상 위에 교재와 이어폰 올려두기', 'on': True}], 'design': False, 'toast': ''}"
+    },
+    {
+      "name": "환경 카드 '수정' → 3/3 수정 화면: 저장된 1줄 그대로 · '+ 추가'·삭제 버튼 없음",
+      "ok": true,
+      "detail": "[{'value': '책상 위에 교재와 이어폰 올려두기', 'ph': '환경 세팅 예시', 'checked': True, 'on': True, 'del': False}]"
+    },
+    {
+      "name": "수정 저장: 빈 추가 줄은 버리고 [기존 1개, 입력한 3번째 줄] 2개만 저장",
+      "ok": true,
+      "detail": "{'envs': ['책상 위에 교재와 이어폰 올려두기', '침대 옆 충전기 치우기'], 'checked': [True, True], 'count': '1/2', 'open': True, 'rows': [{'text': '책상 위에 교재와 이어폰 올려두기', 'on': True}, {'text': '침대 옆 충전기 치우기', 'on': False}], 'design': False, 'toast': '습관을 저장했어요.'}"
+    },
+    {
+      "name": "오늘 탭 환경 카드: 빈 줄 없이 2줄 · 기존 줄의 오늘 체크(1/2) 유지",
+      "ok": true,
+      "detail": "{'envs': ['책상 위에 교재와 이어폰 올려두기', '침대 옆 충전기 치우기'], 'checked': [True, True], 'count': '1/2', 'open': True, 'rows': [{'text': '책상 위에 교재와 이어폰 올려두기', 'on': True}, {'text': '침대 옆 충전기 치우기', 'on': False}], 'design': False, 'toast': '습관을 저장했어요.'}"
+    },
+    {
+      "name": "수정 화면: 저장된 2줄 그대로 표시",
+      "ok": true,
+      "detail": "[{'value': '책상 위에 교재와 이어폰 올려두기', 'ph': '환경 세팅 예시', 'checked': True, 'on': True, 'del': True}, {'value': '침대 옆 충전기 치우기', 'ph': '휴대폰 첫 화면에 영어 앱 놓기', 'checked': True, 'on': True, 'del': True}]"
+    },
+    {
+      "name": "4개 저장: envs 4개 · envChecked 4개 모두 True",
+      "ok": true,
+      "detail": "{'envs': ['책상 위에 교재와 이어폰 올려두기', '침대 옆 충전기 치우기', '거실 정수기 옆에 물컵 두기', '현관 신발장 위에 운동화 꺼내 두기'], 'checked': [True, True, True, True], 'count': '1/4', 'open': True, 'rows': [{'text': '책상 위에 교재와 이어폰 올려두기', 'on': True}, {'text': '침대 옆 충전기 치우기', 'on': False}, {'text': '거실 정수기 옆에 물컵 두기', 'on': False}, {'text': '현관 신발장 위에 운동화 꺼내 두기', 'on': False}], 'design': False, 'toast': '습관을 저장했어요.'}"
+    },
+    {
+      "name": "4줄 환경 카드: 4번째 줄 체크(2/4) · 새로고침 후에도 유지(envDone 4개 보관)",
+      "ok": true,
+      "detail": "{'envs': ['책상 위에 교재와 이어폰 올려두기', '침대 옆 충전기 치우기', '거실 정수기 옆에 물컵 두기', '현관 신발장 위에 운동화 꺼내 두기'], 'checked': [True, True, True, True], 'count': '2/4', 'open': True, 'rows': [{'text': '책상 위에 교재와 이어폰 올려두기', 'on': True}, {'text': '침대 옆 충전기 치우기', 'on': False}, {'text': '거실 정수기 옆에 물컵 두기', 'on': False}, {'text': '현관 신발장 위에 운동화 꺼내 두기', 'on': True}], 'design': False, 'toast': ''}"
+    },
+    {
+      "name": "4줄 중 2번째 줄 삭제 → 3줄로 줄고 나머지 순서 유지",
+      "ok": true,
+      "detail": "[{'value': '책상 위에 교재와 이어폰 올려두기', 'ph': '환경 세팅 예시', 'checked': True, 'on': True, 'del': True}, {'value': '거실 정수기 옆에 물컵 두기', 'ph': '휴대폰 첫 화면에 영어 앱 놓기', 'checked': True, 'on': True, 'del': True}, {'value': '현관 신발장 위에 운동화 꺼내 두기', 'ph': '거울 옆에 영어 문장 한 줄 붙이기', 'checked': True, 'on': True, 'del': True}]"
+    },
+    {
+      "name": "삭제 후 저장: envs 2개로 정리",
+      "ok": true,
+      "detail": "{'envs': ['책상 위에 교재와 이어폰 올려두기', '거실 정수기 옆에 물컵 두기'], 'checked': [True, True], 'count': '1/2', 'open': True, 'rows': [{'text': '책상 위에 교재와 이어폰 올려두기', 'on': True}, {'text': '거실 정수기 옆에 물컵 두기', 'on': False}], 'design': False, 'toast': '습관을 저장했어요.'}"
+    },
+    {
+      "name": "모든 칸을 비우고 저장: 유형 첫 추천 1개로 복구(빈 환경 세팅 없음)",
+      "ok": true,
+      "detail": "{'envs': ['책상 위에 교재와 이어폰 올려두기'], 'checked': [True], 'count': '1/1', 'open': True, 'rows': [{'text': '책상 위에 교재와 이어폰 올려두기', 'on': True}], 'design': False, 'toast': '습관을 저장했어요.'}"
+    },
+    {
+      "name": "AI 설계: 3/3 화면은 AI 추천 1번째 1줄로 시작",
+      "ok": true,
+      "detail": "[{'value': 'AI 추천 하나: 책상 위에 마이크 세팅', 'ph': '환경 세팅 예시', 'checked': True, 'on': True, 'del': False}]"
+    },
+    {
+      "name": "AI 설계: 추가한 줄 placeholder = AI 추천 2·3번째",
+      "ok": true,
+      "detail": "[{'value': 'AI 추천 하나: 책상 위에 마이크 세팅', 'ph': '환경 세팅 예시', 'checked': True, 'on': True, 'del': True}, {'value': '', 'ph': 'AI 추천 둘: 핸드폰 첫 화면에 회화 앱', 'checked': True, 'on': True, 'del': True}, {'value': '', 'ph': 'AI 추천 셋: 현관 거울에 영어 문장', 'checked': True, 'on': True, 'del': True}]"
+    },
+    {
+      "name": "360px: 3줄 화면 가로 넘침 없음",
+      "ok": true,
+      "detail": "[360, 360]"
+    },
+    {
+      "name": "AI 설계: 빈 추가 줄은 저장하지 않고 AI 추천 1개만 저장",
+      "ok": true,
+      "detail": "{'envs': ['AI 추천 하나: 책상 위에 마이크 세팅'], 'checked': [True], 'count': '0/1', 'open': True, 'rows': [{'text': 'AI 추천 하나: 책상 위에 마이크 세팅', 'on': False}], 'design': False, 'toast': '습관을 시작했어요. 오늘 2분부터 해볼까요?'}"
+    },
+    {
+      "name": "360px 오늘 탭: 가로 넘침 없음",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "기존 3개 데이터: 오늘 탭 환경 카드 3줄 · 2/3 유지",
+      "ok": true,
+      "detail": "{'envs': ['알람 시계를 침대에서 먼 곳에 두기', '거실 정수기 옆에 물컵 미리 두기', '잠들기 전 거실 충전기 세팅하기'], 'checked': [True, True, True], 'count': '2/3', 'open': True, 'rows': [{'text': '알람 시계를 침대에서 먼 곳에 두기', 'on': True}, {'text': '거실 정수기 옆에 물컵 미리 두기', 'on': False}, {'text': '잠들기 전 거실 충전기 세팅하기', 'on': True}], 'design': False, 'toast': ''}"
+    },
+    {
+      "name": "기존 3개 데이터: 수정 화면에 3줄 그대로 · 삭제 버튼 3개",
+      "ok": true,
+      "detail": "[{'value': '알람 시계를 침대에서 먼 곳에 두기', 'ph': '환경 세팅 예시', 'checked': True, 'on': True, 'del': True}, {'value': '거실 정수기 옆에 물컵 미리 두기', 'ph': '휴대폰 첫 화면에 영어 앱 놓기', 'checked': True, 'on': True, 'del': True}, {'value': '잠들기 전 거실 충전기 세팅하기', 'ph': '거울 옆에 영어 문장 한 줄 붙이기', 'checked': True, 'on': True, 'del': True}]"
+    },
+    {
+      "name": "기존 3개 데이터: 그대로 저장해도 3개 유지",
+      "ok": true,
+      "detail": "{'envs': ['알람 시계를 침대에서 먼 곳에 두기', '거실 정수기 옆에 물컵 미리 두기', '잠들기 전 거실 충전기 세팅하기'], 'checked': [True, True, True], 'count': '2/3', 'open': True, 'rows': [{'text': '알람 시계를 침대에서 먼 곳에 두기', 'on': True}, {'text': '거실 정수기 옆에 물컵 미리 두기', 'on': False}, {'text': '잠들기 전 거실 충전기 세팅하기', 'on': True}], 'design': False, 'toast': '습관을 저장했어요.'}"
+    },
+    {
+      "name": "pageerror 없음",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "console error 없음(차단된 외부 요청·모의 503 제외)",
+      "ok": true,
+      "detail": "[]"
+    }
+  ]
+}

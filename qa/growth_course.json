@@ -1,5 +1,5 @@
 {
-  "version": "20261222-44",
+  "version": "20261223-45",
   "passed": 38,
   "total": 38,
   "results": [
@@ -141,7 +141,7 @@
     {
       "name": "브랜드 대표 이미지: 상단 미니 로고(logo.webp) 로딩 · OG 이미지 · PNG 파비콘 · apple-touch-icon",
       "ok": true,
-      "detail": "{\"logoSrc\": \"./assets/trees/logo.webp?v=20261222-44\", \"logoOk\": true, \"logoH\": 30, \"og\": \"https://jisun0914-dotcom.github.io/tiny-me/og-image.png?v=20261222-44\", \"icon\": \"./icons/icon-192.png?v=20261222-44\", \"apple\": \"./icons/apple-touch-icon.png?v=20261222-44\"}"
+      "detail": "{\"logoSrc\": \"./assets/trees/logo.webp?v=20261223-45\", \"logoOk\": true, \"logoH\": 30, \"og\": \"https://jisun0914-dotcom.github.io/tiny-me/og-image.png?v=20261223-45\", \"icon\": \"./icons/icon-192.png?v=20261223-45\", \"apple\": \"./icons/apple-touch-icon.png?v=20261223-45\"}"
     },
     {
       "name": "위젯 syncState 0일: day 0 · goalDays 66 · flowerTotal 0 · fruitTotal 0 · '내일은 새싹!'",

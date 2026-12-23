@@ -286,6 +286,12 @@ ul,ol{margin:0;padding:0;list-style:none}
 .env-cb:checked + .env-box svg{opacity:1;transform:none}
 .env-input{flex:1;min-width:0;border:0;background:transparent;padding:6px 0;font:inherit;font-size:13px;line-height:1.45;color:var(--charcoal);outline:none;word-break:keep-all}
 .env-item:not(.is-on) .env-input{color:var(--faint)}
+.env-input::placeholder{color:#B5B0A3}
+/* v20261223-45: 환경 세팅은 1개로 시작하고 '+ 추가'로 늘립니다. 2개 이상일 때만 작은 삭제 버튼 */
+.env-add{display:inline-flex;align-items:center;justify-content:center;margin-top:9px;padding:7px 13px;border:1px dashed var(--sage-line);border-radius:11px;background:transparent;font:inherit;font-size:12.5px;font-weight:600;letter-spacing:-.01em;color:var(--sage-deep);transition:background .15s ease,opacity .15s ease}
+.env-add:active{background:var(--sage-soft);opacity:.8}
+.env-del{flex:0 0 auto;width:26px;height:26px;margin-right:-3px;border-radius:8px;display:grid;place-items:center;background:transparent;font:inherit;font-size:16px;line-height:1;color:var(--faint);transition:background .15s ease,opacity .15s ease}
+.env-del:active{background:var(--sage-soft);opacity:.8}
 .prep-add{display:flex;gap:8px;margin-top:12px}
 .prep-add input{
   flex:1;min-width:0;border:1px solid var(--line);border-radius:12px;background:#fff;
