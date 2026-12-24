@@ -1,4 +1,4 @@
-"""습관나무 v20261223-45 로컬 QA — 홈 화면 위젯 앱 브리지 + 2단계 빈칸 → placeholder 자동 적용.
+"""습관나무 v20261224-46 로컬 QA — 홈 화면 위젯 앱 브리지 + 2단계 빈칸 → placeholder 자동 적용.
 
 확인 항목
 1. 일반 브라우저(window.HabitTreeNative 없음): 앱은 그대로 동작하고 브리지는 아무 일도 하지 않는다.
@@ -6,8 +6,12 @@
 3. 수정 2단계: 칸을 비우고 다음·저장 → placeholder 값으로 저장된다.
 4. window.HabitTreeNative 목:
    - 앱 시작 시 consumePendingCheckin()으로 받은 오늘 날짜가 실제 완료 기록이 되어 성공 N일째·나무 단계가 맞춰진다.
-   - render 마다 syncState(json)가 불리고 payload(title·day·goalDays 66·successDays·stage·stageName·flowerCount·fruitCount·flowerTotal·fruitTotal·nextMilestone·completedToday·accentHex·date)가 맞다.
+   - render 마다 syncState(json)가 불리고 payload(title·day·goalDays 66·successDays·stage·stageName·flowerCount·fruitCount·flowerTotal·fruitTotal·nextMilestone·completedToday·todayStatus·missedToday·missReason·accentHex·date)가 맞다.
    - 이미 완료된 날짜를 다시 받으면 중복으로 세지 않는다.
+5. '오늘은 못 했어요'(missed) 상태 (v20261224-46):
+   - 앱에서 '아쉽게 못 했어요'→이유를 고르면 sync payload todayStatus='missed' · completedToday=false · missedToday=true · missReason.
+   - 이미 missed 로 남긴 날은 위젯의 늦은 완료(pending)가 덮어쓰지 않는다.
+   - 오늘 기록이 없으면 todayStatus='none'.
 """
 import functools
 import http.server
@@ -18,7 +22,7 @@ import threading
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-VERSION = "20261223-45"
+VERSION = "20261224-46"
 WHEN_HINT = "매일 하는 습관(일) 뒤"
 WHERE_HINT = "한 공간 한 가지 일만"
 REWARD_HINT = "자신을 위한 즉시적인 보상"
@@ -169,10 +173,12 @@ def main():
         check("위젯 완료(pending) → 앱 시작 시 오늘 완료로 기록 · 성공 3일째 · 어린나무(단계 2 · 66일 완성형)",
               after["successDays"] == 3 and after["stage"] == 2 and after["todayDone"] and after["label"] == "성공 3일째",
               json.dumps(after, ensure_ascii=False))
-        check("syncState payload: title·day·goalDays·successDays·stage·stageName·flowerCount·fruitCount·flowerTotal·fruitTotal·nextMilestone·completedToday·accentHex·date",
+        check("syncState payload: title·day·goalDays·successDays·stage·stageName·flowerCount·fruitCount·flowerTotal·fruitTotal·nextMilestone·completedToday·todayStatus·accentHex·date",
               last.get("title") == "아침 6시 영어 공부 1시간" and last.get("successDays") == 3 and last.get("day") == 3 and
               last.get("goalDays") == 66 and last.get("stage") == 2 and
-              last.get("completedToday") is True and last.get("accentHex") == "#3E6B45" and last.get("date") == today and
+              last.get("completedToday") is True and last.get("todayStatus") == "done" and
+              last.get("missedToday") is False and last.get("missReason") == "" and
+              last.get("accentHex") == "#3E6B45" and last.get("date") == today and
               last.get("habitType") == "english" and last.get("stageName") == "어린나무" and
               last.get("flowerCount") == 0 and last.get("fruitCount") == 0 and
               last.get("flowerTotal") == 0 and last.get("fruitTotal") == 0 and last.get("nextMilestone") == "내일은 큰 나무!",
@@ -231,15 +237,95 @@ def main():
               again["last"]["successDays"] == 7 and again["last"]["flowerCount"] == 1,
               json.dumps(again, ensure_ascii=False))
 
+        # ---------- 5) '오늘은 못 했어요'(missed) 상태 → 위젯 버튼 '오늘은 못 했어요' (v20261224-46) ----------
+        page.click('[data-action="openHabitRecordSheet"]')
+        page.wait_for_selector('[data-action="openRecord"]', timeout=8000)
+        page.click('[data-action="openRecord"]')
+        page.wait_for_selector('[data-action="pickMissed"]', timeout=8000)
+        page.click('[data-action="pickMissed"]')
+        page.wait_for_selector('[data-action="pickReason"][data-key="forgot"]', timeout=8000)
+        page.click('[data-action="pickReason"][data-key="forgot"]')
+        page.wait_for_selector('.solution', timeout=8000)
+        page.wait_for_timeout(200)
+        missed = page.evaluate("""() => {
+          const h = window.TM.active();
+          const l = window.TM.logOf(h.id, window.TM.dkey(window.TM.today()));
+          const m = window.TM.metrics(h);
+          const calls = window.__nativeCalls.sync;
+          return { status: l && l.status, reason: l && l.reason, successDays: m.successDays,
+                   last: calls[calls.length - 1] || null };
+        }""")
+        ml = missed["last"] or {}
+        check("앱에서 '오늘은 못 했어요'(깜빡했어요.) 기록 → todayStatus=missed · completedToday=false · missedToday=true · missReason · 성공 6일째(오늘 완료 취소)",
+              missed["status"] == "missed" and missed["reason"] == "깜빡했어요." and missed["successDays"] == 6 and
+              ml.get("todayStatus") == "missed" and ml.get("completedToday") is False and
+              ml.get("missedToday") is True and ml.get("missReason") == "깜빡했어요." and
+              ml.get("successDays") == 6 and ml.get("date") == today,
+              json.dumps(missed, ensure_ascii=False))
+        page.keyboard.press("Escape")
+
+        # 이미 missed 로 남긴 날은 위젯의 늦은 완료(pending)가 덮어쓰지 않는다
+        page.evaluate("(t) => { sessionStorage.setItem('__pending', t); }", today)
+        page.reload(wait_until="domcontentloaded")
+        page.wait_for_selector(".today-card", timeout=15000)
+        page.wait_for_timeout(250)
+        kept = page.evaluate("""() => {
+          const h = window.TM.active();
+          const l = window.TM.logOf(h.id, window.TM.dkey(window.TM.today()));
+          const m = window.TM.metrics(h);
+          const calls = window.__nativeCalls.sync;
+          return { status: l && l.status, reason: l && l.reason, successDays: m.successDays,
+                   pending: sessionStorage.getItem('__pending'),
+                   last: calls[calls.length - 1] || null };
+        }""")
+        kl = kept["last"] or {}
+        check("이미 '오늘은 못 했어요'인 날 + 위젯 늦은 완료(pending) → 덮어쓰지 않고 missed 유지 · 성공 6일째 그대로",
+              kept["status"] == "missed" and kept["reason"] == "깜빡했어요." and kept["successDays"] == 6 and
+              kept["pending"] is None and kl.get("todayStatus") == "missed" and
+              kl.get("completedToday") is False and kl.get("missedToday") is True and kl.get("successDays") == 6,
+              json.dumps(kept, ensure_ascii=False))
         # 습관이 없을 때는 pending 을 소비하지 않는다
         page.evaluate("(t) => { localStorage.removeItem('tinyme.v1'); sessionStorage.setItem('__pending', t); }", today)
         page.reload(wait_until="domcontentloaded")
         page.wait_for_selector("#obGoal", timeout=15000)
         page.wait_for_timeout(200)
         empty = page.evaluate("() => { return { consumed: window.__nativeCalls.consumed, pending: sessionStorage.getItem('__pending'), last: window.__nativeCalls.sync[window.__nativeCalls.sync.length-1] }; }")
-        check("습관 없는 첫 실행: pending 을 소비하지 않고 보관 · 빈 상태 sync(day 0 · goalDays 66)",
-              empty["consumed"] == 0 and empty["pending"] == today and empty["last"] is not None and empty["last"]["title"] == "" and empty["last"]["successDays"] == 0 and empty["last"]["day"] == 0 and empty["last"]["goalDays"] == 66 and empty["last"]["stage"] == 0 and empty["last"]["flowerCount"] == 0 and empty["last"]["fruitCount"] == 0 and empty["last"]["flowerTotal"] == 0 and empty["last"]["fruitTotal"] == 0 and empty["last"]["nextMilestone"] == "내일은 새싹!",
+        check("습관 없는 첫 실행: pending 을 소비하지 않고 보관 · 빈 상태 sync(day 0 · goalDays 66 · todayStatus none)",
+              empty["consumed"] == 0 and empty["pending"] == today and empty["last"] is not None and empty["last"]["title"] == "" and empty["last"]["successDays"] == 0 and empty["last"]["day"] == 0 and empty["last"]["goalDays"] == 66 and empty["last"]["stage"] == 0 and empty["last"]["flowerCount"] == 0 and empty["last"]["fruitCount"] == 0 and empty["last"]["flowerTotal"] == 0 and empty["last"]["fruitTotal"] == 0 and empty["last"]["nextMilestone"] == "내일은 새싹!" and empty["last"]["todayStatus"] == "none" and empty["last"]["completedToday"] is False and empty["last"]["missedToday"] is False,
               json.dumps(empty, ensure_ascii=False))
+        ctx.close()
+
+        # ---------- 6) 오늘 기록이 없으면 todayStatus='none' (날짜가 바뀐 다음 날) ----------
+        ctx = b.new_context(viewport={"width": 390, "height": 844}, locale="ko-KR", timezone_id="Asia/Seoul")
+        ctx.add_init_script(NATIVE_MOCK)
+        page = ctx.new_page()
+        route_offline(page)
+        page.on("pageerror", lambda e: perrs.append(str(e)))
+        page.goto(base, wait_until="domcontentloaded")
+        page.wait_for_selector("#obGoal", timeout=15000)
+        page.evaluate("""() => {
+          const pad = n => String(n).padStart(2, '0');
+          const key = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+          const now = new Date();
+          const s = { version: 1, habits: [], activeId: null, lang: 'ko', dismissed: {},
+            evening: {enabled: true, time: '21:00', plans: {}, notified: {}},
+            donations: {items: []}, archive: [], createdAt: key(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6)) };
+          const d = window.TM.design('매일 아침 6시 영어 공부 1시간');
+          d.id = 'h1'; d.theme = 'sage'; d.createdAt = key(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6));
+          d.logs = {};
+          d.logs[key(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1))] = {status: 'missed', reason: '깜빡했어요.'};
+          d.logs[key(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 2))] = {status: 'done', met: true, minutes: 2, level: 1};
+          s.habits.push(d); s.activeId = d.id;
+          localStorage.setItem('tinyme.v1', JSON.stringify(s));
+        }""")
+        page.reload(wait_until="domcontentloaded")
+        page.wait_for_selector(".today-card", timeout=15000)
+        page.wait_for_timeout(250)
+        none = page.evaluate("() => { const calls = window.__nativeCalls.sync; return calls[calls.length - 1] || null; }")
+        check("오늘 기록 없음(어제 missed · 그제 done) → todayStatus=none · completedToday=false · missedToday=false · 성공 1일째",
+              none is not None and none.get("todayStatus") == "none" and none.get("completedToday") is False and
+              none.get("missedToday") is False and none.get("missReason") == "" and none.get("successDays") == 1,
+              json.dumps(none, ensure_ascii=False))
         ctx.close()
         b.close()
 

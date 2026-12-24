@@ -1,8 +1,10 @@
-/* 습관나무 — 안드로이드 홈 화면 위젯 앱(습관나무 위젯) 브리지 (v20261222-44)
+/* 습관나무 — 안드로이드 홈 화면 위젯 앱(습관나무 위젯) 브리지 (v20261224-46)
    WebView 가 window.HabitTreeNative 를 주입했을 때만 동작합니다.
    일반 브라우저 방문자에게는 아무 일도 하지 않습니다. */
 (function () {
   'use strict';
+
+  var MISS_REASON_MAX = 24;
 
   function nativeObj() {
     var N = window.HabitTreeNative;
@@ -11,9 +13,24 @@
   function strip(s) { return String(s == null ? '' : s).replace(/\s+/g, ' ').trim(); }
   function validDate(s) { return /^\d{4}-\d{2}-\d{2}$/.test(String(s || '')); }
 
+  /* 오늘 기록(log)을 위젯이 쓰는 세 가지 상태로 바꾼다 (v20261224-46).
+     done   — 성공(완료 · 최소 습관 달성) → 위젯 '완료 ✓'
+     missed — 앱에서 '오늘은 못 했어요'로 남긴 날 → 위젯 '오늘은 못 했어요'(탭하면 앱 열기)
+     none   — 기록 없음 · 조금 함 · 휴식 → 위젯 '오늘 완료'(기존과 같음) */
+  function todayStatusOf(S, log) {
+    if (S.isSuccess(log)) return 'done';
+    if (log && log.status === 'missed') return 'missed';
+    return 'none';
+  }
+  function shortReason(log) {
+    var r = strip(log && log.reason);
+    return r.length > MISS_REASON_MAX ? r.slice(0, MISS_REASON_MAX) + '…' : r;
+  }
+
   /* 위젯에서 먼저 누른 완료(pendingCheckinDate, 여러 날이면 쉼표로 이어짐)를 실제 기록으로 반영한다.
      앱의 '오늘 완료'(recordDone)와 같은 store 기록을 남기므로 성공 N일째·나무 단계가
-     앱을 열자마자 그대로 맞춰진다. */
+     앱을 열자마자 그대로 맞춰진다.
+     이미 '오늘은 못 했어요'(missed)로 남긴 날은 위젯의 늦은 완료 탭이 덮어쓰지 않는다(v20261224-46). */
   function applyPending() {
     var N = window.HabitTreeNative;
     if (!N || typeof N.consumePendingCheckin !== 'function') return false;
@@ -34,7 +51,9 @@
       if (!validDate(date)) continue;
       if (date > todayKey) continue;
       if (created && date < created) continue;
-      if (S.isSuccess(S.logOf(h.id, date))) continue;
+      var log = S.logOf(h.id, date);
+      if (S.isSuccess(log)) continue;
+      if (log && log.status === 'missed') continue;
       S.setLog(h.id, date, { status: 'done', met: true, minutes: lv.minutes, level: h.currentLevel });
       applied = true;
     }
@@ -44,7 +63,10 @@
   /* 현재 활성 습관의 요약을 홈 화면 위젯으로 보낸다.
      v20261222-44: '66일 한 그루 완성형' 성장 코스(꽃 1~24 · 열매 1~36)와 다음 안내를 함께 보내
      위젯과 앱 화면이 100% 같은 나무를 그리게 합니다.
-     payload: day · goalDays(66) · flowerTotal · fruitTotal(+ 기존 flowerCount/fruitCount) */
+     v20261224-46: 오늘 상태(todayStatus · missedToday · missReason)를 함께 보내
+     앱에서 '오늘은 못 했어요'로 기록한 날은 위젯 버튼도 '오늘은 못 했어요'가 됩니다.
+     payload: day · goalDays(66) · flowerTotal · fruitTotal(+ 기존 flowerCount/fruitCount)
+              · todayStatus('done' | 'missed' | 'none') · missedToday · missReason · completedToday(기존 호환) */
   function sync() {
     var N = nativeObj();
     var S = window.TM;
@@ -53,7 +75,8 @@
     var payload = {
       title: '', successDays: 0, day: 0, goalDays: 66, stage: 0, stageName: S.D.STAGE_NAMES[0],
       flowerCount: 0, fruitCount: 0, flowerTotal: 0, fruitTotal: 0, nextMilestone: S.nextMilestone(0),
-      completedToday: false, accentHex: '#3E6B45', date: todayKey,
+      completedToday: false, todayStatus: 'none', missedToday: false, missReason: '',
+      accentHex: '#3E6B45', date: todayKey,
       habitType: 'growth', maintain: false
     };
     var h = S.active();
@@ -61,6 +84,8 @@
       var m = S.metrics(h);
       var g = S.growthOf(m.successDays);
       var th = S.themeOf(h.theme);
+      var log = S.logOf(h.id, todayKey);
+      var status = todayStatusOf(S, log);
       payload.title = strip(h.title);
       payload.successDays = g.successDays;
       payload.day = g.successDays;
@@ -71,7 +96,10 @@
       payload.flowerTotal = g.flowerCount;
       payload.fruitTotal = g.fruitCount;
       payload.nextMilestone = g.nextMilestone;
-      payload.completedToday = S.isSuccess(S.logOf(h.id, todayKey));
+      payload.completedToday = status === 'done';
+      payload.todayStatus = status;
+      payload.missedToday = status === 'missed';
+      payload.missReason = status === 'missed' ? shortReason(log) : '';
       payload.accentHex = (th && th.vars && th.vars['--sage']) || '#3E6B45';
       payload.habitType = h.type || 'growth';
       payload.maintain = !!h.maintain;

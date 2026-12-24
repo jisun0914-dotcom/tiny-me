@@ -2,10 +2,22 @@
 
 작은 행동이 만드는 새로운 나. 제임스 클리어의 《아주 작은 습관의 힘》 원리를 적용한 성인용 습관 코칭 모바일 웹앱입니다.
 
-- 라이브: https://jisun0914-dotcom.github.io/tiny-me/?v=20261223-45
+- 라이브: https://jisun0914-dotcom.github.io/tiny-me/?v=20261224-46
 - 모바일 390×844·360×780 기준, 하단 2탭(**오늘 · 모임**) · 한 번에 습관 1개
 - 화면 톤: 아이보리 바탕 + 습관 테마 색 · **일일 습관 카드 게임 UI**(LV · CLEAR 도장)
 - 기록은 브라우저 `localStorage`에만 저장됩니다. AI 설계·코칭은 Gemini(서버), 모임의 상황 글·댓글 피드백은 Supabase에 저장됩니다.
+
+## 위젯 '오늘은 못 했어요'(missed) 상태 연동 (20261224-46)
+
+- 앱에서 `오늘은 못 했어요`(예: 이유 `깜빡했어요.`)로 기록한 날은 홈 화면 위젯 버튼도 `오늘은 못 했어요`가 됩니다(위젯 앱 v1.3.0).
+- `js/native-bridge.js` `syncState` payload에 `todayStatus`(`'done' | 'missed' | 'none'`) · `missedToday` · `missReason`(짧은 이유, 최대 24자) 추가. 기존 `completedToday`는 그대로 유지(`todayStatus === 'done'`과 같은 값).
+  - `done`: 성공(완료 또는 최소 습관 달성) → 위젯 `완료 ✓`
+  - `missed`: 기록의 `status === 'missed'` → 위젯 `오늘은 못 했어요`(탭해도 완료 +1 없이 앱만 열기)
+  - `none`: 기록 없음 · 조금 함 · 휴식 → 위젯 `오늘 완료`(기존과 같음)
+- `applyPending()`: 위젯에서 먼저 누른 완료(`pendingCheckinDate`)가 와도 그 날짜가 이미 `missed`로 기록돼 있으면 덮어쓰지 않습니다(사용자가 앱에서 남긴 기록 우선).
+- 위젯 앱(`android-habit-tree` v1.3.0)은 `todayStatus`가 없는 예전 payload도 `completedToday`/`missedToday`로 호환 처리하고, 날짜(`date`)가 바뀌면 다음 날 다시 `오늘 완료`로 돌아갑니다.
+- 로컬 QA: `qa/widget_bridge.py` **18/18** (`qa/widget_bridge.json`) — 기존 15개 + missed 3개(기록 → payload · 늦은 pending 미덮어쓰기 · 오늘 기록 없음 `none`).
+- `sw.js` 캐시 `habitgarden-20261224-46`, `index.html`·`manifest.json`·`js/data.js` 버전 문자열 갱신(나무 아트 캐시 `TREE_ART_V`는 `20261222-44` 유지).
 
 ## 3단계 환경 세팅 '1개로 시작 + 필요할 때 + 추가' (20261223-45)
 
