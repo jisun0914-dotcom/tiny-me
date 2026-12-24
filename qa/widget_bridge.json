@@ -1,7 +1,7 @@
 {
-  "version": "20261224-46",
-  "passed": 18,
-  "total": 18,
+  "version": "20261224-47",
+  "passed": 21,
+  "total": 21,
   "results": [
     {
       "name": "일반 브라우저: HabitTreeNative 없음 · TM_NATIVE 정의됨",
@@ -41,12 +41,12 @@
     {
       "name": "위젯 완료(pending) → 앱 시작 시 오늘 완료로 기록 · 성공 3일째 · 어린나무(단계 2 · 66일 완성형)",
       "ok": true,
-      "detail": "{\"successDays\": 3, \"stage\": 2, \"todayDone\": true, \"consumed\": 1, \"last\": {\"title\": \"아침 6시 영어 공부 1시간\", \"successDays\": 3, \"day\": 3, \"goalDays\": 66, \"stage\": 2, \"stageName\": \"어린나무\", \"flowerCount\": 0, \"fruitCount\": 0, \"flowerTotal\": 0, \"fruitTotal\": 0, \"nextMilestone\": \"내일은 큰 나무!\", \"completedToday\": true, \"todayStatus\": \"done\", \"missedToday\": false, \"missReason\": \"\", \"accentHex\": \"#3E6B45\", \"date\": \"2"
+      "detail": "{\"successDays\": 3, \"stage\": 2, \"todayDone\": true, \"consumed\": 1, \"last\": {\"title\": \"나는 매일 영어를 공부하는 사람이다\", \"identity\": \"나는 매일 영어를 공부하는 사람이다\", \"successDays\": 3, \"day\": 3, \"goalDays\": 66, \"stage\": 2, \"stageName\": \"어린나무\", \"flowerCount\": 0, \"fruitCount\": 0, \"flowerTotal\": 0, \"fruitTotal\": 0, \"nextMilestone\": \"내일은 큰 나무!\", \"completedToday\": true, \"todayStatus\": \"done\", \"missedToday\": false, \"missReason\":"
     },
     {
-      "name": "syncState payload: title·day·goalDays·successDays·stage·stageName·flowerCount·fruitCount·flowerTotal·fruitTotal·nextMilestone·completedToday·todayStatus·accentHex·date",
+      "name": "syncState payload: title·identity·day·goalDays·successDays·stage·stageName·flowerCount·fruitCount·flowerTotal·fruitTotal·nextMilestone·completedToday·todayStatus·accentHex·date",
       "ok": true,
-      "detail": "{\"title\": \"아침 6시 영어 공부 1시간\", \"successDays\": 3, \"day\": 3, \"goalDays\": 66, \"stage\": 2, \"stageName\": \"어린나무\", \"flowerCount\": 0, \"fruitCount\": 0, \"flowerTotal\": 0, \"fruitTotal\": 0, \"nextMilestone\": \"내일은 큰 나무!\", \"completedToday\": true, \"todayStatus\": \"done\", \"missedToday\": false, \"missReason\": \"\", \"accentHex\": \"#3E6B45\", \"date\": \"2026-12-24\", \"habitType\": \"english\", \"maintain\": false}"
+      "detail": "{\"title\": \"나는 매일 영어를 공부하는 사람이다\", \"identity\": \"나는 매일 영어를 공부하는 사람이다\", \"successDays\": 3, \"day\": 3, \"goalDays\": 66, \"stage\": 2, \"stageName\": \"어린나무\", \"flowerCount\": 0, \"fruitCount\": 0, \"flowerTotal\": 0, \"fruitTotal\": 0, \"nextMilestone\": \"내일은 큰 나무!\", \"completedToday\": true, \"todayStatus\": \"done\", \"missedToday\": false, \"missReason\": \"\", \"accentHex\": \"#3E6B45\", \"date\": \"2026-12-24\", \"habitType\": \"english\""
     },
     {
       "name": "위젯 완료는 한 번만 소비됨",
@@ -54,39 +54,54 @@
       "detail": "1"
     },
     {
+      "name": "정체성 문구 정리: 앞뒤 따옴표·중복 공백 제거 → identity·title 모두 '나는 매일 아침 일찍 일어나는 사람이다'(따옴표 없음)",
+      "ok": true,
+      "detail": "{\"title\": \"나는 매일 아침 일찍 일어나는 사람이다\", \"identity\": \"나는 매일 아침 일찍 일어나는 사람이다\", \"successDays\": 3, \"day\": 3, \"goalDays\": 66, \"stage\": 2, \"stageName\": \"어린나무\", \"flowerCount\": 0, \"fruitCount\": 0, \"flowerTotal\": 0, \"fruitTotal\": 0, \"nextMilestone\": \"내일은 큰 나무!\", \"completedToday\": true, \"todayStatus\": \"done\", \"missedToday\": false, \"missReason\": \"\", \"accentHex\": \"#3E6B45\", \"date\": \"2026-12-24\", \"habitType\": \"engl"
+    },
+    {
+      "name": "정체성이 비면 identity='' · title 은 짧은 습관 제목('아침 6시 영어 공부 1시간') → v1.4 앱은 title 로 대체",
+      "ok": true,
+      "detail": "{\"title\": \"아침 6시 영어 공부 1시간\", \"identity\": \"\", \"successDays\": 3, \"day\": 3, \"goalDays\": 66, \"stage\": 2, \"stageName\": \"어린나무\", \"flowerCount\": 0, \"fruitCount\": 0, \"flowerTotal\": 0, \"fruitTotal\": 0, \"nextMilestone\": \"내일은 큰 나무!\", \"completedToday\": true, \"todayStatus\": \"done\", \"missedToday\": false, \"missReason\": \"\", \"accentHex\": \"#3E6B45\", \"date\": \"2026-12-24\", \"habitType\": \"english\", \"maintain\": false}"
+    },
+    {
+      "name": "정체성 복원 후 sync → identity·title 다시 '나는 매일 영어를 공부하는 사람이다'",
+      "ok": true,
+      "detail": "{\"title\": \"나는 매일 영어를 공부하는 사람이다\", \"identity\": \"나는 매일 영어를 공부하는 사람이다\", \"successDays\": 3, \"day\": 3, \"goalDays\": 66, \"stage\": 2, \"stageName\": \"어린나무\", \"flowerCount\": 0, \"fruitCount\": 0, \"flowerTotal\": 0, \"fruitTotal\": 0, \"nextMilestone\": \"내일은 큰 나무!\", \"completedToday\": true, \"todayStatus\": \"done\", \"missedToday\": false, \"missReason\": \"\", \"accentHex\": \"#3E6B45\", \"date\": \"2026-12-24\", \"habitType\": \"english\""
+    },
+    {
       "name": "위젯 완료 여러 날(쉼표) → 중복 없이 모두 반영 · 성공 5일째 · 큰 나무(큰 나무 단계 3 · 꽃 0)",
       "ok": true,
-      "detail": "{\"successDays\": 5, \"last\": {\"title\": \"아침 6시 영어 공부 1시간\", \"successDays\": 5, \"day\": 5, \"goalDays\": 66, \"stage\": 3, \"stageName\": \"큰 나무\", \"flowerCount\": 0, \"fruitCount\": 0, \"flowerTotal\": 0, \"fruitTotal\": 0, \"nextMilestone\": \"내일은 큰 나무가 더 자라요!\", \"completedToday\": true, \"todayStatus\": \"done\", \"missedToday\": false, \"missReason\": \"\", \"accentHex\": \"#3E6B45\", \"date\": \"2026-12-24\", \"habitType\": \"english\", \"ma"
+      "detail": "{\"successDays\": 5, \"last\": {\"title\": \"나는 매일 영어를 공부하는 사람이다\", \"identity\": \"나는 매일 영어를 공부하는 사람이다\", \"successDays\": 5, \"day\": 5, \"goalDays\": 66, \"stage\": 3, \"stageName\": \"큰 나무\", \"flowerCount\": 0, \"fruitCount\": 0, \"flowerTotal\": 0, \"fruitTotal\": 0, \"nextMilestone\": \"내일은 큰 나무가 더 자라요!\", \"completedToday\": true, \"todayStatus\": \"done\", \"missedToday\": false, \"missReason\": \"\", \"accentHex\": \"#3E6B45\", \"date\": \"2"
     },
     {
       "name": "위젯 완료 이틀 더 → 성공 7일째 · 꽃나무(단계 4) · 꽃 1송이 · 다음 '내일은 꽃 2송이째!'",
       "ok": true,
-      "detail": "{\"successDays\": 7, \"last\": {\"title\": \"아침 6시 영어 공부 1시간\", \"successDays\": 7, \"day\": 7, \"goalDays\": 66, \"stage\": 4, \"stageName\": \"꽃나무\", \"flowerCount\": 1, \"fruitCount\": 0, \"flowerTotal\": 1, \"fruitTotal\": 0, \"nextMilestone\": \"내일은 꽃 2송이째!\", \"completedToday\": true, \"todayStatus\": \"done\", \"missedToday\": false, \"missReason\": \"\", \"accentHex\": \"#3E6B45\", \"date\": \"2026-12-24\", \"habitType\": \"english\", \"maintain"
+      "detail": "{\"successDays\": 7, \"last\": {\"title\": \"나는 매일 영어를 공부하는 사람이다\", \"identity\": \"나는 매일 영어를 공부하는 사람이다\", \"successDays\": 7, \"day\": 7, \"goalDays\": 66, \"stage\": 4, \"stageName\": \"꽃나무\", \"flowerCount\": 1, \"fruitCount\": 0, \"flowerTotal\": 1, \"fruitTotal\": 0, \"nextMilestone\": \"내일은 꽃 2송이째!\", \"completedToday\": true, \"todayStatus\": \"done\", \"missedToday\": false, \"missReason\": \"\", \"accentHex\": \"#3E6B45\", \"date\": \"2026-12"
     },
     {
       "name": "이미 완료된 날짜 재수신 → 중복 증가 없음 · syncState 계속 호출",
       "ok": true,
-      "detail": "{\"successDays\": 7, \"calls\": 1, \"last\": {\"title\": \"아침 6시 영어 공부 1시간\", \"successDays\": 7, \"day\": 7, \"goalDays\": 66, \"stage\": 4, \"stageName\": \"꽃나무\", \"flowerCount\": 1, \"fruitCount\": 0, \"flowerTotal\": 1, \"fruitTotal\": 0, \"nextMilestone\": \"내일은 꽃 2송이째!\", \"completedToday\": true, \"todayStatus\": \"done\", \"missedToday\": false, \"missReason\": \"\", \"accentHex\": \"#3E6B45\", \"date\": \"2026-12-24\", \"habitType\": \"english"
+      "detail": "{\"successDays\": 7, \"calls\": 1, \"last\": {\"title\": \"나는 매일 영어를 공부하는 사람이다\", \"identity\": \"나는 매일 영어를 공부하는 사람이다\", \"successDays\": 7, \"day\": 7, \"goalDays\": 66, \"stage\": 4, \"stageName\": \"꽃나무\", \"flowerCount\": 1, \"fruitCount\": 0, \"flowerTotal\": 1, \"fruitTotal\": 0, \"nextMilestone\": \"내일은 꽃 2송이째!\", \"completedToday\": true, \"todayStatus\": \"done\", \"missedToday\": false, \"missReason\": \"\", \"accentHex\": \"#3E6B45\", \"dat"
     },
     {
       "name": "앱에서 '오늘은 못 했어요'(깜빡했어요.) 기록 → todayStatus=missed · completedToday=false · missedToday=true · missReason · 성공 6일째(오늘 완료 취소)",
       "ok": true,
-      "detail": "{\"status\": \"missed\", \"reason\": \"깜빡했어요.\", \"successDays\": 6, \"last\": {\"title\": \"아침 6시 영어 공부 1시간\", \"successDays\": 6, \"day\": 6, \"goalDays\": 66, \"stage\": 3, \"stageName\": \"큰 나무\", \"flowerCount\": 0, \"fruitCount\": 0, \"flowerTotal\": 0, \"fruitTotal\": 0, \"nextMilestone\": \"내일은 꽃 1송이째!\", \"completedToday\": false, \"todayStatus\": \"missed\", \"missedToday\": true, \"missReason\": \"깜빡했어요.\", \"accentHex\": \"#3E6B45\", \"date\""
+      "detail": "{\"status\": \"missed\", \"reason\": \"깜빡했어요.\", \"successDays\": 6, \"last\": {\"title\": \"나는 매일 영어를 공부하는 사람이다\", \"identity\": \"나는 매일 영어를 공부하는 사람이다\", \"successDays\": 6, \"day\": 6, \"goalDays\": 66, \"stage\": 3, \"stageName\": \"큰 나무\", \"flowerCount\": 0, \"fruitCount\": 0, \"flowerTotal\": 0, \"fruitTotal\": 0, \"nextMilestone\": \"내일은 꽃 1송이째!\", \"completedToday\": false, \"todayStatus\": \"missed\", \"missedToday\": true, \"missReason\": \""
     },
     {
       "name": "이미 '오늘은 못 했어요'인 날 + 위젯 늦은 완료(pending) → 덮어쓰지 않고 missed 유지 · 성공 6일째 그대로",
       "ok": true,
-      "detail": "{\"status\": \"missed\", \"reason\": \"깜빡했어요.\", \"successDays\": 6, \"pending\": null, \"last\": {\"title\": \"아침 6시 영어 공부 1시간\", \"successDays\": 6, \"day\": 6, \"goalDays\": 66, \"stage\": 3, \"stageName\": \"큰 나무\", \"flowerCount\": 0, \"fruitCount\": 0, \"flowerTotal\": 0, \"fruitTotal\": 0, \"nextMilestone\": \"내일은 꽃 1송이째!\", \"completedToday\": false, \"todayStatus\": \"missed\", \"missedToday\": true, \"missReason\": \"깜빡했어요.\", \"accentHex\": "
+      "detail": "{\"status\": \"missed\", \"reason\": \"깜빡했어요.\", \"successDays\": 6, \"pending\": null, \"last\": {\"title\": \"나는 매일 영어를 공부하는 사람이다\", \"identity\": \"나는 매일 영어를 공부하는 사람이다\", \"successDays\": 6, \"day\": 6, \"goalDays\": 66, \"stage\": 3, \"stageName\": \"큰 나무\", \"flowerCount\": 0, \"fruitCount\": 0, \"flowerTotal\": 0, \"fruitTotal\": 0, \"nextMilestone\": \"내일은 꽃 1송이째!\", \"completedToday\": false, \"todayStatus\": \"missed\", \"missedToday\": true"
     },
     {
       "name": "습관 없는 첫 실행: pending 을 소비하지 않고 보관 · 빈 상태 sync(day 0 · goalDays 66 · todayStatus none)",
       "ok": true,
-      "detail": "{\"consumed\": 0, \"pending\": \"2026-12-24\", \"last\": {\"title\": \"\", \"successDays\": 0, \"day\": 0, \"goalDays\": 66, \"stage\": 0, \"stageName\": \"씨앗\", \"flowerCount\": 0, \"fruitCount\": 0, \"flowerTotal\": 0, \"fruitTotal\": 0, \"nextMilestone\": \"내일은 새싹!\", \"completedToday\": false, \"todayStatus\": \"none\", \"missedToday\": false, \"missReason\": \"\", \"accentHex\": \"#3E6B45\", \"date\": \"2026-12-24\", \"habitType\": \"growth\", \"mainta"
+      "detail": "{\"consumed\": 0, \"pending\": \"2026-12-24\", \"last\": {\"title\": \"\", \"identity\": \"\", \"successDays\": 0, \"day\": 0, \"goalDays\": 66, \"stage\": 0, \"stageName\": \"씨앗\", \"flowerCount\": 0, \"fruitCount\": 0, \"flowerTotal\": 0, \"fruitTotal\": 0, \"nextMilestone\": \"내일은 새싹!\", \"completedToday\": false, \"todayStatus\": \"none\", \"missedToday\": false, \"missReason\": \"\", \"accentHex\": \"#3E6B45\", \"date\": \"2026-12-24\", \"habitType\": \""
     },
     {
       "name": "오늘 기록 없음(어제 missed · 그제 done) → todayStatus=none · completedToday=false · missedToday=false · 성공 1일째",
       "ok": true,
-      "detail": "{\"title\": \"아침 6시 영어 공부 1시간\", \"successDays\": 1, \"day\": 1, \"goalDays\": 66, \"stage\": 1, \"stageName\": \"새싹\", \"flowerCount\": 0, \"fruitCount\": 0, \"flowerTotal\": 0, \"fruitTotal\": 0, \"nextMilestone\": \"내일은 어린나무!\", \"completedToday\": false, \"todayStatus\": \"none\", \"missedToday\": false, \"missReason\": \"\", \"accentHex\": \"#3E6B45\", \"date\": \"2026-12-24\", \"habitType\": \"english\", \"maintain\": false}"
+      "detail": "{\"title\": \"나는 매일 영어를 공부하는 사람이다\", \"identity\": \"나는 매일 영어를 공부하는 사람이다\", \"successDays\": 1, \"day\": 1, \"goalDays\": 66, \"stage\": 1, \"stageName\": \"새싹\", \"flowerCount\": 0, \"fruitCount\": 0, \"flowerTotal\": 0, \"fruitTotal\": 0, \"nextMilestone\": \"내일은 어린나무!\", \"completedToday\": false, \"todayStatus\": \"none\", \"missedToday\": false, \"missReason\": \"\", \"accentHex\": \"#3E6B45\", \"date\": \"2026-12-24\", \"habitType\": \"english\","
     },
     {
       "name": "pageerror 없음",

@@ -1,4 +1,4 @@
-/* 습관나무 — 안드로이드 홈 화면 위젯 앱(습관나무 위젯) 브리지 (v20261224-46)
+/* 습관나무 — 안드로이드 홈 화면 위젯 앱(습관나무 위젯) 브리지 (v20261224-47)
    WebView 가 window.HabitTreeNative 를 주입했을 때만 동작합니다.
    일반 브라우저 방문자에게는 아무 일도 하지 않습니다. */
 (function () {
@@ -11,6 +11,11 @@
     return (N && typeof N.syncState === 'function') ? N : null;
   }
   function strip(s) { return String(s == null ? '' : s).replace(/\s+/g, ' ').trim(); }
+  /* 정체성 문장 — 공백을 정리하고 앞뒤에 붙은 따옴표(“ ” " ' ‘ ’)를 벗긴다.
+     앱 카드에서 “나는 …”처럼 감싸 보여 주므로 위젯 상단에서는 따옴표 없이 깔끔하게 보낸다(v20261224-47). */
+  function cleanIdentity(s) {
+    return strip(s).replace(/^["'\u201C\u201D\u2018\u2019]+\s*/, '').replace(/\s*["'\u201C\u201D\u2018\u2019]+$/, '').trim();
+  }
   function validDate(s) { return /^\d{4}-\d{2}-\d{2}$/.test(String(s || '')); }
 
   /* 오늘 기록(log)을 위젯이 쓰는 세 가지 상태로 바꾼다 (v20261224-46).
@@ -65,15 +70,18 @@
      위젯과 앱 화면이 100% 같은 나무를 그리게 합니다.
      v20261224-46: 오늘 상태(todayStatus · missedToday · missReason)를 함께 보내
      앱에서 '오늘은 못 했어요'로 기록한 날은 위젯 버튼도 '오늘은 못 했어요'가 됩니다.
+     v20261224-47: 위젯 상단에 짧은 습관 제목 대신 정체성 문구(h.identity)를 보여 줍니다.
+     identity 필드를 따로 보내고, title 에도 identity || h.title 을 보내 v1.3 앱에서도 바로 정체성이 보이며
+     v1.4 앱은 identity 를 2줄 + autoSize 로 깔끔하게 그립니다.
      payload: day · goalDays(66) · flowerTotal · fruitTotal(+ 기존 flowerCount/fruitCount)
-              · todayStatus('done' | 'missed' | 'none') · missedToday · missReason · completedToday(기존 호환) */
+              · identity · todayStatus('done' | 'missed' | 'none') · missedToday · missReason · completedToday(기존 호환) */
   function sync() {
     var N = nativeObj();
     var S = window.TM;
     if (!N || !S) return;
     var todayKey = S.dkey(S.today());
     var payload = {
-      title: '', successDays: 0, day: 0, goalDays: 66, stage: 0, stageName: S.D.STAGE_NAMES[0],
+      title: '', identity: '', successDays: 0, day: 0, goalDays: 66, stage: 0, stageName: S.D.STAGE_NAMES[0],
       flowerCount: 0, fruitCount: 0, flowerTotal: 0, fruitTotal: 0, nextMilestone: S.nextMilestone(0),
       completedToday: false, todayStatus: 'none', missedToday: false, missReason: '',
       accentHex: '#3E6B45', date: todayKey,
@@ -86,7 +94,9 @@
       var th = S.themeOf(h.theme);
       var log = S.logOf(h.id, todayKey);
       var status = todayStatusOf(S, log);
-      payload.title = strip(h.title);
+      var identity = cleanIdentity(h.identity);
+      payload.identity = identity;
+      payload.title = identity || strip(h.title);
       payload.successDays = g.successDays;
       payload.day = g.successDays;
       payload.stage = g.stage;

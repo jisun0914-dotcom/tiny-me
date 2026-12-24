@@ -1,4 +1,4 @@
-"""습관나무 v20261224-46 로컬 QA — 홈 화면 위젯 앱 브리지 + 2단계 빈칸 → placeholder 자동 적용.
+"""습관나무 v20261224-47 로컬 QA — 홈 화면 위젯 앱 브리지 + 2단계 빈칸 → placeholder 자동 적용.
 
 확인 항목
 1. 일반 브라우저(window.HabitTreeNative 없음): 앱은 그대로 동작하고 브리지는 아무 일도 하지 않는다.
@@ -6,12 +6,15 @@
 3. 수정 2단계: 칸을 비우고 다음·저장 → placeholder 값으로 저장된다.
 4. window.HabitTreeNative 목:
    - 앱 시작 시 consumePendingCheckin()으로 받은 오늘 날짜가 실제 완료 기록이 되어 성공 N일째·나무 단계가 맞춰진다.
-   - render 마다 syncState(json)가 불리고 payload(title·day·goalDays 66·successDays·stage·stageName·flowerCount·fruitCount·flowerTotal·fruitTotal·nextMilestone·completedToday·todayStatus·missedToday·missReason·accentHex·date)가 맞다.
+   - render 마다 syncState(json)가 불리고 payload(title·identity·day·goalDays 66·successDays·stage·stageName·flowerCount·fruitCount·flowerTotal·fruitTotal·nextMilestone·completedToday·todayStatus·missedToday·missReason·accentHex·date)가 맞다.
    - 이미 완료된 날짜를 다시 받으면 중복으로 세지 않는다.
-5. '오늘은 못 했어요'(missed) 상태 (v20261224-46):
+5. '오늘은 못 했어요'(missed) 상태 (v20261224-47):
    - 앱에서 '아쉽게 못 했어요'→이유를 고르면 sync payload todayStatus='missed' · completedToday=false · missedToday=true · missReason.
    - 이미 missed 로 남긴 날은 위젯의 늦은 완료(pending)가 덮어쓰지 않는다.
    - 오늘 기록이 없으면 todayStatus='none'.
+6. 위젯 상단 정체성 문구 (v20261224-47):
+   - sync payload identity = h.identity 정리본(앞뒤 따옴표·중복 공백 제거)이고 title 도 identity 와 같은 값(v1.3 앱 호환).
+   - identity 가 비어 있으면 title 은 짧은 습관 제목(h.title).
 """
 import functools
 import http.server
@@ -22,7 +25,7 @@ import threading
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-VERSION = "20261224-46"
+VERSION = "20261224-47"
 WHEN_HINT = "매일 하는 습관(일) 뒤"
 WHERE_HINT = "한 공간 한 가지 일만"
 REWARD_HINT = "자신을 위한 즉시적인 보상"
@@ -173,8 +176,8 @@ def main():
         check("위젯 완료(pending) → 앱 시작 시 오늘 완료로 기록 · 성공 3일째 · 어린나무(단계 2 · 66일 완성형)",
               after["successDays"] == 3 and after["stage"] == 2 and after["todayDone"] and after["label"] == "성공 3일째",
               json.dumps(after, ensure_ascii=False))
-        check("syncState payload: title·day·goalDays·successDays·stage·stageName·flowerCount·fruitCount·flowerTotal·fruitTotal·nextMilestone·completedToday·todayStatus·accentHex·date",
-              last.get("title") == "아침 6시 영어 공부 1시간" and last.get("successDays") == 3 and last.get("day") == 3 and
+        check("syncState payload: title·identity·day·goalDays·successDays·stage·stageName·flowerCount·fruitCount·flowerTotal·fruitTotal·nextMilestone·completedToday·todayStatus·accentHex·date",
+              last.get("title") == "나는 매일 영어를 공부하는 사람이다" and last.get("identity") == "나는 매일 영어를 공부하는 사람이다" and last.get("successDays") == 3 and last.get("day") == 3 and
               last.get("goalDays") == 66 and last.get("stage") == 2 and
               last.get("completedToday") is True and last.get("todayStatus") == "done" and
               last.get("missedToday") is False and last.get("missReason") == "" and
@@ -184,6 +187,34 @@ def main():
               last.get("flowerTotal") == 0 and last.get("fruitTotal") == 0 and last.get("nextMilestone") == "내일은 큰 나무!",
               json.dumps(last, ensure_ascii=False))
         check("위젯 완료는 한 번만 소비됨", after["consumed"] == 1, after["consumed"])
+
+        # ---------- 6) 위젯 상단 정체성 문구 (v20261224-47) ----------
+        ident = page.evaluate("""() => {
+          const h = window.TM.active();
+          const keep = h.identity;
+          h.identity = '  \u201C 나는   매일 아침 일찍 일어나는 사람이다 \u201D  ';
+          window.TM_NATIVE.sync();
+          const calls = window.__nativeCalls.sync;
+          const quoted = calls[calls.length - 1];
+          h.identity = '';
+          window.TM_NATIVE.sync();
+          const fallback = calls[calls.length - 1];
+          h.identity = keep;
+          window.TM_NATIVE.sync();
+          return { quoted, fallback, restored: calls[calls.length - 1] };
+        }""")
+        q1 = ident["quoted"] or {}
+        check("정체성 문구 정리: 앞뒤 따옴표·중복 공백 제거 → identity·title 모두 '나는 매일 아침 일찍 일어나는 사람이다'(따옴표 없음)",
+              q1.get("identity") == "나는 매일 아침 일찍 일어나는 사람이다" and q1.get("title") == "나는 매일 아침 일찍 일어나는 사람이다",
+              json.dumps(q1, ensure_ascii=False))
+        fb = ident["fallback"] or {}
+        check("정체성이 비면 identity='' · title 은 짧은 습관 제목('아침 6시 영어 공부 1시간') → v1.4 앱은 title 로 대체",
+              fb.get("identity") == "" and fb.get("title") == "아침 6시 영어 공부 1시간",
+              json.dumps(fb, ensure_ascii=False))
+        rs = ident["restored"] or {}
+        check("정체성 복원 후 sync → identity·title 다시 '나는 매일 영어를 공부하는 사람이다'",
+              rs.get("identity") == "나는 매일 영어를 공부하는 사람이다" and rs.get("title") == "나는 매일 영어를 공부하는 사람이다",
+              json.dumps(rs, ensure_ascii=False))
 
         # 위젯에서 여러 날을 누른 채 앱을 열지 않았다면 쉼표로 이어진 날짜를 모두 반영한다
         page.evaluate("""() => {
@@ -237,7 +268,7 @@ def main():
               again["last"]["successDays"] == 7 and again["last"]["flowerCount"] == 1,
               json.dumps(again, ensure_ascii=False))
 
-        # ---------- 5) '오늘은 못 했어요'(missed) 상태 → 위젯 버튼 '오늘은 못 했어요' (v20261224-46) ----------
+        # ---------- 5) '오늘은 못 했어요'(missed) 상태 → 위젯 버튼 '오늘은 못 했어요' (v20261224-47) ----------
         page.click('[data-action="openHabitRecordSheet"]')
         page.wait_for_selector('[data-action="openRecord"]', timeout=8000)
         page.click('[data-action="openRecord"]')
@@ -291,7 +322,7 @@ def main():
         page.wait_for_timeout(200)
         empty = page.evaluate("() => { return { consumed: window.__nativeCalls.consumed, pending: sessionStorage.getItem('__pending'), last: window.__nativeCalls.sync[window.__nativeCalls.sync.length-1] }; }")
         check("습관 없는 첫 실행: pending 을 소비하지 않고 보관 · 빈 상태 sync(day 0 · goalDays 66 · todayStatus none)",
-              empty["consumed"] == 0 and empty["pending"] == today and empty["last"] is not None and empty["last"]["title"] == "" and empty["last"]["successDays"] == 0 and empty["last"]["day"] == 0 and empty["last"]["goalDays"] == 66 and empty["last"]["stage"] == 0 and empty["last"]["flowerCount"] == 0 and empty["last"]["fruitCount"] == 0 and empty["last"]["flowerTotal"] == 0 and empty["last"]["fruitTotal"] == 0 and empty["last"]["nextMilestone"] == "내일은 새싹!" and empty["last"]["todayStatus"] == "none" and empty["last"]["completedToday"] is False and empty["last"]["missedToday"] is False,
+              empty["consumed"] == 0 and empty["pending"] == today and empty["last"] is not None and empty["last"]["title"] == "" and empty["last"].get("identity") == "" and empty["last"]["successDays"] == 0 and empty["last"]["day"] == 0 and empty["last"]["goalDays"] == 66 and empty["last"]["stage"] == 0 and empty["last"]["flowerCount"] == 0 and empty["last"]["fruitCount"] == 0 and empty["last"]["flowerTotal"] == 0 and empty["last"]["fruitTotal"] == 0 and empty["last"]["nextMilestone"] == "내일은 새싹!" and empty["last"]["todayStatus"] == "none" and empty["last"]["completedToday"] is False and empty["last"]["missedToday"] is False,
               json.dumps(empty, ensure_ascii=False))
         ctx.close()
 

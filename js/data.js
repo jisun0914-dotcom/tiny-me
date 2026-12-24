@@ -385,7 +385,7 @@ window.TM_DATA = (function () {
   };
 
   return {
-    APP: { name: '습관나무', slogan: '작은 행동이 만드는 새로운 나.', motto: '66일간 습관나무 키우기', version: '20261224-46' },
+    APP: { name: '습관나무', slogan: '작은 행동이 만드는 새로운 나.', motto: '66일간 습관나무 키우기', version: '20261224-47' },
     TYPES: TYPES,
     THEMES: THEMES,
     CHIPS: CHIPS,

@@ -1,4 +1,4 @@
-"""습관나무 v20261224-46 로컬 QA — 3/3 환경 세팅 '1개로 시작 + 필요할 때 + 추가 · 삭제'.
+"""습관나무 v20261224-47 로컬 QA — 3/3 환경 세팅 '1개로 시작 + 필요할 때 + 추가 · 삭제'.
 
 확인 항목
 1. 3/3 화면: 처음에는 추천 1개만 채워진 줄 1개 · 삭제 버튼 없음 · '+ 추가' 버튼 있음 · 안내 문구에 '3개' 없음
@@ -20,7 +20,7 @@ import threading
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-VERSION = "20261224-46"
+VERSION = "20261224-47"
 SHOTS = ROOT / "qa" / "shots" / "env"
 ENV_EN = ["책상 위에 교재와 이어폰 올려두기", "휴대폰 첫 화면에 영어 앱 놓기", "거울 옆에 영어 문장 한 줄 붙이기"]
 GENERIC_PH = "환경 세팅 예시"

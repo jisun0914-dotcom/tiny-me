@@ -2,10 +2,18 @@
 
 작은 행동이 만드는 새로운 나. 제임스 클리어의 《아주 작은 습관의 힘》 원리를 적용한 성인용 습관 코칭 모바일 웹앱입니다.
 
-- 라이브: https://jisun0914-dotcom.github.io/tiny-me/?v=20261224-46
+- 라이브: https://jisun0914-dotcom.github.io/tiny-me/?v=20261224-47
 - 모바일 390×844·360×780 기준, 하단 2탭(**오늘 · 모임**) · 한 번에 습관 1개
 - 화면 톤: 아이보리 바탕 + 습관 테마 색 · **일일 습관 카드 게임 UI**(LV · CLEAR 도장)
 - 기록은 브라우저 `localStorage`에만 저장됩니다. AI 설계·코칭은 Gemini(서버), 모임의 상황 글·댓글 피드백은 Supabase에 저장됩니다.
+
+## 위젯 상단 정체성 문구 (2026-12-24 · 20261224-47)
+
+- 홈 화면 위젯 상단에 짧은 습관 제목(`h.title`, 예: `아침 6시 기상하기`) 대신 **정체성 문구**(`h.identity`, 예: `나는 매일 아침 일찍 일어나는 사람이다`)가 보입니다(위젯 앱 v1.4.0).
+- `js/native-bridge.js` `syncState` payload에 `identity`를 추가했습니다 `cleanIdentity()` — 중복 공백을 한 칸으로 정리하고 앞뒤 따옴표(“ ” " ' ‘ ’)를 벗겨 v1.4 앱이 따옴표 없이 2줄로 보여줍니다.
+- 호환: `title`에도 `identity || strip(h.title)`을 보내 v1.3 앱에서도 바로 정체성이 보이고, `identity`가 비면 `title`은 짧은 습관 제목이 됩니다. v1.4 앱은 `identity` → `title` → `습관나무` 순서로 표시합니다.
+- 로컬 QA: `qa/widget_bridge.py` **21/21** (`qa/widget_bridge.json`) — 기존 18개 + 정체성 3개(따옴표·공백 정리, identity 빈 값 → title 대체, 복원).
+- `sw.js` 캐시 `habitgarden-20261224-47`, `index.html`·`manifest.json`·`js/data.js` 버전 문자열 갱신.
 
 ## 위젯 '오늘은 못 했어요'(missed) 상태 연동 (20261224-46)
 
