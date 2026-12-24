@@ -1,5 +1,5 @@
 {
-  "version": "20261223-45",
+  "version": "20261224-46",
   "passed": 38,
   "total": 38,
   "results": [
@@ -141,27 +141,27 @@
     {
       "name": "브랜드 대표 이미지: 상단 미니 로고(logo.webp) 로딩 · OG 이미지 · PNG 파비콘 · apple-touch-icon",
       "ok": true,
-      "detail": "{\"logoSrc\": \"./assets/trees/logo.webp?v=20261223-45\", \"logoOk\": true, \"logoH\": 30, \"og\": \"https://jisun0914-dotcom.github.io/tiny-me/og-image.png?v=20261223-45\", \"icon\": \"./icons/icon-192.png?v=20261223-45\", \"apple\": \"./icons/apple-touch-icon.png?v=20261223-45\"}"
+      "detail": "{\"logoSrc\": \"./assets/trees/logo.webp?v=20261224-46\", \"logoOk\": true, \"logoH\": 30, \"og\": \"https://jisun0914-dotcom.github.io/tiny-me/og-image.png?v=20261224-46\", \"icon\": \"./icons/icon-192.png?v=20261224-46\", \"apple\": \"./icons/apple-touch-icon.png?v=20261224-46\"}"
     },
     {
       "name": "위젯 syncState 0일: day 0 · goalDays 66 · flowerTotal 0 · fruitTotal 0 · '내일은 새싹!'",
       "ok": true,
-      "detail": "{\"title\": \"아침 6시 영어 공부 1시간\", \"successDays\": 0, \"day\": 0, \"goalDays\": 66, \"stage\": 0, \"stageName\": \"씨앗\", \"flowerCount\": 0, \"fruitCount\": 0, \"flowerTotal\": 0, \"fruitTotal\": 0, \"nextMilestone\": \"내일은 새싹!\", \"completedToday\": false, \"accentHex\": \"#3E6B45\", \"date\": \"2026-12-23\", \"habitType\": \"english\", \"maintain\": false}"
+      "detail": "{\"title\": \"아침 6시 영어 공부 1시간\", \"successDays\": 0, \"day\": 0, \"goalDays\": 66, \"stage\": 0, \"stageName\": \"씨앗\", \"flowerCount\": 0, \"fruitCount\": 0, \"flowerTotal\": 0, \"fruitTotal\": 0, \"nextMilestone\": \"내일은 새싹!\", \"completedToday\": false, \"todayStatus\": \"none\", \"missedToday\": false, \"missReason\": \"\", \"accentHex\": \"#3E6B45\", \"date\": \"2026-12-24\", \"habitType\": \"english\", \"maintain\": false}"
     },
     {
       "name": "위젯 syncState 36일: day 36 · goalDays 66 · flowerTotal 30 · fruitTotal 0 · '꽃나무 완성!'",
       "ok": true,
-      "detail": "{\"title\": \"아침 6시 영어 공부 1시간\", \"successDays\": 36, \"day\": 36, \"goalDays\": 66, \"stage\": 4, \"stageName\": \"꽃나무\", \"flowerCount\": 30, \"fruitCount\": 0, \"flowerTotal\": 30, \"fruitTotal\": 0, \"nextMilestone\": \"꽃나무 완성!\", \"completedToday\": true, \"accentHex\": \"#3E6B45\", \"date\": \"2026-12-23\", \"habitType\": \"english\", \"maintain\": false}"
+      "detail": "{\"title\": \"아침 6시 영어 공부 1시간\", \"successDays\": 36, \"day\": 36, \"goalDays\": 66, \"stage\": 4, \"stageName\": \"꽃나무\", \"flowerCount\": 30, \"fruitCount\": 0, \"flowerTotal\": 30, \"fruitTotal\": 0, \"nextMilestone\": \"꽃나무 완성!\", \"completedToday\": true, \"todayStatus\": \"done\", \"missedToday\": false, \"missReason\": \"\", \"accentHex\": \"#3E6B45\", \"date\": \"2026-12-24\", \"habitType\": \"english\", \"maintain\": false}"
     },
     {
       "name": "위젯 syncState 40일: day 40 · goalDays 66 · flowerTotal 26 · fruitTotal 4 · '내일은 열매 5알째!'",
       "ok": true,
-      "detail": "{\"title\": \"아침 6시 영어 공부 1시간\", \"successDays\": 40, \"day\": 40, \"goalDays\": 66, \"stage\": 5, \"stageName\": \"습관나무\", \"flowerCount\": 26, \"fruitCount\": 4, \"flowerTotal\": 26, \"fruitTotal\": 4, \"nextMilestone\": \"내일은 열매 5알째!\", \"completedToday\": true, \"accentHex\": \"#3E6B45\", \"date\": \"2026-12-23\", \"habitType\": \"english\", \"maintain\": false}"
+      "detail": "{\"title\": \"아침 6시 영어 공부 1시간\", \"successDays\": 40, \"day\": 40, \"goalDays\": 66, \"stage\": 5, \"stageName\": \"습관나무\", \"flowerCount\": 26, \"fruitCount\": 4, \"flowerTotal\": 26, \"fruitTotal\": 4, \"nextMilestone\": \"내일은 열매 5알째!\", \"completedToday\": true, \"todayStatus\": \"done\", \"missedToday\": false, \"missReason\": \"\", \"accentHex\": \"#3E6B45\", \"date\": \"2026-12-24\", \"habitType\": \"english\", \"maintain\": false}"
     },
     {
       "name": "위젯 syncState 66일: day 66 · goalDays 66 · flowerTotal 0 · fruitTotal 30 · '습관나무 완성!'",
       "ok": true,
-      "detail": "{\"title\": \"아침 6시 영어 공부 1시간\", \"successDays\": 66, \"day\": 66, \"goalDays\": 66, \"stage\": 5, \"stageName\": \"습관나무\", \"flowerCount\": 0, \"fruitCount\": 30, \"flowerTotal\": 0, \"fruitTotal\": 30, \"nextMilestone\": \"습관나무 완성!\", \"completedToday\": true, \"accentHex\": \"#3E6B45\", \"date\": \"2026-12-23\", \"habitType\": \"english\", \"maintain\": false}"
+      "detail": "{\"title\": \"아침 6시 영어 공부 1시간\", \"successDays\": 66, \"day\": 66, \"goalDays\": 66, \"stage\": 5, \"stageName\": \"습관나무\", \"flowerCount\": 0, \"fruitCount\": 30, \"flowerTotal\": 0, \"fruitTotal\": 30, \"nextMilestone\": \"습관나무 완성!\", \"completedToday\": true, \"todayStatus\": \"done\", \"missedToday\": false, \"missReason\": \"\", \"accentHex\": \"#3E6B45\", \"date\": \"2026-12-24\", \"habitType\": \"english\", \"maintain\": false}"
     },
     {
       "name": "360px 7일: 가로 넘침 없음 · 모토·성장 코스 카드 안에 들어감(꽃 1 · 열매 0)",
