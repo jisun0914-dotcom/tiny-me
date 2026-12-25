@@ -1,4 +1,4 @@
-"""습관나무 v20261224-47 로컬 QA — '66일간 습관나무 키우기' 성장 코스(6 + 30 + 30 = 66) · 3D 펠트 나무 · 꽃/열매 오버레이 · 열매 기부 UI 숨김.
+"""습관나무 v20261226-48 로컬 QA — '66일간 습관나무 키우기' 성장 코스(6 + 30 + 30 = 66) · 3D 펠트 나무 · 꽃/열매 오버레이 · 열매 기부 UI 숨김.
 
 확인 항목
 1. store 헬퍼: stageIndex · flowerCount · fruitCount · nextMilestone 표(0~70일)
@@ -25,7 +25,7 @@ import threading
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-VERSION = "20261224-47"
+VERSION = "20261226-48"
 SHOTS = ROOT / "qa" / "shots" / "growth"
 MOTTO = "66일간 습관나무 키우기"
 COURSE = ["씨에서 나무까지 6일", "꽃나무 30일(7~36일)", "습관나무 30일(37~66일)"]
@@ -265,7 +265,7 @@ def main():
         }""")
         check("브랜드 대표 이미지: 상단 미니 로고(logo.webp) 로딩 · OG 이미지 · PNG 파비콘 · apple-touch-icon",
               brand["logoOk"] and "logo.webp" in brand["logoSrc"] and 20 <= brand["logoH"] <= 36 and
-              brand["og"].endswith("/og-image.png?v=20261224-47") and "icon-192.png" in brand["icon"] and "apple-touch-icon.png" in brand["apple"],
+              brand["og"].endswith("/og-image.png?v=20261226-48") and "icon-192.png" in brand["icon"] and "apple-touch-icon.png" in brand["apple"],
               json.dumps(brand, ensure_ascii=False))
 
         # ---------- 4) 위젯 브리지 payload ----------

@@ -415,8 +415,7 @@ window.TM = (function () {
     (levels || []).forEach(function (lv, i) { lv.locked = i > 0; });
     return levels;
   }
-  /* 기상 목표에서 아침 기상 시각을 읽고, 그 시각에서 8시간 전을 전날 밤 잠자리 시각으로 잡습니다.
-     결과·기상 목표는 아침 행동을 쪼개지 않고 전날 밤 선행 행동(2분 이하 진입 관문)을 LV.1로 둡니다. */
+  /* 기상 목표에서 아침 기상 시각을 읽습니다. 시각이 없으면 오전 6시로 봅니다. */
   function parseWakeClock(text) {
     var t = String(text || '');
     var m = t.match(/(오전|아침)\s*(\d{1,2})\s*시(?:\s*(\d{1,2})\s*분)?/);
@@ -440,25 +439,18 @@ window.TM = (function () {
     if (h12 === 0) h12 = 12;
     return ap + ' ' + h12 + '시' + (minute ? ' ' + minute + '분' : '');
   }
-  /* '일찍 일어나기 현실판' 5단계 — 1단계 밤에 폰 거실에 올려두기(방 밖 10초 관문)
-     → 2단계 불 끄고 눕기(실제 취침) → 3단계 알람에 거실 나와 물 한 잔
-     → 4단계 6시 알람에 거실 나와 물 한 잔 마시고 10분 안 자기 → 5단계 같은 흐름 + 완전히 깨기(v20261218-31).
-     목표 기상 시각에서 7시간 전을 전날 밤 시각으로 잡습니다(오전 6시 → 밤 11시). */
+  /* '일찍 일어난다' 5단계 (v20261226-48) — 기본 베이스('알람에 거실 나와 물 한 잔')는 5단계 모두 같고,
+     알람 시각만 목표 기상 시각에서 50·30·20·10분 뒤 → 목표 시각으로 당겨집니다.
+     예: 오전 6시 목표 → 6시 50분 → 6시 30분 → 6시 20분 → 6시 10분 → 6시. */
   function wakeActions(text) {
     var w = parseWakeClock(text);
-    var total = (w.hour * 60 + w.minute - 420 + 1440) % 1440;
-    var bedHour = Math.floor(total / 60), bedMin = total % 60;
-    var bed = koreanClock(bedHour, bedMin);
-    var bedShort = (bedHour % 12 || 12) + '시' + (bedMin ? ' ' + bedMin + '분' : '');
-    var wake = koreanClock(w.hour, w.minute);
-    var wakeShort = (w.hour % 12 || 12) + '시' + (w.minute ? ' ' + w.minute + '분' : '');
-    return [
-      bed + ' 폰 거실에 올려두기',
-      bedShort + ' 전 불 끄고 눕기',
-      wakeShort + ' 알람에 거실 나와 물 한 잔',
-      wakeShort + ' 알람에 거실 나와 물 한 잔 마시고 10분 안 자기',
-      wakeShort + ' 알람에 거실 나와 물 한 잔 마시고 완전히 깨기'
-    ];
+    var ladder = [50, 30, 20, 10, 0];
+    return ladder.map(function (after) {
+      var total = (w.hour * 60 + w.minute + after) % 1440;
+      var hh = Math.floor(total / 60), mm = total % 60;
+      var wakeShort = (hh % 12 || 12) + '시' + (mm ? ' ' + mm + '분' : '');
+      return wakeShort + ' 알람에 거실 나와 물 한 잔';
+    });
   }
   function designLevels(type, target, goalText) {
     var cfg = D.TYPES[type] || D.TYPES.growth;
