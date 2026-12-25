@@ -439,7 +439,7 @@ window.TM = (function () {
     if (h12 === 0) h12 = 12;
     return ap + ' ' + h12 + '시' + (minute ? ' ' + minute + '분' : '');
   }
-  /* '일찍 일어난다' 5단계 (v20261226-48) — 기본 베이스('알람에 거실 나와 물 한 잔')는 5단계 모두 같고,
+  /* '일찍 일어난다' 5단계 (v20261226-49) — 기본 베이스('알람에 거실 나와 물 한 잔 마시고 기상')는 5단계 모두 같고,
      알람 시각만 목표 기상 시각에서 50·30·20·10분 뒤 → 목표 시각으로 당겨집니다.
      예: 오전 6시 목표 → 6시 50분 → 6시 30분 → 6시 20분 → 6시 10분 → 6시. */
   function wakeActions(text) {
@@ -449,7 +449,7 @@ window.TM = (function () {
       var total = (w.hour * 60 + w.minute + after) % 1440;
       var hh = Math.floor(total / 60), mm = total % 60;
       var wakeShort = (hh % 12 || 12) + '시' + (mm ? ' ' + mm + '분' : '');
-      return wakeShort + ' 알람에 거실 나와 물 한 잔';
+      return wakeShort + ' 알람에 거실 나와 물 한 잔 마시고 기상';
     });
   }
   function designLevels(type, target, goalText) {

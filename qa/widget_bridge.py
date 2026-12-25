@@ -1,4 +1,4 @@
-"""습관나무 v20261226-48 로컬 QA — 홈 화면 위젯 앱 브리지 + 2단계 빈칸 → placeholder 자동 적용.
+"""습관나무 v20261226-49 로컬 QA — 홈 화면 위젯 앱 브리지 + 2단계 빈칸 → placeholder 자동 적용.
 
 확인 항목
 1. 일반 브라우저(window.HabitTreeNative 없음): 앱은 그대로 동작하고 브리지는 아무 일도 하지 않는다.
@@ -8,11 +8,11 @@
    - 앱 시작 시 consumePendingCheckin()으로 받은 오늘 날짜가 실제 완료 기록이 되어 성공 N일째·나무 단계가 맞춰진다.
    - render 마다 syncState(json)가 불리고 payload(title·identity·day·goalDays 66·successDays·stage·stageName·flowerCount·fruitCount·flowerTotal·fruitTotal·nextMilestone·completedToday·todayStatus·missedToday·missReason·accentHex·date)가 맞다.
    - 이미 완료된 날짜를 다시 받으면 중복으로 세지 않는다.
-5. '오늘은 못 했어요'(missed) 상태 (v20261226-48):
+5. '오늘은 못 했어요'(missed) 상태 (v20261226-49):
    - 앱에서 '아쉽게 못 했어요'→이유를 고르면 sync payload todayStatus='missed' · completedToday=false · missedToday=true · missReason.
    - 이미 missed 로 남긴 날은 위젯의 늦은 완료(pending)가 덮어쓰지 않는다.
    - 오늘 기록이 없으면 todayStatus='none'.
-6. 위젯 상단 정체성 문구 (v20261226-48):
+6. 위젯 상단 정체성 문구 (v20261226-49):
    - sync payload identity = h.identity 정리본(앞뒤 따옴표·중복 공백 제거)이고 title 도 identity 와 같은 값(v1.3 앱 호환).
    - identity 가 비어 있으면 title 은 짧은 습관 제목(h.title).
 """
@@ -25,7 +25,7 @@ import threading
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-VERSION = "20261226-48"
+VERSION = "20261226-49"
 WHEN_HINT = "매일 하는 습관(일) 뒤"
 WHERE_HINT = "한 공간 한 가지 일만"
 REWARD_HINT = "자신을 위한 즉시적인 보상"
@@ -188,7 +188,7 @@ def main():
               json.dumps(last, ensure_ascii=False))
         check("위젯 완료는 한 번만 소비됨", after["consumed"] == 1, after["consumed"])
 
-        # ---------- 6) 위젯 상단 정체성 문구 (v20261226-48) ----------
+        # ---------- 6) 위젯 상단 정체성 문구 (v20261226-49) ----------
         ident = page.evaluate("""() => {
           const h = window.TM.active();
           const keep = h.identity;
@@ -268,7 +268,7 @@ def main():
               again["last"]["successDays"] == 7 and again["last"]["flowerCount"] == 1,
               json.dumps(again, ensure_ascii=False))
 
-        # ---------- 5) '오늘은 못 했어요'(missed) 상태 → 위젯 버튼 '오늘은 못 했어요' (v20261226-48) ----------
+        # ---------- 5) '오늘은 못 했어요'(missed) 상태 → 위젯 버튼 '오늘은 못 했어요' (v20261226-49) ----------
         page.click('[data-action="openHabitRecordSheet"]')
         page.wait_for_selector('[data-action="openRecord"]', timeout=8000)
         page.click('[data-action="openRecord"]')
