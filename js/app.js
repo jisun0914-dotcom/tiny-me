@@ -28,6 +28,10 @@
   var GROUP_KEY = 'sb_publishable_nsPJV5jKD7VDn88GHfkSwA_gKpJ3aBg';
   var GROUP_LOCAL = 'tinyme.groups.v1';
   var GROUP_COMMENTS_LOCAL = 'tinyme.comments.v1';
+  /* v20261226-51: 시간대별 기상 모임 — 6:50 팀 ~ 6:00 팀 */
+  var WAKE_TEAMS = ['6:50', '6:40', '6:30', '6:20', '6:10', '6:00'];
+  var WAKE_TEAMS_LOCAL = 'tinyme.wakeTeams.v1';
+  var WAKE_HOLD_MS = 3000;
   function groupLabel(key) {
     for (var i = 0; i < GROUPS.length; i++) if (GROUPS[i].key === key) return GROUPS[i].label;
     return '모임';
@@ -63,6 +67,8 @@
     coachDraft: null,
     coachPreferAI: false,
     group: { filter: null, loadedKey: null, loading: false, items: [], offline: false, draft: '', showHabit: true, open: {}, commentDrafts: {} },
+    team: { filter: null, loadedKey: null, loading: false, loaded: false, offline: false, server: [] },
+    wakeMission: null,
     cal: null,
     confirm: null,
     coachAI: { key: null, loading: false, data: null, error: null },
@@ -115,13 +121,9 @@
     var meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute('content', th.vars['--ivory'] || '#FAF8F3');
   }
+  /* v20261226-51: 색은 세이지 그린 하나로 고정(v20261226-51) — 1/3 색 선택 칩은 없앱니다. */
   function currentThemeKey() {
-    if (ui.ob) {
-      if (ui.ob.draft && ui.ob.draft.theme) return ui.ob.draft.theme;
-      return ui.ob.theme || S.nextTheme(S.habits());
-    }
-    var h = S.active();
-    return h ? (h.theme || S.nextTheme(S.habits())) : 'sage';
+    return 'sage';
   }
   function themeRowHtml(current) {
     return '<div class="theme-row">' + D.THEMES.map(function (t) {
@@ -193,8 +195,11 @@
     h.levels.forEach(function (l, i) {
       var locked = i >= h.currentLevel && !!l.locked;
       var cls = i < h.currentLevel - 1 ? 'done' : (i === h.currentLevel - 1 ? 'current' : (locked ? 'locked' : ''));
+      /* v20261226-51: 기상은 단계마다 알람 시각(6:50 → 6:40 → … → 6:00)을 그대로 보여 줍니다. */
+      var wakeT = h.type === 'wake' ? (S.wakeTimeText(l.when) || S.wakeTimeText(l.action)) : '';
+      var txt = wakeT ? wakeT : (locked ? l.level + '단계' : esc(l.label));
       segs += '<span class="ladder-seg ' + cls + '"></span>';
-      labels += '<span class="' + (i === h.currentLevel - 1 ? 'on' : (locked ? 'is-locked' : '')) + '"' + (locked ? ' aria-label="' + l.level + '단계 잠김"' : '') + '>' + (locked ? l.level + '단계' : esc(l.label)) + '</span>';
+      labels += '<span class="' + (i === h.currentLevel - 1 ? 'on' : (locked ? 'is-locked' : '')) + '"' + (locked ? ' aria-label="' + (wakeT ? esc(wakeT) : l.level + '단계') + ' 잠김"' : '') + '>' + txt + '</span>';
     });
     /* 단계 헤드 오른쪽의 'N일 실천'은 상단 '성공 N일째'와 중복이라 없앴습니다(v20261218-23). */
     return '<div class="stage-head"><span class="stage-k">습관 성장 단계</span></div>' +
@@ -227,15 +232,33 @@
       '</div></div>';
   }
   /* ---------------- 일일 습관 카드 ---------------- */
-  function questActionsHtml() {
+  function questActionsHtml(h) {
+    /* v20261226-51: 기상 습관의 메인 버튼은 기상 미션 시트(3초 꾹 → 물 한 잔)를 엽니다. */
+    var isWake = !!(h && h.type === 'wake');
+    var mainBtn = isWake
+      ? '<button type="button" class="btn btn-primary btn-game" data-action="openWakeMission">' + CHECK + '기상 완료</button>'
+      : '<button type="button" class="btn btn-primary btn-game" data-action="recordDone">' + CHECK + esc(S.t('questClear')) + '</button>';
     return '<div class="actions">' +
-      '<button type="button" class="btn btn-primary btn-game" data-action="recordDone">' + CHECK + esc(S.t('questClear')) + '</button>' +
+      mainBtn +
       '<div class="btn-row">' +
       '<button type="button" class="btn btn-ghost" data-action="recordPartial">최소만 했어요</button>' +
       '<button type="button" class="btn btn-ghost" data-action="recordRest">오늘은 쉬어가기</button>' +
       '</div>' +
       '<button type="button" class="quest-link" data-action="recordMissed">아쉽게 못 했어요 · 이유 남기기 <span aria-hidden="true">›</span></button>' +
       '</div>';
+  }
+  /* v20261226-51: 기상 특화 3요소를 오늘 화면에 한 줄씩만 — 일어나서 하고 싶은 일 · 목표 취침 · 주말 유지 */
+  function wakeNotesHtml(h) {
+    var purpose = String(h.wakePurpose || '').trim();
+    var bed = S.wakeBedOf(h);
+    var wakeT = S.wakeLevelTime(h);
+    var dow = S.today().getDay();
+    var weekend = dow === 0 || dow === 6;
+    var lines = '';
+    if (purpose) lines += '<p class="wn-purpose"><span aria-hidden="true">🌅</span> ' + esc(purpose) + '</p>';
+    if (bed) lines += '<p class="wn-bed">오늘 밤 목표 취침 <b class="num">' + bed + '</b> · 7시간 수면</p>';
+    if (weekend && h.wakeWeekend !== false && wakeT) lines += '<p class="wn-week">주말에도 ' + wakeT + ' 기상</p>';
+    return lines ? '<div class="wake-notes">' + lines + '</div>' : '';
   }
   /* ---------------- 습관을 위한 환경 만들기 (접기·펼치기) ---------------- */
   /* 오늘 하루 체크 상태는 habit.envDone[todayKey] = [bool, ...] 로 항목 수만큼 보관합니다.
@@ -328,14 +351,31 @@
     if (d <= 36) return 1;
     return 2;
   }
-  function growthGuideHtml(g) {
+  function growthGuideHtml(g, h) {
     var now = growthCourseIndex(g.successDays);
     var done = (g.successDays === 36 || g.successDays >= 66);
+    var isWake = !!(h && h.type === 'wake');
     return '<p class="growth-motto">' + GROWTH_MOTTO + '</p>' +
-      '<p class="growth-guide" aria-label="성장 코스">' + GROWTH_COURSE.map(function (t, i) {
+      (isWake ? wakeCourseHtml(g, h) : '<p class="growth-guide" aria-label="성장 코스">' + GROWTH_COURSE.map(function (t, i) {
       return '<span class="gg' + (i === now ? ' is-now' : '') + '">' + t + '</span>';
-    }).join(' · ') + '</p>' +
+    }).join(' · ') + '</p>') +
       (g.nextMilestone ? '<p class="growth-next' + (done ? ' is-done' : '') + '">' + esc(g.nextMilestone) + '</p>' : '');
+  }
+  /* v20261226-51: 기상 성장 코스 진행 바 — 6일 적응 + 30일(5일마다 10분 당기기) + 30일 정착 = 66일.
+     진행도는 성공 일수(g.successDays) 기준이고, 칸 너비는 6 : 30 : 30 비율입니다. */
+  function wakeCourseHtml(g, h) {
+    var d = Math.max(0, parseInt(g.successDays, 10) || 0);
+    var ph = d <= 6 ? 0 : (d <= 36 ? 1 : 2);
+    function seg(n, done, pct) {
+      return '<span class="wc-seg' + (done ? ' is-done' : '') + '" style="flex:' + n + '"><i style="width:' + Math.max(0, Math.min(100, pct)).toFixed(1) + '%"></i></span>';
+    }
+    return '<div class="wake-course" aria-label="기상 성장 코스 6 + 30 + 30 = 66일">' +
+      '<div class="wc-bar">' + seg(6, d >= 6, d / 6 * 100) + seg(30, d >= 36, (d - 6) / 30 * 100) + seg(30, d >= 66, (d - 36) / 30 * 100) + '</div>' +
+      '<div class="wc-labels">' +
+        '<span class="' + (ph === 0 ? 'is-now' : '') + '"><b>6일</b> 적응</span>' +
+        '<span class="' + (ph === 1 ? 'is-now' : '') + '"><b>30일</b> 5일마다 10분 당기기</span>' +
+        '<span class="' + (ph === 2 ? 'is-now' : '') + '"><b>30일</b> 정착</span>' +
+      '</div></div>';
   }
   function questTreeHtml(h, st) {
     st = st || S.stage(h);
@@ -343,7 +383,7 @@
     return '<div class="quest-tree" id="questTree" data-stage="' + st.index + '" data-stage-name="' + esc(st.name) + '" data-flowers="' + g.flowerCount + '" data-fruits="' + g.fruitCount + '" data-day="' + g.successDays + '">' +
       '<div class="qt-svg">' + treeArtHtml(st, g) + '</div>' +
       '</div>' +
-      growthGuideHtml(g);
+      growthGuideHtml(g, h);
   }
   /* 오늘 카드의 '내가 되고 싶은 사람' 문장을 카드 폭에 맞춰 한 줄로 만든다.
      - 기본 20px 에서 시작해, 한 줄에 들어갈 때까지 글자 크기를 줄인다(하한 12px, 세리프 500 기준).
@@ -414,6 +454,7 @@
     var log = S.logOf(h.id, todayKey());
     var cleared = !!(log && S.isSuccess(log));
     var showSkipWarn = !cleared && twoDaySkipped(h);
+    var wakeT = h.type === 'wake' ? (S.wakeTimeText(lv.when) || S.wakeTimeText(lv.action)) : '';
     return '<div class="card today-card quest-card' + (cleared ? ' is-cleared' : '') + '" id="questCard">' +
       /* 상단 왼쪽 '내가 되고 싶은 사람' 라벨은 없앴습니다(v20261218-23). 오른쪽에는 실제 성공(실천) 반복 횟수만 보여 줍니다. */
       '<div class="quest-top">' +
@@ -423,15 +464,16 @@
       '</div>' +
       '<div class="identity"><h1>“' + esc(h.identity) + '”</h1></div>' +
       '<div class="today-mission-box">' +
-        '<div class="tm-kicker">' + h.currentLevel + '단계 · ' + esc(S.t('todayLabel')) + '</div>' +
+        '<div class="tm-kicker">' + h.currentLevel + '단계 · ' + (wakeT ? wakeT + ' 알람' : esc(S.t('todayLabel'))) + '</div>' +
         planLineHtml(lv) +
         '<h2 class="today-action">' + esc(lv.action) + '</h2>' +
       '</div>' +
+      (h.type === 'wake' ? wakeNotesHtml(h) : '') +
       (showSkipWarn ? skipWarnHtml(yesterdayMissed(h)) : '') +
       envCardHtml(h) +
       ladderHtml(h) +
       questTreeHtml(h, st) +
-      (log ? questRecordHtml(h, log) : questActionsHtml()) +
+      (log ? questRecordHtml(h, log) : questActionsHtml(h)) +
       '</div>';
   }
   /* 다른 습관의 오늘 모습 (가볍게) */
@@ -664,6 +706,207 @@
         composer +
         '<div class="group-list">' + list + '</div>' +
       '</div>';
+  }
+
+  /* ---------------- 시간대별 기상 모임 (v20261226-51) ----------------
+     모임 탭을 6:50 팀 ~ 6:00 팀으로 전환했습니다. 내 현재 기상 단계 시간대 팀이 기본 선택되고
+     다른 팀을 눌러 둘러볼 수 있습니다. 오늘 물 한 잔 미션을 마치면 내 팀의 오늘 기상 인증으로
+     바로 반영됩니다(이 기기 localStorage + 기존 Supabase habit_group_cheers 를 그대로 재사용,
+     서버에 닿지 않으면 이 기기에만 저장). */
+  function wakeTeamsLocal() {
+    try {
+      var o = JSON.parse(localStorage.getItem(WAKE_TEAMS_LOCAL) || '{}') || {};
+      return { checkins: Array.isArray(o.checkins) ? o.checkins : [], likes: (o.likes && typeof o.likes === 'object') ? o.likes : {} };
+    } catch (e) { return { checkins: [], likes: {} }; }
+  }
+  function wakeTeamsSave(o) {
+    try {
+      var cutoff = S.dkey(S.addDays(S.today(), -14));
+      o.checkins = (o.checkins || []).filter(function (x) { return x && String(x.date || '') >= cutoff; });
+      localStorage.setItem(WAKE_TEAMS_LOCAL, JSON.stringify(o));
+    } catch (e) {}
+  }
+  function wakeTeamOfTime(t) { return 'wake-' + String(t || '6:50').replace(':', ''); }
+  function teamTimeLabel(key) {
+    var k = String(key || '').replace(/^wake-/, '');
+    if (k.length === 3) return k.charAt(0) + ':' + k.slice(1);
+    if (k.length === 4) return k.slice(0, 2) + ':' + k.slice(2);
+    return k;
+  }
+  function myTeamKey() {
+    var h = S.active();
+    if (h && h.type === 'wake') return S.wakeTeamKey(h);
+    return 'wake-650';
+  }
+  function teamClock(iso) {
+    var t = new Date(iso);
+    if (!t || isNaN(t.getTime())) return '';
+    return ('0' + t.getHours()).slice(-2) + ':' + ('0' + t.getMinutes()).slice(-2);
+  }
+  /* 오늘 인증 목록 = 서버 오늘 행 + 이 기기 로컬 인증(서버에 없거나 오프라인인 것) */
+  function teamTodayItems() {
+    var key = ui.team.filter || myTeamKey();
+    var today = todayKey();
+    var local = wakeTeamsLocal();
+    var mineIds = {};
+    local.checkins.forEach(function (x) { if (x && x.mine) mineIds[String(x.id)] = true; });
+    var out = [], seen = {};
+    function push(r, localMine) {
+      var id = String(r.id);
+      if (seen[id]) return;
+      seen[id] = true;
+      out.push({
+        id: id, nickname: r.nickname || '익명', cheers: parseInt(r.cheers, 10) || 0,
+        created_at: r.created_at || '', streak: parseInt(r.streak, 10) || 0,
+        days: parseInt(r.days, 10) || 0, mine: localMine || !!mineIds[id]
+      });
+    }
+    (ui.team.server || []).forEach(function (r) {
+      if (!r || String(r.group_key) !== key) return;
+      var dt = r.created_at ? new Date(r.created_at) : null;
+      if (!dt || isNaN(dt.getTime()) || S.dkey(dt) !== today) return;
+      push(r, false);
+    });
+    local.checkins.forEach(function (r) {
+      if (!r || String(r.group_key) !== key || r.date !== today) return;
+      push(r, true);
+    });
+    out.sort(function (a, b) { return String(b.created_at).localeCompare(String(a.created_at)); });
+    return out;
+  }
+  function ensureTeamLoad() {
+    var key = ui.team.filter || myTeamKey();
+    if (ui.team.loadedKey === key && (ui.team.loading || ui.team.loaded)) return;
+    ui.team.loadedKey = key; ui.team.loading = true; ui.team.loaded = false;
+    ui.team.offline = false; ui.team.server = [];
+    var url = GROUP_URL + '?select=id,group_key,nickname,message,cheers,days,streak,created_at&group_key=eq.' + encodeURIComponent(key) + '&order=created_at.desc&limit=60';
+    fetch(url, { headers: { apikey: GROUP_KEY, Authorization: 'Bearer ' + GROUP_KEY } }).then(function (r) {
+      if (!r.ok) throw new Error('http ' + r.status);
+      return r.json();
+    }).then(function (rows) {
+      if (ui.team.loadedKey !== key) return;
+      ui.team.server = (Array.isArray(rows) ? rows : []);
+      ui.team.loading = false; ui.team.loaded = true; ui.team.offline = false;
+      if (ui.view === 'group') render();
+    }).catch(function () {
+      if (ui.team.loadedKey !== key) return;
+      ui.team.server = [];
+      ui.team.loading = false; ui.team.loaded = true; ui.team.offline = true;
+      if (ui.view === 'group') render();
+    });
+  }
+  /* 물 한 잔 미션 완료 → 내 시간대 팀 오늘 기상 인증 (로컬 즉시 + 서버 비동기) */
+  function addWakeTeamCheckin(h, method) {
+    if (!h || h.type !== 'wake') return null;
+    var time = S.wakeLevelTime(h) || '6:50';
+    var key = wakeTeamOfTime(time);
+    var store = wakeTeamsLocal();
+    var exists = store.checkins.some(function (x) { return x && x.group_key === key && x.date === todayKey(); });
+    if (exists) return null;
+    var m = S.metrics(h);
+    var rec = {
+      id: 'lw' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+      group_key: key, nickname: anonNick(), message: '물 한 잔 마시고 기상 인증',
+      cheers: 0, days: m.successDays || 0, streak: S.comboOf(h),
+      created_at: new Date().toISOString(), date: todayKey(), mine: true, method: method || 'tap'
+    };
+    store.checkins.push(rec);
+    wakeTeamsSave(store);
+    var payload = {
+      group_key: rec.group_key, nickname: rec.nickname, message: rec.message,
+      cheers: 0, days: rec.days, streak: rec.streak, habit_title: '', success_days: rec.days
+    };
+    fetch(GROUP_URL, {
+      method: 'POST',
+      headers: { apikey: GROUP_KEY, Authorization: 'Bearer ' + GROUP_KEY, 'Content-Type': 'application/json', Prefer: 'return=representation' },
+      body: JSON.stringify(payload)
+    }).then(function (r) {
+      if (!r.ok) throw new Error('http ' + r.status);
+      return r.json();
+    }).then(function (rows) {
+      var srec = (Array.isArray(rows) && rows[0]) ? rows[0] : null;
+      if (!srec || srec.id == null) return;
+      var st = wakeTeamsLocal();
+      st.checkins.forEach(function (x) {
+        if (x && String(x.id) === String(rec.id)) { x.id = String(srec.id); x.remote = true; x.created_at = srec.created_at || x.created_at; }
+      });
+      wakeTeamsSave(st);
+      if (ui.team.filter === rec.group_key) { ui.team.loadedKey = null; ui.team.loaded = false; ui.team.loading = false; }
+      if (ui.view === 'group') render();
+    }).catch(function () { /* 오프라인이어도 이 기기 로컬 인증은 남습니다 */ });
+    return rec;
+  }
+  function viewTeamHtml() {
+    var myKey = myTeamKey();
+    if (!ui.team.filter) ui.team.filter = myKey;
+    var key = ui.team.filter;
+    var time = teamTimeLabel(key);
+    var chips = WAKE_TEAMS.map(function (t) {
+      var k = wakeTeamOfTime(t);
+      return '<button type="button" class="group-chip' + (k === key ? ' is-on' : '') + '" data-action="teamFilter" data-team="' + k + '">' + t + ' 팀</button>';
+    }).join('');
+    var h = S.active();
+    var isWake = !!(h && h.type === 'wake');
+    var items = teamTodayItems();
+    var local = wakeTeamsLocal();
+    var liked = local.likes || {};
+    var myStreak = isWake ? S.comboOf(h) : 0;
+    var myChecked = local.checkins.some(function (x) { return x && x.group_key === myKey && x.date === todayKey(); });
+    var list = ui.team.loading ? '<p class="empty center">불러오는 중…</p>' : (items.length ? items.map(function (it) {
+      return '<div class="team-row" data-team-id="' + esc(it.id) + '">' +
+        '<div class="team-who"><span class="team-nick">' + esc(it.nickname) + (it.mine ? '<em>나</em>' : '') + '</span>' +
+        '<span class="team-sub">' + esc(teamClock(it.created_at)) + (it.streak > 0 ? ' · 연속 ' + it.streak + '일째' : '') + '</span></div>' +
+        '<button type="button" class="cheer-like' + (liked[it.id] ? ' is-on' : '') + '" data-action="likeTeamCheer" data-id="' + esc(it.id) + '">👏 응원 <b class="num">' + it.cheers + '</b></button>' +
+        '</div>';
+    }).join('') : '<p class="empty center">오늘은 아직 인증한 사람이 없어요.</p>');
+    var meLine = '';
+    if (isWake) {
+      meLine = '<div class="team-me">' +
+        '<span>나의 기상 · <b>' + teamTimeLabel(myKey) + ' 팀</b> · 연속 <b class="num">' + myStreak + '</b>일째</span>' +
+        '<span class="team-ok' + (myChecked ? ' is-on' : '') + '">' + (myChecked ? '오늘 인증 ✓' : '오늘 인증 전') + '</span>' +
+        '</div>';
+    }
+    var cta = (isWake && key === myKey && !myChecked)
+      ? '<div class="sheet-foot"><button type="button" class="btn btn-primary wake-cta" data-action="openWakeMission">' + CHECK + '기상 인증하기</button></div>'
+      : '';
+    var note = ui.team.offline ? '<p class="group-offline">지금은 서버에 연결하지 못해 이 기기에만 표시되고 있어요.</p>' : '';
+    return '<div class="page-head"><h1>시간대별 기상 모임</h1><p>같은 시간에 일어나는 팀과 오늘의 기상을 나눠요.</p></div>' +
+      '<div class="group-chips">' + chips + '</div>' + note +
+      '<div class="card team-card">' +
+        '<div class="card-head"><h2>' + time + ' 팀</h2><span class="pill-note">오늘 ' + items.length + '명 기상</span></div>' +
+        meLine +
+        '<div class="team-list">' + list + '</div>' +
+        cta +
+      '</div>';
+  }
+
+  /* ---------------- 기상 미션 시트 (v20261226-51) ----------------
+     1단계: 3초 꾹 누르기(누르는 동안 진행 바가 3초간 채워짐 · 포인터/터치 공통)
+     2단계: 물 한 잔 마셨어요 탭 또는 선택적 사진 1장(로컬 미리보기만, 서버 업로드 없음)
+     완료하면 오늘 성공 기록 + 나무 성장 + 연속 일수 + 내 시간대 팀 오늘 기상 인증이 자동 반영됩니다. */
+  function wakeMissionHtml() {
+    var wm = ui.wakeMission;
+    if (!wm) return '';
+    var kick = (wm.preview ? '미리보기 · ' : '') + '기상 미션 ' + wm.step + ' / 2';
+    var closeBtn = '<button type="button" class="icon-btn sheet-close" data-action="closeSheet" aria-label="닫기">✕</button>';
+    if (wm.step === 1) {
+      return '<div class="sheet-grip"></div>' + closeBtn +
+        '<p class="sheet-kicker">' + kick + '</p>' +
+        '<h3>3초 꾹 눌러 기상 시작</h3>' +
+        '<p class="sheet-desc">손을 떼지 말고 3초 동안 눌러 주세요.</p>' +
+        '<div class="wake-hold-wrap">' +
+          '<button type="button" class="wake-hold" id="wakeHold" aria-label="3초 꾹 눌러 기상 시작"><span class="wake-hold-ico" aria-hidden="true">☀️</span><span class="wake-hold-t" id="wakeHoldText">3초 꾹 누르기</span></button>' +
+          '<div class="wake-hold-bar" role="progressbar" aria-valuemin="0" aria-valuemax="3" aria-valuenow="0"><span id="wakeHoldFill"></span></div>' +
+        '</div>';
+    }
+    var photo = wm.photo ? '<div class="wake-photo-prev"><img src="' + esc(wm.photo) + '" alt="물 한 잔 사진 미리보기"><button type="button" class="link-btn" data-action="clearWakePhoto">사진 지우기</button></div>' : '';
+    return '<div class="sheet-grip"></div>' + closeBtn +
+      '<p class="sheet-kicker">' + kick + '</p>' +
+      '<h3>물 한 잔 마셨어요</h3>' +
+      '<p class="sheet-desc">물 한 잔을 마시고 아래 버튼을 눌러 주세요.</p>' +
+      photo +
+      '<div class="sheet-foot"><button type="button" class="btn btn-primary" data-action="wakeDrinkDone">물 한 잔 마셨어요</button></div>' +
+      '<label class="wake-photo-add" for="wakePhoto"><input type="file" id="wakePhoto" accept="image/*" hidden><span>📷 사진으로 인증 (선택)</span></label>';
   }
 
   function nickSheetHtml() {
@@ -922,15 +1165,12 @@
   function obStep1Html() {
     var ob = ui.ob;
     var busy = !!ob.busy;
-    var thKey = (ob.draft && ob.draft.theme) || ob.theme || S.nextTheme(S.habits());
-    /* v20261218-31: 색 선택을 1단계 맨 윗칸(진행 바 바로 아래·목표 입력칸 위)으로 옮기고,
-       '내 캐릭터' 점선 박스와 '내가 되고 싶은 사람' 입력칸은 없앴습니다(정체성 문구는 설계 결과/유형 기본값을 그대로 사용).
-       v20261218-32: 색 안내 문구·리드 2번째 줄·design-src 배지 알약을 걷어 내 군더더기 없이 한 줄만 남깁니다. */
+    /* v20261226-51: 기상 알람 특화 — 1/3은 색 선택 없이(세이지 그린 고정) 기상 목표만 고릅니다.
+       색 라벨·색상 선택 칩 6개와 다른 습관 예시 칩은 모두 없앴습니다. */
     return '<div class="ob">' +
-      '<div class="form-block ob-theme-top"><div class="flabel">색</div>' + themeRowHtml(thKey) + '</div>' +
-      '<h1>' + (ob.editingId ? '어떤 사람이 되고 싶나요?' : '어떤 습관을<br>시작할까요?') + '</h1>' +
-      '<p class="lead">목표를 구체적으로 작게 나눠야 실천하기 쉬워요.</p>' +
-      '<textarea id="obGoal" class="ob-input" rows="2" placeholder="예: 매일 아침 6시 영어 공부 1시간"' + (busy ? ' readonly' : '') + '>' + esc(ob.goalText || '') + '</textarea>' +
+      '<h1>몇 시에 일어나고 싶나요?</h1>' +
+      '<p class="lead">목표 기상 시각을 정하면 50분 전부터 10분씩 당겨 드려요.</p>' +
+      '<textarea id="obGoal" class="ob-input" rows="2" placeholder="예: 매일 아침 6시 기상하기"' + (busy ? ' readonly' : '') + '>' + esc(ob.goalText || '') + '</textarea>' +
       '<div class="chip-wrap">' + D.CHIPS.map(function (c) {
         return '<button type="button" class="chip" data-action="obChip" data-text="' + esc(c) + '"' + (busy ? ' disabled' : '') + '>' + esc(c) + '</button>';
       }).join('') + '</div>' +
@@ -1105,6 +1345,19 @@
       '<div class="env-list">' + rows + '</div>' +
       '<button type="button" class="env-add" data-action="addEnvRow">+ 추가</button></div>';
   }
+  /* v20261226-51: 기상 특화 3요소 — 각각 한 줄 입력 — 일어나서 하고 싶은 일(선택) · 목표 취침(기상 시각 - 7시간 자동) · 주말에도 비슷하게 일어나기 */
+  function wakeExtraBlockHtml(d) {
+    var bed = S.wakeBedOf(d) || S.wakeBedAuto(d) || '';
+    var weekend = d.wakeWeekend !== false;
+    return '<div class="form-block wake-extra">' +
+      '<div class="flabel">일어나서 하고 싶은 일</div>' +
+      '<input type="text" class="field" id="fWakePurpose" value="' + esc(d.wakePurpose || '') + '" maxlength="40" placeholder="조용히 커피 한 잔" autocomplete="off">' +
+      '<div class="wake-set-row"><span class="rk">오늘 밤 목표 취침</span>' +
+      '<span class="rv"><input type="time" class="time-input" id="fWakeBed" value="' + esc(bed) + '" aria-label="목표 취침 시각"><span class="wk-7h">· 7시간 수면</span></span></div>' +
+      '<label class="wake-set-row row-toggle" for="fWakeWeekend"><span class="rk">주말에도 비슷하게 일어나기</span>' +
+      '<span class="rv"><span class="switch"><input type="checkbox" id="fWakeWeekend"' + (weekend ? ' checked' : '') + ' aria-label="주말에도 비슷하게 일어나기"><span class="track"></span><span class="knob"></span></span></span></label>' +
+      '</div>';
+  }
   function obStep3Html() {
     var o = ui.ob, d = o.draft;
     if (!d) return obStep1Html();
@@ -1112,6 +1365,7 @@
       '<h1 class="ob-h1-one">환경과 최종 목표를 정해요</h1>' +
       '<p class="lead">최소 성공 기준 (1단계)은 1단계 행동으로 자동 설정돼요.<br>환경 세팅과 최종 목표만 정하면 돼요.</p>' +
       envBlockHtml(d) +
+      (d.type === 'wake' ? wakeExtraBlockHtml(d) : '') +
       '<div class="form-block"><div class="flabel">최종 목표</div>' +
       '<p class="fhint">이 코스의 끝에서 도달할 목표</p>' +
       '<input type="text" class="field" id="fGoal" value="' + esc(d.goal) + '"></div>' +
@@ -1221,6 +1475,19 @@
     }
     o.draft.envs = envs;
     o.draft.envChecked = envChecked;
+    /* v20261226-51: 기상 특화 3요소 입력값 */
+    if (o.draft.type === 'wake') {
+      var pe = document.getElementById('fWakePurpose');
+      if (pe) o.draft.wakePurpose = String(pe.value || '').replace(/\s+/g, ' ').trim().slice(0, 40);
+      var be = document.getElementById('fWakeBed');
+      if (be) {
+        var bv = String(be.value || '').trim();
+        var auto = S.wakeBedAuto(o.draft);
+        o.draft.wakeBedtime = (/^\d{2}:\d{2}$/.test(bv) && bv !== auto) ? bv : '';
+      }
+      var we = document.getElementById('fWakeWeekend');
+      if (we) o.draft.wakeWeekend = !!we.checked;
+    }
   }
   function collectCurrentStep(strict) {
     var o = ui.ob;
@@ -1249,6 +1516,14 @@
     if (st.ok === false) return '지금은 연결이 안 돼 기기 안 규칙으로 설계·분석해요.';
     return '목표를 설계할 때 Gemini로 연결해요.';
   }
+  function settingsWakeRowsHtml(h) {
+    if (!h || h.type !== 'wake') return '';
+    var bed = S.wakeBedOf(h);
+    return '<div class="set-row"><span class="rk">목표 취침<small>기상 시각에서 7시간 역산</small></span>' +
+      '<span class="rv"><input type="time" class="time-input" id="setWakeBed" value="' + esc(bed) + '" aria-label="목표 취침 시각"></span></div>' +
+      '<label class="set-row row-toggle" for="setWakeWeekend"><span class="rk">주말에도 비슷하게 일어나기</span>' +
+      '<span class="rv"><span class="switch"><input type="checkbox" id="setWakeWeekend"' + (h.wakeWeekend !== false ? ' checked' : '') + ' aria-label="주말에도 비슷하게 일어나기"><span class="track"></span><span class="knob"></span></span></span></label>';
+  }
   function settingsHtml() {
     var st = S.get();
     var cur = S.active();
@@ -1269,6 +1544,8 @@
 
       '<div class="set-section"><div class="set-title">습관</div><div class="set-card">' +
       (habitRows || '<div class="set-row"><span class="rk">아직 습관이 없어요</span></div>') +
+      settingsWakeRowsHtml(cur) +
+      '<button type="button" class="set-btn" data-action="previewWakeMission">⏰ 기상 미션 미리보기 <span class="arrow">›</span></button>' +
       '<button type="button" class="set-btn" data-action="resetHabit">🌱 이 습관 초기화하고 새로 만들기 <span class="arrow">›</span></button>' +
       '</div></div>' +
 
@@ -1307,6 +1584,7 @@
   /* ---------------- sheets ---------------- */
   function openSheet(inner) {
     if (ui.closeTimer) { clearTimeout(ui.closeTimer); ui.closeTimer = null; }
+    if (wakeHoldS.active) wakeHoldReset();
     sheetRoot.innerHTML = '<div class="sheet-wrap"><div class="sheet" role="dialog" aria-modal="true">' + inner + '</div></div>';
     var sheet = sheetRoot.querySelector('.sheet');
     scrim.hidden = false;
@@ -1320,6 +1598,7 @@
   function closeSheet() {
     var sheet = sheetRoot.querySelector('.sheet');
     if (!sheet) return;
+    if (wakeHoldS.active) wakeHoldReset();
     sheet.classList.remove('is-on');
     scrim.classList.remove('is-on');
     ui.closeTimer = setTimeout(function () {
@@ -1327,6 +1606,7 @@
       scrim.hidden = true;
       sheetRoot.style.pointerEvents = 'none';
       document.body.style.overflow = '';
+      ui.wakeMission = null;
       ui.closeTimer = null;
     }, 260);
   }
@@ -1557,6 +1837,9 @@
     if (!h) return '';
     return String(rewardOf(h, h.currentLevel) || '').trim();
   }
+  function wakePurposeOf(h) {
+    return (h && h.type === 'wake') ? String(h.wakePurpose || '').trim() : '';
+  }
   function giftFallbackLine(h) {
     var lv = (h && h.levels && h.levels[Math.min(h.levels.length || 5, Math.max(1, parseInt(h.currentLevel, 10) || 1)) - 1]) || {};
     var label = String(lv.label || '').trim();
@@ -1594,7 +1877,7 @@
           '<div class="gift-card">' +
             '<p class="gift-k">' + (hasReward ? '오늘의 보상' : '오늘의 작은 성공') + '</p>' +
             '<p class="gift-reward">' + esc(hasReward ? reward : giftFallbackLine(h)) + '</p>' +
-            '<p class="gift-sub">' + (hasReward ? '스스로에게 주는 선물이에요.' : '작은 행동이 나를 키우고 있어요.') + '</p>' +
+            '<p class="gift-sub">' + (wakePurposeOf(h) ? '🌅 ' + esc(wakePurposeOf(h)) : (hasReward ? '스스로에게 주는 선물이에요.' : '작은 행동이 나를 키우고 있어요.')) + '</p>' +
           '</div>' +
         '</div>' +
         '<button type="button" class="gift-ok" data-action="closeGift">확인</button>' +
@@ -1619,6 +1902,54 @@
     /* 톡 튀어나온 뒤(약 0.5초) 뚜껑이 열리고, 그다음 보상 카드와 확인 버튼이 나타납니다. */
     setTimeout(function () { if (giftEl === el) el.classList.add('is-open'); }, 520);
     setTimeout(function () { if (giftEl === el) el.classList.add('is-ready'); }, 980);
+  }
+
+  /* ---------------- 기상 미션 3초 꾹 누르기 (v20261226-51) ----------------
+     포인터 이벤트(터치·마우스 공통)로 누르고 있는 동안 진행 바가 3초간 채워집니다.
+     중간에 손을 떼면 처음부터 다시입니다. */
+  var wakeHoldS = { active: false, start: 0, raf: 0 };
+  function wakeHoldReset() {
+    wakeHoldS.active = false;
+    if (wakeHoldS.raf) cancelAnimationFrame(wakeHoldS.raf);
+    wakeHoldS.raf = 0;
+    var fill = document.getElementById('wakeHoldFill');
+    var txt = document.getElementById('wakeHoldText');
+    var bar = document.querySelector('.wake-hold-bar');
+    var btn = document.getElementById('wakeHold');
+    if (fill) fill.style.width = '0%';
+    if (txt) txt.textContent = '3초 꾹 누르기';
+    if (bar) bar.setAttribute('aria-valuenow', '0');
+    if (btn) btn.classList.remove('is-holding');
+  }
+  function wakeHoldTick() {
+    if (!wakeHoldS.active) return;
+    var elapsed = Date.now() - wakeHoldS.start;
+    var pct = Math.min(1, elapsed / WAKE_HOLD_MS);
+    var fill = document.getElementById('wakeHoldFill');
+    var txt = document.getElementById('wakeHoldText');
+    var bar = document.querySelector('.wake-hold-bar');
+    if (!fill || !ui.wakeMission) { wakeHoldS.active = false; return; }
+    fill.style.width = (pct * 100).toFixed(1) + '%';
+    if (bar) bar.setAttribute('aria-valuenow', (pct * 3).toFixed(2));
+    if (txt) txt.textContent = pct >= 1 ? '기상 시작!' : (3 - elapsed / 1000).toFixed(1) + '초';
+    if (pct >= 1) {
+      wakeHoldS.active = false; wakeHoldS.raf = 0;
+      wakeHoldDone();
+      return;
+    }
+    wakeHoldS.raf = requestAnimationFrame(wakeHoldTick);
+  }
+  function wakeHoldStart(el) {
+    if (!ui.wakeMission || ui.wakeMission.step !== 1) return;
+    wakeHoldReset();
+    wakeHoldS.active = true; wakeHoldS.start = Date.now();
+    if (el) el.classList.add('is-holding');
+    wakeHoldS.raf = requestAnimationFrame(wakeHoldTick);
+  }
+  function wakeHoldDone() {
+    if (!ui.wakeMission) return;
+    ui.wakeMission.step = 2;
+    openSheet(wakeMissionHtml());
   }
 
   /* ---------------- actions ---------------- */
@@ -1767,6 +2098,70 @@
         headers: { apikey: GROUP_KEY, Authorization: 'Bearer ' + GROUP_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
         body: JSON.stringify({ cheers: next })
       }).catch(function () {});
+    },
+    teamFilter: function (el) {
+      var key = el && el.dataset ? el.dataset.team : '';
+      if (!key || ui.team.filter === key) return;
+      ui.team.filter = key;
+      ui.team.loadedKey = null; ui.team.loaded = false; ui.team.loading = false; ui.team.server = [];
+      render();
+    },
+    likeTeamCheer: function (el) {
+      var id = el && el.dataset ? el.dataset.id : '';
+      if (!id) return;
+      var item = teamTodayItems().filter(function (x) { return String(x.id) === String(id); })[0];
+      if (!item) return;
+      var store = wakeTeamsLocal();
+      if (store.likes[id]) { toast('이미 응원했어요 👏'); return; }
+      var next = (parseInt(item.cheers, 10) || 0) + 1;
+      store.likes[id] = true;
+      store.checkins.forEach(function (x) { if (String(x.id) === String(id)) x.cheers = next; });
+      wakeTeamsSave(store);
+      (ui.team.server || []).forEach(function (x) { if (x && String(x.id) === String(id)) x.cheers = next; });
+      render();
+      if (!/^\d+$/.test(String(id))) return;
+      fetch(GROUP_URL + '?id=eq.' + encodeURIComponent(id), {
+        method: 'PATCH',
+        headers: { apikey: GROUP_KEY, Authorization: 'Bearer ' + GROUP_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+        body: JSON.stringify({ cheers: next })
+      }).catch(function () {});
+    },
+    openWakeMission: function () {
+      if (!S.active()) return;
+      ui.wakeMission = { step: 1, preview: false, photo: null };
+      openSheet(wakeMissionHtml());
+    },
+    previewWakeMission: function () {
+      ui.settings = false;
+      ui.wakeMission = { step: 1, preview: true, photo: null };
+      if (ui.view !== 'today') { ui.view = 'today'; }
+      render();
+      openSheet(wakeMissionHtml());
+    },
+    clearWakePhoto: function () {
+      if (!ui.wakeMission) return;
+      ui.wakeMission.photo = null;
+      openSheet(wakeMissionHtml());
+    },
+    wakeDrinkDone: function () { actions.wakeMissionDone(); },
+    wakeMissionDone: function () {
+      var h = S.active();
+      var wm = ui.wakeMission;
+      if (!h || !wm) return;
+      var preview = !!wm.preview;
+      var photoMethod = !!wm.photo;
+      if (preview) {
+        closeSheet();
+        toast('기상 미션 미리보기예요. 실제 기록은 저장되지 않아요.');
+        return;
+      }
+      var lv = h.levels[h.currentLevel - 1] || {};
+      var before = S.xpOf(h);
+      closeSheet();
+      S.setLog(h.id, todayKey(), { status: 'done', met: true, minutes: lv.minutes, level: h.currentLevel, mission: photoMethod ? 'water_photo' : 'water' });
+      addWakeTeamCheckin(h, photoMethod ? 'photo' : 'tap');
+      playClearFx(h, before, { giftFollow: true, toast: '오늘 성공! 🌅' });
+      setTimeout(function () { showGift(S.active()); }, 620);
     },
     resetHabit: function () {
       var h = S.active();
@@ -2081,6 +2476,16 @@
         toast('유지 모드로 이어갈게요.');
       } else if (sg.kind === 'up') {
         var target = h.levels[sg.to - 1];
+        /* v20261226-51: 기상은 다음 시간대가 이미 정해져 있어 바로 승급 — 별도 단계 설정 시트 없이 당깁니다. */
+        if (h.type === 'wake') {
+          S.applyLevel(h, sg.to, 'user');
+          ui.team.filter = S.wakeTeamKey(h);
+          ui.team.loadedKey = null; ui.team.loaded = false;
+          var wT = S.wakeLevelTime(h, sg.to);
+          toast(sg.to + '단계 · ' + (wT ? wT + ' 알람' : target.label) + '으로 당겼어요!');
+          render();
+          return;
+        }
         if (target && target.locked) {
           openSheet(levelSetupSheetHtml(h, sg.to));
           return;
@@ -2135,6 +2540,7 @@
       var sg = S.suggestion(h);
       if (sg) S.dismissSuggestion(h, sg);
       render();
+      if (sg && sg.wake && sg.kind === 'up') toast('이번 시간대로 조금 더 유지할게요. 5일 뒤 다시 제안드려요.');
     },
     addPrepItem: function () {
       var h = S.active();
@@ -2294,8 +2700,7 @@
       if (miss.focus) setTimeout(function () { var el = document.getElementById(miss.focus); if (el) el.focus(); }, 200);
       return;
     }
-    var theme = ob.editingId ? (d.theme || S.nextTheme(S.habits(), d.id))
-      : (ob.themeTouched && d.theme ? d.theme : (ob.theme || d.theme || S.nextTheme(S.habits())));
+    var theme = ob.editingId ? (d.theme || 'sage') : 'sage';
     /* 시작 신호는 1단계(LV.1)의 [언제]+[어디서]에서 만들어 코치·분석과 호환을 유지합니다. */
     var derivedSignal = [lv1.when, lv1.where].map(function (x) { return String(x || '').trim(); }).filter(Boolean).join(' ');
     var cfg = D.TYPES[d.type] || D.TYPES.growth;
@@ -2320,6 +2725,11 @@
       envs: envs, envChecked: envChecked,
       minSuccess: d.minSuccess, levels: d.levels, title: S.goalTitle(d.goal, d.type), theme: theme
     };
+    if (d.type === 'wake') {
+      patch.wakePurpose = String(d.wakePurpose || '').trim().slice(0, 40);
+      patch.wakeBedtime = /^\d{2}:\d{2}$/.test(String(d.wakeBedtime || '')) ? d.wakeBedtime : '';
+      patch.wakeWeekend = d.wakeWeekend !== false;
+    }
     /* 기존 습관 수정에서 목표(goal)이나 습관 종류(type)가 바뀌면 새 목표로 보고
        기록·성공 일수·성장 단계를 오늘부터 처음으로 되돌립니다. (v20261218-31) */
     var resetForNewGoal = false;
@@ -2353,6 +2763,7 @@
     }
     ui.ob = null;
     ui.view = 'today';
+    ui.team.filter = null; ui.team.loadedKey = null; ui.team.loaded = false;
     render();
     window.scrollTo(0, 0);
   }
@@ -2374,9 +2785,9 @@
     if (ui.view === 'today') todaySec.innerHTML = viewTodayHtml();
     if (ui.view === 'today') fitIdentityLines();
     if (ui.view === 'group') {
-      if (!ui.group.filter) ui.group.filter = S.active() ? S.active().type : 'growth';
-      ensureGroupLoad();
-      groupSec.innerHTML = viewGroupHtml();
+      if (!ui.team.filter) ui.team.filter = myTeamKey();
+      ensureTeamLoad();
+      groupSec.innerHTML = viewTeamHtml();
     }
     if (ui.coachOpen && has) {
       var ch = S.active();
@@ -2460,6 +2871,19 @@
       e.preventDefault();
       fn(el, e);
     });
+    /* 기상 미션 3초 꾹 누르기 — 포인터(터치·마우스) 누르는 동안 진행 */
+    document.addEventListener('pointerdown', function (e) {
+      var el = e.target && e.target.closest ? e.target.closest('#wakeHold') : null;
+      if (!el) return;
+      e.preventDefault();
+      wakeHoldStart(el);
+    });
+    document.addEventListener('pointerup', function () { if (wakeHoldS.active) wakeHoldReset(); });
+    document.addEventListener('pointercancel', function () { if (wakeHoldS.active) wakeHoldReset(); });
+    document.addEventListener('contextmenu', function (e) {
+      var el = e.target && e.target.closest ? e.target.closest('#wakeHold') : null;
+      if (el) e.preventDefault();
+    });
     document.addEventListener('input', function (e) {
       var t = e.target;
       if (!t || !t.id) return;
@@ -2509,6 +2933,34 @@
     });
     document.addEventListener('change', function (e) {
       var t = e.target;
+      if (t.id === 'wakePhoto' && t.files && t.files[0]) {
+        var wf = t.files[0];
+        if (!/^image\//.test(wf.type)) { toast('사진 파일만 고를 수 있어요.'); t.value = ''; return; }
+        var wrd = new FileReader();
+        wrd.onload = function () {
+          if (!ui.wakeMission) return;
+          ui.wakeMission.photo = String(wrd.result || '');
+          openSheet(wakeMissionHtml());
+        };
+        wrd.readAsDataURL(wf);
+        t.value = '';
+        return;
+      }
+      if (t.id === 'setWakeBed') {
+        var sbH = S.active();
+        if (sbH) {
+          var sbv = String(t.value || '').trim();
+          var sbAuto = S.wakeBedAuto(sbH);
+          S.updateHabit(sbH.id, { wakeBedtime: (/^\d{2}:\d{2}$/.test(sbv) && sbv !== sbAuto) ? sbv : '' });
+          render();
+        }
+        return;
+      }
+      if (t.id === 'setWakeWeekend') {
+        var swH = S.active();
+        if (swH) S.updateHabit(swH.id, { wakeWeekend: !!t.checked });
+        return;
+      }
       if (t.id === 'groupHabitToggle') { ui.group.showHabit = !!t.checked; return; }
       if (t.matches && t.matches('[data-env]')) {
         var row = t.closest('.env-item');

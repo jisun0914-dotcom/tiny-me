@@ -60,16 +60,10 @@ window.TM = (function () {
     return counts;
   }
   /* 새 습관에는 아직 안 쓴 색을 순서대로 준다.
-     여섯 색을 다 썼으면 가장 적게 쓴 색(같으면 순서상 앞선 색)을 다시 준다. */
+     v20261226-51: 아침나무는 색을 세이지 그린 하나로 고정합니다(1/3 색 선택 칩 제거).
+     저장된 습관의 theme 값은 데이터 호환을 위해 그대로 두고, 화면은 항상 세이지 그린으로 그립니다. */
   function nextTheme(list, exceptId) {
-    var counts = themeCounts(list, exceptId);
-    var best = D.THEMES[0].key;
-    var min = Infinity;
-    for (var i = 0; i < D.THEMES.length; i++) {
-      var key = D.THEMES[i].key;
-      if (counts[key] < min) { min = counts[key]; best = key; }
-    }
-    return best;
+    return 'sage';
   }
   /* 저장된 예전 데이터에 색이 없거나 잘못된 경우에만 빈 색을 채운다.
      사용자가 직접 고른 유효한 색은 그대로 둔다. */
@@ -196,6 +190,11 @@ window.TM = (function () {
     h.prep = (Array.isArray(h.prep) && h.prep.length) ? h.prep.map(function (x) { return String(x).slice(0, 40); }).slice(0, 4) : null;
     h.designBy = h.designBy === 'ai' ? 'ai' : 'local';
     h.maintain = !!h.maintain;
+    /* v20261226-51: 기상 특화 3요소 — 일어나서 하고 싶은 일 · 목표 취침(비어 있으면 기상 시각 - 7시간 자동) · 주말에도 비슷하게 일어나기 */
+    h.wakePurpose = String(h.wakePurpose || '').replace(/\s+/g, ' ').trim().slice(0, 40);
+    h.wakeBedtime = /^\d{2}:\d{2}$/.test(String(h.wakeBedtime || '')) ? String(h.wakeBedtime) : '';
+    h.wakeWeekend = h.wakeWeekend === undefined ? true : !!h.wakeWeekend;
+    h.wakeKept = (h.wakeKept && typeof h.wakeKept === 'object') ? { level: parseInt(h.wakeKept.level, 10) || 0, successDays: parseInt(h.wakeKept.successDays, 10) || 0 } : null;
     h.createdAt = h.createdAt || dkey(today());
     return h;
   }
@@ -458,6 +457,41 @@ window.TM = (function () {
      알람 시각만 목표 기상 시각에서 50·40·30·20·10분 뒤 → 목표 시각으로 10분씩 당겨집니다.
      예: 오전 6시 목표 → 6시 50분 → 6시 40분 → 6시 30분 → 6시 20분 → 6시 10분 → 6시. */
   function wakeLadder() { return [50, 40, 30, 20, 10, 0]; }
+  /* v20261226-51: 기상 시각 표기 헬퍼 — '6시 50분' → '6:50', 취침 목표는 '23:50' 형식입니다. */
+  function pad2(n) { n = parseInt(n, 10) || 0; return (n < 10 ? '0' : '') + n; }
+  function wakeMinutes(text) {
+    var m = String(text || '').match(/(\d{1,2})\s*시(?:\s*(\d{1,2})\s*분)?/);
+    if (!m) return -1;
+    var hh = parseInt(m[1], 10) % 24, mm = m[2] ? parseInt(m[2], 10) : 0;
+    if (!(mm >= 0 && mm < 60)) mm = 0;
+    return hh * 60 + mm;
+  }
+  function clockShort(min) { min = ((min % 1440) + 1440) % 1440; var hh = Math.floor(min / 60); return (hh % 12 || 12) + ':' + pad2(min % 60); }
+  function wakeTimeText(text) { var m = wakeMinutes(text); return m < 0 ? '' : clockShort(m); }
+  /* 습관의 level번 단계 기상 시각(짧은 표기 '6:50' · 없으면 '') */
+  function wakeLevelTime(h, level) {
+    if (!h || !Array.isArray(h.levels)) return '';
+    var lv = h.levels[(parseInt(level, 10) || h.currentLevel || 1) - 1] || {};
+    var m = wakeMinutes(lv.when);
+    if (m < 0) m = wakeMinutes(lv.action);
+    return m < 0 ? '' : clockShort(m);
+  }
+  /* 충분한 수면: 현재 기상 단계 시각에서 7시간 역산한 취침 목표 시각('HH:MM') */
+  function wakeBedAuto(h) {
+    if (!h || !Array.isArray(h.levels)) return '';
+    var lv = h.levels[(parseInt(h.currentLevel, 10) || 1) - 1] || {};
+    var m = wakeMinutes(lv.when);
+    if (m < 0) m = wakeMinutes(lv.action);
+    if (m < 0) return '';
+    var bed = ((m - 7 * 60) % 1440 + 1440) % 1440;
+    return pad2(Math.floor(bed / 60)) + ':' + pad2(bed % 60);
+  }
+  function wakeBedOf(h) { return (h && /^\d{2}:\d{2}$/.test(String(h.wakeBedtime || '')) ? h.wakeBedtime : wakeBedAuto(h)); }
+  /* 팀 키 — 'wake-650' ~ 'wake-600' (6:50 팀 ~ 6:00 팀) */
+  function wakeTeamKey(h) {
+    var t = wakeLevelTime(h);
+    return 'wake-' + (t ? t.replace(':', '') : '650');
+  }
   function wakeClockText(hour, minute, after) {
     var total = (hour * 60 + minute + after) % 1440;
     var hh = Math.floor(total / 60), mm = total % 60;
@@ -591,7 +625,10 @@ window.TM = (function () {
       levelHistory: [],
       signalHistory: [{ date: dkey(today()), signal: cfg.signal }],
       designBy: 'local',
-      maintain: false
+      maintain: false,
+      wakePurpose: '',
+      wakeBedtime: '',
+      wakeWeekend: true
     };
   }
 
@@ -685,7 +722,10 @@ window.TM = (function () {
       levelHistory: [],
       signalHistory: [{ date: dkey(today()), signal: signal }],
       designBy: 'ai',
-      maintain: false
+      maintain: false,
+      wakePurpose: '',
+      wakeBedtime: '',
+      wakeWeekend: true
     };
   }
 
@@ -966,9 +1006,66 @@ window.TM = (function () {
   }
   /* 상향 제안에서 '현재 단계 더 유지하기'를 고른 습관·단계는 다시 띄우지 않습니다.
      사용자가 원할 때 메인 화면의 '단계 조정'에서 언제든 직접 넘어갈 수 있습니다. (v20261218-35) */
+  /* ---------------- 기상 5일 연속 제안 (v20261226-51) ----------------
+     기상(wake) 습관은 현재 단계에서 '5일 연속 성공'하면 10분 빠른 다음 시간대로 당기자고 제안합니다.
+     - 연속 일수는 마지막 단계 변경일 다음 날부터 오늘(오늘 아직 기록 전이면 어제)까지 거꾸로 세는 성공일 수입니다.
+     - '조금 더 유지'를 고르면 같은 단계에서 성공일수 5일이 더 쌓일 때까지 다시 띄우지 않습니다(h.wakeKept).
+     - 최종 단계(6:00)에 도달하면 5일 연속 성공 시 유지 모드를 제안합니다. */
+  var WAKE_STREAK_DAYS = 5;
+  function wakeStreakAtLevel(h) {
+    if (!h) return 0;
+    var logs = h.logs || {};
+    var changed = !!(h.levelHistory && h.levelHistory.length);
+    var sinceKey = changed ? String(h.levelHistory[h.levelHistory.length - 1].date || '').slice(0, 10) : String(h.createdAt || dkey(today())).slice(0, 10);
+    var d = new Date(today().getFullYear(), today().getMonth(), today().getDate());
+    if (!isSuccess(logs[dkey(d)])) d = addDays(d, -1);
+    var n = 0, guard = 0;
+    while (guard++ < 400) {
+      var k = dkey(d);
+      if (changed ? k <= sinceKey : k < sinceKey) break;
+      if (!isSuccess(logs[k])) break;
+      n++; d = addDays(d, -1);
+    }
+    return n;
+  }
+  function wakeSuggestion(h) {
+    if (!h) return null;
+    var lastLevel = (h.levels && h.levels.length) || 6;
+    var streak = wakeStreakAtLevel(h);
+    if (streak < WAKE_STREAK_DAYS) return null;
+    var s = null;
+    if (h.currentLevel < lastLevel) {
+      var kept = h.wakeKept;
+      if (kept && kept.level === h.currentLevel && (metrics(h).successDays || 0) < (kept.successDays || 0) + WAKE_STREAK_DAYS) return null;
+      var fromLv = h.levels[h.currentLevel - 1] || {}, toLv = h.levels[h.currentLevel] || {};
+      var fromT = wakeTimeText(fromLv.when) || wakeTimeText(fromLv.action);
+      var toT = wakeTimeText(toLv.when) || wakeTimeText(toLv.action);
+      s = {
+        kind: 'up', from: h.currentLevel, to: h.currentLevel + 1, days: streak, wake: true,
+        title: '⏰ 5일 연속 성공!',
+        line1: (fromT ? fromT + ' 알람에 ' : '') + streak + '일 연속 성공했어요.',
+        line2: (toT ? toT + ' 알람으로 10분 당겨 볼까요?' : '다음 시간대로 당겨 볼까요?'),
+        text: (fromT ? fromT + ' 알람에 ' : '') + streak + '일 연속 성공했어요. ' + (toT ? toT + ' 알람으로 10분 당겨 볼까요?' : '다음 시간대로 당겨 볼까요?'),
+        okLabel: '다음 시간대로 당기기', keepLabel: '조금 더 유지',
+        foot: '성장하는 속도는 내가 결정해요.'
+      };
+    } else if (!h.maintain) {
+      var lvLast = h.levels[lastLevel - 1] || {};
+      var tLast = wakeTimeText(lvLast.when) || wakeTimeText(lvLast.action);
+      s = {
+        kind: 'maintain', from: lastLevel, to: lastLevel, wake: true,
+        text: (tLast ? tLast + ' 기상을 ' : '') + streak + '일 연속 해냈어요. 이제 이 시간을 지키는 「유지 모드」로 이어갈까요?'
+      };
+    }
+    if (!s) return null;
+    s.key = dismissKey(h, s);
+    if (state.dismissed[s.key]) return null;
+    return s;
+  }
   function keepKey(h, s) { return h.id + ':up:' + s.from + ':kept'; }
   function suggestion(h) {
     if (!h) return null;
+    if (h.type === 'wake') return wakeSuggestion(h);
     var logs = h.logs || {};
     var m = metrics(h);
     if (m.elapsed < 3) return null;
@@ -1023,6 +1120,12 @@ window.TM = (function () {
   }
   function dismissSuggestion(h, s) {
     if (!h || !s) return;
+    /* 기상 '조금 더 유지'는 같은 단계에서 성공일수 5일이 더 쌓일 때까지 다시 띄우지 않습니다. */
+    if (s.kind === 'up' && s.wake) {
+      h.wakeKept = { level: s.from, successDays: metrics(h).successDays || 0 };
+      save();
+      return;
+    }
     /* '현재 단계 더 유지하기'는 그 단계에서 다시 제안하지 않도록 영구히 기억합니다. (v20261218-35) */
     if (s.kind === 'up') state.dismissed[keepKey(h, s)] = true;
     else state.dismissed[s.key || dismissKey(h, s)] = true;
@@ -1345,6 +1448,13 @@ window.TM = (function () {
     growthOf: growthOf,
     suggestion: suggestion,
     dismissSuggestion: dismissSuggestion,
+    wakeTimeText: wakeTimeText,
+    wakeLevelTime: wakeLevelTime,
+    wakeBedAuto: wakeBedAuto,
+    wakeBedOf: wakeBedOf,
+    wakeTeamKey: wakeTeamKey,
+    wakeStreakAtLevel: wakeStreakAtLevel,
+    WAKE_STREAK_DAYS: WAKE_STREAK_DAYS,
     applyLevel: applyLevel,
     calendar: calendar,
     coach: coach,

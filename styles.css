@@ -1134,3 +1134,59 @@ body.gift-open{overflow:hidden}
   .gift-layer.is-open .gift-lid{transform:none;opacity:1}
   .gift-card,.gift-ok{opacity:1;transform:none;pointer-events:auto}
 }
+
+/* ---------- v20261226-51 기상 알람 특화 ---------- */
+/* 기상 성장 코스 6 + 30 + 30 = 66 진행 바 */
+.wake-course{margin:5px auto 0;max-width:300px}
+.wc-bar{display:flex;gap:3px;height:5px}
+.wc-seg{position:relative;flex:1;border-radius:999px;background:#E9ECE2;overflow:hidden}
+.wc-seg i{position:absolute;left:0;top:0;bottom:0;background:var(--sage);opacity:.5;border-radius:999px}
+.wc-seg.is-done i{opacity:1}
+.wc-labels{display:flex;margin-top:5px;font-size:9.5px;line-height:1.35;color:var(--faint);letter-spacing:-.03em;text-align:center}
+.wc-labels span{flex:1;min-width:0;word-break:keep-all}
+.wc-labels span:first-child{flex:0 0 22%;text-align:left}
+.wc-labels span:last-child{flex:0 0 24%;text-align:right}
+.wc-labels b{font-weight:700;color:var(--muted)}
+.wc-labels span.is-now{color:var(--sage-deep);font-weight:700}
+.wc-labels span.is-now b{color:var(--sage-deep)}
+/* 기상 한 줄 메모 — 하고 싶은 일 · 목표 취침 · 주말 유지 */
+.wake-notes{margin-top:10px;display:flex;flex-direction:column;gap:3px}
+.wake-notes p{font-size:11.5px;line-height:1.5;color:var(--muted);letter-spacing:-.01em;word-break:keep-all}
+.wake-notes .wn-purpose{color:var(--sage-deep);font-weight:600}
+.wake-notes .wn-bed b{font-weight:700;color:var(--sage-deep);font-variant-numeric:tabular-nums}
+.wake-notes .wn-week{color:var(--faint)}
+/* 온보딩 3/3 기상 3요소 */
+.wake-extra{margin-top:16px}
+.wake-set-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line-soft)}
+.wake-set-row .rk{font-size:13px;color:var(--charcoal)}
+.wake-set-row .rv{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--muted)}
+.wk-7h{font-size:11px;color:var(--faint);white-space:nowrap}
+.wake-set-row.row-toggle{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.wake-set-row.row-toggle .rk{padding:6px 0;margin:-6px 0}
+/* 기상 미션 시트 — 3초 꾹 누르기 */
+.wake-hold-wrap{display:flex;flex-direction:column;align-items:center;gap:16px;margin-top:22px}
+.wake-hold{position:relative;width:168px;height:168px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:var(--sage-soft);border:1.5px solid var(--sage-line);color:var(--sage-deep);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transition:transform .15s ease,background .15s ease,border-color .15s ease}
+.wake-hold.is-holding{transform:scale(.97);background:var(--sage);border-color:var(--sage);color:#F8F6EF}
+.wake-hold-ico{font-size:26px;line-height:1}
+.wake-hold-t{font-size:15px;font-weight:800;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.wake-hold-bar{width:100%;height:8px;border-radius:999px;background:#E9ECE2;overflow:hidden}
+.wake-hold-bar span{display:block;height:100%;width:0;border-radius:999px;background:var(--sage)}
+.wake-photo-add{display:flex;justify-content:center;margin-top:14px}
+.wake-photo-add span{font-size:12.5px;color:var(--sage-deep);border-bottom:1px solid var(--sage-line);padding-bottom:1px;cursor:pointer}
+.wake-photo-prev{margin-top:14px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.wake-photo-prev img{display:block;max-width:100%;max-height:170px;border-radius:14px;border:1px solid var(--line);object-fit:cover}
+/* 시간대별 기상 모임 */
+.team-card{padding-bottom:14px}
+.team-me{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px;padding:9px 12px;border-radius:12px;background:var(--sage-soft);border:1px solid var(--sage-line);font-size:12px;line-height:1.45;color:var(--sage-deep);word-break:keep-all}
+.team-me b{font-weight:700}
+.team-ok{flex:0 0 auto;font-size:11px;font-weight:700;color:var(--muted)}
+.team-ok.is-on{color:var(--sage-deep)}
+.team-list{display:flex;flex-direction:column;margin-top:8px;min-height:60px}
+.team-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 2px;border-bottom:1px solid var(--line-soft)}
+.team-row:last-child{border-bottom:0}
+.team-who{display:flex;flex-direction:column;min-width:0}
+.team-nick{font-size:13.5px;font-weight:600;color:var(--charcoal);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.team-nick em{font-style:normal;font-size:10px;font-weight:700;color:var(--sage-deep);background:var(--sage-soft);border-radius:999px;padding:1px 6px;margin-left:5px;vertical-align:1px}
+.team-sub{font-size:11px;color:var(--faint);font-variant-numeric:tabular-nums;margin-top:1px}
+.team-row .cheer-like{flex:0 0 auto}
+.wake-cta{margin-top:14px}
