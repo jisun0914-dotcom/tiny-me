@@ -852,7 +852,7 @@
     var liked = local.likes || {};
     var myStreak = isWake ? S.comboOf(h) : 0;
     var myChecked = local.checkins.some(function (x) { return x && x.group_key === myKey && x.date === todayKey(); });
-    var list = ui.team.loading ? '<p class="empty center">불러오는 중…</p>' : (items.length ? items.map(function (it) {
+    var list = (ui.team.loading && !items.length) ? '<p class="empty center">불러오는 중…</p>' : (items.length ? items.map(function (it) {
       return '<div class="team-row" data-team-id="' + esc(it.id) + '">' +
         '<div class="team-who"><span class="team-nick">' + esc(it.nickname) + (it.mine ? '<em>나</em>' : '') + '</span>' +
         '<span class="team-sub">' + esc(teamClock(it.created_at)) + (it.streak > 0 ? ' · 연속 ' + it.streak + '일째' : '') + '</span></div>' +
