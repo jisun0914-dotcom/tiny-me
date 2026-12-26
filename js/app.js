@@ -196,7 +196,7 @@
       var locked = i >= h.currentLevel && !!l.locked;
       var cls = i < h.currentLevel - 1 ? 'done' : (i === h.currentLevel - 1 ? 'current' : (locked ? 'locked' : ''));
       /* v20261226-51: 기상은 단계마다 알람 시각(6:50 → 6:40 → … → 6:00)을 그대로 보여 줍니다. */
-      var wakeT = h.type === 'wake' ? (S.wakeTimeText(l.when) || S.wakeTimeText(l.action)) : '';
+      var wakeT = h.type === 'wake' ? (S.wakeTimeText(l.action) || S.wakeTimeText(l.when)) : '';
       var txt = wakeT ? wakeT : (locked ? l.level + '단계' : esc(l.label));
       segs += '<span class="ladder-seg ' + cls + '"></span>';
       labels += '<span class="' + (i === h.currentLevel - 1 ? 'on' : (locked ? 'is-locked' : '')) + '"' + (locked ? ' aria-label="' + (wakeT ? esc(wakeT) : l.level + '단계') + ' 잠김"' : '') + '>' + txt + '</span>';
@@ -454,7 +454,7 @@
     var log = S.logOf(h.id, todayKey());
     var cleared = !!(log && S.isSuccess(log));
     var showSkipWarn = !cleared && twoDaySkipped(h);
-    var wakeT = h.type === 'wake' ? (S.wakeTimeText(lv.when) || S.wakeTimeText(lv.action)) : '';
+    var wakeT = h.type === 'wake' ? (S.wakeTimeText(lv.action) || S.wakeTimeText(lv.when)) : '';
     return '<div class="card today-card quest-card' + (cleared ? ' is-cleared' : '') + '" id="questCard">' +
       /* 상단 왼쪽 '내가 되고 싶은 사람' 라벨은 없앴습니다(v20261218-23). 오른쪽에는 실제 성공(실천) 반복 횟수만 보여 줍니다. */
       '<div class="quest-top">' +
@@ -1197,11 +1197,23 @@
     } catch (e) { baseAct = ''; }
     if (!baseAct) baseAct = String((cfg.actions && cfg.actions[idx]) || '').trim();
     return {
-      when: WHEN_HINT,
-      where: WHERE_HINT,
+      when: wakeWhenHint(d, idx),
+      where: wakeWhereHint(d, idx),
       action: baseAct.slice(0, 40),
       reward: REWARD_HINT
     };
+  }
+  /* v20261226-51: 기상 단계 카드의 흐린 예시 — 단계별 알람 시각·장소를 보여 줍니다.
+     (예: 1단계 '아침 6시 50분 알람이 울리면' / '거실 정수기 앞에서') */
+  function wakeWhenHint(d, idx) {
+    if (!d || d.type !== 'wake') return WHEN_HINT;
+    var arr = [];
+    try { arr = S.wakeWhens(d.goal || '') || []; } catch (e) { arr = []; }
+    return arr[idx] || WHEN_HINT;
+  }
+  function wakeWhereHint(d, idx) {
+    if (!d || d.type !== 'wake') return WHERE_HINT;
+    return (D.TYPES.wake.wheres || [])[idx] || WHERE_HINT;
   }
   /* 언제·어디서·보상 placeholder는 항상 고정 가이드 문구입니다.
      행동 placeholder만 새 습관 설계 중에는 AI/템플릿 추천값(ui.ob.hints), 수정·단계 시트에서는
@@ -1212,8 +1224,8 @@
     var h = (o && o.draft === d && o.hints && o.hints[idx]) || null;
     if (!h) return tpl;
     return {
-      when: WHEN_HINT,
-      where: WHERE_HINT,
+      when: wakeWhenHint(d, idx),
+      where: wakeWhereHint(d, idx),
       action: String(h.action || '').trim().slice(0, 40) || tpl.action,
       reward: REWARD_HINT
     };
@@ -2912,6 +2924,12 @@
         var prev = t.dataset.syncPrev;
         if (prev == null) prev = '';
         var v = t.value;
+        /* v20261226-51: 기상은 단계마다 알람 시각이 달라서 '언제'를 다른 단계로 복사하지 않습니다. */
+        if (ui.ob && ui.ob.draft && ui.ob.draft.type === 'wake' && prop === 'when') {
+          if (ui.ob.draft.levels && ui.ob.draft.levels[0]) ui.ob.draft.levels[0].when = v;
+          t.dataset.syncPrev = v;
+          return;
+        }
         /* 단계별 화면이라 2~5단계 입력칸은 DOM에 없으므로 draft를 바로 갱신한다. */
         if (ui.ob && ui.ob.draft && Array.isArray(ui.ob.draft.levels)) {
           if (ui.ob.draft.levels[0]) ui.ob.draft.levels[0][prop] = v;

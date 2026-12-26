@@ -468,20 +468,22 @@ window.TM = (function () {
   }
   function clockShort(min) { min = ((min % 1440) + 1440) % 1440; var hh = Math.floor(min / 60); return (hh % 12 || 12) + ':' + pad2(min % 60); }
   function wakeTimeText(text) { var m = wakeMinutes(text); return m < 0 ? '' : clockShort(m); }
-  /* 습관의 level번 단계 기상 시각(짧은 표기 '6:50' · 없으면 '') */
+  /* 습관의 level번 단계 기상 시각(짧은 표기 '6:50' · 없으면 '')
+     v20261226-51: 기상은 행동 문구(action)의 알람 시각을 기준으로 읽습니다.
+     (初回 입력에서 '언제' 칸이 모든 단계에 복사돼도 단계별 시간이 흔들리지 않도록) */
   function wakeLevelTime(h, level) {
     if (!h || !Array.isArray(h.levels)) return '';
     var lv = h.levels[(parseInt(level, 10) || h.currentLevel || 1) - 1] || {};
-    var m = wakeMinutes(lv.when);
-    if (m < 0) m = wakeMinutes(lv.action);
+    var m = wakeMinutes(lv.action);
+    if (m < 0) m = wakeMinutes(lv.when);
     return m < 0 ? '' : clockShort(m);
   }
   /* 충분한 수면: 현재 기상 단계 시각에서 7시간 역산한 취침 목표 시각('HH:MM') */
   function wakeBedAuto(h) {
     if (!h || !Array.isArray(h.levels)) return '';
     var lv = h.levels[(parseInt(h.currentLevel, 10) || 1) - 1] || {};
-    var m = wakeMinutes(lv.when);
-    if (m < 0) m = wakeMinutes(lv.action);
+    var m = wakeMinutes(lv.action);
+    if (m < 0) m = wakeMinutes(lv.when);
     if (m < 0) return '';
     var bed = ((m - 7 * 60) % 1440 + 1440) % 1440;
     return pad2(Math.floor(bed / 60)) + ':' + pad2(bed % 60);
@@ -1038,8 +1040,8 @@ window.TM = (function () {
       var kept = h.wakeKept;
       if (kept && kept.level === h.currentLevel && (metrics(h).successDays || 0) < (kept.successDays || 0) + WAKE_STREAK_DAYS) return null;
       var fromLv = h.levels[h.currentLevel - 1] || {}, toLv = h.levels[h.currentLevel] || {};
-      var fromT = wakeTimeText(fromLv.when) || wakeTimeText(fromLv.action);
-      var toT = wakeTimeText(toLv.when) || wakeTimeText(toLv.action);
+      var fromT = wakeTimeText(fromLv.action) || wakeTimeText(fromLv.when);
+      var toT = wakeTimeText(toLv.action) || wakeTimeText(toLv.when);
       s = {
         kind: 'up', from: h.currentLevel, to: h.currentLevel + 1, days: streak, wake: true,
         title: '⏰ 5일 연속 성공!',
@@ -1051,7 +1053,7 @@ window.TM = (function () {
       };
     } else if (!h.maintain) {
       var lvLast = h.levels[lastLevel - 1] || {};
-      var tLast = wakeTimeText(lvLast.when) || wakeTimeText(lvLast.action);
+      var tLast = wakeTimeText(lvLast.action) || wakeTimeText(lvLast.when);
       s = {
         kind: 'maintain', from: lastLevel, to: lastLevel, wake: true,
         text: (tLast ? tLast + ' 기상을 ' : '') + streak + '일 연속 해냈어요. 이제 이 시간을 지키는 「유지 모드」로 이어갈까요?'
@@ -1454,6 +1456,7 @@ window.TM = (function () {
     wakeBedOf: wakeBedOf,
     wakeTeamKey: wakeTeamKey,
     wakeStreakAtLevel: wakeStreakAtLevel,
+    wakeWhens: wakeWhens,
     WAKE_STREAK_DAYS: WAKE_STREAK_DAYS,
     applyLevel: applyLevel,
     calendar: calendar,
