@@ -2,6 +2,12 @@
 window.TM = (function () {
   var D = window.TM_DATA;
   var KEY = 'tinyme.v1';
+  /* v20261227-56: 동적 기상 단계 · 66일 공식 상수 — load() 가 모듈 첫 줄에서 normalize 를 부르므로
+     다른 var 초기화보다 먼저 여기에 둠(안 그러면 load 시점에 undefined → NaN). */
+  var WAKE_STEP_MIN = 10;
+  var WAKE_ADAPT_DAYS = 6;
+  var WAKE_TOTAL_DAYS = 66;
+  var WAKE_MAX_STEPS = 10;
   var state = load();
 
   /* ---------------- dates ---------------- */
@@ -169,11 +175,21 @@ window.TM = (function () {
     });
     h.envDone = envDone;
     var needLevels = levelCount(type);
-    if (Array.isArray(h.levels) && h.levels.length === needLevels) {
+    if (type === 'wake') {
+      /* v20261227-56: 기상 단계 수는 '지금 → 목표' 차이에 따라 2~11단계로 달라집니다. */
+      var wPlan = wakePlanOf(h);
+      h.wakeStart = clockTextOf(wPlan.start);
+      if (Array.isArray(h.levels) && h.levels.length === wPlan.n) {
+        /* 단계 수가 계획과 같으면 저장값 그대로 */
+      } else if (Array.isArray(h.levels) && h.levels.length === 5) {
+        /* v20261226-50: 예전 5단계 기상 습관(6:50·6:30·6:20·6:10·6:00)을 새 사다리로 옮깁니다. */
+        h.levels = migrateWakeLevels(h, h.levels);
+      } else {
+        h.levels = rebuildWakeLevels(h, wPlan);
+      }
+      needLevels = h.levels.length;
+    } else if (Array.isArray(h.levels) && h.levels.length === needLevels) {
       /* 단계 수가 현재 유형과 같으면 저장값 그대로 */
-    } else if (type === 'wake' && Array.isArray(h.levels) && h.levels.length === 5) {
-      /* v20261226-50: 기상 6단계(6:40 추가) — 예전 5단계 기상 습관을 6단계로 옮깁니다. */
-      h.levels = migrateWakeLevels(h, h.levels);
     } else {
       h.levels = designLevels(type, null);
     }
@@ -455,9 +471,11 @@ window.TM = (function () {
     if (h12 === 0) h12 = 12;
     return ap + ' ' + h12 + '시' + (minute ? ' ' + minute + '분' : '');
   }
-  /* '일찍 일어난다' 6단계 (v20261226-50 · v20261227-55) — 행동은 '6시 50분 기상' ~ '6시 기상'으로 간결하게,
-     알람 시각만 목표 기상 시각에서 50·40·30·20·10분 뒤 → 목표 시각으로 10분씩 당겨집니다.
-     예: 오전 6시 목표 → 6시 50분 → 6시 40분 → 6시 30분 → 6시 20분 → 6시 10분 → 6시. */
+  /* '일찍 일어난다' 단계 (v20261226-50 · v20261227-55 · v20261227-56)
+     v20261227-56: 단계를 '지금' 기상 시각 → '목표' 기상 시각까지 10분 간격으로 동적으로 만듭니다.
+     예) 지금 6:50 → 목표 6:00 = 6단계 (6시 50분 · 6시 40분 · 6시 30분 · 6시 20분 · 6시 10분 · 6시)
+         지금 6:30 → 목표 6:00 = 4단계 (6시 30분 · 6시 20분 · 6시 10분 · 6시)
+     기본값(지금 시각을 모를 때)은 목표 + 50분 → 6단계 (6시 50분 → 6시)입니다. */
   function wakeLadder() { return [50, 40, 30, 20, 10, 0]; }
   /* v20261226-51: 기상 시각 표기 헬퍼 — '6시 50분' → '6:50', 취침 목표는 '23:50' 형식입니다. */
   function pad2(n) { n = parseInt(n, 10) || 0; return (n < 10 ? '0' : '') + n; }
@@ -501,27 +519,73 @@ window.TM = (function () {
     var hh = Math.floor(total / 60), mm = total % 60;
     return { hour: hh, minute: mm, short: (hh % 12 || 12) + '시' + (mm ? ' ' + mm + '분' : '') };
   }
-  /* v20261227-55: 기상 6단계 행동은 간결하게 '6시 50분 기상' ~ '6시 기상' (옛 '알람에 거실 나와 물 한 잔 마시고 기상' 문구 교체).
+  /* v20261227-56: 동적 기상 단계 · 66일 공식 자동 배분
+     - 단계 수 n = (지금 - 목표) / 10분 + 1 (2~11단계, 최대 100분 차이)
+     - 66일 = 적응기 6일(1단계 시각) + 당기기 n×5일(5일마다 10분씩) + 정착기 나머지(목표 시각)
+       예) 6단계(6:50→6:00) 6 + 30 + 30 = 66 / 4단계(6:30→6:00) 6 + 20 + 40 = 66 / 7단계 6 + 35 + 25 = 66
+     - 단계가 아주 많아 적응기+당기기가 66일에 가까우면 정착기 최소 5일을 남기고 당기기를 줄입니다. */
+  /* '아침 6시 50분' 형식 텍스트 (목표·지금 시각 저장용) */
+  function clockTextOf(min) {
+    min = ((min % 1440) + 1440) % 1440;
+    var hh = Math.floor(min / 60), mm = min % 60;
+    var ap = (hh >= 18 || hh < 5) ? '밤' : (hh < 12 ? '아침' : '오후');
+    return ap + ' ' + (hh % 12 || 12) + '시' + (mm ? ' ' + mm + '분' : '');
+  }
+  function wakePlan(startMin, goalMin) {
+    var diff = ((startMin - goalMin) % 1440 + 1440) % 1440;
+    var steps = Math.round(diff / WAKE_STEP_MIN);
+    if (steps < 1) steps = 1;
+    if (steps > WAKE_MAX_STEPS) steps = WAKE_MAX_STEPS;
+    var n = steps + 1, times = [];
+    for (var i = 0; i < n; i++) times.push(((startMin - i * WAKE_STEP_MIN) % 1440 + 1440) % 1440);
+    var adapt = WAKE_ADAPT_DAYS;
+    var climb = n * 5;
+    var settle = WAKE_TOTAL_DAYS - adapt - climb;
+    if (settle < 5) {
+      climb = Math.max(5, WAKE_TOTAL_DAYS - adapt - 5);
+      settle = WAKE_TOTAL_DAYS - adapt - climb;
+    }
+    return { start: times[0], goal: times[n - 1], times: times, n: n, steps: steps, diff: steps * WAKE_STEP_MIN, adapt: adapt, climb: climb, settle: settle, total: WAKE_TOTAL_DAYS };
+  }
+  /* 습관(또는 설계 초안)에서 기상 계획을 읽습니다. wakeStart 가 없으면 1단계 시각 → 없으면 목표 + 50분(6단계). */
+  function wakePlanOf(h) {
+    if (!h || h.type !== 'wake') return wakePlan(360 + 50, 360);
+    var g = parseWakeClock(h.goal || '');
+    var goalMin = g.hour * 60 + g.minute;
+    var startMin = wakeMinutes(h.wakeStart);
+    if (startMin < 0 && Array.isArray(h.levels) && h.levels.length) {
+      startMin = wakeMinutes(h.levels[0] && h.levels[0].action);
+    }
+    if (startMin < 0) startMin = goalMin + 50;
+    var d = ((startMin - goalMin) % 1440 + 1440) % 1440;
+    if (d < WAKE_STEP_MIN || d > WAKE_MAX_STEPS * WAKE_STEP_MIN) startMin = goalMin + 50;
+    return wakePlan(startMin, goalMin);
+  }
+  function wakeTimesOf(goalText, startText) {
+    var g = parseWakeClock(goalText);
+    var goalMin = g.hour * 60 + g.minute;
+    var sm = wakeMinutes(startText);
+    var startMin = sm >= 0 ? sm : goalMin + 50;
+    return wakePlan(startMin, goalMin).times;
+  }
+  /* v20261227-55: 기상 행동은 간결하게 '6시 50분 기상' ~ '6시 기상' (옛 '알람에 거실 나와 물 한 잔 마시고 기상' 문구 교체).
+     v20261227-56: 지금 시각(startText)에서 목표까지 10분 간격 단계 수만큼 만듭니다.
      'N시 [M분]' 형식은 wakeMinutes()가 그대로 읽어 단계별 시각 계산이 유지됩니다. */
-  function wakeActions(text) {
-    var w = parseWakeClock(text);
-    return wakeLadder().map(function (after) {
-      return wakeClockText(w.hour, w.minute, after).short + ' 기상';
+  function wakeActions(text, startText) {
+    return wakeTimesOf(text, startText).map(function (m) {
+      return wakeClockText(Math.floor(m / 60), m % 60, 0).short + ' 기상';
     });
   }
-  /* v20261226-53: 기상 6단계 표에 쓰는 짧은 시각 라벨 — 목표 시각 기준 '6시 50분' ~ '6시'.
-     (2/3 사다리 표 '1단계 6시 50분 기상' ~ '6단계 6시 기상' · 66일 흐름 카드에서 사용) */
-  function wakeTimeLabels(text) {
-    var w = parseWakeClock(text);
-    return wakeLadder().map(function (after) {
-      return wakeClockText(w.hour, w.minute, after).short;
+  /* 기상 단계 표에 쓰는 짧은 시각 라벨 — '6시 50분' ~ '6시'. (2/3 사다리 표 · 66일 흐름 카드) */
+  function wakeTimeLabels(text, startText) {
+    return wakeTimesOf(text, startText).map(function (m) {
+      return wakeClockText(Math.floor(m / 60), m % 60, 0).short;
     });
   }
-  /* 기상 '언제' 예시 — 목표 기상 시각에 맞춘 6단계 알람 시각입니다. */
-  function wakeWhens(text) {
-    var w = parseWakeClock(text);
-    return wakeLadder().map(function (after) {
-      var c = wakeClockText(w.hour, w.minute, after);
+  /* 기상 '언제' 예시 — 단계별 알람 시각입니다. */
+  function wakeWhens(text, startText) {
+    return wakeTimesOf(text, startText).map(function (m) {
+      var c = wakeClockText(Math.floor(m / 60), m % 60, 0);
       var ap = (c.hour >= 18 || c.hour < 5) ? '밤' : (c.hour < 12 ? '아침' : '오후');
       return ap + ' ' + c.short + ' 알람이 울리면';
     });
@@ -570,9 +634,43 @@ window.TM = (function () {
     });
     return out;
   }
-  function designLevels(type, target, goalText) {
+  /* v20261227-56: 기상 계획이 바뀌어 단계 수가 달라졌을 때, 알람 시각이 같은 단계의 적어 둔
+     내용(언제·어디서·행동·보상)은 그대로 옮기고 새 단계는 템플릿 추천값으로 채웁니다. */
+  function rebuildWakeLevels(h, plan) {
+    var tpl = designLevels('wake', null, (h && h.goal) || '', clockTextOf(plan.start));
+    var oldLevels = Array.isArray(h && h.levels) ? h.levels : [];
+    var used = {};
+    return tpl.map(function (lv, i) {
+      var match = -1, k = wakeClockKey(lv.action);
+      for (var j = 0; j < oldLevels.length; j++) {
+        if (used[j]) continue;
+        if (k && wakeClockKey(oldLevels[j] && oldLevels[j].action) === k) { match = j; break; }
+      }
+      var next = Object.assign({}, lv);
+      if (match >= 0) {
+        used[match] = true;
+        var o = oldLevels[match] || {};
+        var oa = String(o.action || '').replace(/\s+/g, ' ').trim();
+        if (oa) next.action = oa;
+        next.when = String(o.when || '').replace(/\s+/g, ' ').trim();
+        next.where = String(o.where || '').replace(/\s+/g, ' ').trim();
+        next.reward = String(o.reward || '').replace(/\s+/g, ' ').trim().slice(0, 40);
+      }
+      return next;
+    });
+  }
+  function designLevels(type, target, goalText, startText) {
     var cfg = D.TYPES[type] || D.TYPES.growth;
     var unit = cfg.unit;
+    /* v20261227-56: 기상은 '지금 → 목표' 10분 간격 단계 수(2~11단계)만큼 만듭니다. */
+    if (type === 'wake') {
+      var wActs = wakeActions(goalText, startText);
+      var wBase = cfg.base || [2];
+      return wActs.map(function (act, i) {
+        var v = wBase[Math.min(i, wBase.length - 1)] || 2;
+        return { level: i + 1, amount: v, unit: unit, label: v + unit, minutes: v, action: act, reward: '', when: '', where: '' };
+      });
+    }
     var goalAmt = (target == null ? cfg.base[cfg.base.length - 1] : target);
     var amounts;
     if (type === 'saving') {
@@ -606,7 +704,7 @@ window.TM = (function () {
     }
     return body || (D.TYPES[ty] || D.TYPES.growth).label;
   }
-  function design(goal) {
+  function design(goal, wakeStart) {
     var text = String(goal || '').trim();
     var type = detectType(text);
     var cfg = D.TYPES[type];
@@ -618,7 +716,9 @@ window.TM = (function () {
       if (kg != null) goalText = '건강한 식습관과 움직임으로 ' + (Math.round(kg * 10) / 10) + 'kg 감량하기';
     }
     if (title.length > 18) title = title.slice(0, 18) + '…';
-    var levels = lockFutureLevels(designLevels(type, t.value, text));
+    var levels = lockFutureLevels(designLevels(type, t.value, text, wakeStart));
+    /* v20261227-56: 기상 '지금' 시각(1단계)을 wakeStart 에 보관합니다. 없으면 목표 + 50분(6단계). */
+    var wPlan = type === 'wake' ? wakePlanOf({ type: 'wake', goal: text, wakeStart: wakeStart, levels: levels }) : null;
     return {
       id: null,
       type: type,
@@ -642,7 +742,8 @@ window.TM = (function () {
       maintain: false,
       wakePurpose: '',
       wakeBedtime: '',
-      wakeWeekend: true
+      wakeWeekend: true,
+      wakeStart: wPlan ? clockTextOf(wPlan.start) : ''
     };
   }
 
@@ -1473,6 +1574,11 @@ window.TM = (function () {
     wakeStreakAtLevel: wakeStreakAtLevel,
     wakeWhens: wakeWhens,
     wakeTimeLabels: wakeTimeLabels,
+    wakeActions: wakeActions,
+    wakePlan: wakePlan,
+    wakePlanOf: wakePlanOf,
+    wakeClockShort: clockShort,
+    wakeClockTextOf: clockTextOf,
     WAKE_STREAK_DAYS: WAKE_STREAK_DAYS,
     applyLevel: applyLevel,
     calendar: calendar,

@@ -1232,14 +1232,20 @@ body.gift-open{overflow:hidden}
 .road66-seg.is-adapt{background:#C5D8BF;color:var(--sage-deep)}
 .road66-seg.is-pull{background:var(--sage);color:#F8F6EF}
 .road66-seg.is-settle{background:#C19A3E;color:#FFFDF6}
-.road66-legend{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:9px}
+.road66-legend{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:4px;margin-top:9px}
+/* v20261227-56: 3칸을 위 막대와 같은 비율(flex → inline grid-template-columns)로 맞추고 가운데 정렬합니다.
+   당기기는 초록 30일 막대 정중앙, 정착기는 골드 30일 막대 정중앙에 옵니다. 적응기는 왼쪽 6일 막대 아래 좌정렬(넘침 허용). */
 .road66-col{min-width:0}
-.road66-col .road66-phase{display:block;font-size:11px;font-weight:800;line-height:1.4;letter-spacing:-.02em}
+.road66-col.is-adapt{text-align:left}
+.road66-col.is-pull,.road66-col.is-settle{text-align:center}
+.road66-col .road66-phase{display:block;font-size:11px;font-weight:800;line-height:1.4;letter-spacing:-.02em;white-space:nowrap}
 .road66-col.is-adapt .road66-phase{color:var(--sage)}
 .road66-col.is-pull .road66-phase{color:var(--sage-deep)}
 .road66-col.is-settle .road66-phase{color:#9A7826}
 .road66-col .road66-tm{display:block;margin-top:1px;font-size:12.5px;font-weight:800;line-height:1.35;color:var(--charcoal);letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
 .road66-col .road66-note{display:block;margin-top:1px;font-size:9.5px;line-height:1.4;color:var(--faint);letter-spacing:-.03em;white-space:nowrap}
+/* v20261227-56: 적응기 칸(6해 좁음)의 '동작 익히기'는 칸 안에서 두 줄로 접어 옆 '당기기' 칸 글과 겹치지 않게 합니다. */
+.road66-col.is-adapt .road66-note{white-space:normal;word-break:keep-all;line-height:1.3}
 
 /* ---------- v20261226-52 오늘 메인 초미니멀 (360×780 한 화면) ---------- */
 .quest-card{padding:16px 18px 14px}
@@ -1253,16 +1259,16 @@ body.gift-open{overflow:hidden}
 .today-hero.is-act{font-size:20px;line-height:1.35;font-weight:700;color:var(--charcoal)}
 .today-hero-sub{margin-top:5px;font-size:12px;line-height:1.4;color:#6F7A70;letter-spacing:-.01em}
 .today-hero-sub b{font-weight:800;color:#1F4A2D;font-variant-numeric:tabular-nums}
-.quest-card .quest-tree{height:262px;margin:10px 0 0;align-items:flex-end}
-.quest-card .qt-svg{height:258px;width:258px}
-.quest-card .quest-tree::before{width:290px;height:38px;bottom:12px}
+/* v20261227-56: 오늘 화면 — '오늘 밤 취침' 줄 복원 + '환경 체크'를 막대 아래에 바로 펼쳐 보여주므로
+   나무 높이를 1차로 줄이고, 환경 항목 수(data-env-n)에 따라 나무 크기를 맞춥니다(한 화면 360×780). */
+.quest-card .quest-tree{height:208px;margin:6px 0 0;align-items:flex-end}
+.quest-card .qt-svg{height:204px;width:204px}
+.quest-card .quest-tree::before{width:246px;height:32px;bottom:10px}
+.quest-card[data-env-n="3"] .quest-tree{height:180px}
+.quest-card[data-env-n="3"] .qt-svg{height:176px;width:176px}
+.quest-card[data-env-n="4"] .quest-tree,.quest-card[data-env-n="5"] .quest-tree{height:160px}
+.quest-card[data-env-n="4"] .qt-svg,.quest-card[data-env-n="5"] .qt-svg{height:156px;width:156px}
 .quest-card .wake-course{width:100%;max-width:none;margin:2px 0 0}
-.quest-card .env-card{margin-top:10px;background:transparent;border:1px solid var(--line-soft);border-radius:12px}
-.quest-card .env-card.is-open{background:color-mix(in srgb,var(--sage-soft) 62%,#fff);border-color:var(--sage-line)}
-.quest-card .env-head{padding:6px 11px}
-.quest-card .env-k{font-size:11.5px;font-weight:600;color:var(--muted)}
-.quest-card .env-count{font-size:10.5px;color:var(--muted)}
-.quest-card .env-body{padding:0 12px 10px}
 .quest-card .actions{margin-top:12px}
 .quest-card .quest-link{margin-top:0;padding:5px 2px;font-size:11px}
 @media (max-width:380px){
@@ -1270,28 +1276,48 @@ body.gift-open{overflow:hidden}
   .today-hero{font-size:25px}
   .today-hero.today-hero-clock{font-size:40px}
   .today-hero.is-act{font-size:19px}
-  .quest-card .quest-tree{height:258px}
-  .quest-card .qt-svg{height:254px;width:254px}
-  .quest-card .quest-tree::before{width:280px;height:36px;bottom:12px}
+  .quest-card .quest-tree{height:206px}
+  .quest-card .qt-svg{height:202px;width:202px}
+  .quest-card .quest-tree::before{width:240px;height:32px;bottom:10px}
+  .quest-card[data-env-n="3"] .quest-tree{height:178px}
+  .quest-card[data-env-n="3"] .qt-svg{height:174px;width:174px}
+  .quest-card[data-env-n="4"] .quest-tree,.quest-card[data-env-n="5"] .quest-tree{height:158px}
+  .quest-card[data-env-n="4"] .qt-svg,.quest-card[data-env-n="5"] .qt-svg{height:154px;width:154px}
   .quest-card .actions{margin-top:14px}
 }
 
-/* ---------- v20261227-55 오늘 '환경 체크' 알약 · 환경 체크 시트 · 온보딩 3/3 '세팅 예시' ---------- */
-.today-env-pill{margin-top:8px;text-align:center}
-.env-pill{display:inline-flex;align-items:center;justify-content:center;gap:5px;height:30px;padding:0 13px;border-radius:999px;border:1px solid var(--sage-line);background:color-mix(in srgb,var(--sage-soft) 55%,#fff);font:inherit;font-size:11.5px;font-weight:700;line-height:1;letter-spacing:-.01em;color:var(--sage-deep);transition:opacity .15s ease,background .15s ease}
-.env-pill:active{opacity:.75}
-.env-pill .env-pill-ico{font-size:11.5px;line-height:1}
-.env-pill .env-pill-n{font-weight:800;font-variant-numeric:tabular-nums;color:var(--sage-deep)}
-.env-pill.is-all{background:var(--sage);border-color:var(--sage);color:#F8F6EF}
-.env-pill.is-all .env-pill-n{color:#F8F6EF}
-.env-sleep{display:flex;align-items:center;justify-content:center;gap:5px;margin-top:14px;padding:11px 12px;border-radius:14px;border:1px solid var(--sage-line);background:var(--sage-soft);font-size:12.5px;line-height:1.3;color:var(--charcoal);letter-spacing:-.01em}
-.env-sleep .env-sleep-t{font-weight:800;color:#1F4A2D;font-variant-numeric:tabular-nums}
-.env-sleep .env-sleep-s{font-size:11.5px;color:var(--muted)}
-.sheet .env-bar{background:#E9ECE2;margin-top:14px}
-.env-sheet-list{margin-top:12px;gap:6px}
-.env-sheet-list .env-row{padding:11px 12px;border-radius:12px;border:1px solid var(--line-soft);background:#fff}
-.env-sheet-list .env-row.is-on{background:var(--sage-soft);border-color:var(--sage-line)}
-.env-empty{margin:4px 0;font-size:12px;line-height:1.5;color:var(--muted)}
+/* ---------- v20261227-56 오늘 '환경 체크' 바로 펼침(알약·시트 없음) · 1/3 지금/목표 시계 · 온보딩 3/3 '세팅 예시' ---------- */
+.env-direct{margin:8px 0 0;padding:7px 11px 7px;border-radius:13px;border:1px solid var(--line-soft);background:color-mix(in srgb,var(--sage-soft) 45%,#fff)}
+.env-direct.is-all{border-color:var(--sage-line)}
+.env-direct-head{display:flex;align-items:center;gap:5px;line-height:1.2}
+.env-direct-head .env-ico{font-size:11px;line-height:1}
+.env-direct-head .env-k{flex:1;min-width:0;font-size:11px;font-weight:700;letter-spacing:-.01em;color:var(--muted)}
+.env-direct-head .env-count{font-size:10.5px;font-weight:800;color:var(--muted);letter-spacing:.01em;font-variant-numeric:tabular-nums}
+.env-direct .env-bar{height:3px;border-radius:999px;background:rgba(255,255,255,.92);overflow:hidden;margin-top:5px}
+.env-direct .env-bar span{display:block;height:100%;border-radius:999px;background:var(--sage);transition:width .25s ease}
+.env-direct .env-list{margin-top:2px;gap:0}
+.env-direct .env-row{padding:4px 0;gap:8px}
+.env-direct .env-dot{flex:0 0 18px;width:18px;height:18px;border-radius:50%;border:1.3px solid var(--sage-line);background:#fff;display:grid;place-items:center;color:transparent}
+.env-direct .env-dot svg{width:10px;height:10px}
+.env-direct .env-row.is-on .env-dot{background:var(--sage);border-color:var(--sage);color:#fff}
+.env-direct .env-t{font-size:12px;line-height:1.35;letter-spacing:-.01em;color:var(--charcoal);word-break:keep-all}
+.env-direct .env-row.is-on .env-t{color:var(--faint);text-decoration:line-through;text-decoration-thickness:1px}
+.env-direct .env-foot{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-top:1px}
+.env-direct .env-note{font-size:10px;line-height:1.4;color:var(--faint);letter-spacing:-.005em}
+.env-direct .env-edit{flex:0 0 auto;font-size:10px;color:var(--muted);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line)}
+/* 1/3 '지금 / 목표' 두 시각 선택 칸 + 큰 시계 */
+.clock-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:18px}
+.clock-pick{display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 6px 8px;border-radius:16px;border:1.5px solid var(--line);background:var(--ivory);transition:border-color .15s ease,background .15s ease}
+.clock-pick .cp-k{font-size:11px;font-weight:700;letter-spacing:.02em;color:var(--muted)}
+.clock-pick .cp-v{display:inline-flex;align-items:baseline;gap:4px;line-height:1.15}
+.clock-pick .cp-ap{font-style:normal;font-size:10.5px;font-weight:700;color:var(--sage)}
+.clock-pick .cp-t{font-size:20px;font-weight:700;letter-spacing:-.03em;color:var(--charcoal);font-variant-numeric:tabular-nums}
+.clock-pick.is-on{border-color:var(--sage);background:var(--sage-soft)}
+.clock-pick.is-on .cp-k{color:var(--sage-deep)}
+.clock-pick.is-on .cp-t{color:#1F4A2D}
+.clock-flow{margin-top:16px;text-align:center;font-size:11.5px;font-weight:600;line-height:1.4;color:var(--muted);letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.clock-flow .cf-arrow,.clock-flow .cf-sep{margin:0 5px;color:var(--faint)}
+.clock-flow b{font-weight:800;color:var(--sage-deep)}
 .env-ex-label{margin:12px 0 0;font-size:11px;font-weight:700;letter-spacing:.04em;color:var(--sage)}
 .t3-card .env-ex-list{margin-top:6px}
 .env-ex-item .env-ex-txt{flex:1;min-width:0;font-size:13px;line-height:1.45;letter-spacing:-.01em;color:var(--charcoal);word-break:keep-all}
