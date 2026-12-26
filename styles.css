@@ -94,12 +94,7 @@ ul,ol{margin:0;padding:0;list-style:none}
 }
 .icon-btn:active{transform:scale(.94)}
 .top-actions{display:flex;align-items:center;gap:7px}
-.coach-pill{
-  height:36px;padding:0 12px;border-radius:999px;display:inline-flex;align-items:center;gap:5px;
-  color:var(--sage-deep);background:var(--sage-soft);border:1px solid var(--sage-line);
-  font-size:12px;font-weight:700;letter-spacing:.01em;transition:background .2s ease, transform .2s ease;
-}
-.coach-pill:active{transform:scale(.96);background:var(--sage-line)}
+/* v20261226-54: 헤더 '✨ 코치' 버튼 제거 — 오른쪽에는 설정(해) 아이콘만 남깁니다. */
 
 /* ---------- layout ---------- */
 .main{flex:1;padding:4px 20px calc(84px + var(--safe-bottom));}
@@ -525,6 +520,17 @@ ul,ol{margin:0;padding:0;list-style:none}
 .ob-src-row .design-src{margin-top:0}
 .form-block .flabel{font-size:11px;font-weight:600;letter-spacing:.03em;color:var(--sage)}
 .form-block .fhint{font-size:11.5px;color:var(--faint);margin-top:4px;line-height:1.5}
+/* v20261226-54: 3/3 재배치 — '환경 세팅'·'일어나서 하고 싶은 일 (즉시적 보상)' 둥근 카드 2장 + 같은 석션 제목 */
+.t3-card{margin-top:14px;padding:15px 14px 14px;border:1px solid var(--line);border-radius:18px;background:var(--paper);box-shadow:var(--shadow-card)}
+.t3-title{margin:0;font-size:15px;font-weight:800;line-height:1.4;letter-spacing:-.02em;color:var(--sage-deep);word-break:keep-all}
+.t3-card .env-guide{margin-top:3px;font-size:11.5px;line-height:1.5;color:var(--muted);word-break:keep-all}
+.t3-card .wake-sleep-rows{margin-top:2px}
+.t3-card .wake-sleep-rows .wake-set-row:first-child{margin-top:10px}
+.t3-card .env-list{margin-top:9px}
+.t3-card .env-add{margin-top:9px}
+.wake-purpose{margin-top:12px}
+.wake-purpose .field{margin-top:9px;background:#fff}
+.ob-step3 .ob-actions{margin-top:16px}
 .field{
   width:100%;margin-top:7px;border:1px solid var(--line);border-radius:12px;background:#fff;
   padding:11px 12px;font-size:13.5px;line-height:1.5;outline:none;transition:border-color .16s ease;
@@ -823,14 +829,15 @@ ul,ol{margin:0;padding:0;list-style:none}
 .quest-link:active{color:var(--sage-deep)}
 
 /* --- 실천 완료 패널 (가운데 정렬 · CLEAR 도장 없음) --- */
-.record-panel{margin-top:9px;padding-top:8px;border-top:1px solid var(--line);text-align:center}
+/* v20261226-54: '오늘 기록 보기 ›' 링크를 '오늘도 해냈어요!' 바로 아래 줄 가운데로 (세로 정렬·gap 6px) */
+.record-panel{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:9px;padding-top:8px;border-top:1px solid var(--line);text-align:center}
 .rp-head{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:15px;font-weight:700;letter-spacing:-.015em;color:var(--sage-deep)}
 .rp-head .mark{flex:0 0 auto;width:21px;height:21px;border-radius:50%;display:grid;place-items:center;background:var(--sage);color:#fff;font-size:11px;font-weight:700}
 .record-panel.is-missed .rp-head{color:var(--rose)}
 .record-panel.is-missed .rp-head .mark{background:#EADFD8;color:var(--rose)}
 .record-sub{margin-top:3px;font-size:12px;color:var(--muted);letter-spacing:-.005em;word-break:keep-all}
 .rp-next{margin-top:6px;padding:5px 12px;border-radius:11px;background:color-mix(in srgb,var(--sage-soft) 52%,#fff);font-size:12px;line-height:1.4;color:var(--sage-deep);letter-spacing:-.005em;word-break:keep-all}
-.rp-link{margin-top:2px;padding:3px 8px;font-size:11.5px;color:var(--faint);letter-spacing:.01em}
+.rp-link{margin-top:0;padding:3px 8px;font-size:11.5px;color:var(--faint);letter-spacing:.01em}
 .rp-link span{margin-left:2px;opacity:.75}
 .rp-link:active{color:var(--sage-deep)}
 /* --- 환경 만들기 카드 (접기·펼치기) --- */
@@ -1009,7 +1016,6 @@ ul,ol{margin:0;padding:0;list-style:none}
 /* v20261226-52: 온보딩 2/3 초미니멀 — 머리줄 없이 안내 2줄 + 사다리 표만 */
 .rule2-min .rule2-hint{margin-top:0}
 /* v20261226-53: 2/3 초미니멀 기상 6단계 사다리 — 동작 한 줄 + '1단계 6시 50분 기상' ~ '6단계 6시 기상' */
-.wake-flow{margin:0 0 8px;font-size:11.5px;font-weight:700;line-height:1.4;letter-spacing:-.02em;color:var(--sage-deep);word-break:keep-all}
 .rule2-wake .rule5{margin-top:0}
 .rule2-wake .rule5-step{grid-template-columns:auto minmax(0,1fr);padding:7px 9px}
 .rule2-wake .rule5-text{font-weight:600;letter-spacing:-.03em}
@@ -1145,18 +1151,17 @@ body.gift-open{overflow:hidden}
 
 /* ---------- v20261226-51 기상 알람 특화 ---------- */
 /* 기상 성장 코스 6 + 30 + 30 = 66 진행 바 */
-.wake-course{margin:5px auto 0;max-width:300px}
-.wc-bar{display:flex;gap:3px;height:5px}
-.wc-seg{position:relative;flex:1;border-radius:999px;background:#E9ECE2;overflow:hidden}
-.wc-seg i{position:absolute;left:0;top:0;bottom:0;background:var(--sage);opacity:.5;border-radius:999px}
+/* v20261226-54: 66일 진행 바 — 높이 22px 둥근 막대 안에 '6일 · 30일 · 30일'(6:30:30) + 바 위 오른쪽 'N / 66일' */
+.wake-course{margin:6px auto 0;max-width:300px}
+.wc-count{margin-bottom:5px;text-align:right;font-size:11px;font-weight:700;line-height:1.3;letter-spacing:-.01em;color:var(--muted);font-variant-numeric:tabular-nums}
+.wc-count b{font-weight:800;color:var(--sage-deep)}
+.wc-bar{display:flex;gap:4px;height:22px}
+.wc-seg{position:relative;flex:1;min-width:34px;border-radius:999px;background:#E9ECE2;overflow:hidden}
+.wc-seg i{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:var(--sage);opacity:.5;transition:width .3s ease}
 .wc-seg.is-done i{opacity:1}
-.wc-labels{display:flex;margin-top:5px;font-size:9.5px;line-height:1.35;color:var(--faint);letter-spacing:-.03em;text-align:center}
-.wc-labels span{flex:1;min-width:0;word-break:keep-all}
-.wc-labels span:first-child{flex:0 0 22%;text-align:left}
-.wc-labels span:last-child{flex:0 0 24%;text-align:right}
-.wc-labels b{font-weight:700;color:var(--muted)}
-.wc-labels span.is-now{color:var(--sage-deep);font-weight:700}
-.wc-labels span.is-now b{color:var(--sage-deep)}
+.wc-seg-l{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;height:100%;font-size:10.5px;font-weight:700;line-height:1;letter-spacing:-.02em;color:var(--muted);font-variant-numeric:tabular-nums}
+.wc-seg.is-now .wc-seg-l{color:var(--sage-deep);font-weight:800}
+.wc-seg.is-done .wc-seg-l{color:#F8F6EF;font-weight:800}
 /* 기상 한 줄 메모 — 하고 싶은 일 · 목표 취침 · 주말 유지 */
 .wake-notes{margin-top:10px;display:flex;flex-direction:column;gap:3px}
 .wake-notes p{font-size:11.5px;line-height:1.5;color:var(--muted);letter-spacing:-.01em;word-break:keep-all}
@@ -1202,53 +1207,72 @@ body.gift-open{overflow:hidden}
 .group-chips.team-chips{gap:4px;overflow:visible;margin:0 0 10px;padding:2px 0 4px}
 .group-chips.team-chips .group-chip{flex:1;min-width:0;padding:6px 0;text-align:center;font-size:11px;letter-spacing:-.04em;white-space:nowrap}
 
-/* ---------- v20261226-52 온보딩 2/3 66일 완성 흐름 카드 ---------- */
-.road66{margin-top:12px;padding:12px 12px;border:1px solid var(--line);border-radius:16px;background:var(--paper);box-shadow:var(--shadow-card)}
+/* ---------- v20261226-54 온보딩 1/3 큰 시계 카드 + 반듯한 3×2 시간 그리드 ---------- */
+.clock-card{margin-top:18px;padding:18px 12px 14px;border:1px solid var(--line);border-radius:24px;background:var(--paper);box-shadow:var(--shadow-card)}
+.clock-row{display:grid;grid-template-columns:58px minmax(0,1fr) 58px;align-items:center;gap:6px}
+.clock-step{height:34px;border-radius:999px;border:1px solid var(--line);background:var(--ivory);font-size:11px;font-weight:700;letter-spacing:-.02em;color:var(--sage-deep);white-space:nowrap;font-variant-numeric:tabular-nums;transition:background .15s ease,border-color .15s ease}
+.clock-step:active{background:var(--sage-soft);border-color:var(--sage-line)}
+.clock-step:disabled{opacity:.35}
+.clock-face{display:flex;align-items:baseline;justify-content:center;gap:6px;min-width:0}
+.clock-ampm{flex:0 0 auto;font-size:14px;font-weight:700;letter-spacing:.01em;color:var(--sage)}
+.clock-time{font-size:56px;font-weight:300;line-height:1.02;letter-spacing:-.04em;color:var(--sage-deep);font-variant-numeric:tabular-nums}
+.clock-sub{margin-top:6px;text-align:center;font-size:11.5px;font-weight:600;color:var(--muted);letter-spacing:-.01em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.time-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.time-cell{min-height:54px;border-radius:15px;border:1.5px solid var(--line);background:#fff;font-size:16.5px;font-weight:600;color:var(--charcoal);letter-spacing:-.01em;font-variant-numeric:tabular-nums;transition:background .15s ease,border-color .15s ease,color .15s ease,box-shadow .15s ease}
+.time-cell:active{background:var(--sage-soft)}
+.time-cell.is-on{background:var(--sage);border-color:var(--sage-deep);color:#F8F6EF;font-weight:800;box-shadow:0 3px 0 var(--sage-deep)}
+@media (max-width:340px){
+  .clock-row{grid-template-columns:50px minmax(0,1fr) 50px}
+  .clock-time{font-size:50px}
+  .time-cell{min-height:50px;font-size:15px}
+}
+
+/* ---------- v20261226-52·54 온보딩 2/3 66일 완성 흐름 카드 — 세로 수직선 타임라인 ---------- */
+.road66{margin-top:12px;padding:12px 13px 13px;border:1px solid var(--line);border-radius:16px;background:var(--paper);box-shadow:var(--shadow-card)}
 .road66-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .road66-title{font-size:12.5px;font-weight:800;letter-spacing:-.02em;color:var(--sage-deep)}
 .road66-sum{font-size:10.5px;font-weight:700;color:var(--sage-deep);background:var(--sage-soft);border-radius:999px;padding:2px 8px;letter-spacing:-.01em;font-variant-numeric:tabular-nums;white-space:nowrap}
-.road66-list{margin-top:9px;display:flex;flex-direction:column;gap:7px}
-.road66-step{padding:8px 10px 9px;border:1px solid var(--line-soft);border-radius:12px;background:#fff}
-.road66-step.is-adapt{background:color-mix(in srgb,var(--sage-soft) 42%,#fff)}
-.road66-step.is-settle{background:color-mix(in srgb,var(--butter-soft) 55%,#fff);border-color:#EEDCAF}
-.road66-top{display:flex;align-items:center;gap:6px}
-.road66-no{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;background:var(--sage);color:#F8F6EF;font-size:9.5px;font-weight:800}
-.road66-step.is-settle .road66-no{background:#A88A3A}
-.road66-name{font-size:11.5px;font-weight:800;color:var(--charcoal);letter-spacing:-.02em;word-break:keep-all}
-.road66-range{margin-left:auto;flex:0 0 auto;font-size:9.5px;font-weight:700;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
-.road66-desc{margin-top:4px;font-size:11px;line-height:1.45;color:var(--muted);letter-spacing:-.02em;word-break:keep-all}
+.road66-list{margin-top:11px;display:flex;flex-direction:column;gap:11px}
+.road66-step{position:relative;display:grid;grid-template-columns:18px minmax(0,1fr);column-gap:10px;align-items:start}
+.road66-step::before{content:"";position:absolute;left:8px;top:-11px;bottom:-11px;width:2px;border-radius:2px;background:var(--sage-line)}
+.road66-step:first-child::before{top:10px}
+.road66-step:last-child::before{top:-11px;bottom:auto;height:21px}
+.road66-step.is-pull::before{background:linear-gradient(180deg,var(--sage-line),var(--sage-line) 70%,#E3CF9B)}
+.road66-mark{position:relative;z-index:1;display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:var(--sage);color:#F8F6EF;font-size:9.5px;font-weight:800;line-height:1;margin-top:1px;box-shadow:0 0 0 3px var(--paper)}
+.road66-step.is-pull .road66-mark{background:var(--sage-deep)}
+.road66-step.is-settle .road66-mark{background:#C19A3E}
+.road66-body{min-width:0}
+.road66-name{display:block;font-size:12px;font-weight:800;line-height:1.45;color:var(--charcoal);letter-spacing:-.02em;word-break:keep-all}
+.road66-desc{margin-top:1px;font-size:11px;line-height:1.5;color:var(--muted);letter-spacing:-.02em;word-break:keep-all}
 .road66-desc b{font-weight:800;color:var(--sage-deep);font-variant-numeric:tabular-nums}
-.road66-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px 5px;margin-top:6px}
-.road66-cell{display:flex;align-items:center;gap:4px;min-width:0;padding:4px 5px;border-radius:8px;background:var(--ivory);line-height:1.3}
-.road66-cell .road66-lv{flex:0 0 auto;padding:1px 4px;border-radius:5px;background:var(--sage-soft);color:var(--sage-deep);font-size:9px;font-weight:800;letter-spacing:-.02em;white-space:nowrap}
+.road66-grid{display:grid;grid-template-columns:1fr 1fr;gap:3px 12px;margin-top:4px}
+.road66-cell{display:flex;align-items:baseline;gap:4px;min-width:0;line-height:1.45}
+.road66-cell .road66-lv{flex:0 0 auto;color:var(--sage-deep);font-size:9.5px;font-weight:800;letter-spacing:-.02em;white-space:nowrap}
 .road66-cell .road66-day{min-width:0;color:var(--faint);font-size:9px;letter-spacing:-.04em;white-space:nowrap}
 .road66-cell .road66-time{margin-left:auto;flex:0 0 auto;font-size:10.5px;font-weight:800;color:var(--charcoal);font-variant-numeric:tabular-nums;white-space:nowrap}
-.road66-cell.is-goal{background:var(--sage-soft)}
 .road66-cell.is-goal .road66-time{color:var(--sage-deep)}
 @media (max-width:380px){
-  .road66{padding:11px 9px}
-  .road66-step{padding:7px 8px 8px}
-  .road66-cell{padding:3px 4px;gap:3px}
+  .road66{padding:11px 10px 12px}
+  .road66-list{gap:10px}
+  .road66-step::before{top:-10px;bottom:-10px}
+  .road66-step:last-child::before{top:-10px;height:20px}
   .road66-cell .road66-day{font-size:8.5px}
 }
 
 /* ---------- v20261226-52 오늘 메인 초미니멀 (360×780 한 화면) ---------- */
 .quest-card{padding:16px 18px 14px}
 .today-head{margin-top:2px;text-align:center}
+/* v20261226-54: 오늘 상단 시계 타이포 — '1단계' 알약 + 큰 시각 40px + 작은 취침 서브 */
+.today-level{display:inline-flex;align-items:center;justify-content:center;height:23px;padding:0 11px;border-radius:999px;background:var(--sage-soft);border:1px solid var(--sage-line);font-size:11.5px;font-weight:800;line-height:1;letter-spacing:.01em;color:var(--sage)}
 .today-hero{margin:0;font-size:27px;line-height:1.25;font-weight:800;letter-spacing:-.03em;color:var(--sage-deep);word-break:keep-all}
+.today-hero.today-hero-clock{margin-top:5px;font-size:42px;line-height:1.05;font-weight:600;letter-spacing:-.03em;color:#1F4A2D;font-variant-numeric:tabular-nums}
 .today-hero.is-act{font-size:20px;line-height:1.35;font-weight:700;color:var(--charcoal)}
-.today-hero-sub{margin-top:5px;font-size:11.5px;line-height:1.4;color:var(--muted);letter-spacing:-.01em}
-.today-hero-sub b{font-weight:700;color:var(--sage-deep);font-variant-numeric:tabular-nums}
+.today-hero-sub{margin-top:5px;font-size:12px;line-height:1.4;color:#6F7A70;letter-spacing:-.01em}
+.today-hero-sub b{font-weight:800;color:#1F4A2D;font-variant-numeric:tabular-nums}
 .quest-card .quest-tree{height:262px;margin:10px 0 0;align-items:flex-end}
 .quest-card .qt-svg{height:258px;width:258px}
 .quest-card .quest-tree::before{width:290px;height:38px;bottom:12px}
 .quest-card .wake-course{width:100%;max-width:none;margin:2px 0 0}
-.quest-card .wc-line{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px;font-size:10.5px;line-height:1.35;color:var(--faint);letter-spacing:-.02em}
-.wc-phases{display:inline-flex;align-items:center;gap:4px}
-.wc-phases b{font-weight:600;color:var(--faint)}
-.wc-phases b.is-now{color:var(--sage-deep);font-weight:800}
-.wc-phases i{font-style:normal;opacity:.7}
-.wc-today b{font-weight:800;color:var(--sage-deep);font-variant-numeric:tabular-nums}
 .quest-card .env-card{margin-top:10px;background:transparent;border:1px solid var(--line-soft);border-radius:12px}
 .quest-card .env-card.is-open{background:color-mix(in srgb,var(--sage-soft) 62%,#fff);border-color:var(--sage-line)}
 .quest-card .env-head{padding:6px 11px}
@@ -1260,6 +1284,7 @@ body.gift-open{overflow:hidden}
 @media (max-width:380px){
   .quest-card{padding:14px 16px 12px}
   .today-hero{font-size:25px}
+  .today-hero.today-hero-clock{font-size:40px}
   .today-hero.is-act{font-size:19px}
   .quest-card .quest-tree{height:258px}
   .quest-card .qt-svg{height:254px;width:254px}

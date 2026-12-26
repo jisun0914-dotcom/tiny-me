@@ -357,19 +357,21 @@
   }
   /* v20261226-51: 기상 성장 코스 진행 바 — 6일 적응 + 30일(5일마다 10분 당기기) + 30일 정착 = 66일.
      진행도는 성공 일수(g.successDays) 기준이고, 칸 너비는 6 : 30 : 30 비율입니다.
-     v20261226-52: 라벨은 한 줄로 최소화 — `6일 · 30일 · 30일`(현재 단계 굳게) + `66일 중 N일째`. */
+     v20261226-54: 바 아래 어설픈 한 줄을 빼고, 바 위 오른쪽 'N / 66일' + 높이 22px 둥근 막대 안에
+     '6일 · 30일 · 30일'을 직접 가운데 정렬로 넣었습니다. (6일 칸은 min-width 34px) */
   function wakeCourseHtml(g, h) {
     var d = Math.max(0, parseInt(g.successDays, 10) || 0);
     var ph = d <= 6 ? 0 : (d <= 36 ? 1 : 2);
     var dayN = Math.min(66, d);
-    function seg(n, done, pct) {
-      return '<span class="wc-seg' + (done ? ' is-done' : '') + '" style="flex:' + n + '"><i style="width:' + Math.max(0, Math.min(100, pct)).toFixed(1) + '%"></i></span>';
+    function seg(n, label, done, pct, now) {
+      return '<span class="wc-seg' + (done ? ' is-done' : '') + (now ? ' is-now' : '') + '" style="flex:' + n + '"><i style="width:' + Math.max(0, Math.min(100, pct)).toFixed(1) + '%"></i><b class="wc-seg-l">' + label + '</b></span>';
     }
     return '<div class="wake-course" aria-label="기상 성장 코스 6 + 30 + 30 = 66일">' +
-      '<div class="wc-bar">' + seg(6, d >= 6, d / 6 * 100) + seg(30, d >= 36, (d - 6) / 30 * 100) + seg(30, d >= 66, (d - 36) / 30 * 100) + '</div>' +
-      '<div class="wc-line">' +
-        '<span class="wc-phases"><b class="' + (ph === 0 ? 'is-now' : '') + '">6일</b><i aria-hidden="true">·</i><b class="' + (ph === 1 ? 'is-now' : '') + '">30일</b><i aria-hidden="true">·</i><b class="' + (ph === 2 ? 'is-now' : '') + '">30일</b></span>' +
-        '<span class="wc-today">66일 중 <b class="num">' + dayN + '</b>일째</span>' +
+      '<div class="wc-count"><b class="num">' + dayN + '</b> / 66일</div>' +
+      '<div class="wc-bar">' +
+        seg(6, '6일', d >= 6, d / 6 * 100, ph === 0) +
+        seg(30, '30일', d >= 36, (d - 6) / 30 * 100, ph === 1) +
+        seg(30, '30일', d >= 66, (d - 36) / 30 * 100, ph === 2) +
       '</div></div>';
   }
   function questTreeHtml(h, st) {
@@ -453,7 +455,10 @@
        상단 `성공 N일째 · 수정` → 큰 기상 시각 한 줄 → 나무 → 66일 진행 바 한 줄 → 환경 체크 한 줄 → 기상 완료 버튼만 남깁니다.
        긴 정체성 인용구·행동 카드 박스·두 번 거르기 경고·습관 성장 단계 막대·긴 성장 코스 설명은 뺐습니다. */
     var isWake = h.type === 'wake';
-    var hero = isWake ? (h.currentLevel + '단계 · ' + esc(wakeT || lv.label || '') + ' 기상') : esc(lv.action || '');
+    /* v20261226-54: 오늘 상단을 위계 있는 시계 타이포로 — 작은 '1단계' 알약 + 큰 시각 '6:50'(40px 안팜, 딥 그린)
+       + 작은 서브 '오늘 밤 취침 23:50'. ' · 기상' 글자는 뺍니다. (기상 외 습관은 예전 행동 한 줄 유지) */
+    var wakeClock = isWake ? String(wakeT || lv.label || '').trim() : '';
+    var hero = isWake ? esc(wakeClock) : esc(lv.action || '');
     var sub = '';
     if (isWake) {
       var bed = S.wakeBedOf(h);
@@ -463,12 +468,11 @@
     }
     return '<div class="card today-card quest-card' + (cleared ? ' is-cleared' : '') + '" id="questCard">' +
       '<div class="quest-top">' +
-        '<span class="qt-topright"><span class="date-label num">' + (h.maintain ? '유지 모드' : '성공 ' + m.successDays + '일째') + '</span>' +
-        '<span class="qt-sep" aria-hidden="true">·</span>' +
-        '<button type="button" class="quest-edit" data-action="editHabit" data-id="' + h.id + '">' + S.t('edit') + '</button></span>' +
+        '<span class="qt-topright"><button type="button" class="quest-edit" data-action="editHabit" data-id="' + h.id + '">' + S.t('edit') + '</button></span>' +
       '</div>' +
       '<div class="today-head">' +
-        '<h1 class="today-hero' + (isWake ? '' : ' is-act') + '">' + hero + '</h1>' +
+        (isWake ? '<span class="today-level">' + h.currentLevel + '단계</span>' : '') +
+        '<h1 class="today-hero' + (isWake ? ' today-hero-clock num' : ' is-act') + '">' + hero + '</h1>' +
         (sub ? '<p class="today-hero-sub">' + sub + '</p>' : '') +
       '</div>' +
       questTreeHtml(h, st) +
@@ -1163,11 +1167,51 @@
       '<button type="button" class="ob-step-btn is-next" data-action="obNext"' + (o.step === 1 || o.step === 3 ? ' hidden' : '') + '>다음</button>' +
       '</div>';
   }
-  function obStep1Html() {
+  /* v20261226-54: 온보딩 1/3 — 메모장 입력칸·삐뚤한 칩을 걷어 내고
+     '큰 시계 카드(오전 6:00 · 시작 6:50 → 목표 6:00 · -10분/+10분)' + '반듯한 3×2 시간 그리드'로 전면 교체.
+     선택 시각은 내부적으로 예전과 같은 목표 문자열('아침 6시' / '아침 6시 30분')로 넘겨
+     2/3·3/3·저장·오늘 화면과 100% 호환됩니다. */
+  var OB_GRID_MIN = [330, 360, 390, 420, 450, 480];   /* 5:30 · 6:00 · 6:30 · 7:00 · 7:30 · 8:00 */
+  var OB_TIME_MIN = 4 * 60;    /* 4:00 — -10분 미세 조정 하한 */
+  var OB_TIME_MAX = 11 * 60;   /* 11:00 — +10분 미세 조정 상한 */
+  var OB_TIME_DEFAULT = 360;   /* 6:00 — 기본 선택값 */
+  function obPad2(n) { return (n < 10 ? '0' : '') + n; }
+  function obClockShort(min) {
+    min = ((min % 1440) + 1440) % 1440;
+    var hh = Math.floor(min / 60);
+    return (hh % 12 || 12) + ':' + obPad2(min % 60);
+  }
+  function obClockParts(min) {
+    min = ((min % 1440) + 1440) % 1440;
+    var hh = Math.floor(min / 60);
+    return { ampm: hh < 12 ? '오전' : '오후', time: obClockShort(min) };
+  }
+  /* 목표 문자열 — 기존 칩과 같은 '아침 6시' / '아침 6시 30분' 형식(store.js parseWakeClock 이 읽는 형식) */
+  function obWakeGoalText(min) {
+    min = ((min % 1440) + 1440) % 1440;
+    var hh = Math.floor(min / 60), mm = min % 60;
+    var ap = (hh >= 18 || hh < 5) ? '밤' : (hh < 12 ? '아침' : '오후');
+    return ap + ' ' + (hh % 12 || 12) + '시' + (mm ? ' ' + mm + '분' : '');
+  }
+  function obWakeMinOf(ob) {
+    var m = parseInt(ob && ob.wakeMin, 10);
+    if (!(m >= OB_TIME_MIN && m <= OB_TIME_MAX)) m = OB_TIME_DEFAULT;
+    return m;
+  }
+  /* 저장된 목표 문자열에서 시계 선택값(분)을 읽습니다. (예: '아침 7시 30분' → 450) */
+  function obWakeMinFromGoal(goal) {
+    var m = String(goal || '').match(/(오전|아침|오후|밤)?\s*(\d{1,2})\s*시(?:\s*(\d{1,2})\s*분)?/);
+    if (!m) return OB_TIME_DEFAULT;
+    var hh = parseInt(m[2], 10), mm = m[3] ? parseInt(m[3], 10) : 0;
+    if (!(hh >= 0 && hh <= 23)) hh = 6;
+    if (!(mm >= 0 && mm < 60)) mm = 0;
+    var v = hh * 60 + mm;
+    if (v < OB_TIME_MIN || v > OB_TIME_MAX) v = OB_TIME_DEFAULT;
+    return v;
+  }
+  /* 기상 화면이 아닌 예전 습관을 수정할 때만 쓰는 기존 메모장 입력칸 1/3 */
+  function obStep1LegacyHtml() {
     var ob = ui.ob;
-    /* v20261226-53: 1/3 큰 버튼을 '다음'으로 바꿈 — AI 호출 없이 목표 시각만 읽어 6단계 기상 기본값을 채우고
-       기다림 없이 2/3로 넘어갑니다(obDesign → goStep2FromGoal). 버튼 아래 '설계된 내용은…' 안내는 삭제.
-       상단 우측 '다음'은 1/3에서 숨깁니다(아래 큰 '다음' 버튼과 중복 방지). */
     return '<div class="ob">' +
       '<h1>몇 시에 일어나고 싶나요?</h1>' +
       '<p class="lead">목표 기상 시각을 정하면 50분 전부터 10분씩 당겨 드려요.</p>' +
@@ -1175,6 +1219,34 @@
       '<div class="chip-wrap">' + D.CHIPS.map(function (c) {
         return '<button type="button" class="chip" data-action="obChip" data-text="' + esc(c) + '">' + esc(c) + '</button>';
       }).join('') + '</div>' +
+      '<div class="ob-actions"><button type="button" class="btn btn-primary btn-game" data-action="obDesign">다음</button></div>' +
+      '</div>';
+  }
+  function obStep1Html() {
+    var ob = ui.ob;
+    /* 예전의 기상 외 습관을 수정할 때만 기존 입력칸을 유지합니다. */
+    if (ob.editingId && ob.draft && ob.draft.type !== 'wake') return obStep1LegacyHtml();
+    var min = obWakeMinOf(ob);
+    var parts = obClockParts(min);
+    var startT = obClockShort(min + 50);   /* 1단계 = 목표 시각 + 50분 (store.js wakeLadder 와 동일) */
+    var goalT = obClockShort(min);
+    var atMin = min <= OB_TIME_MIN, atMax = min >= OB_TIME_MAX;
+    var cells = OB_GRID_MIN.map(function (v) {
+      var on = v === min;
+      return '<button type="button" class="time-cell' + (on ? ' is-on' : '') + '" data-action="obTimePick" data-min="' + v + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + obClockShort(v) + '</button>';
+    }).join('');
+    return '<div class="ob ob-clock">' +
+      '<h1>몇 시에 일어나고 싶나요?</h1>' +
+      '<p class="lead">목표 시각 50분 전부터 10분씩 당겨 드려요.</p>' +
+      '<div class="clock-card">' +
+        '<div class="clock-row">' +
+          '<button type="button" class="clock-step" data-action="obTimeStep" data-delta="-10" aria-label="10분 앞당기기"' + (atMin ? ' disabled' : '') + '>-10분</button>' +
+          '<div class="clock-face" aria-live="polite"><span class="clock-ampm">' + parts.ampm + '</span><span class="clock-time num" id="obClockTime">' + parts.time + '</span></div>' +
+          '<button type="button" class="clock-step" data-action="obTimeStep" data-delta="10" aria-label="10분 늦추기"' + (atMax ? ' disabled' : '') + '>+10분</button>' +
+        '</div>' +
+        '<p class="clock-sub" id="obClockSub">시작 ' + startT + ' → 목표 ' + goalT + '</p>' +
+      '</div>' +
+      '<div class="time-grid" role="group" aria-label="목표 기상 시각">' + cells + '</div>' +
       '<div class="ob-actions"><button type="button" class="btn btn-primary btn-game" data-action="obDesign">다음</button></div>' +
       '</div>';
   }
@@ -1295,10 +1367,10 @@
       })
     };
   }
-  /* v20261226-53: 2/3 기상 6단계 사다리(초미니멀) — 카드 상단에 짧은 동작 한 줄,
-     그 아래 6줄은 '1단계 6시 50분 기상' ~ '6단계 6시 기상'(목표 시각 기준 자동 계산)입니다.
-     반복되는 긴 행동 문구('…알람에 거실 나와 물 한 잔 마시고 기상')와 난이도 텍스트는 뺐습니다. */
-  var WAKE_MIN_FLOW = '알람 → 거실 → 물 한 잔 마시고 기상';
+  /* v20261226-53: 2/3 기상 6단계 사다리(초미니멀) — 6줄은 '1단계 6시 50분 기상' ~ '6단계 6시 기상'(목표 시각 기준 자동 계산)입니다.
+     반복되는 긴 행동 문구('…알람에 거실 나와 물 한 잔 마시고 기상')와 난이도 텍스트는 뺐습니다.
+     v20261226-54: 카드 안 첫 줄 '알람 → 거실 → 물 한 잔 마시고 기상'은 지시에 따라 아예 제거 —
+     바깥 리드 '5일마다 10분씩 앞당겨요.' 한 줄만 남기고 6단계 사다리만 보여 줍니다. */
   function wakeLadderMinHtml(d) {
     var times = [];
     try { times = S.wakeTimeLabels((d && d.goal) || '') || []; } catch (e) { times = []; }
@@ -1310,7 +1382,6 @@
         '<span class="rule5-text">' + esc(times[i] ? times[i] + ' 기상' : '') + '</span></li>';
     }
     return '<div class="rule2 rule2-min rule2-wake" aria-label="기상 6단계 미리보기">' +
-      '<p class="wake-flow">' + WAKE_MIN_FLOW + '</p>' +
       '<div class="rule5"><ol class="rule5-list">' + steps + '</ol></div></div>';
   }
   function twoMinRuleHtml(type, draft, minimal) {
@@ -1350,6 +1421,10 @@
      v20261226-53: 섹션 오른쪽 중복 날짜 라벨(1~6일차·7~36일차·37~66일차)을 지우고,
      설명은 '6:50 기상 (동작 익히기)' / '6:00 기상 (습관 완성)'으로 짧게 줄였습니다.
      (가운데 30일 칸의 작은 일차 표시 7~11일차 … 32~36일차는 그대로 유지) */
+  /* v20261226-54: 66일 완성 흐름 — 둥근 박스 3개를 걷어 내고
+     왼쪽 얇은 세이지 그린 세로 수직선(2px) + 동그라미 마커 3개(세이지 → 진한 초록 → 앰버 골드)의
+     세로 타임라인으로 바꿉니다. 오른쪽 글은 박스 테두리 없이 깔끔하게:
+     ① 앞 6일 · 적응기(6:50 기상) → ② 가운데 30일 · 10분씩 당기기(2열 미니 목록 6단계) → ③ 마지막 30일 · 정착기(6:00 기상). */
   function wakeRoad66Html(d) {
     var whens = [];
     try { whens = S.wakeWhens((d && d.goal) || '') || []; } catch (e) { whens = []; }
@@ -1369,21 +1444,31 @@
       '<div class="road66-head"><b class="road66-title">66일 완성 흐름</b><span class="road66-sum">6 + 30 + 30 = 66일</span></div>' +
       '<ol class="road66-list">' +
         '<li class="road66-step is-adapt">' +
-          '<div class="road66-top"><span class="road66-no">1</span><b class="road66-name">앞 6일 · 적응기</b></div>' +
-          '<p class="road66-desc"><b>' + esc(start) + ' 기상</b> (동작 익히기)</p>' +
+          '<span class="road66-mark">1</span>' +
+          '<div class="road66-body">' +
+            '<b class="road66-name">앞 6일 · 적응기</b>' +
+            '<p class="road66-desc"><b>' + esc(start) + ' 기상</b> (동작 익히기)</p>' +
+          '</div>' +
         '</li>' +
         '<li class="road66-step is-pull">' +
-          '<div class="road66-top"><span class="road66-no">2</span><b class="road66-name">가운데 30일 · 10분씩 당기기</b></div>' +
-          '<div class="road66-grid">' + cells + '</div>' +
+          '<span class="road66-mark">2</span>' +
+          '<div class="road66-body">' +
+            '<b class="road66-name">가운데 30일 · 10분씩 당기기</b>' +
+            '<div class="road66-grid">' + cells + '</div>' +
+          '</div>' +
         '</li>' +
         '<li class="road66-step is-settle">' +
-          '<div class="road66-top"><span class="road66-no">3</span><b class="road66-name">마지막 30일 · 정착기</b></div>' +
-          '<p class="road66-desc"><b>' + esc(goalT) + ' 기상</b> (습관 완성)</p>' +
+          '<span class="road66-mark">3</span>' +
+          '<div class="road66-body">' +
+            '<b class="road66-name">마지막 30일 · 정착기</b>' +
+            '<p class="road66-desc"><b>' + esc(goalT) + ' 기상</b> (습관 완성)</p>' +
+          '</div>' +
         '</li>' +
       '</ol>' +
     '</div>';
   }
-  var ENV_GUIDE = '어떤 습관을 삶의 큰 부분으로 만들고 싶다면 그와 관련된 신호를 자주 인지할 수 있는 환경을 만드세요.';
+  /* v20261226-54: 환경 세팅 설명은 짧은 한 줄로 — '의지보다 환경! 전날 밤 신호를 미리 만들어 둬요.' */
+  var ENV_GUIDE = '의지보다 환경! 전날 밤 신호를 미리 만들어 둬요.';
   var ENV_PH = '환경 세팅 예시';
   /* 환경 세팅은 저장된 개수 그대로(1개~여러 개) 씁니다. 없던 데이터만 유형별 예시를 씁니다. */
   function envListOf(d) {
@@ -1403,7 +1488,7 @@
     if (o && Array.isArray(o.envHints) && o.envHints.length) return o.envHints;
     return ((D.TYPES[d.type] || D.TYPES.growth).envs || []).slice();
   }
-  function envBlockHtml(d) {
+  function envBlockHtml(d, extraTop) {
     var o = ui.ob;
     var envs = envListOf(d), cks = envCheckedOf(d);
     var hints = envHintsOf(o, d);
@@ -1420,35 +1505,43 @@
         (count >= 2 ? '<button type="button" class="env-del" data-action="removeEnvRow" data-idx="' + i + '" aria-label="환경 세팅 ' + (i + 1) + ' 삭제">×</button>' : '') +
         '</div>';
     }
-    return '<div class="form-block env-block"><div class="flabel">환경 세팅</div>' +
+    /* v20261226-54: '환경 세팅'을 둥근 카드(.t3-card) 하나로 묶고, 그 안에
+       ① 한 줄 설명 ② 목표 취침 ③ 주말 토글 ④ 환경 체크리스트 + '+ 추가'를 모두 담습니다. */
+    return '<div class="t3-card env-block"><h2 class="t3-title env-head-title">환경 세팅</h2>' +
       '<p class="fhint env-guide">' + ENV_GUIDE + '</p>' +
+      (extraTop || '') +
       '<div class="env-list">' + rows + '</div>' +
       '<button type="button" class="env-add" data-action="addEnvRow">+ 추가</button></div>';
   }
-  /* v20261226-51: 기상 특화 3요소 — 각각 한 줄 입력 — 일어나서 하고 싶은 일(선택) · 목표 취침(기상 시각 - 7시간 자동) · 주말에도 비슷하게 일어나기 */
-  function wakeExtraBlockHtml(d) {
+  /* v20261226-54: 3/3 재배치 — ‘오늘 밤 목표 취침’과 ‘주말에도 비슷하게 일어나기’를
+     환경 세팅 바로 아래(체크리스트 위)로 올립니다. */
+  function wakeSleepRowsHtml(d) {
     var bed = S.wakeBedOf(d) || S.wakeBedAuto(d) || '';
     var weekend = d.wakeWeekend !== false;
-    return '<div class="form-block wake-extra">' +
-      '<div class="flabel">일어나서 하고 싶은 일</div>' +
-      '<input type="text" class="field" id="fWakePurpose" value="' + esc(d.wakePurpose || '') + '" maxlength="40" placeholder="조용히 커피 한 잔" autocomplete="off">' +
+    return '<div class="wake-sleep-rows">' +
       '<div class="wake-set-row"><span class="rk">오늘 밤 목표 취침</span>' +
       '<span class="rv"><input type="time" class="time-input" id="fWakeBed" value="' + esc(bed) + '" aria-label="목표 취침 시각"><span class="wk-7h">· 7시간 수면</span></span></div>' +
       '<label class="wake-set-row row-toggle" for="fWakeWeekend"><span class="rk">주말에도 비슷하게 일어나기</span>' +
       '<span class="rv"><span class="switch"><input type="checkbox" id="fWakeWeekend"' + (weekend ? ' checked' : '') + ' aria-label="주말에도 비슷하게 일어나기"><span class="track"></span><span class="knob"></span></span></span></label>' +
       '</div>';
   }
+  /* v20261226-54: ‘일어나서 하고 싶은 일 (즉시적 보상)’ — 환경 세팅과 같은 둥근 카드 + 같은 석션 제목. */
+  function wakePurposeBlockHtml(d) {
+    return '<div class="t3-card wake-purpose">' +
+      '<h2 class="t3-title wake-purpose-title">일어나서 하고 싶은 일 (즉시적 보상)</h2>' +
+      '<input type="text" class="field" id="fWakePurpose" value="' + esc(d.wakePurpose || '') + '" maxlength="40" placeholder="조용히 커피 한 잔" autocomplete="off">' +
+      '</div>';
+  }
   function obStep3Html() {
     var o = ui.ob, d = o.draft;
     if (!d) return obStep1Html();
-    return '<div class="ob">' +
-      '<h1 class="ob-h1-one">환경과 최종 목표를 정해요</h1>' +
-      '<p class="lead">최소 성공 기준 (1단계)은 1단계 행동으로 자동 설정돼요.<br>환경 세팅과 최종 목표만 정하면 돼요.</p>' +
-      envBlockHtml(d) +
-      (d.type === 'wake' ? wakeExtraBlockHtml(d) : '') +
-      '<div class="form-block"><div class="flabel">최종 목표</div>' +
-      '<p class="fhint">이 코스의 끝에서 도달할 목표</p>' +
-      '<input type="text" class="field" id="fGoal" value="' + esc(d.goal) + '"></div>' +
+    /* v20261226-54: 3/3 재배치 —
+       제목 아래 2줄 안내 삭제 · 환경 세팅 헤드 강조 · 취침/주말 위로 이동 ·
+       ‘일어나서 하고 싶은 일 (즉시적 보상)’ · 맨 아래 ‘최종 목표’ 블록 삭제(goal 은 1/3 에서 고른 값 유지). */
+    return '<div class="ob ob-step3">' +
+      '<h1 class="ob-h1-one">환경과 보상을 정해요</h1>' +
+      envBlockHtml(d, d.type === 'wake' ? wakeSleepRowsHtml(d) : '') +
+      (d.type === 'wake' ? wakePurposeBlockHtml(d) : '') +
       '<div class="ob-actions"><button type="button" class="btn btn-primary btn-game" data-action="obSave">' +
       (o.editingId ? '저장하기' : esc(S.t('questStart'))) + '</button></div>' +
       (o.editingId ? '<div class="ob-actions"><button type="button" class="btn btn-quiet danger" data-action="deleteHabit" data-id="' + d.id + '">이 습관 삭제</button></div>' : '') +
@@ -1469,6 +1562,13 @@
   function collectStep1() {
     var o = ui.ob;
     if (!o) return false;
+    if (!(o.editingId && o.draft && o.draft.type !== 'wake')) {
+      var gm = obWakeGoalText(obWakeMinOf(o));
+      o.goalText = gm;
+      if (o.editingId && o.draft) o.draft.goal = gm;
+      if (o.draft) ensureIdentity(o.draft);
+      return !!o.draft;
+    }
     var g = val('obGoal');
     if (g) o.goalText = g;
     /* 수정 화면에서는 1단계 목표 입력칸을 고치면 draft.goal도 함께 바뀝니다. (v20261218-31) */
@@ -1809,14 +1909,13 @@
     var h = S.active();
     var log = S.logOf(h.id, todayKey());
     if (!log) return recordSheetHtml();
-    /* 체감 난이도는 더 이상 묻지 않으므로(v20261218-29) 시트에도 `상태 · 레벨 · 실행 시간 · 🎁 보상(성공 시) · 이유(미실천 시)`만 보여 줍니다. */
+    /* v20261226-54: 오늘 기록 시트는 '상태 · 단계'만 깔끔하게 — '실행 시간' 줄과 '🎁 보상' 줄은 삭제.
+       (미실천일 때 남긴 '이유'는 그대로 보여 줍니다.) */
     return '<div class="sheet-grip"></div><button type="button" class="icon-btn sheet-close" data-action="closeSheet" aria-label="닫기">✕</button>' +
       '<p class="sheet-kicker">오늘 기록</p><h3>' + dateLabel(S.today()) + '</h3>' +
       '<div class="record-table">' +
       '<div class="record-row"><span class="rk">상태</span><span class="rv">' + (log.status === 'done' ? '완료' : log.status === 'partial' ? (log.met ? '최소 습관 달성' : '조금 함') : log.status === 'rest' ? '휴식' : '미실천') + '</span></div>' +
       '<div class="record-row"><span class="rk">단계</span><span class="rv">' + (log.level || h.currentLevel) + '단계</span></div>' +
-      '<div class="record-row"><span class="rk">실행 시간</span><span class="rv">' + (log.minutes || 0) + '분</span></div>' +
-      (S.isSuccess(log) && rewardOf(h, log.level || h.currentLevel) ? '<div class="record-row"><span class="rk">🎁 보상</span><span class="rv">' + esc(rewardOf(h, log.level || h.currentLevel)) + '</span></div>' : '') +
       (log.status === 'missed' && log.reason ? '<div class="record-row"><span class="rk">이유</span><span class="rv">' + esc(log.reason) + '</span></div>' : '') +
       '</div><div class="sheet-foot"><button type="button" class="btn btn-primary" data-action="openRecord">다시 기록하기</button></div>';
   }
@@ -2361,6 +2460,28 @@
       var ta = document.getElementById('obGoal');
       if (ta) { ta.value = el.dataset.text; ta.focus(); }
     },
+    /* v20261226-54: 1/3 큰 시계 + 3×2 시간 그리드 — 고른 시각(분)을 ui.ob.wakeMin 에 두고 다시 그립니다. */
+    obTimePick: function (el) {
+      var o = ui.ob;
+      if (!o) return;
+      var m = parseInt(el.dataset.min, 10);
+      if (!(m >= OB_TIME_MIN && m <= OB_TIME_MAX)) return;
+      o.wakeMin = m;
+      o.goalText = obWakeGoalText(m);
+      render();
+    },
+    obTimeStep: function (el) {
+      var o = ui.ob;
+      if (!o) return;
+      var d = parseInt(el.dataset.delta, 10) || 0;
+      var m = obWakeMinOf(o) + d;
+      if (m < OB_TIME_MIN) m = OB_TIME_MIN;
+      if (m > OB_TIME_MAX) m = OB_TIME_MAX;
+      if (m === obWakeMinOf(o)) return;
+      o.wakeMin = m;
+      o.goalText = obWakeGoalText(m);
+      render();
+    },
     obDesign: function () { goStep2FromGoal(); },
     obBack: function () { actions.obPrev(); },
     obStage: function (el) {
@@ -2669,11 +2790,20 @@
   function goStep2FromGoal() {
     var o = ui.ob;
     if (!o || o.busy) return;
-    var g = val('obGoal');
+    /* v20261226-54: 기상 1/3 은 큰 시계·시간 그리드에서 고른 시각(ui.ob.wakeMin)을 목표 문자열로 만들어 씁니다.
+       (기상 외 예전 습관 수정의 메모장 입력칸만 #obGoal 값을 읽습니다.) */
+    var g;
+    if (o.editingId && o.draft && o.draft.type !== 'wake') {
+      g = val('obGoal');
+      if (g) {
+        var taL = document.getElementById('obGoal');
+        if (taL) taL.focus();
+      }
+    } else {
+      g = obWakeGoalText(obWakeMinOf(o));
+    }
     if (!g) {
       toast('목표 기상 시각을 적어 주세요.');
-      var ta = document.getElementById('obGoal');
-      if (ta) ta.focus();
       return;
     }
     o.goalText = g;
@@ -2741,7 +2871,7 @@
   }
   function startOb() {
     ui.settings = false;
-    ui.ob = { step: 1, goalText: '', draft: null, editingId: null, themeTouched: false, busy: false, theme: S.nextTheme(S.habits()), stageLevel: 1, maxStage: 1, hints: null, envRows: 1, envHints: null };
+    ui.ob = { step: 1, goalText: '', wakeMin: OB_TIME_DEFAULT, draft: null, editingId: null, themeTouched: false, busy: false, theme: S.nextTheme(S.habits()), stageLevel: 1, maxStage: 1, hints: null, envRows: 1, envHints: null };
     render();
   }
   function stepForField(focusId) {
@@ -2757,7 +2887,7 @@
     var fm = focusId && focusId.match(/^f(?:Size|Act|When|Where|Reward)(\d)$/);
     var stLv = fm ? Math.min(h.levels.length || 5, Math.max(1, parseInt(fm[1], 10))) : 1;
     ui.ob = {
-      step: stepForField(focusId), goalText: h.goal, draft: JSON.parse(JSON.stringify(h)),
+      step: stepForField(focusId), goalText: h.goal, wakeMin: obWakeMinFromGoal(h.goal), draft: JSON.parse(JSON.stringify(h)),
       editingId: h.id, themeTouched: false, busy: false, theme: h.theme || S.nextTheme(S.habits(), h.id),
       stageLevel: stLv, maxStage: h.levels.length || 5, hints: null,
       envRows: Math.max(1, (Array.isArray(h.envs) && h.envs.length) ? h.envs.length : 1),
@@ -2877,7 +3007,7 @@
     var groupSec = document.getElementById('view-group');
     var tabbar = document.getElementById('tabbar');
     if (tabbar) tabbar.hidden = !has || !!ui.ob;
-    if (!has && !ui.ob) ui.ob = { step: 1, goalText: '', draft: null, editingId: null, themeTouched: false, theme: S.nextTheme(S.habits()), stageLevel: 1, maxStage: 1, hints: null, envRows: 1, envHints: null };
+    if (!has && !ui.ob) ui.ob = { step: 1, goalText: '', wakeMin: OB_TIME_DEFAULT, draft: null, editingId: null, themeTouched: false, theme: S.nextTheme(S.habits()), stageLevel: 1, maxStage: 1, hints: null, envRows: 1, envHints: null };
     overlayRoot.innerHTML = ui.ob ? obHtml() : (ui.coachOpen && has ? coachOverlayHtml() : (ui.settings && has ? settingsHtml() : ''));
     if (ui.view !== 'group') ui.view = 'today';
     todaySec.hidden = ui.view !== 'today';
