@@ -1008,6 +1008,12 @@ ul,ol{margin:0;padding:0;list-style:none}
 .rule2-hint b{color:var(--sage-deep);font-weight:700}
 /* v20261226-52: 온보딩 2/3 초미니멀 — 머리줄 없이 안내 2줄 + 사다리 표만 */
 .rule2-min .rule2-hint{margin-top:0}
+/* v20261226-53: 2/3 초미니멀 기상 6단계 사다리 — 동작 한 줄 + '1단계 6시 50분 기상' ~ '6단계 6시 기상' */
+.wake-flow{margin:0 0 8px;font-size:11.5px;font-weight:700;line-height:1.4;letter-spacing:-.02em;color:var(--sage-deep);word-break:keep-all}
+.rule2-wake .rule5{margin-top:0}
+.rule2-wake .rule5-step{grid-template-columns:auto minmax(0,1fr);padding:7px 9px}
+.rule2-wake .rule5-text{font-weight:600;letter-spacing:-.03em}
+.rule2-wake .rule5-step.is-now .rule5-text{font-weight:800}
 .rule5{margin-top:9px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
 .rule5-title{display:flex;align-items:center;gap:6px;padding:7px 10px;background:color-mix(in srgb,var(--sage-soft) 42%,#fff);border-bottom:1px solid var(--line-soft);font-size:11px;font-weight:700;line-height:1.4;color:var(--sage-deep);word-break:keep-all}
 .rule5-kicker{flex:0 0 auto;padding:1px 6px;border-radius:999px;border:1px solid var(--sage-line);background:#fff;font-size:9px;font-weight:800;letter-spacing:.02em;color:var(--sage-deep)}

@@ -234,7 +234,9 @@ window.TM = (function () {
     if (/독서|페이지|읽|독파|글\.\.\.|^\s*책|책\s*(읽|한|두|세|보|을|를|한\s*권)/.test(noFurniture)) return 'reading';
     if (/다이어트|체중|체지방|몸무게|감량|뱃살|군살|허리살|살\s*빼|빼기|빼고|뺄|식단|야식|간식|칼로리|단식|공복|kg|킬로그램/.test(t)) return 'diet';
     if (/운동|헬스|러닝|조깅|걷|산책|요가|수영|근력|스트레칭|필라테스|자전거|홈트|계단|플랭크/.test(t)) return 'exercise';
-    if (/기상|미라클모닝|일어나|수면|숙면|잠들|잠자|일찍\s*자|모닝\s*루틴|아침\s*루틴|알람/.test(t)) return 'wake';
+    /* v20261226-53: 온보딩 1/3 목표 칩이 '아침 6시'처럼 짧은 시각 문구를 쓰므로
+       '(매일) 아침/오전 N시 [M분]'만 적어도 기상(wake)으로 읽습니다. */
+    if (/기상|미라클모닝|일어나|수면|숙면|잠들|잠자|일찍\s*자|모닝\s*루틴|아침\s*루틴|알람|^(매일\s*)?(아침|오전)\s*\d{1,2}\s*시(\s*\d{1,2}\s*분)?\s*$/.test(t)) return 'wake';
     if (/물\s*(을|를)?\s*(마시|마실|한\s*잔|두\s*잔|\d+\s*(잔|리터|ml))|수분\s*(섭취|보충)|물병/.test(t)) return 'water';
     if (/저축|적금|재테크|투자|모으|가계부|지출|용돈|예산|소비|만원|만\s*원|\d\s*원/.test(t)) return 'saving';
     if (/일기|글쓰|글\s*쓰|필사|메모|기록|노트|저널|회고/.test(t)) return 'writing';
@@ -503,6 +505,14 @@ window.TM = (function () {
     var w = parseWakeClock(text);
     return wakeLadder().map(function (after) {
       return wakeClockText(w.hour, w.minute, after).short + ' 알람에 거실 나와 물 한 잔 마시고 기상';
+    });
+  }
+  /* v20261226-53: 기상 6단계 표에 쓰는 짧은 시각 라벨 — 목표 시각 기준 '6시 50분' ~ '6시'.
+     (2/3 사다리 표 '1단계 6시 50분 기상' ~ '6단계 6시 기상' · 66일 흐름 카드에서 사용) */
+  function wakeTimeLabels(text) {
+    var w = parseWakeClock(text);
+    return wakeLadder().map(function (after) {
+      return wakeClockText(w.hour, w.minute, after).short;
     });
   }
   /* 기상 '언제' 예시 — 목표 기상 시각에 맞춘 6단계 알람 시각입니다. */
@@ -1457,6 +1467,7 @@ window.TM = (function () {
     wakeTeamKey: wakeTeamKey,
     wakeStreakAtLevel: wakeStreakAtLevel,
     wakeWhens: wakeWhens,
+    wakeTimeLabels: wakeTimeLabels,
     WAKE_STREAK_DAYS: WAKE_STREAK_DAYS,
     applyLevel: applyLevel,
     calendar: calendar,

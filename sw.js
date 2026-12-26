@@ -1,5 +1,5 @@
 /* 아침나무 service worker — app shell cache, network-first so updates arrive */
-var CACHE = 'habitgarden-20261226-52';
+var CACHE = 'habitgarden-20261226-53';
 var ASSETS = [
   './',
   './index.html',
@@ -9,19 +9,19 @@ var ASSETS = [
   './js/ai.js',
   './js/app.js',
   './js/native-bridge.js',
-  './manifest.json?v=20261226-52',
-  './icons/icon-192.png?v=20261226-52',
-  './icons/icon-512.png?v=20261226-52',
-  './icons/icon-maskable-512.png?v=20261226-52',
-  './icons/apple-touch-icon.png?v=20261226-52',
-  './icons/favicon-64.png?v=20261226-52',
-  './assets/trees/seed.webp?v=20261226-52',
-  './assets/trees/sprout.webp?v=20261226-52',
-  './assets/trees/sapling.webp?v=20261226-52',
-  './assets/trees/tree.webp?v=20261226-52',
-  './assets/trees/flower.webp?v=20261226-52',
-  './assets/trees/fruit.webp?v=20261226-52',
-  './assets/trees/logo.webp?v=20261226-52'
+  './manifest.json?v=20261226-53',
+  './icons/icon-192.png?v=20261226-53',
+  './icons/icon-512.png?v=20261226-53',
+  './icons/icon-maskable-512.png?v=20261226-53',
+  './icons/apple-touch-icon.png?v=20261226-53',
+  './icons/favicon-64.png?v=20261226-53',
+  './assets/trees/seed.webp?v=20261226-53',
+  './assets/trees/sprout.webp?v=20261226-53',
+  './assets/trees/sapling.webp?v=20261226-53',
+  './assets/trees/tree.webp?v=20261226-53',
+  './assets/trees/flower.webp?v=20261226-53',
+  './assets/trees/fruit.webp?v=20261226-53',
+  './assets/trees/logo.webp?v=20261226-53'
 ];
 
 self.addEventListener('install', function (event) {

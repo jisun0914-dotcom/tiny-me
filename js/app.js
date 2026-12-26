@@ -1160,24 +1160,22 @@
       '<button type="button" class="ob-step-btn" data-action="obPrev"' + (o.step === 1 ? ' hidden' : '') + '>이전</button>' +
       '<div class="ob-step-mid"><div class="ob-step-track">' + segs + '</div>' +
       '<div class="ob-step-meta"><b class="num">' + o.step + ' / 3</b></div></div>' +
-      '<button type="button" class="ob-step-btn is-next" data-action="obNext"' + (o.step === 3 ? ' hidden' : '') + '>다음</button>' +
+      '<button type="button" class="ob-step-btn is-next" data-action="obNext"' + (o.step === 1 || o.step === 3 ? ' hidden' : '') + '>다음</button>' +
       '</div>';
   }
   function obStep1Html() {
     var ob = ui.ob;
-    var busy = !!ob.busy;
-    /* v20261226-51: 기상 알람 특화 — 1/3은 색 선택 없이(세이지 그린 고정) 기상 목표만 고릅니다.
-       색 라벨·색상 선택 칩 6개와 다른 습관 예시 칩은 모두 없앴습니다. */
+    /* v20261226-53: 1/3 큰 버튼을 '다음'으로 바꿈 — AI 호출 없이 목표 시각만 읽어 6단계 기상 기본값을 채우고
+       기다림 없이 2/3로 넘어갑니다(obDesign → goStep2FromGoal). 버튼 아래 '설계된 내용은…' 안내는 삭제.
+       상단 우측 '다음'은 1/3에서 숨깁니다(아래 큰 '다음' 버튼과 중복 방지). */
     return '<div class="ob">' +
       '<h1>몇 시에 일어나고 싶나요?</h1>' +
       '<p class="lead">목표 기상 시각을 정하면 50분 전부터 10분씩 당겨 드려요.</p>' +
-      '<textarea id="obGoal" class="ob-input" rows="2" placeholder="예: 매일 아침 6시 기상하기"' + (busy ? ' readonly' : '') + '>' + esc(ob.goalText || '') + '</textarea>' +
+      '<textarea id="obGoal" class="ob-input" rows="2" placeholder="예: 아침 6시">' + esc(ob.goalText || '') + '</textarea>' +
       '<div class="chip-wrap">' + D.CHIPS.map(function (c) {
-        return '<button type="button" class="chip" data-action="obChip" data-text="' + esc(c) + '"' + (busy ? ' disabled' : '') + '>' + esc(c) + '</button>';
+        return '<button type="button" class="chip" data-action="obChip" data-text="' + esc(c) + '">' + esc(c) + '</button>';
       }).join('') + '</div>' +
-      '<div class="ob-actions"><button type="button" class="btn btn-primary btn-game' + (busy ? ' is-busy' : '') + '" data-action="obDesign"' + (busy ? ' disabled' : '') + '>' +
-      (busy ? 'AI가 설계하는 중…' : (ob.draft ? '✨ 다시 설계' : '✨ Gemini AI 설계')) + '</button></div>' +
-      '<p class="fine">' + (busy ? '보통 5초 안에 끝나요. 연결이 안 되면 기기 안 설계로 채워요.' : '설계된 내용은 다음 단계에서 모두 고칠 수 있어요.') + '</p>' +
+      '<div class="ob-actions"><button type="button" class="btn btn-primary btn-game" data-action="obDesign">다음</button></div>' +
       '</div>';
   }
   /* v20261219-38: 2단계 입력칸은 빈칸으로 시작하고, 흐린 placeholder 예시를 보여 줍니다.
@@ -1259,35 +1257,14 @@
   function obStep2Html() {
     var o = ui.ob, d = o.draft;
     if (!d) return obStep1Html();
-    var editing = !!o.editingId;
-    /* v20261226-52: 온보딩 2/3는 입력칸 없는 초미니멀 화면 — 상단 1단계 카드(언제·어디서·행동·보상),
-       '2분 규칙 · 새로운 습관을 시작할 때…' 줄, '예시 일찍 일어난다' 줄을 빼고
-       안내 2줄 + 6단계 사다리 표만 보여 줍니다. 값은 설계 추천값을 그대로 이어 저장합니다.
-       습관 수정(editing)에서는 단계 입력칸과 탭이 필요하므로 기존 화면을 그대로 씁니다. */
-    if (!editing) {
-      return '<div class="ob">' +
-        '<p class="lead">5일마다 10분씩 앞당겨요.</p>' +
-        twoMinRuleHtml(d.type, d, true) +
-        (d.type === 'wake' ? wakeRoad66Html(d) : '') + '</div>';
-    }
-    var maxTab = obMaxStage(o);
-    var cur = Math.min(maxTab, Math.max(1, parseInt(o.stageLevel, 10) || 1));
-    o.stageLevel = cur;
-    var tabs = '';
-    if (editing && maxTab > 1) {
-      for (var i = 1; i <= maxTab; i++) {
-        var cls = i === cur ? 'is-current' : (i < cur ? 'is-done' : '');
-        tabs += '<button type="button" role="tab" aria-selected="' + (i === cur ? 'true' : 'false') + '" class="stage-tab ' + cls + '" data-action="obStage" data-level="' + i + '">' + i + '단계</button>';
-      }
-      tabs = '<div class="stage-tabs" role="tablist" aria-label="단계 선택">' + tabs + '</div>';
-    }
-    var l = d.levels[cur - 1];
-    /* v20261218-35: 큰 제목('퀘스트 코스를 수정해요' / '1단계 퀘스트를 정해요')을 빼고 안내 두 줄이 바로 오게 합니다. */
+    /* v20261226-53: 온보딩 2/3와 습관 수정 2/3를 같은 초미니멀 화면으로 통일합니다.
+       1단계 입력 카드·'2분 규칙' 줄·'예시 일찍 일어난다' 줄·안내 2줄·난이도 텍스트를 모두 빼고
+       리드 한 줄 + 6단계 사다리 표('1단계 6시 50분 기상' ~ '6단계 6시 기상') + 66일 완성 흐름 카드만 보여 줍니다.
+       수정에서는 저장된 언제·어디서·행동 값을 그대로 두고 화면에만 안내합니다(입력칸 없음). */
     return '<div class="ob">' +
-      '<p class="lead">작은 성공들로 스스로에게 증명해보세요.<br><b>언제 · 어디서 · 어떤 행동</b>을 할지 구체적으로 적어보세요.</p>' +
-      tabs +
-      '<div class="stage-path">' + stageCardHtml(l, d.currentLevel || 1, planHint(d, cur - 1), d.levels.length) + '</div>' +
-      (cur === 1 ? twoMinRuleHtml(d.type) : '') + '</div>';
+      '<p class="lead">5일마다 10분씩 앞당겨요.</p>' +
+      twoMinRuleHtml(d.type, d, true) +
+      (d.type === 'wake' ? wakeRoad66Html(d) : '') + '</div>';
   }
   /* 《아주 작은 습관의 힘》 '2분 규칙'과 현재 설계 중인 습관 종류(d.type)에 맞는 단계 예시(5단계·기상은 6단계) — 1단계(LV.1) 설정 화면에만 보여 줍니다.
      v20261218-31: 어떤 습관을 골라도 '일찍 일어난다'만 보이던 고정 예시를 11종 유형별 제목·행동으로 바꿉니다. */
@@ -1318,7 +1295,38 @@
       })
     };
   }
+  /* v20261226-53: 2/3 기상 6단계 사다리(초미니멀) — 카드 상단에 짧은 동작 한 줄,
+     그 아래 6줄은 '1단계 6시 50분 기상' ~ '6단계 6시 기상'(목표 시각 기준 자동 계산)입니다.
+     반복되는 긴 행동 문구('…알람에 거실 나와 물 한 잔 마시고 기상')와 난이도 텍스트는 뺐습니다. */
+  var WAKE_MIN_FLOW = '알람 → 거실 → 물 한 잔 마시고 기상';
+  function wakeLadderMinHtml(d) {
+    var times = [];
+    try { times = S.wakeTimeLabels((d && d.goal) || '') || []; } catch (e) { times = []; }
+    while (times.length < 6) times.push('');
+    var steps = '';
+    for (var i = 0; i < 6; i++) {
+      steps += '<li class="rule5-step' + (i === 0 ? ' is-now' : '') + '">' +
+        '<span class="rule5-lv">' + (i + 1) + '단계</span>' +
+        '<span class="rule5-text">' + esc(times[i] ? times[i] + ' 기상' : '') + '</span></li>';
+    }
+    return '<div class="rule2 rule2-min rule2-wake" aria-label="기상 6단계 미리보기">' +
+      '<p class="wake-flow">' + WAKE_MIN_FLOW + '</p>' +
+      '<div class="rule5"><ol class="rule5-list">' + steps + '</ol></div></div>';
+  }
   function twoMinRuleHtml(type, draft, minimal) {
+    /* v20261226-53: 초미니멀(2/3) — 안내 2줄·난이도 텍스트가 없습니다. 기상은 전용 6단계 사다리,
+       그 밖의 습관 유형(예전 데이터 수정)은 행동 문구만 담은 사다리로 보여 줍니다. */
+    if (minimal) {
+      if (type === 'wake') return wakeLadderMinHtml(draft);
+      var exm = twoMinExample(type, draft);
+      var msteps = exm.steps.map(function (s, i) {
+        return '<li class="rule5-step' + (i === 0 ? ' is-now' : '') + '">' +
+          '<span class="rule5-lv">' + s.lv + '</span>' +
+          '<span class="rule5-text">' + esc(s.text) + '</span></li>';
+      }).join('');
+      return '<div class="rule2 rule2-min" aria-label="단계 미리보기">' +
+        '<div class="rule5"><ol class="rule5-list">' + msteps + '</ol></div></div>';
+    }
     var ex = twoMinExample(type, draft);
     var steps = ex.steps.map(function (s, i) {
       return '<li class="rule5-step' + (i === 0 ? ' is-now' : '') + '">' +
@@ -1328,19 +1336,20 @@
     }).join('');
     var hint = '<p class="rule2-hint">지금 정하는 1단계가 첫 단계, <b>무척 쉬움</b>이에요.<br>작은 시작이 ' + ex.steps.length + '단계까지 이어져요.</p>';
     var ladder = '<div class="rule5" aria-label="' + esc(ex.title) + ' ' + ex.steps.length + '단계 예시">' +
-        (minimal ? '' : '<div class="rule5-title"><span class="rule5-kicker">예시</span>' + esc(ex.title) + '</div>') +
+        '<div class="rule5-title"><span class="rule5-kicker">예시</span>' + esc(ex.title) + '</div>' +
         '<ol class="rule5-list">' + steps + '</ol>' +
       '</div>';
-    /* v20261226-52: 온보딩 2/3(minimal)은 안내 2줄과 사다리 표만 — '2분 규칙' 머리줄과 '예시 …' 제목 줄을 뺍니다. */
-    if (minimal) return '<div class="rule2 rule2-min" aria-label="단계 미리보기">' + hint + ladder + '</div>';
     return '<div class="rule2" aria-label="2분 규칙">' +
       '<div class="rule2-head"><span class="rule2-badge">2분 규칙</span>' +
       '<p class="rule2-quote">새로운 습관을 시작할 때, 그 일을 <b>2분 이하</b>로 해라.</p></div>' +
       hint + ladder + '</div>';
   }
-  /* v20261226-52: 온보딩 2/3 — 6 + 30 + 30 = 66일 완성 흐름 카드.
+  /* v20261226-52 → 53: 2/3 — 6 + 30 + 30 = 66일 완성 흐름 카드.
      ① 앞 6일 적응기(1단계 시각) → ② 가운데 30일 5일마다 10분씩 당기기(1~6단계, 7~36일차)
-     → ③ 마지막 30일 정착기(목표 시각). 시각은 목표 기상 시각에서 자동 계산(6시 목표 → 6:50 … 6:00). */
+     → ③ 마지막 30일 정착기(목표 시각). 시각은 목표 기상 시각에서 자동 계산(6시 목표 → 6:50 … 6:00).
+     v20261226-53: 섹션 오른쪽 중복 날짜 라벨(1~6일차·7~36일차·37~66일차)을 지우고,
+     설명은 '6:50 기상 (동작 익히기)' / '6:00 기상 (습관 완성)'으로 짧게 줄였습니다.
+     (가운데 30일 칸의 작은 일차 표시 7~11일차 … 32~36일차는 그대로 유지) */
   function wakeRoad66Html(d) {
     var whens = [];
     try { whens = S.wakeWhens((d && d.goal) || '') || []; } catch (e) { whens = []; }
@@ -1360,16 +1369,16 @@
       '<div class="road66-head"><b class="road66-title">66일 완성 흐름</b><span class="road66-sum">6 + 30 + 30 = 66일</span></div>' +
       '<ol class="road66-list">' +
         '<li class="road66-step is-adapt">' +
-          '<div class="road66-top"><span class="road66-no">1</span><b class="road66-name">앞 6일 · 적응기</b><span class="road66-range">1~6일차</span></div>' +
-          '<p class="road66-desc"><b>' + esc(start) + ' 기상</b> — 알람 → 거실 → 물 한 잔 동작 익히기</p>' +
+          '<div class="road66-top"><span class="road66-no">1</span><b class="road66-name">앞 6일 · 적응기</b></div>' +
+          '<p class="road66-desc"><b>' + esc(start) + ' 기상</b> (동작 익히기)</p>' +
         '</li>' +
         '<li class="road66-step is-pull">' +
-          '<div class="road66-top"><span class="road66-no">2</span><b class="road66-name">가운데 30일 · 10분씩 당기기</b><span class="road66-range">7~36일차</span></div>' +
+          '<div class="road66-top"><span class="road66-no">2</span><b class="road66-name">가운데 30일 · 10분씩 당기기</b></div>' +
           '<div class="road66-grid">' + cells + '</div>' +
         '</li>' +
         '<li class="road66-step is-settle">' +
-          '<div class="road66-top"><span class="road66-no">3</span><b class="road66-name">마지막 30일 · 정착기</b><span class="road66-range">37~66일차</span></div>' +
-          '<p class="road66-desc"><b>' + esc(goalT) + ' 기상</b> 한 달 유지 — 내 습관 완성!</p>' +
+          '<div class="road66-top"><span class="road66-no">3</span><b class="road66-name">마지막 30일 · 정착기</b></div>' +
+          '<p class="road66-desc"><b>' + esc(goalT) + ' 기상</b> (습관 완성)</p>' +
         '</li>' +
       '</ol>' +
     '</div>';
@@ -1543,17 +1552,10 @@
   function collectStep2(strict) {
     var o = ui.ob;
     if (!o || !o.draft) return true;
-    /* v20261226-52: 온보딩 2/3는 입력칸 없는 사다리 안내 화면 — 읽을 입력칸이 없으므로 설계 추천값을 그대로 씁니다. */
-    if (!o.editingId) { fillDraftLevels(o.draft); return true; }
-    var res = readLevels(o.draft);
-    o.draft.levels = res.levels;
-    /* 최소 성공 기준은 항상 1단계(LV.1) 행동으로 자동 동기화합니다. (v20261218-31) */
-    var lv1Act = String((o.draft.levels[0] && o.draft.levels[0].action) || '').trim();
-    if (lv1Act) o.draft.minSuccess = lv1Act;
-    if (strict && res.bad) {
-      toast('흐린 예시를 참고해 ' + res.bad + '단계의 ' + (res.badPart || '내용') + ' 칸에 직접 적어 주세요.');
-      return false;
-    }
+    /* v20261226-53: 온보딩·수정 2/3 모두 입력칸 없는 사다리 안내 화면입니다.
+       빈 칸만 설계 추천값으로 채우고 — 수정에서는 이미 저장된 언제·어디서·행동 값이 있으므로
+       그 값은 그대로 둡니다. (기존 저장값을 덮어쓰지 않음) */
+    fillDraftLevels(o.draft);
     return true;
   }
   function collectStep3() {
@@ -2359,59 +2361,7 @@
       var ta = document.getElementById('obGoal');
       if (ta) { ta.value = el.dataset.text; ta.focus(); }
     },
-    obDesign: function () {
-      var g = val('obGoal');
-      if (!g) { toast('이루고 싶은 습관을 적어 주세요.'); var ta = document.getElementById('obGoal'); if (ta) ta.focus(); return; }
-      if (!ui.ob || ui.ob.busy) return;
-      ui.ob.goalText = g;
-      ui.ob.busy = true;
-      render();
-      var startedAt = Date.now();
-      var keepTheme = (ui.ob.draft && ui.ob.draft.theme) || ui.ob.theme || S.nextTheme(S.habits());
-      function settle(draft, source) {
-        if (!ui.ob) return;
-        if (!draft) { draft = S.design(g); source = 'local'; }
-        draft.designBy = source;
-        if (keepTheme) draft.theme = keepTheme;
-        ui.ob.theme = draft.theme;
-        /* v20261226-52: 온보딩 2/3에서 입력칸이 없어져 1단계 추천값을 비우지 않고 그대로 이어 갑니다.
-           AI/템플릿 추천 행동은 ui.ob.hints에도 담아 둡니다(빈 값 대체용). */
-        ui.ob.hints = (draft.levels || []).map(function (lv) {
-          return {
-            action: String(lv.action || '').trim()
-          };
-        });
-        /* 3단계 환경 세팅(v20261223-45): 추천 문구는 envHints에 보관하고, 처음에는 첫 번째 1개만 채워 보여 줍니다. */
-        var recEnvs = (Array.isArray(draft.envs) ? draft.envs : [])
-          .map(function (x) { return String(x || '').replace(/\s+/g, ' ').trim().slice(0, 60); })
-          .filter(function (x) { return !!x; });
-        ui.ob.envHints = recEnvs.slice();
-        draft.envs = recEnvs.length ? [recEnvs[0]] : [''];
-        draft.envChecked = [true];
-        ui.ob.envRows = 1;
-        ui.ob.draft = draft;
-        ui.ob.themeTouched = false;
-        ui.ob.busy = false;
-        ui.ob.step = 2;
-        ui.ob.stageLevel = 1;
-        ui.ob.maxStage = 1;
-        render();
-        scrollObTop();
-      }
-      /* 로딩이 너무 빨리 사라지면 깜박이므로 최소 500ms 는 보여 줍니다. */
-      function fallback() {
-        var wait = Math.max(0, 500 - (Date.now() - startedAt));
-        setTimeout(function () { settle(S.design(g), 'local'); }, wait);
-      }
-      if (!AI) { fallback(); return; }
-      AI.design(g).then(function (ai) {
-        var draft = null;
-        try { draft = S.designFromAI(g, ai); } catch (e) { draft = null; }
-        if (draft) settle(draft, 'ai'); else fallback();
-      }).catch(function () {
-        fallback();
-      });
-    },
+    obDesign: function () { goStep2FromGoal(); },
     obBack: function () { actions.obPrev(); },
     obStage: function (el) {
       var o = ui.ob;
@@ -2426,15 +2376,8 @@
     obPrev: function () {
       var o = ui.ob;
       if (!o || o.step <= 1 || o.busy) return;
-      if (o.step === 2 && (parseInt(o.stageLevel, 10) || 1) > 1) {
-        collectStep2(false);
-        o.stageLevel = (parseInt(o.stageLevel, 10) || 1) - 1;
-        render();
-        scrollObTop();
-        return;
-      }
+      /* v20261226-53: 2/3는 단계 탭·입력칸 없는 사다리 안내 화면이므로 단계 이동 없이 바로 앞 단계로 갑니다. */
       collectCurrentStep(false);
-      if (o.step === 3) o.stageLevel = obMaxStage(o);
       o.step -= 1;
       render();
       scrollObTop();
@@ -2442,25 +2385,10 @@
     obNext: function () {
       var o = ui.ob;
       if (!o || o.busy) return;
-      if (o.step === 1) {
-        if (!collectStep1()) { toast('먼저 ✨ Gemini AI 설계를 눌러 주세요.'); return; }
-        o.step = 2;
-        o.stageLevel = 1;
-        o.maxStage = 1;
-        render();
-        scrollObTop();
-        return;
-      }
+      /* v20261226-53: 1/3 '다음'은 AI 호출 없이 바로 2/3로(goStep2FromGoal). */
+      if (o.step === 1) { goStep2FromGoal(); return; }
       if (o.step === 2) {
         if (!collectStep2(true)) return;
-        var maxTab = obMaxStage(o);
-        var cur = parseInt(o.stageLevel, 10) || 1;
-        if (cur < maxTab) {
-          o.stageLevel = cur + 1;
-          render();
-          scrollObTop();
-          return;
-        }
         o.step = 3;
         render();
         scrollObTop();
@@ -2732,6 +2660,85 @@
   };
 
   /* ---------------- onboarding start ---------------- */
+  /* v20261226-53: 1/3 '다음' — 기다림 없이 바로 2/3로 넘어갑니다.
+     AI를 부르지 않고 목표 기상 시각을 읽어(parseWakeClock) 기상 6단계 기본값
+     (50·40·30·20·10·0분 뒤 알람 → 6시 50분 ~ 6시 기상)을 채운 뒤 2/3로 이동합니다.
+     - 새 습관: 기기 안 기본 설계(S.design)로 draft 를 만들고 빈 언제·어디서·행동만 추천값으로 채웁니다.
+     - 수정: 목표가 그대로면 저장된 언제·어디서·행동 값을 그대로 유지하고,
+             목표 시각이 바뀌면 새 시각 기준 기본값으로 다시 채웁니다(기록·테마·환경은 유지). */
+  function goStep2FromGoal() {
+    var o = ui.ob;
+    if (!o || o.busy) return;
+    var g = val('obGoal');
+    if (!g) {
+      toast('목표 기상 시각을 적어 주세요.');
+      var ta = document.getElementById('obGoal');
+      if (ta) ta.focus();
+      return;
+    }
+    o.goalText = g;
+    if (o.editingId && o.draft) {
+      var sameGoal = String(o.draft.goal || '').trim() === g;
+      if (sameGoal) {
+        /* 수정: 목표가 그대로면 저장된 1단계 값(언제·어디서·행동)을 건드리지 않고 2/3 안내로 넘어갑니다. */
+        ensureIdentity(o.draft);
+      } else {
+        /* 수정: 목표가 바뀌면 새 목표 시각 기준 기본값으로 다시 만듭니다. 기록·테마·환경은 그대로 둡니다. */
+        var prev = o.draft;
+        var redone = S.design(g);
+        redone.id = prev.id;
+        redone.theme = prev.theme || redone.theme;
+        redone.createdAt = prev.createdAt || redone.createdAt;
+        redone.logs = prev.logs || {};
+        redone.levelHistory = prev.levelHistory || [];
+        redone.signalHistory = prev.signalHistory || redone.signalHistory;
+        redone.maintain = !!prev.maintain;
+        redone.wakePurpose = prev.wakePurpose || '';
+        redone.wakeBedtime = '';
+        redone.wakeWeekend = prev.wakeWeekend !== false;
+        if (Array.isArray(prev.envs) && prev.envs.length) {
+          redone.envs = prev.envs.slice();
+          redone.envChecked = (Array.isArray(prev.envChecked) ? prev.envChecked : []).slice();
+          o.envRows = prev.envs.length;
+        }
+        o.draft = redone;
+        o.theme = redone.theme;
+        o.hints = (redone.levels || []).map(function (lv) { return { action: String(lv.action || '').trim() }; });
+        o.envHints = ((D.TYPES[redone.type] || D.TYPES.growth).envs || []).slice();
+        fillDraftLevels(redone);
+      }
+      o.step = 2;
+      o.stageLevel = 1;
+      o.maxStage = 1;
+      render();
+      scrollObTop();
+      return;
+    }
+    /* 새 습관: 기기 안 기본 설계(목표 시각 파싱 + 기상 6단계 기본값)로 바로 2/3 */
+    var keepTheme = (o.draft && o.draft.theme) || o.theme || S.nextTheme(S.habits());
+    var draft = S.design(g);
+    draft.designBy = 'local';
+    if (keepTheme) draft.theme = keepTheme;
+    o.theme = draft.theme;
+    o.hints = (draft.levels || []).map(function (lv) { return { action: String(lv.action || '').trim() }; });
+    /* 3단계 환경 세팅(v20261223-45): 추천 문구는 envHints에 보관하고, 처음에는 첫 번째 1개만 채워 보여 줍니다. */
+    var recEnvs = (Array.isArray(draft.envs) ? draft.envs : [])
+      .map(function (x) { return String(x || '').replace(/\s+/g, ' ').trim().slice(0, 60); })
+      .filter(function (x) { return !!x; });
+    o.envHints = recEnvs.slice();
+    draft.envs = recEnvs.length ? [recEnvs[0]] : [''];
+    draft.envChecked = [true];
+    o.envRows = 1;
+    o.draft = draft;
+    o.themeTouched = false;
+    o.busy = false;
+    fillDraftLevels(draft);
+    o.step = 2;
+    o.stageLevel = 1;
+    o.maxStage = 1;
+    render();
+    scrollObTop();
+  }
   function startOb() {
     ui.settings = false;
     ui.ob = { step: 1, goalText: '', draft: null, editingId: null, themeTouched: false, busy: false, theme: S.nextTheme(S.habits()), stageLevel: 1, maxStage: 1, hints: null, envRows: 1, envHints: null };
