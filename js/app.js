@@ -75,9 +75,8 @@
     donate: null,
     closeTimer: null,
     notifTimer: null,
-    /* '습관을 위한 환경 만들기'는 접어 두지 않고 늘 펼쳐서 시작합니다(v20261217-19).
-       접기/펼치기 버튼은 그대로 남아 있어, 사용자가 직접 접으면 이번 화면에서는 접힌 채로 둡니다. */
-    envOpen: true
+    /* v20261226-52: 오늘 메인 초미니멀 — 환경 카드는 기본 닫힘(한 줄)이고, 눌렀을 때만 펼칩니다. */
+    envOpen: false
   };
 
   var sheetRoot, overlayRoot, scrim, toastEl;
@@ -233,18 +232,14 @@
   }
   /* ---------------- 일일 습관 카드 ---------------- */
   function questActionsHtml(h) {
-    /* v20261226-51: 기상 습관의 메인 버튼은 기상 미션 시트(3초 꾹 → 물 한 잔)를 엽니다. */
+    /* v20261226-52: 오늘 메인 초미니멀 — 큰 기상 완료 버튼 하나와, 최소·못 함 기록은 작은 링크 하나로 접습니다. */
     var isWake = !!(h && h.type === 'wake');
     var mainBtn = isWake
       ? '<button type="button" class="btn btn-primary btn-game" data-action="openWakeMission">' + CHECK + '기상 완료</button>'
       : '<button type="button" class="btn btn-primary btn-game" data-action="recordDone">' + CHECK + esc(S.t('questClear')) + '</button>';
     return '<div class="actions">' +
       mainBtn +
-      '<div class="btn-row">' +
-      '<button type="button" class="btn btn-ghost" data-action="recordPartial">최소만 했어요</button>' +
-      '<button type="button" class="btn btn-ghost" data-action="recordRest">오늘은 쉬어가기</button>' +
-      '</div>' +
-      '<button type="button" class="quest-link" data-action="recordMissed">아쉽게 못 했어요 · 이유 남기기 <span aria-hidden="true">›</span></button>' +
+      '<button type="button" class="quest-link" data-action="openRecord">최소만 했어요 · 아쉽게 못 했어요</button>' +
       '</div>';
   }
   /* v20261226-51: 기상 특화 3요소를 오늘 화면에 한 줄씩만 — 일어나서 하고 싶은 일 · 목표 취침 · 주말 유지 */
@@ -288,7 +283,7 @@
     return '<div class="env-card' + (open ? ' is-open' : '') + '">' +
       '<button type="button" class="env-head" data-action="toggleEnv" aria-expanded="' + (open ? 'true' : 'false') + '">' +
         '<span class="env-ico" aria-hidden="true">🌿</span>' +
-        '<span class="env-k">습관을 위한 환경 만들기</span>' +
+        '<span class="env-k">환경 체크</span>' +
         '<span class="env-count num">' + count + '/' + total + '</span>' +
         '<svg class="env-caret" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>' +
       '</button>' +
@@ -352,29 +347,29 @@
     return 2;
   }
   function growthGuideHtml(g, h) {
-    var now = growthCourseIndex(g.successDays);
-    var done = (g.successDays === 36 || g.successDays >= 66);
     var isWake = !!(h && h.type === 'wake');
-    return '<p class="growth-motto">' + GROWTH_MOTTO + '</p>' +
-      (isWake ? wakeCourseHtml(g, h) : '<p class="growth-guide" aria-label="성장 코스">' + GROWTH_COURSE.map(function (t, i) {
+    /* v20261226-52: 기상은 66일 진행 바 한 줄(6일 · 30일 · 30일 + 66일 중 N일째)만 남깁니다. */
+    if (isWake) return wakeCourseHtml(g, h);
+    var now = growthCourseIndex(g.successDays);
+    return '<p class="growth-guide" aria-label="성장 코스">' + GROWTH_COURSE.map(function (t, i) {
       return '<span class="gg' + (i === now ? ' is-now' : '') + '">' + t + '</span>';
-    }).join(' · ') + '</p>') +
-      (g.nextMilestone ? '<p class="growth-next' + (done ? ' is-done' : '') + '">' + esc(g.nextMilestone) + '</p>' : '');
+    }).join(' · ') + '</p>';
   }
   /* v20261226-51: 기상 성장 코스 진행 바 — 6일 적응 + 30일(5일마다 10분 당기기) + 30일 정착 = 66일.
-     진행도는 성공 일수(g.successDays) 기준이고, 칸 너비는 6 : 30 : 30 비율입니다. */
+     진행도는 성공 일수(g.successDays) 기준이고, 칸 너비는 6 : 30 : 30 비율입니다.
+     v20261226-52: 라벨은 한 줄로 최소화 — `6일 · 30일 · 30일`(현재 단계 굳게) + `66일 중 N일째`. */
   function wakeCourseHtml(g, h) {
     var d = Math.max(0, parseInt(g.successDays, 10) || 0);
     var ph = d <= 6 ? 0 : (d <= 36 ? 1 : 2);
+    var dayN = Math.min(66, d);
     function seg(n, done, pct) {
       return '<span class="wc-seg' + (done ? ' is-done' : '') + '" style="flex:' + n + '"><i style="width:' + Math.max(0, Math.min(100, pct)).toFixed(1) + '%"></i></span>';
     }
     return '<div class="wake-course" aria-label="기상 성장 코스 6 + 30 + 30 = 66일">' +
       '<div class="wc-bar">' + seg(6, d >= 6, d / 6 * 100) + seg(30, d >= 36, (d - 6) / 30 * 100) + seg(30, d >= 66, (d - 36) / 30 * 100) + '</div>' +
-      '<div class="wc-labels">' +
-        '<span class="' + (ph === 0 ? 'is-now' : '') + '"><b>6일</b> 적응</span>' +
-        '<span class="' + (ph === 1 ? 'is-now' : '') + '"><b>30일</b> 5일마다 10분 당기기</span>' +
-        '<span class="' + (ph === 2 ? 'is-now' : '') + '"><b>30일</b> 정착</span>' +
+      '<div class="wc-line">' +
+        '<span class="wc-phases"><b class="' + (ph === 0 ? 'is-now' : '') + '">6일</b><i aria-hidden="true">·</i><b class="' + (ph === 1 ? 'is-now' : '') + '">30일</b><i aria-hidden="true">·</i><b class="' + (ph === 2 ? 'is-now' : '') + '">30일</b></span>' +
+        '<span class="wc-today">66일 중 <b class="num">' + dayN + '</b>일째</span>' +
       '</div></div>';
   }
   function questTreeHtml(h, st) {
@@ -382,8 +377,7 @@
     var g = S.growthOf(st.successDays != null ? st.successDays : S.metrics(h).successDays);
     return '<div class="quest-tree" id="questTree" data-stage="' + st.index + '" data-stage-name="' + esc(st.name) + '" data-flowers="' + g.flowerCount + '" data-fruits="' + g.fruitCount + '" data-day="' + g.successDays + '">' +
       '<div class="qt-svg">' + treeArtHtml(st, g) + '</div>' +
-      '</div>' +
-      growthGuideHtml(g, h);
+      '</div>';
   }
   /* 오늘 카드의 '내가 되고 싶은 사람' 문장을 카드 폭에 맞춰 한 줄로 만든다.
      - 기본 20px 에서 시작해, 한 줄에 들어갈 때까지 글자 크기를 줄인다(하한 12px, 세리프 500 기준).
@@ -450,29 +444,36 @@
   function questCardHtml(h) {
     var m = S.metrics(h);
     var st = S.stage(h);
-    var lv = h.levels[h.currentLevel - 1];
+    var lv = h.levels[h.currentLevel - 1] || {};
     var log = S.logOf(h.id, todayKey());
     var cleared = !!(log && S.isSuccess(log));
-    var showSkipWarn = !cleared && twoDaySkipped(h);
     var wakeT = h.type === 'wake' ? (S.wakeTimeText(lv.action) || S.wakeTimeText(lv.when)) : '';
+    var g = S.growthOf(m.successDays);
+    /* v20261226-52: 오늘 메인 초미니멀 — 360×780 한 화면에 스크롤 없이 들어오게
+       상단 `성공 N일째 · 수정` → 큰 기상 시각 한 줄 → 나무 → 66일 진행 바 한 줄 → 환경 체크 한 줄 → 기상 완료 버튼만 남깁니다.
+       긴 정체성 인용구·행동 카드 박스·두 번 거르기 경고·습관 성장 단계 막대·긴 성장 코스 설명은 뺐습니다. */
+    var isWake = h.type === 'wake';
+    var hero = isWake ? (h.currentLevel + '단계 · ' + esc(wakeT || lv.label || '') + ' 기상') : esc(lv.action || '');
+    var sub = '';
+    if (isWake) {
+      var bed = S.wakeBedOf(h);
+      if (bed) sub = '오늘 밤 취침 <b class="num">' + esc(bed) + '</b>';
+    } else {
+      sub = esc([String(lv.when || '').trim(), String(lv.where || '').trim()].filter(function (x) { return !!x; }).join(' · '));
+    }
     return '<div class="card today-card quest-card' + (cleared ? ' is-cleared' : '') + '" id="questCard">' +
-      /* 상단 왼쪽 '내가 되고 싶은 사람' 라벨은 없앴습니다(v20261218-23). 오른쪽에는 실제 성공(실천) 반복 횟수만 보여 줍니다. */
       '<div class="quest-top">' +
         '<span class="qt-topright"><span class="date-label num">' + (h.maintain ? '유지 모드' : '성공 ' + m.successDays + '일째') + '</span>' +
         '<span class="qt-sep" aria-hidden="true">·</span>' +
         '<button type="button" class="quest-edit" data-action="editHabit" data-id="' + h.id + '">' + S.t('edit') + '</button></span>' +
       '</div>' +
-      '<div class="identity"><h1>“' + esc(h.identity) + '”</h1></div>' +
-      '<div class="today-mission-box">' +
-        '<div class="tm-kicker">' + h.currentLevel + '단계 · ' + (wakeT ? wakeT + ' 알람' : esc(S.t('todayLabel'))) + '</div>' +
-        planLineHtml(lv) +
-        '<h2 class="today-action">' + esc(lv.action) + '</h2>' +
+      '<div class="today-head">' +
+        '<h1 class="today-hero' + (isWake ? '' : ' is-act') + '">' + hero + '</h1>' +
+        (sub ? '<p class="today-hero-sub">' + sub + '</p>' : '') +
       '</div>' +
-      (h.type === 'wake' ? wakeNotesHtml(h) : '') +
-      (showSkipWarn ? skipWarnHtml(yesterdayMissed(h)) : '') +
-      envCardHtml(h) +
-      ladderHtml(h) +
       questTreeHtml(h, st) +
+      growthGuideHtml(g, h) +
+      envCardHtml(h) +
       (log ? questRecordHtml(h, log) : questActionsHtml(h)) +
       '</div>';
   }
@@ -1259,6 +1260,16 @@
     var o = ui.ob, d = o.draft;
     if (!d) return obStep1Html();
     var editing = !!o.editingId;
+    /* v20261226-52: 온보딩 2/3는 입력칸 없는 초미니멀 화면 — 상단 1단계 카드(언제·어디서·행동·보상),
+       '2분 규칙 · 새로운 습관을 시작할 때…' 줄, '예시 일찍 일어난다' 줄을 빼고
+       안내 2줄 + 6단계 사다리 표만 보여 줍니다. 값은 설계 추천값을 그대로 이어 저장합니다.
+       습관 수정(editing)에서는 단계 입력칸과 탭이 필요하므로 기존 화면을 그대로 씁니다. */
+    if (!editing) {
+      return '<div class="ob">' +
+        '<p class="lead">5일마다 10분씩 앞당겨요.</p>' +
+        twoMinRuleHtml(d.type, d, true) +
+        (d.type === 'wake' ? wakeRoad66Html(d) : '') + '</div>';
+    }
     var maxTab = obMaxStage(o);
     var cur = Math.min(maxTab, Math.max(1, parseInt(o.stageLevel, 10) || 1));
     o.stageLevel = cur;
@@ -1284,12 +1295,21 @@
     5: ['무척 쉬움', '쉬움', '중간', '어려움', '무척 어려움'],
     6: ['무척 쉬움', '쉬움', '중간', '조금 어려움', '어려움', '무척 어려움']
   };
-  function twoMinExample(type) {
+  function twoMinExample(type, draft) {
     var key = D.TYPES[type] ? type : 'growth';
     var cfg = D.TYPES[key];
-    var degs = TWO_MIN_DEGS[(cfg.actions || []).length] || TWO_MIN_DEGS[5];
+    var draftLevels = (draft && Array.isArray(draft.levels) && draft.levels.length) ? draft.levels : null;
+    var degs = TWO_MIN_DEGS[draftLevels ? draftLevels.length : (cfg.actions || []).length] || TWO_MIN_DEGS[5];
     var n = degs.length;
     var acts = (cfg.actions || []).slice(0, n);
+    /* v20261226-52: 온보딩에서는 지금 설계된 목표 시각 기준의 단계 문구(예: 7시 목표 → 7시 50분…)를
+       그대로 사다리에 보여 줍니다. (6시 목표면 템플릿과 같은 6시 50분 → 6시) */
+    if (draftLevels) {
+      for (var di = 0; di < n; di++) {
+        var dt = String((draftLevels[di] && draftLevels[di].action) || '').replace(/\s+/g, ' ').trim();
+        if (dt) acts[di] = dt.slice(0, 40);
+      }
+    }
     while (acts.length < n) acts.push('');
     return {
       title: cfg.ruleTitle || cfg.label,
@@ -1298,22 +1318,61 @@
       })
     };
   }
-  function twoMinRuleHtml(type) {
-    var ex = twoMinExample(type);
+  function twoMinRuleHtml(type, draft, minimal) {
+    var ex = twoMinExample(type, draft);
     var steps = ex.steps.map(function (s, i) {
       return '<li class="rule5-step' + (i === 0 ? ' is-now' : '') + '">' +
         '<span class="rule5-lv">' + s.lv + '</span>' +
         '<span class="rule5-text">' + esc(s.text) + '</span>' +
         '<span class="rule5-deg">' + s.deg + '</span></li>';
     }).join('');
+    var hint = '<p class="rule2-hint">지금 정하는 1단계가 첫 단계, <b>무척 쉬움</b>이에요.<br>작은 시작이 ' + ex.steps.length + '단계까지 이어져요.</p>';
+    var ladder = '<div class="rule5" aria-label="' + esc(ex.title) + ' ' + ex.steps.length + '단계 예시">' +
+        (minimal ? '' : '<div class="rule5-title"><span class="rule5-kicker">예시</span>' + esc(ex.title) + '</div>') +
+        '<ol class="rule5-list">' + steps + '</ol>' +
+      '</div>';
+    /* v20261226-52: 온보딩 2/3(minimal)은 안내 2줄과 사다리 표만 — '2분 규칙' 머리줄과 '예시 …' 제목 줄을 뺍니다. */
+    if (minimal) return '<div class="rule2 rule2-min" aria-label="단계 미리보기">' + hint + ladder + '</div>';
     return '<div class="rule2" aria-label="2분 규칙">' +
       '<div class="rule2-head"><span class="rule2-badge">2분 규칙</span>' +
       '<p class="rule2-quote">새로운 습관을 시작할 때, 그 일을 <b>2분 이하</b>로 해라.</p></div>' +
-      '<p class="rule2-hint">지금 정하는 1단계가 첫 단계, <b>무척 쉬움</b>이에요.<br>작은 시작이 ' + ex.steps.length + '단계까지 이어져요.</p>' +
-      '<div class="rule5" aria-label="' + esc(ex.title) + ' ' + ex.steps.length + '단계 예시">' +
-        '<div class="rule5-title"><span class="rule5-kicker">예시</span>' + esc(ex.title) + '</div>' +
-        '<ol class="rule5-list">' + steps + '</ol>' +
-      '</div></div>';
+      hint + ladder + '</div>';
+  }
+  /* v20261226-52: 온보딩 2/3 — 6 + 30 + 30 = 66일 완성 흐름 카드.
+     ① 앞 6일 적응기(1단계 시각) → ② 가운데 30일 5일마다 10분씩 당기기(1~6단계, 7~36일차)
+     → ③ 마지막 30일 정착기(목표 시각). 시각은 목표 기상 시각에서 자동 계산(6시 목표 → 6:50 … 6:00). */
+  function wakeRoad66Html(d) {
+    var whens = [];
+    try { whens = S.wakeWhens((d && d.goal) || '') || []; } catch (e) { whens = []; }
+    var times = whens.map(function (w) { return S.wakeTimeText(w); });
+    while (times.length < 6) times.push('');
+    var start = times[0] || '';
+    var goalT = times[5] || '';
+    var cellDefs = [[1, '7~11일차'], [2, '12~16일차'], [3, '17~21일차'], [4, '22~26일차'], [5, '27~31일차'], [6, '32~36일차']];
+    var cells = cellDefs.map(function (c, i) {
+      var isGoal = i === 5;
+      return '<span class="road66-cell' + (isGoal ? ' is-goal' : '') + '">' +
+        '<span class="road66-lv">' + c[0] + '단계</span>' +
+        '<span class="road66-day">' + c[1] + '</span>' +
+        '<b class="road66-time">' + esc(times[i]) + (isGoal ? ' 도착' : '') + '</b></span>';
+    }).join('');
+    return '<div class="road66" aria-label="66일 완성 흐름">' +
+      '<div class="road66-head"><b class="road66-title">66일 완성 흐름</b><span class="road66-sum">6 + 30 + 30 = 66일</span></div>' +
+      '<ol class="road66-list">' +
+        '<li class="road66-step is-adapt">' +
+          '<div class="road66-top"><span class="road66-no">1</span><b class="road66-name">앞 6일 · 적응기</b><span class="road66-range">1~6일차</span></div>' +
+          '<p class="road66-desc"><b>' + esc(start) + ' 기상</b> — 알람 → 거실 → 물 한 잔 동작 익히기</p>' +
+        '</li>' +
+        '<li class="road66-step is-pull">' +
+          '<div class="road66-top"><span class="road66-no">2</span><b class="road66-name">가운데 30일 · 10분씩 당기기</b><span class="road66-range">7~36일차</span></div>' +
+          '<div class="road66-grid">' + cells + '</div>' +
+        '</li>' +
+        '<li class="road66-step is-settle">' +
+          '<div class="road66-top"><span class="road66-no">3</span><b class="road66-name">마지막 30일 · 정착기</b><span class="road66-range">37~66일차</span></div>' +
+          '<p class="road66-desc"><b>' + esc(goalT) + ' 기상</b> 한 달 유지 — 내 습관 완성!</p>' +
+        '</li>' +
+      '</ol>' +
+    '</div>';
   }
   var ENV_GUIDE = '어떤 습관을 삶의 큰 부분으로 만들고 싶다면 그와 관련된 신호를 자주 인지할 수 있는 환경을 만드세요.';
   var ENV_PH = '환경 세팅 예시';
@@ -1454,9 +1513,38 @@
     }
     return { levels: levels, bad: bad, badPart: badPart };
   }
+  /* v20261226-52: 온보딩 2/3에는 입력칸이 없으므로, 다음·저장 때 설계 추천값으로 빈 칸을 채워
+     단계 사다리(기상 6단계)가 그대로 저장되게 합니다. */
+  function fillDraftLevels(d) {
+    if (!d || !Array.isArray(d.levels)) return;
+    var cfg = D.TYPES[d.type] || D.TYPES.growth;
+    var whens = d.type === 'wake' ? S.wakeWhens(d.goal || '') : (cfg.whens || []);
+    var wheres = cfg.wheres || [];
+    var hints = (ui.ob && ui.ob.hints) || [];
+    var tpl = null;
+    for (var i = 0; i < d.levels.length; i++) {
+      var lv = d.levels[i];
+      if (!lv) continue;
+      var act = String(lv.action || '').replace(/\s+/g, ' ').trim();
+      if (!act) {
+        act = String((hints[i] && hints[i].action) || '').replace(/\s+/g, ' ').trim();
+        if (!act) {
+          if (!tpl) { try { tpl = S.designLevels(d.type, null, d.goal || '') || []; } catch (e) { tpl = []; } }
+          act = String((tpl[i] && tpl[i].action) || (cfg.actions && cfg.actions[i]) || '').replace(/\s+/g, ' ').trim();
+        }
+      }
+      lv.action = act.slice(0, 40);
+      if (!String(lv.when || '').trim()) lv.when = String(whens[i] || '').trim().slice(0, 24);
+      if (!String(lv.where || '').trim()) lv.where = String(wheres[i] || '').trim().slice(0, 24);
+    }
+    var lv1Act = String((d.levels[0] && d.levels[0].action) || '').trim();
+    if (lv1Act) d.minSuccess = lv1Act;
+  }
   function collectStep2(strict) {
     var o = ui.ob;
     if (!o || !o.draft) return true;
+    /* v20261226-52: 온보딩 2/3는 입력칸 없는 사다리 안내 화면 — 읽을 입력칸이 없으므로 설계 추천값을 그대로 씁니다. */
+    if (!o.editingId) { fillDraftLevels(o.draft); return true; }
     var res = readLevels(o.draft);
     o.draft.levels = res.levels;
     /* 최소 성공 기준은 항상 1단계(LV.1) 행동으로 자동 동기화합니다. (v20261218-31) */
@@ -2286,21 +2374,13 @@
         draft.designBy = source;
         if (keepTheme) draft.theme = keepTheme;
         ui.ob.theme = draft.theme;
-        /* v20261218-37: 2단계 4개 입력칸은 빈칸으로 시작합니다. AI/템플릿이 만들어 준
-           추천 행동 문구는 ui.ob.hints에 담아 placeholder로 보여 주고(언제·어디서·보상
-           placeholder는 v20261219-38부터 고정 가이드 문구), 사용자가 직접 적도록
-           1단계(열린 단계)의 입력값만 비웁니다. */
+        /* v20261226-52: 온보딩 2/3에서 입력칸이 없어져 1단계 추천값을 비우지 않고 그대로 이어 갑니다.
+           AI/템플릿 추천 행동은 ui.ob.hints에도 담아 둡니다(빈 값 대체용). */
         ui.ob.hints = (draft.levels || []).map(function (lv) {
           return {
             action: String(lv.action || '').trim()
           };
         });
-        if (draft.levels && draft.levels[0]) {
-          draft.levels[0].when = '';
-          draft.levels[0].where = '';
-          draft.levels[0].action = '';
-          draft.levels[0].reward = '';
-        }
         /* 3단계 환경 세팅(v20261223-45): 추천 문구는 envHints에 보관하고, 처음에는 첫 번째 1개만 채워 보여 줍니다. */
         var recEnvs = (Array.isArray(draft.envs) ? draft.envs : [])
           .map(function (x) { return String(x || '').replace(/\s+/g, ' ').trim().slice(0, 60); })
@@ -2689,6 +2769,7 @@
     if (!ob || !ob.draft) return;
     collectCurrentStep(false);
     var d = ob.draft;
+    if (!ob.editingId) fillDraftLevels(d);
     var levelsOk = d.levels.every(function (l) {
       return l.locked || (l.amount > 0 && String(l.action || '').trim() && String(l.when || '').trim() && String(l.where || '').trim());
     });
