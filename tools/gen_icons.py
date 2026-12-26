@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""습관나무 브랜드 이미지 생성 (v20261222-44).
+"""아침나무 브랜드 이미지 생성 (v20261222-44).
 
 지선님 확정 공식 대표 이미지 `/workspace/downloads/habit-tree-3d-sample.png`
 (세이지 양모 펠트 나무 + 크림 골드 펠트 꽃 + 산호빛 펠트 열매) 하나로:
@@ -98,11 +98,11 @@ def main():
     # 5) SVG 래퍼 (192 PNG 임베드 — 예전 경로/sw 캐시 호환)
     b64 = png_b64(icon_rgb, 192)
     (ICONS / "icon.svg").write_text(
-        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="습관나무">'
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="아침나무">'
         '<image width="512" height="512" href="data:image/png;base64,%s"/></svg>' % b64)
     b64m = png_b64(maskable_rgb, 192)
     (ICONS / "icon-maskable.svg").write_text(
-        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="습관나무">'
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="아침나무">'
         '<image width="512" height="512" href="data:image/png;base64,%s"/></svg>' % b64m)
     print("icons ->", ICONS)
 
@@ -116,11 +116,11 @@ def main():
     f_title = ImageFont.truetype(SERIF, 104)
     f_sub = ImageFont.truetype(SANS, 38)
     f_tag = ImageFont.truetype(SANS, 23)
-    draw.text((88, 168), "습관나무", font=f_title, fill=(40, 72, 45))
-    draw.text((92, 318), "66일간 습관나무 키우기", font=f_sub, fill=(62, 107, 69))
+    draw.text((88, 168), "아침나무", font=f_title, fill=(40, 72, 45))
+    draw.text((92, 318), "66일간 아침나무 키우기", font=f_sub, fill=(62, 107, 69))
     # 얇은 구분선 + 과정 안내 한 줄
     draw.rounded_rectangle((94, 392, 190, 396), radius=2, fill=(228, 206, 142))
-    draw.text((92, 424), "씨에서 나무까지 6일 · 꽃나무 30일 · 습관나무 30일", font=f_tag, fill=(127, 134, 120))
+    draw.text((92, 424), "씨에서 나무까지 6일 · 꽃나무 30일 · 아침나무 30일", font=f_tag, fill=(127, 134, 120))
     og.convert("RGB").save(ROOT / "og-image.png", optimize=True)
     print("og-image ->", ROOT / "og-image.png")
 

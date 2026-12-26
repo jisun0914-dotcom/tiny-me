@@ -1,4 +1,4 @@
-/* 습관나무 — state, habit design engine, metrics, rule-based coach */
+/* 아침나무 — state, habit design engine, metrics, rule-based coach */
 window.TM = (function () {
   var D = window.TM_DATA;
   var KEY = 'tinyme.v1';
@@ -105,11 +105,11 @@ window.TM = (function () {
   function levelLabel(amount, unit) {
     return unit === '원' ? amount.toLocaleString('ko-KR') + '원' : amount + unit;
   }
-  /* LV.1~5 모든 단계에 [언제 · 어디서 · 어떤 행동]이 빠지지 않게 맞춥니다.
+  /* LV.1~5(기상은 6단계) 모든 단계에 [언제 · 어디서 · 어떤 행동]이 빠지지 않게 맞춥니다.
      when/where 가 없는 기존 저장값·백업은 유형별 가이드라인으로 안전하게 채웁니다. */
-  function normalizeLevelPlans(levels, type) {
+  function normalizeLevelPlans(levels, type, goalText) {
     var cfg = D.TYPES[type] || D.TYPES.growth;
-    var whens = cfg.whens || [], wheres = cfg.wheres || [];
+    var whens = type === 'wake' ? wakeWhens(goalText || '') : (cfg.whens || []), wheres = cfg.wheres || [];
     (levels || []).forEach(function (lv, i) {
       if (!lv || typeof lv !== 'object') return;
       lv.level = parseInt(lv.level, 10) || (i + 1);
@@ -174,11 +174,19 @@ window.TM = (function () {
       if (Array.isArray(v)) envDone[k] = v.map(function (b) { return !!b; });
     });
     h.envDone = envDone;
-    h.levels = (Array.isArray(h.levels) && h.levels.length === 5) ? h.levels : designLevels(type, null);
-    normalizeLevelPlans(h.levels, type);
+    var needLevels = levelCount(type);
+    if (Array.isArray(h.levels) && h.levels.length === needLevels) {
+      /* 단계 수가 현재 유형과 같으면 저장값 그대로 */
+    } else if (type === 'wake' && Array.isArray(h.levels) && h.levels.length === 5) {
+      /* v20261226-50: 기상 6단계(6:40 추가) — 예전 5단계 기상 습관을 6단계로 옮깁니다. */
+      h.levels = migrateWakeLevels(h, h.levels);
+    } else {
+      h.levels = designLevels(type, null);
+    }
+    normalizeLevelPlans(h.levels, type, h.goal);
     /* 최소 성공 기준은 항상 1단계(LV.1) 행동으로 자동 설정합니다. (v20261218-31) */
     h.minSuccess = String((h.levels[0] && h.levels[0].action) || h.minSuccess || D.TYPES[type].minSuccess || '').trim();
-    h.currentLevel = Math.min(5, Math.max(1, parseInt(h.currentLevel, 10) || 1));
+    h.currentLevel = Math.min(needLevels, Math.max(1, parseInt(h.currentLevel, 10) || 1));
     /* 잠금 표시가 없는 예전 저장값·백업은 열린 단계로 보고, 현재 단계는 항상 열려 있습니다. */
     h.levels.forEach(function (lv, i) { lv.locked = !!lv.locked && i + 1 > h.currentLevel; });
     h.logs = (h.logs && typeof h.logs === 'object') ? h.logs : {};
@@ -306,19 +314,21 @@ window.TM = (function () {
     return { value: 30, unit: '분' };
   }
   function buildAmounts(base, target) {
+    /* 단계 수는 base 길이를 따릅니다 — 기상은 6단계(v20261226-50), 나머지 유형은 5단계. */
+    var n = base.length || 5;
     var top = base[base.length - 1];
     if (target === top) return base.slice();
-    if (target > top) return base.slice(0, 4).concat([target]);
+    if (target > top) return base.slice(0, n - 1).concat([target]);
     var first = base[0];
     var out = [];
-    for (var i = 0; i < 5; i++) {
-      var v = first * Math.pow(target / first, i / 4);
-      if (i === 4) v = target;
+    for (var i = 0; i < n; i++) {
+      var v = first * Math.pow(target / first, i / (n - 1));
+      if (i === n - 1) v = target;
       out.push(niceMinutes(v));
     }
-    // dedupe ascending, keep 5
+    // dedupe ascending, keep n
     out = out.filter(function (v, i) { return out.indexOf(v) === i; }).sort(function (a, b) { return a - b; });
-    while (out.length < 5) {
+    while (out.length < n) {
       var prev = 0, inserted = false;
       for (var j = 0; j < out.length; j++) {
         if (out[j] - prev >= 2) { out.splice(j, 0, prev + Math.max(1, Math.round((out[j] - prev) / 2))); inserted = true; break; }
@@ -326,9 +336,14 @@ window.TM = (function () {
       }
       if (!inserted) out.unshift(Math.max(1, out[0] - 1));
       out = out.filter(function (v, i2) { return out.indexOf(v) === i2; }).sort(function (a, b) { return a - b; });
-      if (out.length > 5) out = out.slice(0, 5);
+      if (out.length > n) out = out.slice(0, n);
     }
-    return out.slice(0, 5);
+    return out.slice(0, n);
+  }
+  /* 유형별 단계 수 — 기상(wake)은 10분 간격 6단계, 나머지는 5단계입니다. (v20261226-50) */
+  function levelCount(type) {
+    var cfg = D.TYPES[type] || D.TYPES.growth;
+    return (cfg.base && cfg.base.length) || 5;
   }
   /* 기본 베이스 문장 하나를 두고 숫자(시간·양)만 단계마다 바꿉니다. (v20261218-34) */
   function same5(s) { return [s, s, s, s, s]; }
@@ -347,7 +362,7 @@ window.TM = (function () {
       case 'diet':
         return same5('식후 ' + a + '분 걷기');
       case 'wake':
-        return ['밤 10시 전자기기 끄기', '밤 10시 전에 잠자리에 들기', '밤 10시 전에 불 끄기', '오전 6시 알람에 바로 일어나기', '매일 오전 6시에 일어나기'];
+        return (D.TYPES.wake.actions || []).slice();
       case 'water':
         return same5('물 ' + a + '잔 마시기');
       case 'writing':
@@ -439,18 +454,73 @@ window.TM = (function () {
     if (h12 === 0) h12 = 12;
     return ap + ' ' + h12 + '시' + (minute ? ' ' + minute + '분' : '');
   }
-  /* '일찍 일어난다' 5단계 (v20261226-49) — 기본 베이스('알람에 거실 나와 물 한 잔 마시고 기상')는 5단계 모두 같고,
-     알람 시각만 목표 기상 시각에서 50·30·20·10분 뒤 → 목표 시각으로 당겨집니다.
-     예: 오전 6시 목표 → 6시 50분 → 6시 30분 → 6시 20분 → 6시 10분 → 6시. */
+  /* '일찍 일어난다' 6단계 (v20261226-50) — 기본 베이스('알람에 거실 나와 물 한 잔 마시고 기상')는 6단계 모두 같고,
+     알람 시각만 목표 기상 시각에서 50·40·30·20·10분 뒤 → 목표 시각으로 10분씩 당겨집니다.
+     예: 오전 6시 목표 → 6시 50분 → 6시 40분 → 6시 30분 → 6시 20분 → 6시 10분 → 6시. */
+  function wakeLadder() { return [50, 40, 30, 20, 10, 0]; }
+  function wakeClockText(hour, minute, after) {
+    var total = (hour * 60 + minute + after) % 1440;
+    var hh = Math.floor(total / 60), mm = total % 60;
+    return { hour: hh, minute: mm, short: (hh % 12 || 12) + '시' + (mm ? ' ' + mm + '분' : '') };
+  }
   function wakeActions(text) {
     var w = parseWakeClock(text);
-    var ladder = [50, 30, 20, 10, 0];
-    return ladder.map(function (after) {
-      var total = (w.hour * 60 + w.minute + after) % 1440;
-      var hh = Math.floor(total / 60), mm = total % 60;
-      var wakeShort = (hh % 12 || 12) + '시' + (mm ? ' ' + mm + '분' : '');
-      return wakeShort + ' 알람에 거실 나와 물 한 잔 마시고 기상';
+    return wakeLadder().map(function (after) {
+      return wakeClockText(w.hour, w.minute, after).short + ' 알람에 거실 나와 물 한 잔 마시고 기상';
     });
+  }
+  /* 기상 '언제' 예시 — 목표 기상 시각에 맞춘 6단계 알람 시각입니다. */
+  function wakeWhens(text) {
+    var w = parseWakeClock(text);
+    return wakeLadder().map(function (after) {
+      var c = wakeClockText(w.hour, w.minute, after);
+      var ap = (c.hour >= 18 || c.hour < 5) ? '밤' : (c.hour < 12 ? '아침' : '오후');
+      return ap + ' ' + c.short + ' 알람이 울리면';
+    });
+  }
+  /* v20261226-50: 기상 6단계 전환 — 예전 5단계 기상 습관(6:50·6:30·6:20·6:10·6:00)을
+     새 6단계 사다리(6:50·6:40·6:30·6:20·6:10·6:00)로 옮깁니다. 알람 시각이 같은 단계의
+     적어 둔 내용(언제·어디서·행동·보상)은 그대로 옮기고, 새로 생긴 6:40 단계는 템플릿 추천값으로 채웁니다.
+     지금 진행 중이던 단계의 알람 시각도 그대로 유지합니다(예: 6:30이 2단계였으면 3단계). */
+  function wakeClockKey(s) {
+    var m = String(s || '').match(/(\d{1,2})\s*시(?:\s*(\d{1,2})\s*분)?/);
+    if (!m) return '';
+    return (parseInt(m[1], 10) % 24) + ':' + (m[2] ? parseInt(m[2], 10) : 0);
+  }
+  function migrateWakeLevels(h, oldLevels) {
+    var tpl = designLevels('wake', null, h.goal || h.title || '');
+    var oldCur = Math.min(oldLevels.length, Math.max(1, parseInt(h.currentLevel, 10) || 1));
+    var newCur = oldCur === 1 ? 1 : oldCur + 1;
+    var used = {};
+    var out = tpl.map(function (lv, i) {
+      var match = -1, k = wakeClockKey(lv.action);
+      for (var j = 0; j < oldLevels.length; j++) {
+        if (used[j]) continue;
+        if (k && wakeClockKey(oldLevels[j] && oldLevels[j].action) === k) { match = j; break; }
+      }
+      if (match < 0 && i === 0) match = 0;       /* 1단계(6:50)는 그대로 */
+      if (match < 0 && i >= 2) match = i - 1;    /* 새 6:40 단계 뒤로 한 칸씩 밀린 예전 단계 */
+      var next = {
+        level: i + 1, amount: lv.amount, unit: lv.unit, label: lv.label, minutes: lv.minutes,
+        action: lv.action, reward: '', when: '', where: '', locked: (i + 1) > newCur
+      };
+      if (match >= 0) {
+        used[match] = true;
+        var o = oldLevels[match] || {};
+        var oa = String(o.action || '').replace(/\s+/g, ' ').trim();
+        if (oa) next.action = oa;
+        next.when = String(o.when || '').replace(/\s+/g, ' ').trim();
+        next.where = String(o.where || '').replace(/\s+/g, ' ').trim();
+        next.reward = String(o.reward || '').replace(/\s+/g, ' ').trim().slice(0, 40);
+      }
+      return next;
+    });
+    h.currentLevel = newCur;
+    h.levelHistory = (Array.isArray(h.levelHistory) ? h.levelHistory : []).map(function (x) {
+      var from = parseInt(x.from, 10) || 0, to = parseInt(x.to, 10) || 0;
+      return Object.assign({}, x, { from: from >= 2 ? from + 1 : from, to: to >= 2 ? to + 1 : to });
+    });
+    return out;
   }
   function designLevels(type, target, goalText) {
     var cfg = D.TYPES[type] || D.TYPES.growth;
@@ -528,9 +598,12 @@ window.TM = (function () {
   /* Gemini(habit-ai Edge Function)가 돌려준 설계를 앱 형식으로 바꿉니다.
      형식이 어긋나면 null 을 돌려주고, 부르는 쪽이 기기 안 설계로 대체합니다. */
   function designFromAI(goalText, ai) {
-    if (!ai || !Array.isArray(ai.levels) || ai.levels.length !== 5) return null;
+    if (!ai || !Array.isArray(ai.levels)) return null;
     var text = String(goalText || ai.goal || '').trim();
     var type = D.TYPES[ai.type] ? ai.type : detectType(text);
+    /* v20261226-50: 기상은 6단계 사다리 — 아직 5단계(예전 밤 흐름) 설계를 돌려주는 habit-ai 응답은 받지 않고
+       기기 안 6단계 기상 설계로 대체합니다. */
+    if (ai.levels.length !== levelCount(type)) return null;
     var cfg = D.TYPES[type];
     var whens = cfg.whens || [], wheres = cfg.wheres || [];
     var levels = ai.levels.map(function (lv, i) {
@@ -811,11 +884,11 @@ window.TM = (function () {
     m.topReason = Object.keys(m.reasons).sort(function (a, b) { return m.reasons[b] - m.reasons[a]; })[0] || null;
     return m;
   }
-  /* ---------------- 성장 코스 (v20261222-44 '66일간 습관나무 키우기' · 6 + 30 + 30 = 66) ----------------
-     모토: 66일간 습관나무 키우기 — 씨에서 나무까지 6일 · 꽃나무 30일 · 습관나무 30일.
+  /* ---------------- 성장 코스 (v20261222-44 '66일간 아침나무 키우기' · 6 + 30 + 30 = 66) ----------------
+     모토: 66일간 아침나무 키우기 — 씨에서 나무까지 6일 · 꽃나무 30일 · 아침나무 30일.
      0일 씨앗 → 1일 새싹 → 2~3일 어린나무 → 4~6일 큰 나무(6일째 나무 완성)
      → 7~36일(30일) 꽃나무: 매일 꽃 1송이씩 피어 36일째 꽃 30송이 · 꽃나무 완성(flowerCount = d - 6)
-     → 37~66일(30일) 습관나무: 핀 꽃이 매일 1송이씩 열매로 바뀌어 66일째 열매 30알 · 습관나무 완성
+     → 37~66일(30일) 아침나무: 핀 꽃이 매일 1송이씩 열매로 바뀌어 66일째 열매 30알 · 아침나무 완성
         (fruitCount = d - 36, 1→30알). 이후 66일 완성 상태(꽃 0 · 열매 30)를 유지합니다. */
   var FLOWER_FROM = 7, FLOWER_MAX = 30, FRUIT_FROM = 37, FRUIT_MAX = 30, COMPLETE_DAY = 66;
   function clamp(n, lo, hi) { n = parseInt(n, 10) || 0; return Math.max(lo, Math.min(hi, n)); }
@@ -826,7 +899,7 @@ window.TM = (function () {
     if (d <= 3) return 2;            /* 어린나무 (2~3일) */
     if (d <= 6) return 3;            /* 큰 나무 (4~6일 · 6일째 나무 완성) */
     if (d <= 36) return 4;           /* 꽃나무 (7~36일 · 꽃나무 완성) */
-    return 5;                        /* 습관나무 (37~66일 · 습관나무 완성) */
+    return 5;                        /* 아침나무 (37~66일 · 아침나무 완성) */
   }
   function flowerCount(successDays) {
     var d = Math.max(0, parseInt(successDays, 10) || 0);
@@ -850,7 +923,7 @@ window.TM = (function () {
     if (d < 36) return '내일은 꽃 ' + (d - 5) + '송이째!';
     if (d === 36) return '꽃나무 완성!';
     if (d < COMPLETE_DAY) return '내일은 열매 ' + (d - 35) + '알째!';
-    return '습관나무 완성!';
+    return '아침나무 완성!';
   }
   function growthOf(successDays) {
     var d = Math.max(0, parseInt(successDays, 10) || 0);
@@ -913,13 +986,14 @@ window.TM = (function () {
     var steady = succ >= Math.max(3, win - 1);
     var shaky = win >= 3 && succ <= Math.floor(win * 0.4);
     var s = null;
-    if (h.currentLevel === 5 && !h.maintain && steady) {
-      var lv5 = h.levels[4];
+    var lastLevel = h.levels.length || 5;
+    if (h.currentLevel === lastLevel && !h.maintain && steady) {
+      var lvLast = h.levels[lastLevel - 1];
       s = {
-        kind: 'maintain', from: 5, to: 5,
-        text: '최종 목표 단계(' + lv5.label + ')에 도달했어요. 최근 ' + win + '일 중 ' + succ + '일을 해냈어요. 더 늘리지 않고 이 크기를 지키는 「유지 모드」로 이어갈까요?'
+        kind: 'maintain', from: lastLevel, to: lastLevel,
+        text: '최종 목표 단계(' + lvLast.label + ')에 도달했어요. 최근 ' + win + '일 중 ' + succ + '일을 해냈어요. 더 늘리지 않고 이 크기를 지키는 「유지 모드」로 이어갈까요?'
       };
-    } else if (h.currentLevel < 5 && steady) {
+    } else if (h.currentLevel < lastLevel && steady) {
       var fromLv = h.levels[h.currentLevel - 1], toLv = h.levels[h.currentLevel] || {};
       var curAct = String(fromLv.action || '').trim() || (fromLv.label || '현재 단계');
       var nextAct = String(toLv.action || '').trim();
@@ -957,7 +1031,7 @@ window.TM = (function () {
   function applyLevel(h, to, kind) {
     if (!h) return null;
     var from = h.currentLevel;
-    to = Math.min(5, Math.max(1, to));
+    to = Math.min((h.levels && h.levels.length) || 5, Math.max(1, to));
     h.currentLevel = to;
     if (h.levels && h.levels[to - 1]) h.levels[to - 1].locked = false;
     if (kind === 'maintain') h.maintain = true;
@@ -1074,7 +1148,7 @@ window.TM = (function () {
       var hardShare = m.difficulties.hard / diffTotal;
       if (hardShare >= 0.34 && h.currentLevel > 1) {
         insights.push("체감 난이도에서 <b>'조금 어려웠어요'</b>가 " + Math.round(hardShare * 100) + '%였어요. 지금 크기는 3일 중 1일이 버거운 상태예요. 한 단계 낮추는 편이 오래갑니다.');
-      } else if (m.difficulties.easy / diffTotal >= 0.5 && h.currentLevel < 5) {
+      } else if (m.difficulties.easy / diffTotal >= 0.5 && h.currentLevel < (h.levels.length || 5)) {
         insights.push("절반 이상을 <b>'아주 쉬웠어요'</b>로 답했어요. 지금은 다음 단계로 올릴 준비가 된 구간이에요.");
       }
     }
@@ -1142,7 +1216,7 @@ window.TM = (function () {
   }
 
   /* ---------------- 열매 수확 (성장 정원 저장 구조) ----------------
-     v20261222-44 '66일간 습관나무 키우기'부터는 37일째부터 매일 1알씩 열매가 맺혀
+     v20261222-44 '66일간 아침나무 키우기'부터는 37일째부터 매일 1알씩 열매가 맺혀
      66일째 30알로 완성됩니다. 열매 기부 UI는 계속 숨김 상태지만 기존 저장 데이터는 그대로 보존합니다. */
   var FRUIT_BASE = FRUIT_FROM;   /* 37일째 첫 열매 */
   var FRUIT_STEP = 1;            /* 이후 매일 1알 */

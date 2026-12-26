@@ -1,4 +1,4 @@
-"""습관나무 자동 색 배정 점검 — 한 번에 한 습관 흐름에서 테마 색이 자동 배정·저장되는지.
+"""아침나무 자동 색 배정 점검 — 한 번에 한 습관 흐름에서 테마 색이 자동 배정·저장되는지.
 
 사용: python3 qa/verify_auto_theme.py --base http://127.0.0.1:8765 [--out qa/shots] [--tag local]
 라이브 확인: python3 qa/verify_auto_theme.py --base https://jisun0914-dotcom.github.io/tiny-me --tag live

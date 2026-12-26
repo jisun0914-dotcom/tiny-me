@@ -1,4 +1,4 @@
-"""습관나무 — 실제 Gemini AI + 열매 기부 라이브 QA (모바일 390x844, Playwright Chromium)
+"""아침나무 — 실제 Gemini AI + 열매 기부 라이브 QA (모바일 390x844, Playwright Chromium)
 
 사용:
   python3 qa/verify_ai.py --base https://jisun0914-dotcom.github.io/tiny-me --tag live

@@ -1,4 +1,4 @@
-"""습관나무 6색 테마 점검 — 색 칩이 겹치지 않고 배치되는지, 6색이 서로 뚜렷이 구분되는지.
+"""아침나무 6색 테마 점검 — 색 칩이 겹치지 않고 배치되는지, 6색이 서로 뚜렷이 구분되는지.
 
 사용: python3 qa/verify_theme.py --base http://127.0.0.1:8765 [--out qa/shots] [--tag local]
 라이브 확인: python3 qa/verify_theme.py --base https://jisun0914-dotcom.github.io/tiny-me --tag live

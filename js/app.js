@@ -1,4 +1,4 @@
-/* 습관나무 — UI */
+/* 아침나무 — UI */
 (function () {
   'use strict';
   var D = TM.D;
@@ -7,7 +7,7 @@
   var DOW = ['일', '월', '화', '수', '목', '금', '토'];
   var CHECK = '<svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3L13 5"/></svg>';
   var LEAF = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M12 20v-6"/><path d="M12 14c0-3 2-5 5-5 0 3-2 5-5 5Z"/><path d="M12 16c0-2.4-1.6-4-4-4 0 2.4 1.6 4 4 4Z"/></svg>';
-  var COACH_CHAR = '<svg viewBox="0 0 120 120" role="img" aria-label="습관나무 코치 캐릭터">' +
+  var COACH_CHAR = '<svg viewBox="0 0 120 120" role="img" aria-label="아침나무 코치 캐릭터">' +
     '<ellipse cx="60" cy="105" rx="30" ry="6" fill="rgba(36,42,36,.08)"/>' +
     '<path d="M60 40c0-9 6-14 15-14 0 9-6 14-15 14Z" fill="var(--sage)"/>' +
     '<path d="M60 42c0-8-5-13-13-13 0 8 5 13 13 13Z" fill="var(--sage-line)"/>' +
@@ -140,11 +140,11 @@
   }
 
   /* ---------------- trees ---------------- */
-  /* 3D 양모 펠트 나무(v20261222-44 '66일간 습관나무 키우기' · 6 + 30 + 30 = 66) — 지선님 확정 시안 그대로.
+  /* 3D 양모 펠트 나무(v20261222-44 '66일간 아침나무 키우기' · 6 + 30 + 30 = 66) — 지선님 확정 시안 그대로.
      단계별 본체 이미지(seed/sprout/sapling/tree) 위에 수관 15슬롯×2겹 = 30자리의
      펠트 꽃(최대 30송이) · 펠트 열매(최대 30알)를 오버레이로 얹습니다. 좌표는 860×860 정사각 캔버스.
      [x, y, 크기배율, tier] — tier 0 = 1차 큰 꽃 15자리, tier 1 = 2차 곁꽃 15자리.
-     꽃 1~15송이 → 1차, 16~30송이 → 2차(36일 꽃나무 완성!), 37일부터 같은 순서로 열매로 변신(66일 습관나무 완성!). */
+     꽃 1~15송이 → 1차, 16~30송이 → 2차(36일 꽃나무 완성!), 37일부터 같은 순서로 열매로 변신(66일 아침나무 완성!). */
   var TREE_CANVAS = 860;
   var TREE_SLOTS = [[386, 118, 1.0, 0], [474, 118, 1.0, 0], [290, 162, 0.98, 0], [570, 162, 0.98, 0], [180, 235, 0.95, 0], [680, 235, 0.95, 0], [374, 232, 1.0, 0], [486, 232, 1.0, 0], [270, 292, 0.98, 0], [590, 292, 0.98, 0], [150, 338, 0.92, 0], [710, 338, 0.92, 0], [338, 372, 1.0, 0], [522, 372, 1.0, 0], [430, 322, 1.0, 0], [366, 148, 0.86, 1], [494, 148, 0.86, 1], [260, 182, 0.843, 1], [600, 182, 0.843, 1], [214, 259, 0.817, 1], [646, 259, 0.817, 1], [404, 262, 0.86, 1], [456, 262, 0.86, 1], [240, 314, 0.843, 1], [620, 314, 0.843, 1], [184, 360, 0.791, 1], [676, 360, 0.791, 1], [310, 390, 0.86, 1], [550, 390, 0.86, 1], [430, 364, 0.86, 1]];
   var TREE_ART_V = '20261222-44';
@@ -279,7 +279,7 @@
   }
   function rewardOf(h, levelNum) {
     if (!h || !h.levels) return '';
-    var lv = h.levels[Math.min(5, Math.max(1, parseInt(levelNum, 10) || h.currentLevel || 1)) - 1];
+    var lv = h.levels[Math.min(h.levels.length || 5, Math.max(1, parseInt(levelNum, 10) || h.currentLevel || 1)) - 1];
     return String(lv && lv.reward || '').trim();
   }
   function questRecordHtml(h, log) {
@@ -319,10 +319,10 @@
     return '<div class="tm-plan">' + esc(parts.join(' · ')) + '</div>';
   }
   /* 성장 코스 미리 공지(v20261222-44) — 나무 아래 미니멀 한 줄들, 박스·배지 없음.
-     모토: 66일간 습관나무 키우기 · 과정: 씨에서 나무까지 6일 · 꽃나무 30일(7~36일) · 습관나무 30일(37~66일)
-     36일째 '꽃나무 완성!', 66일째 '습관나무 완성!' 축하 한 줄을 굵게 강조합니다. */
-  var GROWTH_MOTTO = '66일간 습관나무 키우기';
-  var GROWTH_COURSE = ['씨에서 나무까지 6일', '꽃나무 30일(7~36일)', '습관나무 30일(37~66일)'];
+     모토: 66일간 아침나무 키우기 · 과정: 씨에서 나무까지 6일 · 꽃나무 30일(7~36일) · 아침나무 30일(37~66일)
+     36일째 '꽃나무 완성!', 66일째 '아침나무 완성!' 축하 한 줄을 굵게 강조합니다. */
+  var GROWTH_MOTTO = '66일간 아침나무 키우기';
+  var GROWTH_COURSE = ['씨에서 나무까지 6일', '꽃나무 30일(7~36일)', '아침나무 30일(37~66일)'];
   function growthCourseIndex(d) {
     if (d <= 6) return 0;
     if (d <= 36) return 1;
@@ -978,9 +978,9 @@
       reward: REWARD_HINT
     };
   }
-  function stageCardHtml(l, currentLevel, ph) {
+  function stageCardHtml(l, currentLevel, ph, lastLevel) {
     ph = ph || {};
-    var headHint = l.level === 1 ? '2분 안에 끝나는 크기' : (l.level === 5 ? '최종 크기' : '');
+    var headHint = l.level === 1 ? '2분 안에 끝나는 크기' : (l.level === (lastLevel || 5) ? '최종 크기' : '');
     return '<div class="stage-card' + (l.level === (currentLevel || 1) ? ' is-current' : '') + '">' +
       '<div class="stage-head"><span class="stage-lv">' + l.level + '단계</span>' +
       (headHint ? '<span class="stage-hint">' + headHint + '</span>' : '') + '</div>' +
@@ -996,7 +996,7 @@
      처음 설계할 때는 LV.1 하나만 정하고, LV.2~5는 레벨 업할 때 하나씩 정합니다. */
   function obEditMaxLevel(d) {
     var n = 1;
-    for (var i = 0; i < 5; i++) if (d.levels[i] && !d.levels[i].locked) n = i + 1;
+    for (var i = 0; i < d.levels.length; i++) if (d.levels[i] && !d.levels[i].locked) n = i + 1;
     return n;
   }
   function obMaxStage(o) {
@@ -1023,21 +1023,26 @@
     return '<div class="ob">' +
       '<p class="lead">작은 성공들로 스스로에게 증명해보세요.<br><b>언제 · 어디서 · 어떤 행동</b>을 할지 구체적으로 적어보세요.</p>' +
       tabs +
-      '<div class="stage-path">' + stageCardHtml(l, d.currentLevel || 1, planHint(d, cur - 1)) + '</div>' +
+      '<div class="stage-path">' + stageCardHtml(l, d.currentLevel || 1, planHint(d, cur - 1), d.levels.length) + '</div>' +
       (cur === 1 ? twoMinRuleHtml(d.type) : '') + '</div>';
   }
-  /* 《아주 작은 습관의 힘》 '2분 규칙'과 현재 설계 중인 습관 종류(d.type)에 맞는 5단계 예시 — 1단계(LV.1) 설정 화면에만 보여 줍니다.
+  /* 《아주 작은 습관의 힘》 '2분 규칙'과 현재 설계 중인 습관 종류(d.type)에 맞는 단계 예시(5단계·기상은 6단계) — 1단계(LV.1) 설정 화면에만 보여 줍니다.
      v20261218-31: 어떤 습관을 골라도 '일찍 일어난다'만 보이던 고정 예시를 11종 유형별 제목·행동으로 바꿉니다. */
-  var TWO_MIN_DEGS = ['무척 쉬움', '쉬움', '중간', '어려움', '무척 어려움'];
+  var TWO_MIN_DEGS = {
+    5: ['무척 쉬움', '쉬움', '중간', '어려움', '무척 어려움'],
+    6: ['무척 쉬움', '쉬움', '중간', '조금 어려움', '어려움', '무척 어려움']
+  };
   function twoMinExample(type) {
     var key = D.TYPES[type] ? type : 'growth';
     var cfg = D.TYPES[key];
-    var acts = (cfg.actions || []).slice(0, 5);
-    while (acts.length < 5) acts.push('');
+    var degs = TWO_MIN_DEGS[(cfg.actions || []).length] || TWO_MIN_DEGS[5];
+    var n = degs.length;
+    var acts = (cfg.actions || []).slice(0, n);
+    while (acts.length < n) acts.push('');
     return {
       title: cfg.ruleTitle || cfg.label,
       steps: acts.map(function (text, i) {
-        return { lv: (i + 1) + '단계', deg: TWO_MIN_DEGS[i], text: text };
+        return { lv: (i + 1) + '단계', deg: degs[i] || '', text: text };
       })
     };
   }
@@ -1052,8 +1057,8 @@
     return '<div class="rule2" aria-label="2분 규칙">' +
       '<div class="rule2-head"><span class="rule2-badge">2분 규칙</span>' +
       '<p class="rule2-quote">새로운 습관을 시작할 때, 그 일을 <b>2분 이하</b>로 해라.</p></div>' +
-      '<p class="rule2-hint">지금 정하는 1단계가 첫 단계, <b>무척 쉬움</b>이에요.<br>작은 시작이 5단계까지 이어져요.</p>' +
-      '<div class="rule5" aria-label="' + esc(ex.title) + ' 5단계 예시">' +
+      '<p class="rule2-hint">지금 정하는 1단계가 첫 단계, <b>무척 쉬움</b>이에요.<br>작은 시작이 ' + ex.steps.length + '단계까지 이어져요.</p>' +
+      '<div class="rule5" aria-label="' + esc(ex.title) + ' ' + ex.steps.length + '단계 예시">' +
         '<div class="rule5-title"><span class="rule5-kicker">예시</span>' + esc(ex.title) + '</div>' +
         '<ol class="rule5-list">' + steps + '</ol>' +
       '</div></div>';
@@ -1149,7 +1154,8 @@
     var unit = d.levels[0].unit;
     var mins = (D.TYPES[d.type] || {}).mins || [];
     var levels = [], bad = 0, badPart = '';
-    for (var i = 1; i <= 5; i++) {
+    var totalLevels = d.levels.length || 5;
+    for (var i = 1; i <= totalLevels; i++) {
       var actEl = document.getElementById('fAct' + i);
       var rewardEl = document.getElementById('fReward' + i);
       var whenEl = document.getElementById('fWhen' + i);
@@ -1552,7 +1558,7 @@
     return String(rewardOf(h, h.currentLevel) || '').trim();
   }
   function giftFallbackLine(h) {
-    var lv = (h && h.levels && h.levels[Math.min(5, Math.max(1, parseInt(h.currentLevel, 10) || 1)) - 1]) || {};
+    var lv = (h && h.levels && h.levels[Math.min(h.levels.length || 5, Math.max(1, parseInt(h.currentLevel, 10) || 1)) - 1]) || {};
     var label = String(lv.label || '').trim();
     return label ? '오늘의 ' + label + ', 해냈어요!' : '오늘의 작은 성공, 해냈어요!';
   }
@@ -1941,7 +1947,7 @@
         return;
       }
       collectCurrentStep(false);
-      if (o.step === 3) o.stageLevel = 5;
+      if (o.step === 3) o.stageLevel = obMaxStage(o);
       o.step -= 1;
       render();
       scrollObTop();
@@ -2071,7 +2077,7 @@
       var sg = S.suggestion(h);
       if (!sg) return;
       if (sg.kind === 'maintain') {
-        S.applyLevel(h, 5, 'maintain');
+        S.applyLevel(h, h.levels.length || 5, 'maintain');
         toast('유지 모드로 이어갈게요.');
       } else if (sg.kind === 'up') {
         var target = h.levels[sg.to - 1];
@@ -2090,7 +2096,7 @@
     saveLevelSetup: function (el) {
       var h = S.active();
       if (!h) return;
-      var to = Math.min(5, Math.max(1, parseInt(el.dataset.level, 10) || 0));
+      var to = Math.min(h.levels.length || 5, Math.max(1, parseInt(el.dataset.level, 10) || 0));
       if (!to) return;
       /* v20261222-42: 칸을 비워 둔 채 저장하면 흐린 예시(placeholder) 값을 그대로 씁니다. */
       var getV = function (id, maxLen) {
@@ -2244,11 +2250,11 @@
     if (!h) return;
     ui.settings = false;
     var fm = focusId && focusId.match(/^f(?:Size|Act|When|Where|Reward)(\d)$/);
-    var stLv = fm ? Math.min(5, Math.max(1, parseInt(fm[1], 10))) : 1;
+    var stLv = fm ? Math.min(h.levels.length || 5, Math.max(1, parseInt(fm[1], 10))) : 1;
     ui.ob = {
       step: stepForField(focusId), goalText: h.goal, draft: JSON.parse(JSON.stringify(h)),
       editingId: h.id, themeTouched: false, busy: false, theme: h.theme || S.nextTheme(S.habits(), h.id),
-      stageLevel: stLv, maxStage: 5, hints: null,
+      stageLevel: stLv, maxStage: h.levels.length || 5, hints: null,
       envRows: Math.max(1, (Array.isArray(h.envs) && h.envs.length) ? h.envs.length : 1),
       envHints: ((D.TYPES[h.type] || D.TYPES.growth).envs || []).slice()
     };
@@ -2485,14 +2491,15 @@
         /* 단계별 화면이라 2~5단계 입력칸은 DOM에 없으므로 draft를 바로 갱신한다. */
         if (ui.ob && ui.ob.draft && Array.isArray(ui.ob.draft.levels)) {
           if (ui.ob.draft.levels[0]) ui.ob.draft.levels[0][prop] = v;
-          for (var li = 1; li <= 4; li++) {
+          for (var li = 1; li < ui.ob.draft.levels.length; li++) {
             var lv = ui.ob.draft.levels[li];
             if (!lv) continue;
             var cur = String(lv[prop] || '');
             if (!cur.trim() || cur === prev) lv[prop] = v;
           }
         }
-        for (var i = 2; i <= 5; i++) {
+        var syncMax = (ui.ob && ui.ob.draft && ui.ob.draft.levels ? ui.ob.draft.levels.length : 5);
+        for (var i = 2; i <= syncMax; i++) {
           var f = document.getElementById('f' + kind + i);
           if (!f) continue;
           if (!String(f.value).trim() || f.value === prev) f.value = v;
@@ -2536,7 +2543,7 @@
                 toast('백업을 복원했어요.');
               } catch (err) { toast('복원하지 못했어요. 파일을 확인해 주세요.'); }
             });
-          } catch (err) { toast('이 파일은 습관나무 백업이 아니에요.'); }
+          } catch (err) { toast('이 파일은 아침나무 백업이 아니에요.'); }
         };
         reader.readAsText(file);
         t.value = '';

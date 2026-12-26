@@ -1,16 +1,16 @@
-"""습관나무 v20261226-49 로컬 QA — '66일간 습관나무 키우기' 성장 코스(6 + 30 + 30 = 66) · 3D 펠트 나무 · 꽃/열매 오버레이 · 열매 기부 UI 숨김.
+"""아침나무 v20261226-50 로컬 QA — '66일간 아침나무 키우기' 성장 코스(6 + 30 + 30 = 66) · 3D 펠트 나무 · 꽃/열매 오버레이 · 열매 기부 UI 숨김.
 
 확인 항목
 1. store 헬퍼: stageIndex · flowerCount · fruitCount · nextMilestone 표(0~70일)
    - 0일 씨앗 · 1일 새싹 · 2~3일 어린나무 · 4~6일 큰 나무(6일째 나무 완성)
    - 7~36일 꽃나무 30일: flowerCount = d - 6 (7일 1송이 → 36일 30송이 · 꽃나무 완성!)
-   - 37~66일 습관나무 30일: fruitCount = d - 36 (37일 1알 → 66일 30알 · 습관나무 완성!)
+   - 37~66일 아침나무 30일: fruitCount = d - 36 (37일 1알 → 66일 30알 · 아침나무 완성!)
      이 기간에는 핀 꽃이 하루에 하나씩 열매로 바뀐다(꽃 29→0송이)
 2. 화면: 오늘 카드 나무가 3D 양모 펠트 이미지(seed/sprout/sapling/tree.webp) + 수관 위
    펠트 꽃(.qt-flower)·열매(.qt-fruit) 오버레이로 그려지고, 개수가 flowerCount·fruitCount 와 같다
-   - 모토 '66일간 습관나무 키우기' 한 줄 + 성장 코스 한 줄
-     ('씨에서 나무까지 6일 · 꽃나무 30일(7~36일) · 습관나무 30일(37~66일)')과 현재 단계 강조(.is-now)
-   - 다음 안내 한 줄(.growth-next) · 36일 '꽃나무 완성!' · 66일 '습관나무 완성!' 은 .is-done 강조
+   - 모토 '66일간 아침나무 키우기' 한 줄 + 성장 코스 한 줄
+     ('씨에서 나무까지 6일 · 꽃나무 30일(7~36일) · 아침나무 30일(37~66일)')과 현재 단계 강조(.is-now)
+   - 다음 안내 한 줄(.growth-next) · 36일 '꽃나무 완성!' · 66일 '아침나무 완성!' 은 .is-done 강조
 3. 열매 기부 UI 완전 숨김: qt-give · 기부·수확 문구 · openDonate 없음 (store 의 donations 데이터는 보존)
 4. 위젯 브리지 syncState payload: day · goalDays(66) · flowerTotal · fruitTotal · flowerCount · fruitCount · nextMilestone
 5. 390×844·360×780에서 가로 넘침 없음 · pageerror 0 · 이미지 로딩 실패 0
@@ -25,10 +25,10 @@ import threading
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-VERSION = "20261226-49"
+VERSION = "20261226-50"
 SHOTS = ROOT / "qa" / "shots" / "growth"
-MOTTO = "66일간 습관나무 키우기"
-COURSE = ["씨에서 나무까지 6일", "꽃나무 30일(7~36일)", "습관나무 30일(37~66일)"]
+MOTTO = "66일간 아침나무 키우기"
+COURSE = ["씨에서 나무까지 6일", "꽃나무 30일(7~36일)", "아침나무 30일(37~66일)"]
 
 # days → (stageIndex, stageName, flowerCount, fruitCount, nextMilestone, currentChipIndex)
 TABLE = {
@@ -48,13 +48,13 @@ TABLE = {
     31: (4, "꽃나무", 25, 0, "내일은 꽃 26송이째!", 1),
     35: (4, "꽃나무", 29, 0, "내일은 꽃 30송이째!", 1),
     36: (4, "꽃나무", 30, 0, "꽃나무 완성!", 1),
-    37: (5, "습관나무", 29, 1, "내일은 열매 2알째!", 2),
-    40: (5, "습관나무", 26, 4, "내일은 열매 5알째!", 2),
-    45: (5, "습관나무", 21, 9, "내일은 열매 10알째!", 2),
-    51: (5, "습관나무", 15, 15, "내일은 열매 16알째!", 2),
-    65: (5, "습관나무", 1, 29, "내일은 열매 30알째!", 2),
-    66: (5, "습관나무", 0, 30, "습관나무 완성!", 2),
-    70: (5, "습관나무", 0, 30, "습관나무 완성!", 2),
+    37: (5, "아침나무", 29, 1, "내일은 열매 2알째!", 2),
+    40: (5, "아침나무", 26, 4, "내일은 열매 5알째!", 2),
+    45: (5, "아침나무", 21, 9, "내일은 열매 10알째!", 2),
+    51: (5, "아침나무", 15, 15, "내일은 열매 16알째!", 2),
+    65: (5, "아침나무", 1, 29, "내일은 열매 30알째!", 2),
+    66: (5, "아침나무", 0, 30, "아침나무 완성!", 2),
+    70: (5, "아침나무", 0, 30, "아침나무 완성!", 2),
 }
 SHOT_DAYS = [0, 1, 2, 3, 4, 6, 7, 10, 15, 18, 21, 30, 31, 35, 36, 37, 40, 45, 51, 65, 66]
 
@@ -265,7 +265,7 @@ def main():
         }""")
         check("브랜드 대표 이미지: 상단 미니 로고(logo.webp) 로딩 · OG 이미지 · PNG 파비콘 · apple-touch-icon",
               brand["logoOk"] and "logo.webp" in brand["logoSrc"] and 20 <= brand["logoH"] <= 36 and
-              brand["og"].endswith("/og-image.png?v=20261226-49") and "icon-192.png" in brand["icon"] and "apple-touch-icon.png" in brand["apple"],
+              brand["og"].endswith("/og-image.png?v=20261226-50") and "icon-192.png" in brand["icon"] and "apple-touch-icon.png" in brand["apple"],
               json.dumps(brand, ensure_ascii=False))
 
         # ---------- 4) 위젯 브리지 payload ----------

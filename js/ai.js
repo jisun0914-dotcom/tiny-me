@@ -1,4 +1,4 @@
-/* 습관나무 — Gemini AI 연결 (목표 설계 · 코칭)
+/* 아침나무 — Gemini AI 연결 (목표 설계 · 코칭)
    Edge Function: supabase/functions/habit-ai (Supabase 프로젝트 ppiidimdbncxfkdbivzc)
    서버가 없거나 실패하면 던지기만 합니다. 앱은 그때 기존 기기 안 설계로 넘어갑니다. */
 window.TM_AI = (function () {
