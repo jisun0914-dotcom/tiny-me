@@ -61,6 +61,7 @@ def cleanup_wake_rows():
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--base", default="https://jisun0914-dotcom.github.io/tiny-me/")
+    ap.add_argument("--server-write", action="store_true", help="모임 인증을 실제 Supabase에 씁니다(기본은 읽기만 · QA 행이 남지 않게 POST/PATCH 차단)")
     args = ap.parse_args()
     base = args.base.rstrip("/") + f"/?v={VERSION}"
     SHOTS.mkdir(parents=True, exist_ok=True)
@@ -82,6 +83,8 @@ def main():
         errors = []
         page.on("pageerror", lambda e: errors.append(str(e)))
         page.route("**/functions/v1/habit-ai*", lambda r: r.abort())
+        if not args.server_write:
+            page.route("**/rest/v1/habit_group_cheers*", lambda r: r.continue_() if r.request.method == "GET" else r.abort())
 
         try:
             page.goto(base, wait_until="networkidle")
@@ -260,9 +263,10 @@ def main():
             page.wait_for_timeout(1200)
             shot(page, "08-today-done.png")
 
-            # 서버 반영 확인
-            rows = sb("GET", "?select=id,group_key,nickname,created_at&group_key=eq.wake-650")
-            check("모임 서버(Supabase) 오늘 인증 반영", len(rows) >= 1 and rows[0]["group_key"] == "wake-650", rows[:1])
+            # 서버 반영 확인 (--server-write 일 때만)
+            if args.server_write:
+                rows = sb("GET", "?select=id,group_key,nickname,created_at&group_key=eq.wake-650")
+                check("모임 서버(Supabase) 오늘 인증 반영", len(rows) >= 1 and rows[0]["group_key"] == "wake-650", rows[:1])
 
             # ---------- 6. 미션 미리보기 ----------
             page.locator(".top-actions [data-action='openSettings']").click()
@@ -302,9 +306,12 @@ def main():
               ok: document.querySelector('.team-ok') && document.querySelector('.team-ok').textContent.trim(),
               rows: Array.from(document.querySelectorAll('.team-row')).map(r => [r.querySelector('.team-nick').textContent.trim(), r.querySelector('.team-sub').textContent.trim()]),
               sw: document.documentElement.scrollWidth,
+              chipsSW: document.querySelector('.group-chips').scrollWidth,
+              chipsCW: document.querySelector('.group-chips').clientWidth,
               offline: !!document.querySelector('.group-offline')
             })""")
             check("모임 탭 6:50 팀 ~ 6:00 팀", g["chips"] == TEAMS and g["on"] == "6:50 팀", g["chips"])
+            check("팀 칩 6개가 360px 한 줄에 모두 보임", g["chipsSW"] <= g["chipsCW"], [g["chipsSW"], g["chipsCW"]])
             check("내 팀(6:50 팀) 기본 선택", g["head"] == "6:50 팀", g["head"])
             check("팀별 오늘 기상 인원 표시", g["count"] == f"오늘 {len(g['rows'])}명 기상" and len(g["rows"]) >= 1, [g["count"], g["rows"]])
             check("내 연속 일수 · 오늘 인증 ✓", "나의 기상 · 6:50 팀 · 연속 1일째" in (g["me"] or "") and g["ok"] == "오늘 인증 ✓", g["me"])
@@ -390,8 +397,10 @@ def main():
 
             check("pageerror 0", len(errors) == 0, errors[:3])
         finally:
-            browser.close()
-        removed = cleanup_wake_rows()
+            try:
+                browser.close()
+            finally:
+                removed = cleanup_wake_rows()
 
     ok_n = sum(1 for r in results if r["ok"])
     total = len(results)

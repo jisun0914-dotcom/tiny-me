@@ -1190,3 +1190,6 @@ body.gift-open{overflow:hidden}
 .team-sub{font-size:11px;color:var(--faint);font-variant-numeric:tabular-nums;margin-top:1px}
 .team-row .cheer-like{flex:0 0 auto}
 .wake-cta{margin-top:14px}
+/* 시간대별 기상 팀 칩 6개(6:50 ~ 6:00)가 360px에서도 한 줄에 모두 보이게 */
+.group-chips.team-chips{gap:4px;overflow:visible;margin:0 0 10px;padding:2px 0 4px}
+.group-chips.team-chips .group-chip{flex:1;min-width:0;padding:6px 0;text-align:center;font-size:11px;letter-spacing:-.04em;white-space:nowrap}

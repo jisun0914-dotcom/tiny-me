@@ -871,7 +871,7 @@
       : '';
     var note = ui.team.offline ? '<p class="group-offline">지금은 서버에 연결하지 못해 이 기기에만 표시되고 있어요.</p>' : '';
     return '<div class="page-head"><h1>시간대별 기상 모임</h1><p>같은 시간에 일어나는 팀과 오늘의 기상을 나눠요.</p></div>' +
-      '<div class="group-chips">' + chips + '</div>' + note +
+      '<div class="group-chips team-chips">' + chips + '</div>' + note +
       '<div class="card team-card">' +
         '<div class="card-head"><h2>' + time + ' 팀</h2><span class="pill-note">오늘 ' + items.length + '명 기상</span></div>' +
         meLine +
