@@ -455,7 +455,7 @@ window.TM = (function () {
     if (h12 === 0) h12 = 12;
     return ap + ' ' + h12 + '시' + (minute ? ' ' + minute + '분' : '');
   }
-  /* '일찍 일어난다' 6단계 (v20261226-50) — 기본 베이스('알람에 거실 나와 물 한 잔 마시고 기상')는 6단계 모두 같고,
+  /* '일찍 일어난다' 6단계 (v20261226-50 · v20261227-55) — 행동은 '6시 50분 기상' ~ '6시 기상'으로 간결하게,
      알람 시각만 목표 기상 시각에서 50·40·30·20·10분 뒤 → 목표 시각으로 10분씩 당겨집니다.
      예: 오전 6시 목표 → 6시 50분 → 6시 40분 → 6시 30분 → 6시 20분 → 6시 10분 → 6시. */
   function wakeLadder() { return [50, 40, 30, 20, 10, 0]; }
@@ -501,10 +501,12 @@ window.TM = (function () {
     var hh = Math.floor(total / 60), mm = total % 60;
     return { hour: hh, minute: mm, short: (hh % 12 || 12) + '시' + (mm ? ' ' + mm + '분' : '') };
   }
+  /* v20261227-55: 기상 6단계 행동은 간결하게 '6시 50분 기상' ~ '6시 기상' (옛 '알람에 거실 나와 물 한 잔 마시고 기상' 문구 교체).
+     'N시 [M분]' 형식은 wakeMinutes()가 그대로 읽어 단계별 시각 계산이 유지됩니다. */
   function wakeActions(text) {
     var w = parseWakeClock(text);
     return wakeLadder().map(function (after) {
-      return wakeClockText(w.hour, w.minute, after).short + ' 알람에 거실 나와 물 한 잔 마시고 기상';
+      return wakeClockText(w.hour, w.minute, after).short + ' 기상';
     });
   }
   /* v20261226-53: 기상 6단계 표에 쓰는 짧은 시각 라벨 — 목표 시각 기준 '6시 50분' ~ '6시'.
@@ -1287,8 +1289,11 @@ window.TM = (function () {
       insights.push('현재 시작 신호 <b>' + escapePlain(sig[0].signal) + '</b>에서 실행률 ' + sig[0].rate + '%를 기록하고 있어요.');
     }
     if (m.totalAttempts === 0) {
+      var firstLine = (h.type === 'wake' && wakeLevelTime(h, 1))
+        ? '아직 기록이 없어요. 오늘 1단계의 작은 행동 <b>' + wakeLevelTime(h, 1) + ' 기상</b>만 해보고 버튼을 눌러 주세요. 기록이 쌓이면 요일과 난이도를 분석해 드릴게요.'
+        : '아직 기록이 없어요. 오늘 1단계의 작은 행동을 <b>2분</b>만 해보고 버튼을 눌러 주세요. 기록이 쌓이면 요일과 난이도를 분석해 드릴게요.';
       insights = [
-        '아직 기록이 없어요. 오늘 1단계의 작은 행동을 <b>2분</b>만 해보고 버튼을 눌러 주세요. 기록이 쌓이면 요일과 난이도를 분석해 드릴게요.',
+        firstLine,
         '첫 주는 실행률보다 <b>버튼을 누르는 습관</b>이 목표예요. 못 한 날도 이유를 남기면 다음 설계에 쓰입니다.'
       ];
     } else if (m.successDays > 0 && m.weekRate >= 80) {

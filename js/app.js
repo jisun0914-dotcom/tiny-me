@@ -107,6 +107,16 @@
     var r = D.REASONS.filter(function (x) { return x.key === key; })[0];
     return r ? r.label : key;
   }
+  /* v20261227-55: 기상 행동 표시는 간결하게 '6:50 기상'(단계 시각 기준).
+     옛 저장값('6시 50분 알람에 거실 나와 물 한 잔 마시고 기상')도 같은 짧은 문구로 보여 줍니다. */
+  function wakeActionText(h, level) {
+    if (!h || h.type !== 'wake') return '';
+    var t = S.wakeLevelTime(h, level);
+    return t ? t + ' 기상' : '';
+  }
+  function actionTextOf(h, lv, level) {
+    return wakeActionText(h, level) || String((lv && lv.action) || '').trim();
+  }
 
   /* ---------------- theme ---------------- */
   var themeVars = ['--sage', '--sage-deep', '--sage-soft', '--sage-line', '--butter', '--butter-soft', '--ivory', '--paper', '--glow', '--halo', '--line', '--line-soft', '--page-bg', '--tabbar'];
@@ -264,7 +274,24 @@
     var arr = Array.isArray(map[k]) ? map[k] : [];
     return envs.map(function (t, i) { return !!String(t || '').trim() && arr[i] === true; });
   }
-  function envCardHtml(h) {
+  /* v20261227-55: 오늘 카드의 '환경 체크' 박스/아코디언 삭제 — 나무 바로 위에 작은 중앙 알약 버튼 한 줄
+     ('🌱 환경 체크 0/N', 다 체크되면 '✓ 환경 체크 N/N')만 둡니다. 누르면 하단 시트에서 체크/해제 + 수정. */
+  function envCountOf(h) {
+    var envs = envListOf(h), k = todayKey();
+    var done = envDoneOf(h, k);
+    var total = 0, count = 0;
+    envs.forEach(function (t, i) { if (!String(t || '').trim()) return; total++; if (done[i]) count++; });
+    return { total: total, count: count };
+  }
+  function envPillHtml(h) {
+    var c = envCountOf(h);
+    if (!c.total) return '';
+    var all = c.count >= c.total;
+    return '<button type="button" class="env-pill' + (all ? ' is-all' : '') + '" data-action="openEnvSheet" aria-label="환경 체크 ' + c.count + '/' + c.total + '">' +
+      '<span class="env-pill-ico" aria-hidden="true">' + (all ? '✓' : '🌱') + '</span>' +
+      '<span class="env-pill-k">환경 체크</span><b class="env-pill-n num">' + c.count + '/' + c.total + '</b></button>';
+  }
+  function envSheetHtml(h) {
     var envs = envListOf(h), k = todayKey();
     var done = envDoneOf(h, k);
     var total = 0, count = 0, rows = '';
@@ -279,21 +306,18 @@
         '<span class="env-t">' + esc(text) + '</span></button>';
     });
     var pct = total ? Math.round(count / total * 100) : 0;
-    var open = !!ui.envOpen;
-    return '<div class="env-card' + (open ? ' is-open' : '') + '">' +
-      '<button type="button" class="env-head" data-action="toggleEnv" aria-expanded="' + (open ? 'true' : 'false') + '">' +
-        '<span class="env-ico" aria-hidden="true">🌿</span>' +
-        '<span class="env-k">환경 체크</span>' +
-        '<span class="env-count num">' + count + '/' + total + '</span>' +
-        '<svg class="env-caret" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>' +
-      '</button>' +
-      (open ? '<div class="env-body">' +
-        '<div class="env-bar" role="presentation"><span style="width:' + pct + '%"></span></div>' +
-        '<div class="env-list">' + rows + '</div>' +
-        '<div class="env-foot"><span class="env-note">의지보다 환경이 좋은 습관을 만들어요.</span>' +
-        '<button type="button" class="env-edit" data-action="editEnvItems" data-id="' + h.id + '">수정</button></div>' +
-      '</div>' : '') +
-    '</div>';
+    /* v20261227-55: '오늘 밤 목표 취침 23:50'은 메인에서 빼고 환경 체크 시트 맨 위에 둡니다. */
+    var bed = h && h.type === 'wake' ? (S.wakeBedOf(h) || '') : '';
+    var bedHtml = bed
+      ? '<div class="env-sleep"><span class="env-sleep-k">오늘 밤 목표 취침</span><b class="env-sleep-t num">' + esc(bed) + '</b><span class="env-sleep-s">· 7시간 수면</span></div>'
+      : '';
+    return '<div class="sheet-grip"></div><button type="button" class="icon-btn sheet-close" data-action="closeSheet" aria-label="닫기">✕</button>' +
+      '<p class="sheet-kicker">환경 체크</p><h3>오늘의 환경 세팅</h3>' +
+      '<p class="sheet-desc">의지보다 환경이 좋은 습관을 만들어요.</p>' +
+      bedHtml +
+      '<div class="env-bar" role="presentation"><span style="width:' + pct + '%"></span></div>' +
+      '<div class="env-list env-sheet-list">' + (rows || '<p class="env-empty">저장된 환경 항목이 없어요. 아래 수정에서 추가해 보세요.</p>') + '</div>' +
+      '<div class="sheet-foot"><button type="button" class="btn btn-ghost" data-action="editEnvItems" data-id="' + h.id + '">환경 세팅 수정</button></div>';
   }
   function rewardOf(h, levelNum) {
     if (!h || !h.levels) return '';
@@ -310,7 +334,8 @@
       line = '최소 습관 달성';
     } else if (log.status === 'partial') {
       line = '조금 했어요';
-      sub = fmtMinutes(log.minutes) + ' 실행 · 최소 기준엔 못 미쳤어요';
+      /* v20261227-55: 기상은 '2분 실행' 대신 간결하게 — 실행 시간 입력칸이 없어졌습니다. */
+      sub = h.type === 'wake' ? '최소 기준엔 못 미쳤어요' : (fmtMinutes(log.minutes) + ' 실행 · 최소 기준엔 못 미쳤어요');
       missed = true; mark = '·';
     } else if (log.status === 'rest') {
       line = '오늘은 쉬어가요';
@@ -456,16 +481,12 @@
        긴 정체성 인용구·행동 카드 박스·두 번 거르기 경고·습관 성장 단계 막대·긴 성장 코스 설명은 뺐습니다. */
     var isWake = h.type === 'wake';
     /* v20261226-54: 오늘 상단을 위계 있는 시계 타이포로 — 작은 '1단계' 알약 + 큰 시각 '6:50'(40px 안팜, 딥 그린)
-       + 작은 서브 '오늘 밤 취침 23:50'. ' · 기상' 글자는 뺍니다. (기상 외 습관은 예전 행동 한 줄 유지) */
+       v20261227-55: 큰 시각 바로 오른쪽(baseline)에 작은 '기상'(15.5px·500·#4E6B55)을 붙이고,
+       '오늘 밤 취침 23:50' 줄과 '환경 체크' 박스는 메인에서 빼서 → 나무 바로 위 작은 '🌱 환경 체크 0/N' 알약(누르면 시트)만 둡니다. */
     var wakeClock = isWake ? String(wakeT || lv.label || '').trim() : '';
-    var hero = isWake ? esc(wakeClock) : esc(lv.action || '');
-    var sub = '';
-    if (isWake) {
-      var bed = S.wakeBedOf(h);
-      if (bed) sub = '오늘 밤 취침 <b class="num">' + esc(bed) + '</b>';
-    } else {
-      sub = esc([String(lv.when || '').trim(), String(lv.where || '').trim()].filter(function (x) { return !!x; }).join(' · '));
-    }
+    var hero = isWake ? esc(wakeClock) + '<span class="today-hero-unit">기상</span>' : esc(lv.action || '');
+    var sub = isWake ? '' : esc([String(lv.when || '').trim(), String(lv.where || '').trim()].filter(function (x) { return !!x; }).join(' · '));
+    var envPill = envPillHtml(h);
     return '<div class="card today-card quest-card' + (cleared ? ' is-cleared' : '') + '" id="questCard">' +
       '<div class="quest-top">' +
         '<span class="qt-topright"><button type="button" class="quest-edit" data-action="editHabit" data-id="' + h.id + '">' + S.t('edit') + '</button></span>' +
@@ -474,10 +495,10 @@
         (isWake ? '<span class="today-level">' + h.currentLevel + '단계</span>' : '') +
         '<h1 class="today-hero' + (isWake ? ' today-hero-clock num' : ' is-act') + '">' + hero + '</h1>' +
         (sub ? '<p class="today-hero-sub">' + sub + '</p>' : '') +
+        (envPill ? '<div class="today-env-pill">' + envPill + '</div>' : '') +
       '</div>' +
       questTreeHtml(h, st) +
       growthGuideHtml(g, h) +
-      envCardHtml(h) +
       (log ? questRecordHtml(h, log) : questActionsHtml(h)) +
       '</div>';
   }
@@ -497,7 +518,7 @@
         return '<button type="button" class="oq-row" data-action="pickHabit" data-id="' + x.id + '">' +
           '<span class="oq-dot" style="background:' + S.themeOf(x.theme).vars['--sage'] + '"></span>' +
           '<span class="oq-body"><span class="oq-name">' + esc(x.title) + '</span>' +
-          '<span class="oq-act">' + x.currentLevel + '단계 · ' + esc(lv.action) + '</span></span>' +
+          '<span class="oq-act">' + x.currentLevel + '단계 · ' + esc(actionTextOf(x, lv)) + '</span></span>' +
           '<span class="oq-state' + (done ? ' is-on' : (rest ? ' is-rest' : '')) + '">' + (done ? 'CLEAR' : (rest ? '휴식' : '진행 중')) + '</span>' +
           '</button>';
       }).join('') + '</div>';
@@ -516,8 +537,8 @@
       '<div class="detail-list">' +
       '<div class="detail-item"><span class="k">언제</span><span class="v">' + esc(when || '—') + '</span></div>' +
       '<div class="detail-item"><span class="k">어디서</span><span class="v">' + esc(where || '—') + '</span></div>' +
-      '<div class="detail-item"><span class="k">오늘 행동</span><span class="v">' + esc(lv.action || '—') + '</span></div>' +
-      '<div class="detail-item"><span class="k">최소 성공 기준 (1단계)</span><span class="v">' + esc(h.minSuccess) + '</span></div>' +
+      '<div class="detail-item"><span class="k">오늘 행동</span><span class="v">' + esc(actionTextOf(h, lv) || '—') + '</span></div>' +
+      '<div class="detail-item"><span class="k">최소 성공 기준 (1단계)</span><span class="v">' + esc(wakeActionText(h, 1) || h.minSuccess) + '</span></div>' +
       (envSel.length ? '<div class="detail-item"><span class="k">환경 세팅</span><span class="v">' + envSel.map(function (t) { return esc(t); }).join('<br>') + '</span></div>' : '') +
       '</div></div>';
   }
@@ -848,7 +869,8 @@
     var time = teamTimeLabel(key);
     var chips = WAKE_TEAMS.map(function (t) {
       var k = wakeTeamOfTime(t);
-      return '<button type="button" class="group-chip' + (k === key ? ' is-on' : '') + '" data-action="teamFilter" data-team="' + k + '">' + t + ' 팀</button>';
+      /* v20261227-55: 모임 탭 — '팀' 글자 없이 시간만 ('6:50' ~ '6:00'). */
+      return '<button type="button" class="group-chip' + (k === key ? ' is-on' : '') + '" data-action="teamFilter" data-team="' + k + '">' + t + '</button>';
     }).join('');
     var h = S.active();
     var isWake = !!(h && h.type === 'wake');
@@ -867,7 +889,7 @@
     var meLine = '';
     if (isWake) {
       meLine = '<div class="team-me">' +
-        '<span>나의 기상 · <b>' + teamTimeLabel(myKey) + ' 팀</b> · 연속 <b class="num">' + myStreak + '</b>일째</span>' +
+        '<span>나의 기상 · <b>' + teamTimeLabel(myKey) + '</b> · 연속 <b class="num">' + myStreak + '</b>일째</span>' +
         '<span class="team-ok' + (myChecked ? ' is-on' : '') + '">' + (myChecked ? '오늘 인증 ✓' : '오늘 인증 전') + '</span>' +
         '</div>';
     }
@@ -875,10 +897,11 @@
       ? '<div class="sheet-foot"><button type="button" class="btn btn-primary wake-cta" data-action="openWakeMission">' + CHECK + '기상 인증하기</button></div>'
       : '';
     var note = ui.team.offline ? '<p class="group-offline">지금은 서버에 연결하지 못해 이 기기에만 표시되고 있어요.</p>' : '';
-    return '<div class="page-head"><h1>시간대별 기상 모임</h1><p>같은 시간에 일어나는 팀과 오늘의 기상을 나눠요.</p></div>' +
+    /* v20261227-55: 제목 '기상 인증' · 설명 줄 삭제 · 칩·카드 제목·나의 기상 줄에서 '팀' 제거. */
+    return '<div class="page-head"><h1>기상 인증</h1></div>' +
       '<div class="group-chips team-chips">' + chips + '</div>' + note +
       '<div class="card team-card">' +
-        '<div class="card-head"><h2>' + time + ' 팀</h2><span class="pill-note">오늘 ' + items.length + '명 기상</span></div>' +
+        '<div class="card-head"><h2>' + time + '</h2><span class="pill-note">오늘 ' + items.length + '명 기상</span></div>' +
         meLine +
         '<div class="team-list">' + list + '</div>' +
         cta +
@@ -1228,13 +1251,9 @@
     if (ob.editingId && ob.draft && ob.draft.type !== 'wake') return obStep1LegacyHtml();
     var min = obWakeMinOf(ob);
     var parts = obClockParts(min);
-    var startT = obClockShort(min + 50);   /* 1단계 = 목표 시각 + 50분 (store.js wakeLadder 와 동일) */
-    var goalT = obClockShort(min);
     var atMin = min <= OB_TIME_MIN, atMax = min >= OB_TIME_MAX;
-    var cells = OB_GRID_MIN.map(function (v) {
-      var on = v === min;
-      return '<button type="button" class="time-cell' + (on ? ' is-on' : '') + '" data-action="obTimePick" data-min="' + v + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + obClockShort(v) + '</button>';
-    }).join('');
+    /* v20261227-55: 1/3 초미니멀 — '시작 → 목표' 줄과 3×2 시간 그리드를 삭제하고
+       -10분 / 오전 6:30 / +10분 큰 시계 카드와 '다음' 버튼만 남깁니다. */
     return '<div class="ob ob-clock">' +
       '<h1>몇 시에 일어나고 싶나요?</h1>' +
       '<p class="lead">목표 시각 50분 전부터 10분씩 당겨 드려요.</p>' +
@@ -1244,9 +1263,7 @@
           '<div class="clock-face" aria-live="polite"><span class="clock-ampm">' + parts.ampm + '</span><span class="clock-time num" id="obClockTime">' + parts.time + '</span></div>' +
           '<button type="button" class="clock-step" data-action="obTimeStep" data-delta="10" aria-label="10분 늦추기"' + (atMax ? ' disabled' : '') + '>+10분</button>' +
         '</div>' +
-        '<p class="clock-sub" id="obClockSub">시작 ' + startT + ' → 목표 ' + goalT + '</p>' +
       '</div>' +
-      '<div class="time-grid" role="group" aria-label="목표 기상 시각">' + cells + '</div>' +
       '<div class="ob-actions"><button type="button" class="btn btn-primary btn-game" data-action="obDesign">다음</button></div>' +
       '</div>';
   }
@@ -1421,50 +1438,28 @@
      v20261226-53: 섹션 오른쪽 중복 날짜 라벨(1~6일차·7~36일차·37~66일차)을 지우고,
      설명은 '6:50 기상 (동작 익히기)' / '6:00 기상 (습관 완성)'으로 짧게 줄였습니다.
      (가운데 30일 칸의 작은 일차 표시 7~11일차 … 32~36일차는 그대로 유지) */
-  /* v20261226-54: 66일 완성 흐름 — 둥근 박스 3개를 걷어 내고
-     왼쪽 얇은 세이지 그린 세로 수직선(2px) + 동그라미 마커 3개(세이지 → 진한 초록 → 앰버 골드)의
-     세로 타임라인으로 바꿉니다. 오른쪽 글은 박스 테두리 없이 깔끔하게:
-     ① 앞 6일 · 적응기(6:50 기상) → ② 가운데 30일 · 10분씩 당기기(2열 미니 목록 6단계) → ③ 마지막 30일 · 정착기(6:00 기상). */
+  /* v20261227-55: 66일 완성 흐름 — 세로 타임라인을 걷어 내고 오늘 화면과 같은
+     가로 3구간 알약 막대(6:30:30 비율 · 높이 24px · 둥근 pill)로 바꿉니다.
+     막대 안 '6일 | 30일 | 30일', 막대 아래 3칸: 적응기(6:50) · 당기기(6:50 → 6:00 · 5일마다 -10분) · 정착기(6:00).
+     6단계 나열은 바로 위 사다리 카드와 겹쳐 반복하지 않습니다. */
   function wakeRoad66Html(d) {
-    var whens = [];
-    try { whens = S.wakeWhens((d && d.goal) || '') || []; } catch (e) { whens = []; }
-    var times = whens.map(function (w) { return S.wakeTimeText(w); });
+    var times = [];
+    try { times = (S.wakeTimeLabels((d && d.goal) || '') || []).map(function (t) { return S.wakeTimeText(t); }); } catch (e) { times = []; }
     while (times.length < 6) times.push('');
     var start = times[0] || '';
     var goalT = times[5] || '';
-    var cellDefs = [[1, '7~11일차'], [2, '12~16일차'], [3, '17~21일차'], [4, '22~26일차'], [5, '27~31일차'], [6, '32~36일차']];
-    var cells = cellDefs.map(function (c, i) {
-      var isGoal = i === 5;
-      return '<span class="road66-cell' + (isGoal ? ' is-goal' : '') + '">' +
-        '<span class="road66-lv">' + c[0] + '단계</span>' +
-        '<span class="road66-day">' + c[1] + '</span>' +
-        '<b class="road66-time">' + esc(times[i]) + (isGoal ? ' 도착' : '') + '</b></span>';
-    }).join('');
     return '<div class="road66" aria-label="66일 완성 흐름">' +
       '<div class="road66-head"><b class="road66-title">66일 완성 흐름</b><span class="road66-sum">6 + 30 + 30 = 66일</span></div>' +
-      '<ol class="road66-list">' +
-        '<li class="road66-step is-adapt">' +
-          '<span class="road66-mark">1</span>' +
-          '<div class="road66-body">' +
-            '<b class="road66-name">앞 6일 · 적응기</b>' +
-            '<p class="road66-desc"><b>' + esc(start) + ' 기상</b> (동작 익히기)</p>' +
-          '</div>' +
-        '</li>' +
-        '<li class="road66-step is-pull">' +
-          '<span class="road66-mark">2</span>' +
-          '<div class="road66-body">' +
-            '<b class="road66-name">가운데 30일 · 10분씩 당기기</b>' +
-            '<div class="road66-grid">' + cells + '</div>' +
-          '</div>' +
-        '</li>' +
-        '<li class="road66-step is-settle">' +
-          '<span class="road66-mark">3</span>' +
-          '<div class="road66-body">' +
-            '<b class="road66-name">마지막 30일 · 정착기</b>' +
-            '<p class="road66-desc"><b>' + esc(goalT) + ' 기상</b> (습관 완성)</p>' +
-          '</div>' +
-        '</li>' +
-      '</ol>' +
+      '<div class="road66-bar" role="img" aria-label="6일 적응기 · 30일 당기기 · 30일 정착기">' +
+        '<span class="road66-seg is-adapt" style="flex:6">6일</span>' +
+        '<span class="road66-seg is-pull" style="flex:30">30일</span>' +
+        '<span class="road66-seg is-settle" style="flex:30">30일</span>' +
+      '</div>' +
+      '<div class="road66-legend">' +
+        '<div class="road66-col is-adapt"><b class="road66-phase">적응기</b><span class="road66-tm">' + esc(start) + '</span><span class="road66-note">동작 익히기</span></div>' +
+        '<div class="road66-col is-pull"><b class="road66-phase">당기기</b><span class="road66-tm">' + esc(start) + ' → ' + esc(goalT) + '</span><span class="road66-note">5일마다 -10분</span></div>' +
+        '<div class="road66-col is-settle"><b class="road66-phase">정착기</b><span class="road66-tm">' + esc(goalT) + '</span><span class="road66-note">습관 완성</span></div>' +
+      '</div>' +
     '</div>';
   }
   /* v20261226-54: 환경 세팅 설명은 짧은 한 줄로 — '의지보다 환경! 전날 밤 신호를 미리 만들어 둬요.' */
@@ -1488,7 +1483,99 @@
     if (o && Array.isArray(o.envHints) && o.envHints.length) return o.envHints;
     return ((D.TYPES[d.type] || D.TYPES.growth).envs || []).slice();
   }
+  /* v20261227-55: 3/3 환경 세팅(기상) — 목표 취침 · 주말 토글 · 체크박스 1줄을 걷어 내고
+     심플한 '세팅 예시' 체크 리스트 4개 + '+ 추가'(직접 입력)로 바꿉니다.
+     ① 23:50 전에 눕기 (7시간 수면) — 1단계 기상 시각 − 7시간 자동 ② 주말에도 비슷하게 일어나기
+     ③ 11시 전에 잠들기 ④ 핸드폰 멀리 두기. 선택된 항목만 저장돼 '환경 체크'에 들어갑니다. */
+  var WAKE_ENV_EXAMPLES = ['주말에도 비슷하게 일어나기', '11시 전에 잠들기', '핸드폰 멀리 두기'];
+  function wakeEnvExamples(d) {
+    var bed = '';
+    try { bed = S.wakeBedAuto({ levels: (d && d.levels) || [], currentLevel: 1 }) || ''; } catch (e) { bed = ''; }
+    var list = [];
+    if (bed) list.push(bed + ' 전에 눕기 (7시간 수면)');
+    return list.concat(WAKE_ENV_EXAMPLES);
+  }
+  function wakeEnvExState(d) {
+    var exs = wakeEnvExamples(d);
+    var st = Array.isArray(d.wakeEnvEx) ? d.wakeEnvEx : null;
+    if (st) return exs.map(function (_, i) { return st[i] !== false; });
+    var envs = Array.isArray(d.envs) ? d.envs : [];
+    var ck = Array.isArray(d.envChecked) ? d.envChecked : [];
+    return exs.map(function (t, i) {
+      var idx = envs.indexOf(t);
+      if (idx < 0 && i === 0 && t) {
+        for (var j = 0; j < envs.length; j++) if (String(envs[j]).indexOf('전에 눕기 (7시간 수면)') >= 0) { idx = j; break; }
+      }
+      return idx >= 0 ? (ck[idx] !== false) : true;
+    });
+  }
+  function wakeEnvCustomState(d) {
+    if (Array.isArray(d.wakeEnvCustom)) return d.wakeEnvCustom.map(function (c) { c = c || {}; return { text: String(c.text || ''), on: c.on !== false, placeholder: String(c.placeholder || ENV_PH) }; });
+    var exs = wakeEnvExamples(d);
+    var envs = Array.isArray(d.envs) ? d.envs : [];
+    var ck = Array.isArray(d.envChecked) ? d.envChecked : [];
+    var out = [];
+    envs.forEach(function (t, i) {
+      var s = String(t || '').trim();
+      if (!s) return;
+      if (exs.indexOf(s) >= 0) return;
+      if (i === 0 && s.indexOf('전에 눕기 (7시간 수면)') >= 0) return;
+      out.push({ text: s, on: ck[i] !== false, placeholder: ENV_PH });
+    });
+    return out;
+  }
+  function wakeEnvFromStored(h) {
+    /* 수정 진입: 저장된 envs/envChecked를 예시 4개 체크 상태 + 직접 입력 목록으로 나눕니다. */
+    var exs = wakeEnvExamples(h);
+    var envs = Array.isArray(h.envs) ? h.envs : [];
+    var ck = Array.isArray(h.envChecked) ? h.envChecked : [];
+    var exOn = exs.map(function (t, i) {
+      var idx = envs.indexOf(t);
+      if (idx < 0 && i === 0 && t) {
+        for (var j = 0; j < envs.length; j++) if (String(envs[j]).indexOf('전에 눕기 (7시간 수면)') >= 0) { idx = j; break; }
+      }
+      return idx >= 0 ? (ck[idx] !== false) : false;
+    });
+    var custom = [];
+    envs.forEach(function (t, i) {
+      var s = String(t || '').trim();
+      if (!s) return;
+      if (exs.indexOf(s) >= 0) return;
+      if (String(exs[0] || '').indexOf('전에 눕기 (7시간 수면)') >= 0 && s.indexOf('전에 눕기 (7시간 수면)') >= 0) return;
+      custom.push({ text: s, on: ck[i] !== false, placeholder: ENV_PH });
+    });
+    return { ex: exOn, custom: custom };
+  }
+  function wakeEnvBlockHtml(d) {
+    var exs = wakeEnvExamples(d);
+    var exOn = wakeEnvExState(d);
+    var cus = wakeEnvCustomState(d);
+    var hints = envHintsOf(ui.ob, d);
+    var exHtml = exs.map(function (t, i) {
+      var on = exOn[i] !== false;
+      return '<div class="env-item env-ex-item' + (on ? ' is-on' : '') + '">' +
+        '<input type="checkbox" class="env-cb" id="envExCb' + i + '" data-env-ex="' + i + '"' + (on ? ' checked' : '') + '>' +
+        '<label class="env-box" for="envExCb' + i + '">' + CHECK + '</label>' +
+        '<span class="env-ex-txt">' + esc(t) + '</span></div>';
+    }).join('');
+    var cusHtml = cus.map(function (c, i) {
+      var on = c.on !== false;
+      var ph = c.placeholder || hints[i] || ENV_PH;
+      return '<div class="env-item' + (on ? ' is-on' : '') + '">' +
+        '<input type="checkbox" class="env-cb" id="envCb' + i + '" data-env="' + i + '"' + (on ? ' checked' : '') + '>' +
+        '<label class="env-box" for="envCb' + i + '">' + CHECK + '</label>' +
+        '<input type="text" class="env-input" id="fEnv' + (i + 1) + '" value="' + esc(c.text) + '" maxlength="60" placeholder="' + esc(ph) + '" aria-label="환경 세팅 직접 추가 ' + (i + 1) + '" autocomplete="off">' +
+        '<button type="button" class="env-del" data-action="removeEnvRow" data-idx="' + i + '" aria-label="환경 세팅 직접 추가 ' + (i + 1) + ' 삭제">×</button></div>';
+    }).join('');
+    return '<div class="t3-card env-block"><h2 class="t3-title env-head-title">환경 세팅</h2>' +
+      '<p class="fhint env-guide">' + ENV_GUIDE + '</p>' +
+      '<p class="env-ex-label">세팅 예시</p>' +
+      '<div class="env-list env-ex-list">' + exHtml + '</div>' +
+      (cusHtml ? '<div class="env-list env-custom-list">' + cusHtml + '</div>' : '') +
+      '<button type="button" class="env-add" data-action="addEnvRow">+ 추가</button></div>';
+  }
   function envBlockHtml(d, extraTop) {
+    if (d && d.type === 'wake') return wakeEnvBlockHtml(d);
     var o = ui.ob;
     var envs = envListOf(d), cks = envCheckedOf(d);
     var hints = envHintsOf(o, d);
@@ -1505,25 +1592,11 @@
         (count >= 2 ? '<button type="button" class="env-del" data-action="removeEnvRow" data-idx="' + i + '" aria-label="환경 세팅 ' + (i + 1) + ' 삭제">×</button>' : '') +
         '</div>';
     }
-    /* v20261226-54: '환경 세팅'을 둥근 카드(.t3-card) 하나로 묶고, 그 안에
-       ① 한 줄 설명 ② 목표 취침 ③ 주말 토글 ④ 환경 체크리스트 + '+ 추가'를 모두 담습니다. */
     return '<div class="t3-card env-block"><h2 class="t3-title env-head-title">환경 세팅</h2>' +
       '<p class="fhint env-guide">' + ENV_GUIDE + '</p>' +
       (extraTop || '') +
       '<div class="env-list">' + rows + '</div>' +
       '<button type="button" class="env-add" data-action="addEnvRow">+ 추가</button></div>';
-  }
-  /* v20261226-54: 3/3 재배치 — ‘오늘 밤 목표 취침’과 ‘주말에도 비슷하게 일어나기’를
-     환경 세팅 바로 아래(체크리스트 위)로 올립니다. */
-  function wakeSleepRowsHtml(d) {
-    var bed = S.wakeBedOf(d) || S.wakeBedAuto(d) || '';
-    var weekend = d.wakeWeekend !== false;
-    return '<div class="wake-sleep-rows">' +
-      '<div class="wake-set-row"><span class="rk">오늘 밤 목표 취침</span>' +
-      '<span class="rv"><input type="time" class="time-input" id="fWakeBed" value="' + esc(bed) + '" aria-label="목표 취침 시각"><span class="wk-7h">· 7시간 수면</span></span></div>' +
-      '<label class="wake-set-row row-toggle" for="fWakeWeekend"><span class="rk">주말에도 비슷하게 일어나기</span>' +
-      '<span class="rv"><span class="switch"><input type="checkbox" id="fWakeWeekend"' + (weekend ? ' checked' : '') + ' aria-label="주말에도 비슷하게 일어나기"><span class="track"></span><span class="knob"></span></span></span></label>' +
-      '</div>';
   }
   /* v20261226-54: ‘일어나서 하고 싶은 일 (즉시적 보상)’ — 환경 세팅과 같은 둥근 카드 + 같은 석션 제목. */
   function wakePurposeBlockHtml(d) {
@@ -1540,7 +1613,7 @@
        ‘일어나서 하고 싶은 일 (즉시적 보상)’ · 맨 아래 ‘최종 목표’ 블록 삭제(goal 은 1/3 에서 고른 값 유지). */
     return '<div class="ob ob-step3">' +
       '<h1 class="ob-h1-one">환경과 보상을 정해요</h1>' +
-      envBlockHtml(d, d.type === 'wake' ? wakeSleepRowsHtml(d) : '') +
+      envBlockHtml(d, '') +
       (d.type === 'wake' ? wakePurposeBlockHtml(d) : '') +
       '<div class="ob-actions"><button type="button" class="btn btn-primary btn-game" data-action="obSave">' +
       (o.editingId ? '저장하기' : esc(S.t('questStart'))) + '</button></div>' +
@@ -1666,29 +1739,48 @@
     /* 최소 성공 기준은 1단계(LV.1) 행동으로 자동 설정합니다. (v20261218-31) */
     var lv1Act = String((o.draft.levels[0] && o.draft.levels[0].action) || '').trim();
     if (lv1Act) o.draft.minSuccess = lv1Act;
-    var count = Math.max(1, o.envRows || 1);
-    var envs = [], envChecked = [];
-    for (var i = 0; i < count; i++) {
-      var el = document.getElementById('fEnv' + (i + 1));
-      var cb = document.getElementById('envCb' + i);
-      var prevText = (o.draft.envs && o.draft.envs[i]) || '';
-      envs.push(el ? String(el.value).replace(/\s+/g, ' ').trim().slice(0, 60) : prevText);
-      envChecked.push(cb ? !!cb.checked : ((o.draft.envChecked && o.draft.envChecked[i]) !== false));
-    }
-    o.draft.envs = envs;
-    o.draft.envChecked = envChecked;
-    /* v20261226-51: 기상 특화 3요소 입력값 */
     if (o.draft.type === 'wake') {
+      /* v20261227-55: 기상 3/3 — '세팅 예시' 4개 체크 상태 + '+ 추가' 직접 입력 목록을 모아
+         선택된 항목만 저장 envs(환경 체크)로 넣습니다. */
+      var exs = wakeEnvExamples(o.draft);
+      var exOn = exs.map(function (_, i) {
+        var cb = document.getElementById('envExCb' + i);
+        var prev = !!(o.draft.wakeEnvEx && o.draft.wakeEnvEx[i] !== false);
+        return cb ? !!cb.checked : prev;
+      });
+      o.draft.wakeEnvEx = exOn;
+      var prevCus = Array.isArray(o.draft.wakeEnvCustom) ? o.draft.wakeEnvCustom : [];
+      var cusNext = prevCus.map(function (c, i) {
+        var el = document.getElementById('fEnv' + (i + 1));
+        var cb = document.getElementById('envCb' + i);
+        return {
+          text: el ? String(el.value).replace(/\s+/g, ' ').trim().slice(0, 60) : String((c && c.text) || ''),
+          on: cb ? !!cb.checked : !((c && c.on) === false),
+          placeholder: String((c && c.placeholder) || '')
+        };
+      });
+      o.draft.wakeEnvCustom = cusNext;
+      o.envRows = Math.max(1, cusNext.length);
+      var wEnvs = [], wCks = [];
+      exs.forEach(function (t, i) { if (exOn[i] !== false) { wEnvs.push(t); wCks.push(true); } });
+      cusNext.forEach(function (c) { if (c.text && c.on !== false) { wEnvs.push(c.text); wCks.push(true); } });
+      o.draft.envs = wEnvs;
+      o.draft.envChecked = wCks;
+      /* 일어나서 하고 싶은 일(즉시적 보상)만 남아 있습니다. 취침 시각·주말 설정은 설정에서 그대로 유지됩니다. */
       var pe = document.getElementById('fWakePurpose');
       if (pe) o.draft.wakePurpose = String(pe.value || '').replace(/\s+/g, ' ').trim().slice(0, 40);
-      var be = document.getElementById('fWakeBed');
-      if (be) {
-        var bv = String(be.value || '').trim();
-        var auto = S.wakeBedAuto(o.draft);
-        o.draft.wakeBedtime = (/^\d{2}:\d{2}$/.test(bv) && bv !== auto) ? bv : '';
+    } else {
+      var count = Math.max(1, o.envRows || 1);
+      var envs = [], envChecked = [];
+      for (var i = 0; i < count; i++) {
+        var el = document.getElementById('fEnv' + (i + 1));
+        var cb = document.getElementById('envCb' + i);
+        var prevText = (o.draft.envs && o.draft.envs[i]) || '';
+        envs.push(el ? String(el.value).replace(/\s+/g, ' ').trim().slice(0, 60) : prevText);
+        envChecked.push(cb ? !!cb.checked : ((o.draft.envChecked && o.draft.envChecked[i]) !== false));
       }
-      var we = document.getElementById('fWakeWeekend');
-      if (we) o.draft.wakeWeekend = !!we.checked;
+      o.draft.envs = envs;
+      o.draft.envChecked = envChecked;
     }
   }
   function collectCurrentStep(strict) {
@@ -1818,7 +1910,8 @@
     var lv = levels[(parseInt(h.currentLevel, 10) || 1) - 1] || {};
     /* v20261219-39: '오늘은 어땠어요?' 선택지 아래에는 행동 문구만 보여 줍니다(예: '하루 1,000원 저축하기').
        단계 크기 라벨(lv.label, 예: '1,000원')은 행동이 비어 있을 때만 대신 씁니다. */
-    var descText = String(lv.action == null ? '' : lv.action).trim() || String(lv.label == null ? '' : lv.label).trim();
+    /* v20261227-55: '완료했어요!' 아래 설명도 기상은 간결하게 '6:50 기상'(현재 단계 시각). */
+    var descText = wakeActionText(h) || String(lv.action == null ? '' : lv.action).trim() || String(lv.label == null ? '' : lv.label).trim();
     var desc = descText ? esc(descText) : '';
     return '<div class="sheet-grip"></div><button type="button" class="icon-btn sheet-close" data-action="closeSheet" aria-label="닫기">✕</button>' +
       '<p class="sheet-kicker">오늘의 기록</p><h3>오늘은 어땠어요?</h3>' +
@@ -1840,16 +1933,20 @@
   }
   function partialSheetHtml() {
     var h = S.active() || {};
-    var levels = Array.isArray(h.levels) ? h.levels : [];
-    var lv = levels[(parseInt(h.currentLevel, 10) || 1) - 1] || {};
-    var lvMinutes = Math.max(1, parseInt(lv.minutes, 10) || 2);
+    var curLevel = parseInt(h.currentLevel, 10) || 1;
+    /* v20261227-55: 체크 카드 문구를 간결하게 — 기상은 현재 단계의 기상 시각 기준 '6:50 기상'(1단계 6:50 ~ 6단계 6:00),
+       기상 외 습관은 저장된 최소 성공 기준(1단계 행동)을 그대로 씁니다.
+       '실제 실행 시간' 입력 줄은 삭제(내부 기본값은 현재 단계 minutes로 유지). */
+    var minTxt = String(h.minSuccess == null ? '' : h.minSuccess).trim();
+    if (h.type === 'wake') {
+      var wakeT = S.wakeLevelTime(h);
+      if (wakeT) minTxt = wakeT + ' 기상';
+    }
     return '<div class="sheet-grip"></div><button type="button" class="icon-btn sheet-close" data-action="closeSheet" aria-label="닫기">✕</button>' +
       '<p class="sheet-kicker">조금 했어요</p><h3>어디까지 했나요?</h3>' +
       '<p class="sheet-desc">최소 기준을 채우면 오늘은 성공이에요.</p>' +
       '<label class="min-check"><input type="checkbox" id="partialMet"><span class="box">' + CHECK + '</span>' +
-      '<span class="txt"><b>최소 성공 기준 (1단계)</b>' + esc(h.minSuccess) + '</span></label>' +
-      '<div class="minute-row"><label for="partialMin">실제 실행 시간</label><div class="minute-field">' +
-      '<input type="number" id="partialMin" min="1" max="600" inputmode="numeric" value="' + lvMinutes + '"><span class="unit">분</span></div></div>' +
+      '<span class="txt"><b>최소 성공 기준 (' + curLevel + '단계)</b>' + esc(minTxt) + '</span></label>' +
       '<div class="sheet-foot"><button type="button" class="btn btn-primary" data-action="savePartial">기록 저장</button></div>';
   }
   function missedSheetHtml() {
@@ -1871,16 +1968,21 @@
       '<textarea id="etcReason" class="field" rows="3" placeholder="예: 아이가 아파서 하루가 정신없이 지나갔어요"></textarea>' +
       '<div class="sheet-foot"><button type="button" class="btn btn-primary" data-action="saveEtcReason">기록하고 해결책 보기</button></div>';
   }
-  function solutionSheetHtml(label, solution) {
+  function solutionSheetHtml(label, solution, reasonKey) {
     var h = S.active();
     var canLower = h.currentLevel > 1;
+    /* v20261227-55: 기상은 '한 단계 낮추기'가 곧 10분 늦추기(이전 시간대) — '목표 시간이 너무 빨랐어요.' 해결책 버튼을 연결합니다. */
+    var isWake = h.type === 'wake';
+    var lowerLabel = isWake
+      ? (canLower ? '10분 늦추기 · ' + (h.currentLevel - 1) + '단계로' : '이미 가장 빠른 단계예요')
+      : (canLower ? '습관 크기 한 단계 낮추기' : '이미 가장 작은 단계예요');
     return '<div class="sheet-grip"></div><button type="button" class="icon-btn sheet-close" data-action="closeSheet" aria-label="닫기">✕</button>' +
       '<p class="sheet-kicker">실패 원인 분석</p><h3>' + esc(label) + '</h3>' +
       /* v20261219-41: 실패 원인 분석 시트에서는 두 번 거르기 경고 박스를 보여 주지 않습니다. */
       '<div class="quote-box">“실패한 것이 아니라 나에게 맞는 방법을 찾고 있어요.”</div>' +
       '<div class="solution"><span class="k">이렇게 해보세요</span><p>' + esc(solution) + '</p></div>' +
       '<div class="fix-btns">' +
-      '<button type="button" class="btn btn-ghost" data-action="fixLevel"' + (canLower ? '' : ' disabled') + '>' + (canLower ? '습관 크기 한 단계 낮추기' : '이미 가장 작은 단계예요') + '</button>' +
+      '<button type="button" class="btn btn-ghost" data-action="fixLevel"' + (canLower ? '' : ' disabled') + '>' + lowerLabel + '</button>' +
       '<button type="button" class="btn btn-ghost" data-action="fixSignal">언제·어디서 바꾸기</button>' +
       '<button type="button" class="btn btn-ghost" data-action="fixMin">최소 성공 기준 (1단계) 바꾸기</button>' +
       '</div>' +
@@ -1897,7 +1999,7 @@
       '<div class="record-row"><span class="rk">나무 단계</span><span class="rv">' + st.name + '</span></div>' +
       '<div class="record-row"><span class="rk">누적 실천</span><span class="rv">' + m.successDays + '일 · ' + fmtMinutes(m.totalMinutes) + '</span></div>' +
       '<div class="record-row"><span class="rk">이번 주 실행률</span><span class="rv">' + m.weekRate + '%</span></div>' +
-      '<div class="record-row"><span class="rk">현재 단계</span><span class="rv">' + h.currentLevel + '단계 · ' + esc(lv.label) + '</span></div>' +
+      '<div class="record-row"><span class="rk">현재 단계</span><span class="rv">' + h.currentLevel + '단계 · ' + esc(wakeActionText(h) || lv.label) + '</span></div>' +
       '<div class="record-row"><span class="rk">최소 달성</span><span class="rv">' + m.minDays + '일</span></div>' +
       '</div>' +
       '<div class="sheet-foot">' +
@@ -1932,7 +2034,7 @@
     if (tgt.action) ph.action = String(tgt.action).trim().slice(0, 40);
     return '<div class="sheet-grip"></div><button type="button" class="icon-btn sheet-close" data-action="closeSheet" aria-label="닫기">✕</button>' +
       '<p class="sheet-kicker">단계 올리기 · ' + to + '단계</p><h3>' + to + '단계를 정해요</h3>' +
-      '<p class="sheet-desc">' + h.currentLevel + '단계를 해냈어요. 다음 단계는 이렇게 이어가요' + (tgt.label ? ' · 추천 크기 ' + esc(tgt.label) : '') + '</p>' +
+      '<p class="sheet-desc">' + h.currentLevel + '단계를 해냈어요. 다음 단계는 이렇게 이어가요' + (h.type === 'wake' ? (wakeActionText(h, to) ? ' · 추천 시각 ' + esc(wakeActionText(h, to)) : '') : (tgt.label ? ' · 추천 크기 ' + esc(tgt.label) : '')) + '</p>' +
       '<div class="stage-plan lv-setup-plan">' +
         '<label class="stage-cell"><span class="sc-k">언제</span><input type="text" class="sc-input" id="lvWhen" value="' + esc(when) + '" maxlength="24" placeholder="' + esc(ph.when) + '" aria-label="' + to + '단계 언제" autocomplete="off"></label>' +
         '<label class="stage-cell"><span class="sc-k">어디서</span><input type="text" class="sc-input" id="lvWhere" value="' + esc(where) + '" maxlength="24" placeholder="' + esc(ph.where) + '" aria-label="' + to + '단계 어디서" autocomplete="off"></label>' +
@@ -2042,6 +2144,8 @@
     return (h && h.type === 'wake') ? String(h.wakePurpose || '').trim() : '';
   }
   function giftFallbackLine(h) {
+    /* v20261227-55: 기상 축하 상자는 '오늘의 2분, 해냈어요!' 대신 '오늘의 기상, 해냈어요!'. */
+    if (h && h.type === 'wake') return '오늘의 기상, 해냈어요!';
     var lv = (h && h.levels && h.levels[Math.min(h.levels.length || 5, Math.max(1, parseInt(h.currentLevel, 10) || 1)) - 1]) || {};
     var label = String(lv.label || '').trim();
     return label ? '오늘의 ' + label + ', 해냈어요!' : '오늘의 작은 성공, 해냈어요!';
@@ -2397,6 +2501,12 @@
       ui.envOpen = !ui.envOpen;
       render();
     },
+    /* v20261227-55: '환경 체크' 알약 → 하단 시트. 항목 체크/해제는 envDone(오늘 하루) 갱신 + 시트 내용 즉시 갱신. */
+    openEnvSheet: function () {
+      var h = S.active();
+      if (!h) return;
+      openSheet(envSheetHtml(h));
+    },
     toggleEnvItem: function (el) {
       var h = S.active();
       if (!h) return;
@@ -2412,14 +2522,35 @@
       map[k] = done;
       S.updateHabit(h.id, { envDone: map });
       render();
+      /* 열려 있는 환경 체크 시트도 바로 갱신 */
+      var sh = sheetRoot ? sheetRoot.querySelector('.sheet') : null;
+      if (sh && sh.querySelector('.env-sheet-list')) {
+        var cur = S.active() || h;
+        sh.innerHTML = envSheetHtml(cur);
+      }
     },
     editEnvItems: function (el) {
+      closeSheet();
+      ui.settings = false;
       startEdit(el.dataset.id, 'fEnv1');
     },
     addEnvRow: function () {
       var o = ui.ob;
       if (!o || !o.draft) return;
       collectStep3();
+      if (o.draft.type === 'wake') {
+        if (!Array.isArray(o.draft.wakeEnvCustom)) o.draft.wakeEnvCustom = [];
+        var hints = envHintsOf(o, o.draft);
+        var ci = o.draft.wakeEnvCustom.length;
+        o.draft.wakeEnvCustom.push({ text: '', on: true, placeholder: hints[ci] || ENV_PH });
+        o.envRows = o.draft.wakeEnvCustom.length;
+        render();
+        setTimeout(function () {
+          var el2 = document.getElementById('fEnv' + o.envRows);
+          if (el2) { try { el2.scrollIntoView({ block: 'nearest' }); } catch (e) {} el2.focus(); }
+        }, 30);
+        return;
+      }
       o.envRows = Math.max(1, o.envRows || 1) + 1;
       while ((o.draft.envs || []).length < o.envRows) o.draft.envs.push('');
       while ((o.draft.envChecked || []).length < o.envRows) o.draft.envChecked.push(true);
@@ -2433,6 +2564,16 @@
       var o = ui.ob;
       if (!o || !o.draft) return;
       collectStep3();
+      if (o.draft.type === 'wake') {
+        var cus = Array.isArray(o.draft.wakeEnvCustom) ? o.draft.wakeEnvCustom : [];
+        var wi = parseInt(el.dataset.idx, 10);
+        if (!(wi >= 0 && wi < cus.length)) return;
+        cus.splice(wi, 1);
+        o.draft.wakeEnvCustom = cus;
+        o.envRows = Math.max(1, cus.length);
+        render();
+        return;
+      }
       var rows = Math.max(1, o.envRows || 1);
       if (rows <= 1) return;
       var idx = parseInt(el.dataset.idx, 10);
@@ -2556,9 +2697,10 @@
     savePartial: function () {
       var h = S.active();
       var metEl = document.getElementById('partialMet');
-      var minEl = document.getElementById('partialMin');
       var met = !!(metEl && metEl.checked);
-      var minutes = Math.max(1, parseInt(minEl && minEl.value, 10) || 1);
+      /* v20261227-55: '실제 실행 시간' 입력칸이 없어져 현재 단계의 minutes를 내부 기본값으로 저장합니다. */
+      var curLv = (Array.isArray(h.levels) && h.levels[(parseInt(h.currentLevel, 10) || 1) - 1]) || {};
+      var minutes = Math.max(1, parseInt(curLv.minutes, 10) || 2);
       var before = S.xpOf(h);
       S.setLog(h.id, todayKey(), { status: 'partial', met: met, minutes: minutes, level: h.currentLevel });
       closeSheet();
@@ -2578,9 +2720,10 @@
       var key = el.dataset.key;
       if (key === 'etc') { openSheet(etcReasonSheetHtml()); return; }
       var cfg = D.REASONS.filter(function (r) { return r.key === key; })[0];
-      S.setLog(h.id, todayKey(), { status: 'missed', reason: cfg.label });
+      if (!cfg) return;
+      S.setLog(h.id, todayKey(), { status: 'missed', reason: cfg.label, reasonKey: cfg.key });
       render();
-      openSheet(solutionSheetHtml(cfg.label, cfg.solution));
+      openSheet(solutionSheetHtml(cfg.label, cfg.solution, cfg.key));
     },
     saveEtcReason: function () {
       var txt = val('etcReason');
@@ -2588,7 +2731,7 @@
       var h = S.active();
       S.setLog(h.id, todayKey(), { status: 'missed', reason: txt, reasonKey: 'etc' });
       render();
-      openSheet(solutionSheetHtml(txt, D.REASON_SOLUTION_ETC));
+      openSheet(solutionSheetHtml(txt, D.REASON_SOLUTION_ETC, 'etc'));
     },
     recordRest: function () {
       var h = S.active();
@@ -2604,6 +2747,14 @@
       S.applyLevel(h, h.currentLevel - 1, 'user');
       closeSheet();
       render();
+      if (h.type === 'wake') {
+        /* v20261227-55: 기상은 이전 단계 = 10분 늦은 시간대. 내일부터 다시 5일 연속 도전이에요. */
+        ui.team.filter = S.wakeTeamKey(h);
+        ui.team.loadedKey = null; ui.team.loaded = false;
+        var wT = S.wakeLevelTime(h);
+        toast(h.currentLevel + '단계 · ' + (wT ? wT + ' 알람' : '') + '으로 10분 늦췄어요. 내일 다시 5일 연속 도전해요!');
+        return;
+      }
       toast(h.currentLevel + '단계 (' + h.levels[h.currentLevel - 1].label + ')로 낮췄어요.');
     },
     fixSignal: function () { closeSheet(); startEdit(S.active().id, 'fWhen1'); },
@@ -2831,6 +2982,12 @@
           redone.envChecked = (Array.isArray(prev.envChecked) ? prev.envChecked : []).slice();
           o.envRows = prev.envs.length;
         }
+        if (redone.type === 'wake') {
+          var we0 = wakeEnvFromStored(redone);
+          redone.wakeEnvEx = we0.ex;
+          redone.wakeEnvCustom = we0.custom;
+          o.envRows = Math.max(1, we0.custom.length);
+        }
         o.draft = redone;
         o.theme = redone.theme;
         o.hints = (redone.levels || []).map(function (lv) { return { action: String(lv.action || '').trim() }; });
@@ -2859,6 +3016,13 @@
     draft.envs = recEnvs.length ? [recEnvs[0]] : [''];
     draft.envChecked = [true];
     o.envRows = 1;
+    if (draft.type === 'wake') {
+      /* v20261227-55: 기상 3/3 — '세팅 예시' 4개는 기본 모두 체크, 직접 추가는 빈 목록으로 시작. */
+      draft.wakeEnvEx = wakeEnvExamples(draft).map(function () { return true; });
+      draft.wakeEnvCustom = [];
+      draft.envs = [];
+      draft.envChecked = [];
+    }
     o.draft = draft;
     o.themeTouched = false;
     o.busy = false;
@@ -2893,6 +3057,13 @@
       envRows: Math.max(1, (Array.isArray(h.envs) && h.envs.length) ? h.envs.length : 1),
       envHints: ((D.TYPES[h.type] || D.TYPES.growth).envs || []).slice()
     };
+    if (h.type === 'wake') {
+      /* v20261227-55: 저장된 환경 항목 → '세팅 예시' 체크 상태 + 직접 추가 목록으로 나눔. */
+      var weEdit = wakeEnvFromStored(h);
+      ui.ob.draft.wakeEnvEx = weEdit.ex;
+      ui.ob.draft.wakeEnvCustom = weEdit.custom;
+      ui.ob.envRows = Math.max(1, weEdit.custom.length);
+    }
     render();
     if (focusId) {
       setTimeout(function () {
@@ -2988,8 +3159,9 @@
       toast(resetForNewGoal ? '새 목표로 오늘부터 다시 시작해요.' : '습관을 저장했어요.');
     } else {
       var draft = Object.assign({}, d, patch);
-      S.addHabit(draft);
-      toast('습관을 시작했어요. 오늘 2분부터 해볼까요?');
+      var started = S.addHabit(draft);
+      var wt = wakeActionText(started || draft);
+      toast(wt ? ('습관을 시작했어요. 오늘 ' + wt + '부터 해볼까요?') : '습관을 시작했어요. 오늘 2분부터 해볼까요?');
     }
     ui.ob = null;
     ui.view = 'today';
