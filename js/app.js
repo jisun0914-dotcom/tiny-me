@@ -31,7 +31,10 @@
   /* v20261226-51: 시간대별 기상 모임 — 6:50 팀 ~ 6:00 팀 */
   var WAKE_TEAMS = ['6:50', '6:40', '6:30', '6:20', '6:10', '6:00'];
   var WAKE_TEAMS_LOCAL = 'tinyme.wakeTeams.v1';
-  var WAKE_HOLD_MS = 3000;
+  /* v20261227-57: 기상 인증 시간 = 현재 단계 목표 시각 ±5분(총 10분) · 보상 사진(타임스탬프 각인) 인증 */
+  var WAKE_WINDOW_MIN = 5;
+  var WAKE_PRACTICE_LOCAL = 'tinyme.wakePractice.v1';
+  var WAKE_DEFAULT_REWARD = '나만의 아침 보상';
   function groupLabel(key) {
     for (var i = 0; i < GROUPS.length; i++) if (GROUPS[i].key === key) return GROUPS[i].label;
     return '모임';
@@ -313,6 +316,123 @@
       '<button type="button" class="env-edit" data-action="editEnvItems" data-id="' + h.id + '">수정</button></div>' +
     '</div>';
   }
+  /* ---------------- v20261227-57 기상 인증: 보상 사진 · ±5분 창 · 타임스탬프 ---------------- */
+  function pad2n(n) { n = parseInt(n, 10) || 0; return (n < 10 ? '0' : '') + n; }
+  function minClockLabel(min) {
+    min = ((min % 1440) + 1440) % 1440;
+    return Math.floor(min / 60) + ':' + pad2n(min % 60);
+  }
+  /* v20261227-57: 오늘 화면 상단의 얇은 환경 캡션 — 아래 '환경 체크' 박스를 대신합니다.
+     예전 저장값 `23:50 전에 눕기 (7시간 수면)`은 한글 `11시 50분 전에 자기`로 매핑해 보여 줍니다. */
+  function wakeEnvDisplayText(h, text) {
+    var s = String(text || '').trim();
+    if (s.indexOf(WAKE_BED_OLD_MARK) >= 0) {
+      var m = s.match(/(\d{1,2}):(\d{2})/);
+      var ko = m ? wakeBedKorean(pad2n(parseInt(m[1], 10) % 24) + ':' + m[2]) : '';
+      if (!ko) ko = wakeBedKorean(S.wakeBedOf(h) || '');
+      if (ko) return ko + ' 전에 자기';
+    }
+    return s;
+  }
+  function todayEnvCaptionHtml(h) {
+    var isWake = !!(h && h.type === 'wake');
+    var envs = envListOf(h);
+    var ck = Array.isArray(h.envChecked) ? h.envChecked : [];
+    var done = envDoneOf(h, todayKey());
+    var out = '';
+    envs.forEach(function (t, i) {
+      var s = String(t || '').trim();
+      if (!s || ck[i] === false) return;
+      if (isWake) s = wakeEnvDisplayText(h, s);
+      var on = !!done[i];
+      out += (out ? '<span class="tec-sep" aria-hidden="true">·</span>' : '') +
+        '<button type="button" class="tec-item' + (on ? ' is-on' : '') + '" data-action="toggleEnvItem" data-idx="' + i + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + esc(s) + '</button>';
+    });
+    return out ? '<p class="today-env-cap" aria-label="오늘의 환경">' + out + '</p>' : '';
+  }
+  function wakeRewardOf(h) {
+    var p = String((h && h.wakePurpose) || '').trim();
+    return p || WAKE_DEFAULT_REWARD;
+  }
+  function wakeTargetMinOf(h) {
+    var m = String(S.wakeLevelTime(h) || '').match(/^(\d{1,2}):(\d{2})$/);
+    if (!m) return -1;
+    return (parseInt(m[1], 10) % 24) * 60 + parseInt(m[2], 10);
+  }
+  /* 현재 단계 목표 시각 ±5분 — 예: 1단계 6:50 → 6:45 ~ 6:55 */
+  function wakeWindowOf(h) {
+    var t = wakeTargetMinOf(h);
+    if (t < 0) return null;
+    return {
+      target: t, targetText: minClockLabel(t),
+      start: t - WAKE_WINDOW_MIN, end: t + WAKE_WINDOW_MIN,
+      startText: minClockLabel(t - WAKE_WINDOW_MIN), endText: minClockLabel(t + WAKE_WINDOW_MIN),
+      label: minClockLabel(t - WAKE_WINDOW_MIN) + ' ~ ' + minClockLabel(t + WAKE_WINDOW_MIN)
+    };
+  }
+  function wakeWindowState(h, at) {
+    var w = wakeWindowOf(h);
+    if (!w) return { win: null, state: 'none', inWindow: false, label: '', targetText: '', startText: '', endText: '' };
+    var now = at ? new Date(at) : S.today();
+    var cur = now.getHours() * 60 + now.getMinutes();
+    var state = cur < w.start ? 'before' : (cur > w.end ? 'after' : 'in');
+    return { win: w, state: state, inWindow: state === 'in', label: w.label, targetText: w.targetText, startText: w.startText, endText: w.endText, nowMin: cur };
+  }
+  function wakeStampLabel(d) {
+    d = d || new Date();
+    return d.getFullYear() + '.' + pad2n(d.getMonth() + 1) + '.' + pad2n(d.getDate()) + ' ' + pad2n(d.getHours()) + ':' + pad2n(d.getMinutes());
+  }
+  /* 보상 사진을 최대 720px JPEG(quality 0.72)로 줄이고, 아래 딥그린 스크림 위에 촬영 시각·단계를 각인 */
+  function stampWakePhoto(src, meta, cb) {
+    var img = new Image();
+    img.onload = function () {
+      try {
+        var MAX = 720;
+        var sw = img.naturalWidth || img.width || MAX, sh = img.naturalHeight || img.height || MAX;
+        var scale = Math.min(1, MAX / Math.max(sw, sh));
+        var cw = Math.max(1, Math.round(sw * scale)), ch = Math.max(1, Math.round(sh * scale));
+        var cv = document.createElement('canvas');
+        cv.width = cw; cv.height = ch;
+        var ctx = cv.getContext('2d');
+        ctx.drawImage(img, 0, 0, cw, ch);
+        var gh = Math.max(76, Math.round(ch * 0.30));
+        var grd = ctx.createLinearGradient(0, ch - gh, 0, ch);
+        grd.addColorStop(0, 'rgba(16,36,24,0)');
+        grd.addColorStop(0.42, 'rgba(16,36,24,0.40)');
+        grd.addColorStop(1, 'rgba(12,28,19,0.84)');
+        ctx.fillStyle = grd;
+        ctx.fillRect(0, ch - gh, cw, gh);
+        var pad = Math.max(12, Math.round(cw * 0.045));
+        var big = Math.max(18, Math.round(cw * 0.062));
+        var small = Math.max(11, Math.round(cw * 0.032));
+        var bigBase = ch - pad;
+        var smallBase = bigBase - Math.round(big * 1.22);
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'alphabetic';
+        ctx.shadowColor = 'rgba(0,0,0,0.5)';
+        ctx.shadowBlur = Math.round(big * 0.32);
+        ctx.shadowOffsetY = Math.max(1, Math.round(big * 0.05));
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '700 ' + big + 'px Pretendard, "Noto Sans KR", system-ui, -apple-system, sans-serif';
+        ctx.fillText(meta.stamp || '', pad, bigBase);
+        ctx.font = '500 ' + small + 'px Pretendard, "Noto Sans KR", system-ui, -apple-system, sans-serif';
+        ctx.globalAlpha = 0.94;
+        ctx.fillText(meta.sub || '', pad, smallBase);
+        ctx.globalAlpha = 1;
+        if (meta.badge) {
+          ctx.textAlign = 'right';
+          ctx.font = '700 ' + small + 'px Pretendard, "Noto Sans KR", system-ui, -apple-system, sans-serif';
+          ctx.fillText(meta.badge, cw - pad, bigBase);
+        }
+        var out = cv.toDataURL('image/jpeg', 0.72);
+        var b64 = out.replace(/^data:image\/jpeg;base64,/, '');
+        var bytes = Math.round(b64.length * 3 / 4);
+        cb({ dataUrl: out, width: cw, height: ch, bytes: bytes });
+      } catch (e) { cb(null); }
+    };
+    img.onerror = function () { cb(null); };
+    img.src = src;
+  }
   function rewardOf(h, levelNum) {
     if (!h || !h.levels) return '';
     var lv = h.levels[Math.min(h.levels.length || 5, Math.max(1, parseInt(levelNum, 10) || h.currentLevel || 1)) - 1];
@@ -484,12 +604,15 @@
        나무 위 '환경 체크' 알약은 없앴습니다 — 환경 체크는 '6일 · 30일 · 30일' 막대 아래에 바로 펼쳐 보입니다. */
     var wakeClock = isWake ? String(wakeT || lv.label || '').trim() : '';
     var hero = isWake ? esc(wakeClock) + '<span class="today-hero-unit">기상</span>' : esc(lv.action || '');
-    var sub = '';
+    var envCap = todayEnvCaptionHtml(h);
+    var headSubHtml = '', sub = '';
     if (isWake) {
       var bedT = S.wakeBedOf(h);
       if (bedT) sub = '오늘 밤 취침 <b class="num">' + esc(bedT) + '</b>';
+      headSubHtml = envCap || (sub ? '<p class="today-hero-sub">' + sub + '</p>' : '');
     } else {
       sub = esc([String(lv.when || '').trim(), String(lv.where || '').trim()].filter(function (x) { return !!x; }).join(' · '));
+      headSubHtml = (sub ? '<p class="today-hero-sub">' + sub + '</p>' : '') + envCap;
     }
     var envCnt = envCountOf(h).total;
     return '<div class="card today-card quest-card' + (cleared ? ' is-cleared' : '') + '" id="questCard" data-env-n="' + envCnt + '">' +
@@ -499,11 +622,10 @@
       '<div class="today-head">' +
         (isWake ? '<span class="today-level">' + h.currentLevel + '단계</span>' : '') +
         '<h1 class="today-hero' + (isWake ? ' today-hero-clock num' : ' is-act') + '">' + hero + '</h1>' +
-        (sub ? '<p class="today-hero-sub">' + sub + '</p>' : '') +
+        headSubHtml +
       '</div>' +
       questTreeHtml(h, st) +
       growthGuideHtml(g, h) +
-      envDirectHtml(h) +
       (log ? questRecordHtml(h, log) : questActionsHtml(h)) +
       '</div>';
   }
@@ -753,8 +875,15 @@
   function wakeTeamsSave(o) {
     try {
       var cutoff = S.dkey(S.addDays(S.today(), -14));
+      var photoCut = S.dkey(S.addDays(S.today(), -3));
       o.checkins = (o.checkins || []).filter(function (x) { return x && String(x.date || '') >= cutoff; });
-      localStorage.setItem(WAKE_TEAMS_LOCAL, JSON.stringify(o));
+      /* v20261227-57: 보상 사진은 최근 3일만 이 기기에 보관합니다(용량 보호). */
+      o.checkins.forEach(function (x) { if (x && x.photo && String(x.date || '') < photoCut) { try { delete x.photo; } catch (e) {} } });
+      try { localStorage.setItem(WAKE_TEAMS_LOCAL, JSON.stringify(o)); }
+      catch (e1) {
+        o.checkins.forEach(function (x) { if (x && x.photo) { try { delete x.photo; } catch (e) {} } });
+        localStorage.setItem(WAKE_TEAMS_LOCAL, JSON.stringify(o));
+      }
     } catch (e) {}
   }
   function wakeTeamOfTime(t) { return 'wake-' + String(t || '6:50').replace(':', ''); }
@@ -774,33 +903,45 @@
     if (!t || isNaN(t.getTime())) return '';
     return ('0' + t.getHours()).slice(-2) + ':' + ('0' + t.getMinutes()).slice(-2);
   }
-  /* 오늘 인증 목록 = 서버 오늘 행 + 이 기기 로컬 인증(서버에 없거나 오프라인인 것) */
+  /* v20261227-57: 서버 row 메시지 '기상 인증 · 6:48 · 커피 한 잔'에서 보상 한 줄만 읽습니다. */
+  function rewardFromMessage(msg) {
+    var parts = String(msg || '').split(' · ');
+    if (parts.length >= 3 && parts[0].indexOf('기상 인증') === 0) return parts.slice(2).join(' · ');
+    return '';
+  }
+  /* 오늘 인증 목록 = 서버 오늘 행 + 이 기기 로컬 인증(서버에 없거나 오프라인인 것)
+     v20261227-57: 로컬 인증에는 타임스탬프 보상 사진(photo)·보상(reward)·촬영 시각(taken_at)이 붙습니다.
+     서버 row와 같은 id라도 로컬 record가 있으면 그 사진 정보를 합쳐서 보여 줍니다. */
   function teamTodayItems() {
     var key = ui.team.filter || myTeamKey();
     var today = todayKey();
     var local = wakeTeamsLocal();
-    var mineIds = {};
-    local.checkins.forEach(function (x) { if (x && x.mine) mineIds[String(x.id)] = true; });
+    var localById = {};
+    local.checkins.forEach(function (x) { if (x && x.id != null) localById[String(x.id)] = x; });
     var out = [], seen = {};
-    function push(r, localMine) {
+    function push(r, localRec) {
       var id = String(r.id);
       if (seen[id]) return;
       seen[id] = true;
+      var L = localRec || localById[id] || null;
       out.push({
         id: id, nickname: r.nickname || '익명', cheers: parseInt(r.cheers, 10) || 0,
-        created_at: r.created_at || '', streak: parseInt(r.streak, 10) || 0,
-        days: parseInt(r.days, 10) || 0, mine: localMine || !!mineIds[id]
+        created_at: (L && L.created_at) || r.created_at || '', streak: parseInt(r.streak, 10) || 0,
+        days: parseInt(r.days, 10) || 0, mine: !!L,
+        message: String(r.message || (L && L.message) || ''),
+        photo: (L && L.photo) || '', reward: (L && L.reward) || '',
+        taken_at: (L && L.taken_at) || '', target: (L && L.target) || ''
       });
     }
     (ui.team.server || []).forEach(function (r) {
       if (!r || String(r.group_key) !== key) return;
       var dt = r.created_at ? new Date(r.created_at) : null;
       if (!dt || isNaN(dt.getTime()) || S.dkey(dt) !== today) return;
-      push(r, false);
+      push(r, null);
     });
     local.checkins.forEach(function (r) {
       if (!r || String(r.group_key) !== key || r.date !== today) return;
-      push(r, true);
+      push(r, r);
     });
     out.sort(function (a, b) { return String(b.created_at).localeCompare(String(a.created_at)); });
     return out;
@@ -826,21 +967,33 @@
       if (ui.view === 'group') render();
     });
   }
-  /* 물 한 잔 미션 완료 → 내 시간대 팀 오늘 기상 인증 (로컬 즉시 + 서버 비동기) */
-  function addWakeTeamCheckin(h, method) {
+  /* v20261227-57: 보상 사진 인증 완료 → 내 시간대 팀 오늘 기상 인증 (로컬 즉시 + 서버 비동기)
+     사진(타임스탬프 각인)은 이 기기 localStorage에 보관하고, 서버 row에는 시각·보상 텍스트만 남깁니다
+     (habit_group_cheers에 사진 컬럼/Storage 버킷이 아직 없음). */
+  function addWakeTeamCheckin(h, method, extra) {
     if (!h || h.type !== 'wake') return null;
+    extra = extra || {};
     var time = S.wakeLevelTime(h) || '6:50';
     var key = wakeTeamOfTime(time);
     var store = wakeTeamsLocal();
     var exists = store.checkins.some(function (x) { return x && x.group_key === key && x.date === todayKey(); });
     if (exists) return null;
     var m = S.metrics(h);
+    var takenAt = extra.takenAt || new Date().toISOString();
+    var photo = extra.photo || '';
+    var reward = extra.reward || '';
+    var hhmm = extra.hhmm || teamClock(takenAt);
+    var msg = method === 'photo'
+      ? ('기상 인증 · ' + hhmm + (reward ? ' · ' + reward : ''))
+      : '물 한 잔 마시고 기상 인증';
     var rec = {
       id: 'lw' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
-      group_key: key, nickname: anonNick(), message: '물 한 잔 마시고 기상 인증',
+      group_key: key, nickname: anonNick(), message: msg,
       cheers: 0, days: m.successDays || 0, streak: S.comboOf(h),
-      created_at: new Date().toISOString(), date: todayKey(), mine: true, method: method || 'tap'
+      created_at: takenAt, date: todayKey(), mine: true, method: method || 'tap',
+      reward: reward, taken_at: takenAt, target: time, level: h.currentLevel
     };
+    if (photo) rec.photo = photo;
     store.checkins.push(rec);
     wakeTeamsSave(store);
     var payload = {
@@ -895,10 +1048,21 @@
     var myStreak = isWake ? S.comboOf(h) : 0;
     var myChecked = local.checkins.some(function (x) { return x && x.group_key === myKey && x.date === todayKey(); });
     var list = (ui.team.loading && !items.length) ? '<p class="empty center">불러오는 중…</p>' : (items.length ? items.map(function (it) {
-      return '<div class="team-row" data-team-id="' + esc(it.id) + '">' +
-        '<div class="team-who"><span class="team-nick">' + esc(it.nickname) + (it.mine ? '<em>나</em>' : '') + '</span>' +
-        '<span class="team-sub">' + esc(teamClock(it.created_at)) + (it.streak > 0 ? ' · 연속 ' + it.streak + '일째' : '') + '</span></div>' +
-        '<button type="button" class="cheer-like' + (liked[it.id] ? ' is-on' : '') + '" data-action="likeTeamCheer" data-id="' + esc(it.id) + '">👏 응원 <b class="num">' + it.cheers + '</b></button>' +
+      /* v20261227-57: 타임스탬프 박힌 보상 사진(이 기기) + 기상 시각 + 보상 한 줄 */
+      var tLabel = teamClock(it.taken_at || it.created_at);
+      var rewardTxt = it.reward || rewardFromMessage(it.message);
+      var msg = String(it.message || '').trim();
+      var msgHtml = (!it.photo && msg && msg !== '물 한 잔 마시고 기상 인증') ? '<span class="team-msg">' + esc(msg) + '</span>' : '';
+      var photoHtml = it.photo
+        ? '<figure class="team-photo-wrap"><img class="team-photo" src="' + esc(it.photo) + '" alt="기상 인증 보상 사진' + (rewardTxt ? ' · ' + esc(rewardTxt) : '') + '">' +
+          (rewardTxt ? '<figcaption class="team-photo-cap">🌅 ' + esc(rewardTxt) + '</figcaption>' : '') + '</figure>'
+        : (msgHtml ? '' : (rewardTxt ? '<span class="team-reward">🌅 ' + esc(rewardTxt) + '</span>' : ''));
+      return '<div class="team-row' + (it.photo ? ' has-photo' : '') + '" data-team-id="' + esc(it.id) + '">' +
+        '<div class="team-head">' +
+          '<div class="team-who"><span class="team-nick">' + esc(it.nickname) + (it.mine ? '<em>나</em>' : '') + '</span>' +
+          '<span class="team-sub">' + esc(tLabel) + (it.streak > 0 ? ' · 연속 ' + it.streak + '일째' : '') + '</span></div>' +
+          '<button type="button" class="cheer-like' + (liked[it.id] ? ' is-on' : '') + '" data-action="likeTeamCheer" data-id="' + esc(it.id) + '">👏 응원 <b class="num">' + it.cheers + '</b></button>' +
+        '</div>' + msgHtml + photoHtml +
         '</div>';
     }).join('') : '<p class="empty center">오늘은 아직 인증한 사람이 없어요.</p>');
     var meLine = '';
@@ -923,33 +1087,66 @@
       '</div>';
   }
 
-  /* ---------------- 기상 미션 시트 (v20261226-51) ----------------
-     1단계: 3초 꾹 누르기(누르는 동안 진행 바가 3초간 채워짐 · 포인터/터치 공통)
-     2단계: 물 한 잔 마셨어요 탭 또는 선택적 사진 1장(로컬 미리보기만, 서버 업로드 없음)
-     완료하면 오늘 성공 기록 + 나무 성장 + 연속 일수 + 내 시간대 팀 오늘 기상 인증이 자동 반영됩니다. */
+  /* ---------------- 기상 인증 시트 (v20261227-57) ----------------
+     오늘의 보상(3/3 '일어나서 하고 싶은 일 · 즉시적 보상') 사진을 카메라로 찍고,
+     현재 단계 목표 시각 ±5분(총 10분) 안에 찍은 사진만 정식 '기상 인증'으로 인정합니다.
+     사진에는 촬영 시각(YYYY.MM.DD HH:MM)과 '아침나무 · N단계 6:50'을 Canvas로 각인해
+     최대 720px JPEG(0.72)로 줄입니다. 시간 밖에는 '연습으로 찍어 보기'로 미리보기만 합니다. */
   function wakeMissionHtml() {
     var wm = ui.wakeMission;
     if (!wm) return '';
-    var kick = (wm.preview ? '미리보기 · ' : '') + '기상 미션 ' + wm.step + ' / 2';
+    var h = S.active();
+    var lvl = (h && h.currentLevel) || 1;
+    var reward = wakeRewardOf(h);
+    var w = wakeWindowOf(h);
+    var ws = wakeWindowState(h);
+    var practice = !!(wm.practice || wm.preview);
+    var inWindow = !practice && ws.inWindow;
+    var official = !practice && !!wm.official;
     var closeBtn = '<button type="button" class="icon-btn sheet-close" data-action="closeSheet" aria-label="닫기">✕</button>';
-    if (wm.step === 1) {
-      return '<div class="sheet-grip"></div>' + closeBtn +
-        '<p class="sheet-kicker">' + kick + '</p>' +
-        '<h3>3초 꾹 눌러 기상 시작</h3>' +
-        '<p class="sheet-desc">손을 떼지 말고 3초 동안 눌러 주세요.</p>' +
-        '<div class="wake-hold-wrap">' +
-          '<button type="button" class="wake-hold" id="wakeHold" aria-label="3초 꾹 눌러 기상 시작"><span class="wake-hold-ico" aria-hidden="true">☀️</span><span class="wake-hold-t" id="wakeHoldText">3초 꾹 누르기</span></button>' +
-          '<div class="wake-hold-bar" role="progressbar" aria-valuemin="0" aria-valuemax="3" aria-valuenow="0"><span id="wakeHoldFill"></span></div>' +
-        '</div>';
+    var kick = '기상 인증 · ' + lvl + '단계' + (w ? ' ' + w.targetText : '');
+    var head = '<div class="sheet-grip"></div>' + closeBtn +
+      '<p class="sheet-kicker">' + esc(kick) + '</p>' +
+      '<h3>오늘의 보상 사진 찍기</h3>' +
+      '<p class="wake-reward"><span aria-hidden="true">🌅</span> ' + esc(reward) + '</p>';
+    var fileInput = '<input type="file" id="wakeCapture" class="wake-capture-input" accept="image/*" capture="environment">';
+    var shotLabel = '<label class="btn btn-primary btn-game wake-shot" for="wakeCapture"><span aria-hidden="true">📷</span> 보상 사진 찍기</label>';
+    if (wm.busy) {
+      return head + '<p class="wake-win is-off"><b>사진을 준비하는 중…</b></p>';
     }
-    var photo = wm.photo ? '<div class="wake-photo-prev"><img src="' + esc(wm.photo) + '" alt="물 한 잔 사진 미리보기"><button type="button" class="link-btn" data-action="clearWakePhoto">사진 지우기</button></div>' : '';
-    return '<div class="sheet-grip"></div>' + closeBtn +
-      '<p class="sheet-kicker">' + kick + '</p>' +
-      '<h3>물 한 잔 마셨어요</h3>' +
-      '<p class="sheet-desc">물 한 잔을 마시고 아래 버튼을 눌러 주세요.</p>' +
-      photo +
-      '<div class="sheet-foot"><button type="button" class="btn btn-primary" data-action="wakeDrinkDone">물 한 잔 마셨어요</button></div>' +
-      '<label class="wake-photo-add" for="wakePhoto"><input type="file" id="wakePhoto" accept="image/*" hidden><span>📷 사진으로 인증 (선택)</span></label>';
+    if (wm.photo) {
+      var photoHtml = '<div class="wake-prev' + (official ? '' : ' is-practice') + '">' +
+        '<img src="' + esc(wm.photo) + '" alt="보상 사진 미리보기">' +
+        (official ? '' : '<span class="wake-prev-badge">연습</span>') + '</div>' +
+        '<p class="wake-prev-cap">' + esc(wm.takenLabel || '') + ' · ' + lvl + '단계 ' + esc(w ? w.targetText : '') + (official ? '' : ' · 연습') + '</p>';
+      if (official) {
+        return head + photoHtml +
+          '<div class="sheet-foot"><button type="button" class="btn btn-primary" data-action="wakeMissionDone">기상 인증 완료</button></div>' +
+          '<label class="sheet-link wake-retake" for="wakeCapture">사진 다시 찍기</label>' + fileInput;
+      }
+      return head + photoHtml +
+        '<p class="wake-practice-note">연습 사진이에요 · 실제 인증과 모임에는 올라가지 않아요.</p>' +
+        '<label class="sheet-link wake-retake" for="wakeCapture">사진 다시 찍기</label>' + fileInput +
+        '<button type="button" class="sheet-link" data-action="closeSheet">닫기</button>';
+    }
+    if (inWindow) {
+      return head +
+        '<p class="wake-win is-on"><b>지금 바로 인증 가능!</b> <span class="wake-win-time">(' + esc(ws.label) + ')</span></p>' +
+        shotLabel + fileInput +
+        '<p class="wake-shot-note">카메라로 찍으면 사진 아래에 촬영 시각이 자동으로 찍혀요.</p>';
+    }
+    if (practice) {
+      return head +
+        '<p class="wake-win is-practice"><b>연습 모드</b> <span class="wake-win-time">실제 인증과 모임에는 올라가지 않아요</span></p>' +
+        shotLabel + fileInput +
+        '<p class="wake-shot-note">연습 사진은 이 화면에서만 보이고 저장되지 않아요.</p>' +
+        '<button type="button" class="sheet-link" data-action="closeSheet">닫기</button>';
+    }
+    return head +
+      '<p class="wake-win is-off"><b>인증 시간: ' + esc(ws.label) + '</b></p>' +
+      '<p class="wake-win-hint">' + (ws.state === 'before' ? esc(ws.startText) + '부터 찍을 수 있어요.' : '오늘 인증 시간이 지났어요. 내일 다시 이어가요.') + '</p>' +
+      '<button type="button" class="btn wake-shot-locked" disabled><span aria-hidden="true">🔒</span> ' + esc(ws.startText + '~' + ws.endText) + '에 열려요</button>' +
+      '<button type="button" class="sheet-link wake-practice-link" data-action="practiceWakeMission">연습으로 찍어 보기</button>';
   }
 
   function nickSheetHtml() {
@@ -1937,7 +2134,6 @@
   /* ---------------- sheets ---------------- */
   function openSheet(inner) {
     if (ui.closeTimer) { clearTimeout(ui.closeTimer); ui.closeTimer = null; }
-    if (wakeHoldS.active) wakeHoldReset();
     sheetRoot.innerHTML = '<div class="sheet-wrap"><div class="sheet" role="dialog" aria-modal="true">' + inner + '</div></div>';
     var sheet = sheetRoot.querySelector('.sheet');
     scrim.hidden = false;
@@ -1951,7 +2147,6 @@
   function closeSheet() {
     var sheet = sheetRoot.querySelector('.sheet');
     if (!sheet) return;
-    if (wakeHoldS.active) wakeHoldReset();
     sheet.classList.remove('is-on');
     scrim.classList.remove('is-on');
     ui.closeTimer = setTimeout(function () {
@@ -2268,52 +2463,53 @@
     setTimeout(function () { if (giftEl === el) el.classList.add('is-ready'); }, 980);
   }
 
-  /* ---------------- 기상 미션 3초 꾹 누르기 (v20261226-51) ----------------
-     포인터 이벤트(터치·마우스 공통)로 누르고 있는 동안 진행 바가 3초간 채워집니다.
-     중간에 손을 떼면 처음부터 다시입니다. */
-  var wakeHoldS = { active: false, start: 0, raf: 0 };
-  function wakeHoldReset() {
-    wakeHoldS.active = false;
-    if (wakeHoldS.raf) cancelAnimationFrame(wakeHoldS.raf);
-    wakeHoldS.raf = 0;
-    var fill = document.getElementById('wakeHoldFill');
-    var txt = document.getElementById('wakeHoldText');
-    var bar = document.querySelector('.wake-hold-bar');
-    var btn = document.getElementById('wakeHold');
-    if (fill) fill.style.width = '0%';
-    if (txt) txt.textContent = '3초 꾹 누르기';
-    if (bar) bar.setAttribute('aria-valuenow', '0');
-    if (btn) btn.classList.remove('is-holding');
-  }
-  function wakeHoldTick() {
-    if (!wakeHoldS.active) return;
-    var elapsed = Date.now() - wakeHoldS.start;
-    var pct = Math.min(1, elapsed / WAKE_HOLD_MS);
-    var fill = document.getElementById('wakeHoldFill');
-    var txt = document.getElementById('wakeHoldText');
-    var bar = document.querySelector('.wake-hold-bar');
-    if (!fill || !ui.wakeMission) { wakeHoldS.active = false; return; }
-    fill.style.width = (pct * 100).toFixed(1) + '%';
-    if (bar) bar.setAttribute('aria-valuenow', (pct * 3).toFixed(2));
-    if (txt) txt.textContent = pct >= 1 ? '기상 시작!' : (3 - elapsed / 1000).toFixed(1) + '초';
-    if (pct >= 1) {
-      wakeHoldS.active = false; wakeHoldS.raf = 0;
-      wakeHoldDone();
-      return;
-    }
-    wakeHoldS.raf = requestAnimationFrame(wakeHoldTick);
-  }
-  function wakeHoldStart(el) {
-    if (!ui.wakeMission || ui.wakeMission.step !== 1) return;
-    wakeHoldReset();
-    wakeHoldS.active = true; wakeHoldS.start = Date.now();
-    if (el) el.classList.add('is-holding');
-    wakeHoldS.raf = requestAnimationFrame(wakeHoldTick);
-  }
-  function wakeHoldDone() {
-    if (!ui.wakeMission) return;
-    ui.wakeMission.step = 2;
+  /* ---------------- 기상 인증 보상 사진 처리 (v20261227-57) --------------
+     카메라/앨범에서 받은 사진 파일을 Canvas로 720px JPEG(0.72)로 줄이고 촬영 시각을 각인합니다.
+     현재 단계 목표 시각 ±5분 안에 찍었고 연습 모드가 아니면 official=true(정식 기상 인증). */
+  function handleWakeCaptureFile(file) {
+    var wm = ui.wakeMission;
+    var h = S.active();
+    if (!wm || !h || !file) return;
+    if (!/^image\//.test(file.type || '')) { toast('사진 파일만 고를 수 있어요.'); return; }
+    var practice = !!(wm.practice || wm.preview);
+    wm.busy = true; wm.photo = null; wm.official = false;
     openSheet(wakeMissionHtml());
+    var fr = new FileReader();
+    fr.onload = function () {
+      var src = String(fr.result || '');
+      var takenAt = new Date();
+      var ws = wakeWindowState(h, takenAt);
+      var official = !practice && ws.inWindow;
+      var lvl = h.currentLevel || 1;
+      var w = wakeWindowOf(h);
+      var meta = {
+        stamp: wakeStampLabel(takenAt),
+        sub: '아침나무 · ' + lvl + '단계' + (w ? ' ' + w.targetText : '') + (official ? '' : ' · 연습'),
+        badge: official ? '' : '연습'
+      };
+      stampWakePhoto(src, meta, function (res) {
+        if (!ui.wakeMission) return;
+        ui.wakeMission.busy = false;
+        if (!res || !res.dataUrl) {
+          toast('사진을 불러오지 못했어요. 다시 시도해 주세요.');
+          openSheet(wakeMissionHtml());
+          return;
+        }
+        ui.wakeMission.photo = res.dataUrl;
+        ui.wakeMission.bytes = res.bytes || 0;
+        ui.wakeMission.takenAt = takenAt.toISOString();
+        ui.wakeMission.takenLabel = wakeStampLabel(takenAt);
+        ui.wakeMission.official = official;
+        openSheet(wakeMissionHtml());
+      });
+    };
+    fr.onerror = function () {
+      if (!ui.wakeMission) return;
+      ui.wakeMission.busy = false;
+      toast('사진을 불러오지 못했어요. 다시 시도해 주세요.');
+      openSheet(wakeMissionHtml());
+    };
+    fr.readAsDataURL(file);
   }
 
   /* ---------------- actions ---------------- */
@@ -2492,38 +2688,41 @@
     },
     openWakeMission: function () {
       if (!S.active()) return;
-      ui.wakeMission = { step: 1, preview: false, photo: null };
+      ui.wakeMission = { preview: false, practice: false, photo: null, takenAt: null, takenLabel: '', official: false, busy: false };
       openSheet(wakeMissionHtml());
     },
     previewWakeMission: function () {
       ui.settings = false;
-      ui.wakeMission = { step: 1, preview: true, photo: null };
+      ui.wakeMission = { preview: true, practice: true, photo: null, takenAt: null, takenLabel: '', official: false, busy: false };
       if (ui.view !== 'today') { ui.view = 'today'; }
       render();
       openSheet(wakeMissionHtml());
     },
-    clearWakePhoto: function () {
+    practiceWakeMission: function () {
       if (!ui.wakeMission) return;
-      ui.wakeMission.photo = null;
+      ui.wakeMission.practice = true;
+      ui.wakeMission.photo = null; ui.wakeMission.takenAt = null; ui.wakeMission.takenLabel = '';
+      ui.wakeMission.official = false; ui.wakeMission.busy = false;
       openSheet(wakeMissionHtml());
     },
-    wakeDrinkDone: function () { actions.wakeMissionDone(); },
     wakeMissionDone: function () {
       var h = S.active();
       var wm = ui.wakeMission;
       if (!h || !wm) return;
-      var preview = !!wm.preview;
-      var photoMethod = !!wm.photo;
-      if (preview) {
-        closeSheet();
-        toast('기상 미션 미리보기예요. 실제 기록은 저장되지 않아요.');
+      if (!wm.photo || !wm.official || wm.practice || wm.preview) {
+        toast('연습 사진이에요. 실제 인증과 모임에는 올라가지 않아요.');
         return;
       }
       var lv = h.levels[h.currentLevel - 1] || {};
+      var reward = wakeRewardOf(h);
+      var takenAt = wm.takenAt ? new Date(wm.takenAt) : new Date();
+      var hhmm = pad2n(takenAt.getHours()) + ':' + pad2n(takenAt.getMinutes());
       var before = S.xpOf(h);
+      var photo = wm.photo;
+      var takenIso = wm.takenAt || takenAt.toISOString();
       closeSheet();
-      S.setLog(h.id, todayKey(), { status: 'done', met: true, minutes: lv.minutes, level: h.currentLevel, mission: photoMethod ? 'water_photo' : 'water' });
-      addWakeTeamCheckin(h, photoMethod ? 'photo' : 'tap');
+      S.setLog(h.id, todayKey(), { status: 'done', met: true, minutes: lv.minutes, level: h.currentLevel, mission: 'reward_photo', reward: reward, photoAt: takenIso });
+      addWakeTeamCheckin(h, 'photo', { reward: reward, photo: photo, takenAt: takenIso, hhmm: hhmm });
       playClearFx(h, before, { giftFollow: true, toast: '오늘 성공! 🌅' });
       setTimeout(function () { showGift(S.active()); }, 620);
     },
@@ -3327,19 +3526,7 @@
       e.preventDefault();
       fn(el, e);
     });
-    /* 기상 미션 3초 꾹 누르기 — 포인터(터치·마우스) 누르는 동안 진행 */
-    document.addEventListener('pointerdown', function (e) {
-      var el = e.target && e.target.closest ? e.target.closest('#wakeHold') : null;
-      if (!el) return;
-      e.preventDefault();
-      wakeHoldStart(el);
-    });
-    document.addEventListener('pointerup', function () { if (wakeHoldS.active) wakeHoldReset(); });
-    document.addEventListener('pointercancel', function () { if (wakeHoldS.active) wakeHoldReset(); });
-    document.addEventListener('contextmenu', function (e) {
-      var el = e.target && e.target.closest ? e.target.closest('#wakeHold') : null;
-      if (el) e.preventDefault();
-    });
+    /* v20261227-57: 기상 인증 — 3초 꾹 대신 보상 사진(카메라 바로 촬영) + 타임스탬프 각인 */
     document.addEventListener('input', function (e) {
       var t = e.target;
       if (!t || !t.id) return;
@@ -3395,17 +3582,10 @@
     });
     document.addEventListener('change', function (e) {
       var t = e.target;
-      if (t.id === 'wakePhoto' && t.files && t.files[0]) {
+      if (t.id === 'wakeCapture' && t.files && t.files[0]) {
         var wf = t.files[0];
-        if (!/^image\//.test(wf.type)) { toast('사진 파일만 고를 수 있어요.'); t.value = ''; return; }
-        var wrd = new FileReader();
-        wrd.onload = function () {
-          if (!ui.wakeMission) return;
-          ui.wakeMission.photo = String(wrd.result || '');
-          openSheet(wakeMissionHtml());
-        };
-        wrd.readAsDataURL(wf);
         t.value = '';
+        handleWakeCaptureFile(wf);
         return;
       }
       if (t.id === 'setWakeBed') {

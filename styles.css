@@ -1322,3 +1322,46 @@ body.gift-open{overflow:hidden}
 .t3-card .env-ex-list{margin-top:6px}
 .env-ex-item .env-ex-txt{flex:1;min-width:0;font-size:13px;line-height:1.45;letter-spacing:-.01em;color:var(--charcoal);word-break:keep-all}
 .env-ex-item:not(.is-on) .env-ex-txt,.env-ex-item:has(.env-cb:not(:checked)) .env-ex-txt{color:var(--faint)}
+
+/* ---------- v20261227-57 기상 인증: 보상 사진(±5분·타임스탬프) · 오늘 상단 환경 캡션 ---------- */
+/* 오늘 화면 — 아래 '환경 체크' 박스를 걷어 내고, 6:50 기상 바로 아래에 아주 얇은 환경 캡션만 (누르면 취소선 토글) */
+.quest-card .today-env-cap{margin:5px 0 0;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;column-gap:4px;row-gap:0;font-size:11.5px;line-height:1.55;letter-spacing:-.01em;color:var(--muted);word-break:keep-all}
+.tec-item{display:inline;padding:0;border:0;background:none;font:inherit;color:#76867A;letter-spacing:inherit;line-height:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tec-item:active{color:var(--sage-deep)}
+.tec-item.is-on{color:var(--faint);text-decoration:line-through;text-decoration-thickness:1px;text-decoration-color:var(--sage-line)}
+.tec-sep{color:#C3CBBE;font-weight:700}
+/* 환경 박스가 없어져 나무 크기 축소(data-env-n)를 풀어 원래 크기 유지 */
+.quest-card[data-env-n="3"] .quest-tree,.quest-card[data-env-n="4"] .quest-tree,.quest-card[data-env-n="5"] .quest-tree{height:208px}
+.quest-card[data-env-n="3"] .qt-svg,.quest-card[data-env-n="4"] .qt-svg,.quest-card[data-env-n="5"] .qt-svg{height:204px;width:204px}
+
+/* 기상 인증 시트 — 오늘의 보상 사진 찍기 */
+.sheet .wake-reward{margin-top:6px;font-size:13.5px;font-weight:700;line-height:1.45;color:var(--sage-deep);letter-spacing:-.01em;word-break:keep-all}
+.wake-win{margin-top:14px;font-size:12.5px;line-height:1.5;color:var(--muted);letter-spacing:-.01em;word-break:keep-all}
+.wake-win b{font-weight:800}
+.wake-win.is-on{display:inline-flex;align-items:center;gap:4px;padding:6px 12px;border-radius:999px;background:var(--sage-soft);border:1px solid var(--sage-line);color:var(--sage-deep);margin-top:14px}
+.wake-win.is-on b{color:var(--sage-deep)}
+.wake-win-time{font-weight:600;color:var(--sage);font-variant-numeric:tabular-nums}
+.wake-win.is-practice{display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border-radius:999px;background:#FFF7E6;border:1px solid #EBD9AC;color:#8A6B1F;margin-top:14px}
+.wake-win.is-off{display:block}
+.wake-win.is-off b{color:var(--charcoal)}
+.wake-win-hint{margin-top:3px;font-size:11.5px;line-height:1.5;color:var(--faint)}
+.wake-shot{display:flex;width:100%;min-height:58px;margin-top:16px}
+.wake-shot-locked{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:54px;margin-top:14px;border-radius:16px;border:1px dashed var(--line);background:#F1EFE8;color:var(--faint);font-size:13.5px;font-weight:700;letter-spacing:-.01em;cursor:not-allowed}
+.wake-shot-note{margin-top:9px;text-align:center;font-size:11px;line-height:1.5;color:var(--faint);letter-spacing:-.005em}
+.wake-capture-input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+label.sheet-link{display:block;cursor:pointer}
+.sheet .wake-practice-link{display:block;background:none;border:0;width:100%;cursor:pointer}
+.wake-prev{position:relative;margin-top:14px;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#0f1f16;display:flex;justify-content:center}
+.wake-prev img{display:block;width:auto;height:auto;max-width:100%;max-height:320px;margin:0 auto}
+.wake-prev-badge{position:absolute;left:10px;top:10px;padding:2px 8px;border-radius:999px;background:rgba(255,247,230,.95);color:#8A6B1F;font-size:10.5px;font-weight:800;letter-spacing:.02em;z-index:1}
+.wake-prev-cap{margin-top:7px;text-align:center;font-size:11.5px;color:var(--muted);letter-spacing:-.005em;font-variant-numeric:tabular-nums}
+.wake-practice-note{margin-top:10px;text-align:center;font-size:11.5px;line-height:1.5;color:#8A6B1F;word-break:keep-all}
+
+/* 모임 → 기상 인증 피드: 타임스탬프 박힌 보상 사진 + 보상 한 줄 */
+.team-row{display:block}
+.team-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.team-msg{display:block;margin-top:4px;font-size:11.5px;line-height:1.45;color:var(--muted);letter-spacing:-.01em;word-break:keep-all}
+.team-reward{display:block;margin-top:3px;font-size:12px;font-weight:700;color:var(--sage-deep);word-break:keep-all}
+.team-photo-wrap{margin:8px 0 3px;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#0f1f16;max-width:300px}
+.team-photo{display:block;width:auto;height:auto;max-width:100%;max-height:320px;margin:0 auto}
+.team-photo-cap{display:block;padding:7px 10px 8px;background:#fff;font-size:12px;font-weight:700;color:var(--sage-deep);letter-spacing:-.01em;word-break:keep-all}
