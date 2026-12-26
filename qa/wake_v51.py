@@ -84,7 +84,7 @@ def main():
         page.on("pageerror", lambda e: errors.append(str(e)))
         page.route("**/functions/v1/habit-ai*", lambda r: r.abort())
         if not args.server_write:
-            page.route("**/rest/v1/habit_group_cheers*", lambda r: r.continue_() if r.request.method == "GET" else r.abort())
+            page.route("**/rest/v1/habit_group_cheers*", lambda r: r.continue_() if r.request.method in ("GET", "OPTIONS") else r.abort())
 
         try:
             page.goto(base, wait_until="networkidle")
