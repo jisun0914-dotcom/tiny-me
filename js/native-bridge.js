@@ -1,4 +1,4 @@
-/* 아침나무 — 안드로이드 홈 화면 위젯 앱(아침나무 위젯) 브리지 (v20261224-47)
+/* 아침나무 — 안드로이드 홈 화면 위젯 앱(아침나무 위젯) 브리지 (v20261227-60 · 위젯 v1.6.0 기상 인증 창)
    WebView 가 window.HabitTreeNative 를 주입했을 때만 동작합니다.
    일반 브라우저 방문자에게는 아무 일도 하지 않습니다. */
 (function () {
@@ -73,8 +73,12 @@
      v20261224-47: 위젯 상단에 짧은 습관 제목 대신 정체성 문구(h.identity)를 보여 줍니다.
      identity 필드를 따로 보내고, title 에도 identity || h.title 을 보내 v1.3 앱에서도 바로 정체성이 보이며
      v1.4 앱은 identity 를 2줄 + autoSize 로 깔끔하게 그립니다.
+     v20261227-60(위젯 v1.6.0): 현재 단계 기상 목표 시각을 wakeTimeMin(자정부터 분, 예 6:50 → 410) ·
+     targetTime('6:50')으로 보내 위젯이 목표 ±10분(예 6:40~7:00) 창 안팎 버튼을 스스로 바꿉니다.
+     기상 습관이 아니거나 시각을 읽을 수 없으면 wakeTimeMin=-1 · targetTime='' 입니다.
      payload: day · goalDays(66) · flowerTotal · fruitTotal(+ 기존 flowerCount/fruitCount)
-              · identity · todayStatus('done' | 'missed' | 'none') · missedToday · missReason · completedToday(기존 호환) */
+              · identity · todayStatus('done' | 'missed' | 'none') · missedToday · missReason · completedToday(기존 호환)
+              · wakeTimeMin · targetTime */
   function sync() {
     var N = nativeObj();
     var S = window.TM;
@@ -85,7 +89,8 @@
       flowerCount: 0, fruitCount: 0, flowerTotal: 0, fruitTotal: 0, nextMilestone: S.nextMilestone(0),
       completedToday: false, todayStatus: 'none', missedToday: false, missReason: '',
       accentHex: '#3E6B45', date: todayKey,
-      habitType: 'growth', maintain: false
+      habitType: 'growth', maintain: false,
+      wakeTimeMin: -1, targetTime: ''
     };
     var h = S.active();
     if (h) {
@@ -113,9 +118,33 @@
       payload.accentHex = (th && th.vars && th.vars['--sage']) || '#3E6B45';
       payload.habitType = h.type || 'growth';
       payload.maintain = !!h.maintain;
+      /* v20261227-60: 현재 단계 기상 목표 시각(예 '6:50' → 410분) — 위젯 기상 인증 창(±10분) 계산용 */
+      if (h.type === 'wake') {
+        var wt = '';
+        try { wt = String(S.wakeLevelTime(h) || ''); } catch (e) { wt = ''; }
+        var wm = wt.match(/^(\d{1,2}):(\d{2})$/);
+        if (wm) {
+          var wh = parseInt(wm[1], 10) % 24, wmin = parseInt(wm[2], 10);
+          if (wmin >= 0 && wmin < 60) {
+            payload.targetTime = wh + ':' + wm[2];
+            payload.wakeTimeMin = wh * 60 + wmin;
+          }
+        }
+      }
     }
     try { N.syncState(JSON.stringify(payload)); } catch (e) { /* 브리지 오류는 앱 동작에 영향 없음 */ }
   }
 
   window.TM_NATIVE = { applyPending: applyPending, sync: sync };
+
+  /* v20261227-60: 앱이 백그라운드로 내려가 화면이 숨겨질 때도 위젯에 상태를 한 번 보낸다.
+     (보상 사진 인증 직후 홈 화면으로 돌아가면 위젯이 곧바로 '오늘 인증 완료 ✓'로 바뀌게)
+     일반 브라우저에서는 nativeObj()가 null 이라 아무 일도 하지 않는다. */
+  if (typeof document !== 'undefined' && document.addEventListener) {
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'hidden' && nativeObj()) {
+        try { sync(); } catch (e) {}
+      }
+    });
+  }
 })();
