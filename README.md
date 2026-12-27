@@ -18,7 +18,7 @@
 - **버그: `📷 보상 사진 찍기` 버튼이 인앱 브라우저에서 안 찍힘** — 1px 숨은 input(`pointer-events:none`) + `label for`/`input.click()` 대신 ① 파일 버튼은 `label` 버튼 영역 전체에 실제 `<input type="file" class="wake-capture-input">` 을 투명하게 겹쳐 직접 탭 ② 메인 버튼은 `navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } } })` 라이브 카메라 프리뷰 + `📸 찰칵` 촬영을 먼저 시도하고, 미지원/거부/실패 시 `카메라를 바로 열 수 없어요` 안내와 함께 `label`+input(capture=environment) 버튼으로 자동 fallback ③ `앨범·파일에서 선택`(capture 없음) 을 항상 보조로 제공. `연습 모드`에서도 라이브 카메라·앨범 선택 → 타임스탬프 각인 미리보기까지 동작합니다.
 - **버그: `3/3`에 쓴 보상이 `🌅 나만의 아침 보상`으로만 표시** — 보상은 `wakePurpose` 한 곳에 저장·표시(`#fWakePurpose` 입력 즉시 draft 동기화 추가). `wakeRewardOf()`와 `normalize()`가 기존 저장값의 다른 필드(`wakeReward`·`purpose`·`morningReward`·`reward`·`levels[].reward` 등 옛 '자신을 위한 즉시적인 보상')에서도 보상 문구를 찾아 자동으로 옮겨 표시합니다.
 - `js/data.js` 버전 `20261227-58`, `sw.js` 캐시 `habitgarden-20261227-58`, `index.html`·`manifest.json` 버전 문자열 갱신.
-- 검증: `?v=20261227-58` Playwright(360×780 + 390×844, 가짜 카메라 `--use-fake-device-for-media-stream`) `qa/wake_v58.py` 60항목 — 로컬 60/60 통과, 라이브 결과 `qa/wake_v58.json`, 캡처 `qa/shots/wake58/`.
+- 검증: 라이브 `?v=20261227-58` Playwright(360×780 + 390×844, 가짜 카메라 `--use-fake-device-for-media-stream`) `qa/wake_v58.py` **60/60** 통과 — 결과 `qa/wake_v58.json`, 캡처 `qa/shots/wake58/`(로컬 60/60 · 라이브 60/60).
 
 ## 기상 인증 = 오늘의 보상 사진(±5분 · 타임스탬프 각인) · 오늘 상단 얇은 환경 캡션 (2026-12-27 · 20261227-57)
 
