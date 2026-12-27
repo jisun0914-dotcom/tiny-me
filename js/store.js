@@ -152,12 +152,21 @@ window.TM = (function () {
     h.goal = h.goal || h.title;
     h.signal = h.signal || D.TYPES[type].signal;
     h.environment = h.environment || D.TYPES[type].environment;
-    /* 환경 세팅 — 저장된 개수 그대로(1개~여러 개) 보관합니다. 없던 구데이터·백업만 유형별 예시로 채우고, 체크 상태는 기본 선택입니다. (v20261223-45) */
+    /* 환경 세팅 — 저장된 개수 그대로(1개~여러 개) 보관합니다.
+       v20261227-58: 사용자가 3/3에서 환경 항목을 모두 해제해 저장한 빈 배열([])을
+       '저장값 없음'으로 보지 않고 그대로 빈 목록으로 둡니다. (예시 fallback 금지)
+       또 v57 이하에서 '모두 해제 후 저장 → 예시로 채워짐' 버그로 기상 유형에 옛 예시 3개가
+       그대로 저장된 값은 선택한 적 없는 기본값이므로 비웁니다. */
     var envTpl = D.TYPES[type].envs || [];
-    var envSrc = Array.isArray(h.envs) ? h.envs : [];
+    var envSrc = Array.isArray(h.envs) ? h.envs.slice() : null;
     var envCk = Array.isArray(h.envChecked) ? h.envChecked : [];
-    var hasEnv = envSrc.some(function (x) { return !!String(x || '').trim(); });
-    var envUse = hasEnv ? envSrc : envTpl;
+    if (type === 'wake' && envSrc && envTpl.length && envSrc.length === envTpl.length) {
+      var envIsTpl = envSrc.every(function (x, xi) {
+        return String(x || '').replace(/\s+/g, ' ').trim() === String(envTpl[xi] || '').replace(/\s+/g, ' ').trim();
+      });
+      if (envIsTpl) { envSrc = []; envCk = []; }
+    }
+    var envUse = envSrc || (type === 'wake' ? [] : envTpl);
     h.envs = [];
     h.envChecked = [];
     for (var ei = 0; ei < envUse.length; ei++) {
@@ -194,6 +203,14 @@ window.TM = (function () {
       h.levels = designLevels(type, null);
     }
     normalizeLevelPlans(h.levels, type, h.goal);
+    /* v20261227-58: 기상 단계 행동에 남은 옛 긴 문구('6시 50분 알람에 거실 나와 물 한 잔 마시고 기상')를
+       단계 시각 기준의 짧은 문구('6시 50분 기상' ~ '6시 기상')로 정리합니다. */
+    if (type === 'wake') {
+      var wShortActs = wakeActions(h.goal || '', h.wakeStart || '');
+      for (var wai = 0; wai < h.levels.length && wai < wShortActs.length; wai++) {
+        h.levels[wai].action = wShortActs[wai];
+      }
+    }
     /* 최소 성공 기준은 항상 1단계(LV.1) 행동으로 자동 설정합니다. (v20261218-31) */
     h.minSuccess = String((h.levels[0] && h.levels[0].action) || h.minSuccess || D.TYPES[type].minSuccess || '').trim();
     h.currentLevel = Math.min(needLevels, Math.max(1, parseInt(h.currentLevel, 10) || 1));
@@ -208,6 +225,20 @@ window.TM = (function () {
     h.maintain = !!h.maintain;
     /* v20261226-51: 기상 특화 3요소 — 일어나서 하고 싶은 일 · 목표 취침(비어 있으면 기상 시각 - 7시간 자동) · 주말에도 비슷하게 일어나기 */
     h.wakePurpose = String(h.wakePurpose || '').replace(/\s+/g, ' ').trim().slice(0, 40);
+    /* v20261227-58: 기상 보상(wakePurpose)이 비어 있는 기존 저장값은 옛 단계별 보상(levels[].reward ·
+       '자신을 위한 즉시적인 보상')이나 비슷한 이름의 필드에서 보상 문구를 찾아 옮깁니다. */
+    if (type === 'wake' && !h.wakePurpose) {
+      var rwCands = [h.wakeReward, h.wakePurposeText, h.purpose, h.morningReward, h.afterWake, h.immediateReward, h.reward, h.rewardText];
+      if (Array.isArray(h.levels)) {
+        var rwCur = h.levels[(parseInt(h.currentLevel, 10) || 1) - 1] || h.levels[0];
+        if (rwCur) rwCands.push(rwCur.reward);
+        h.levels.forEach(function (lv) { if (lv) rwCands.push(lv.reward); });
+      }
+      for (var rwI = 0; rwI < rwCands.length; rwI++) {
+        var rwV = String(rwCands[rwI] || '').replace(/\s+/g, ' ').trim().slice(0, 40);
+        if (rwV) { h.wakePurpose = rwV; break; }
+      }
+    }
     h.wakeBedtime = /^\d{2}:\d{2}$/.test(String(h.wakeBedtime || '')) ? String(h.wakeBedtime) : '';
     h.wakeWeekend = h.wakeWeekend === undefined ? true : !!h.wakeWeekend;
     h.wakeKept = (h.wakeKept && typeof h.wakeKept === 'object') ? { level: parseInt(h.wakeKept.level, 10) || 0, successDays: parseInt(h.wakeKept.successDays, 10) || 0 } : null;
