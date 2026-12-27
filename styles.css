@@ -1377,3 +1377,84 @@ label.wake-album{margin-top:8px;font-size:12px}
 .team-photo-wrap{margin:8px 0 3px;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#0f1f16;max-width:300px}
 .team-photo{display:block;width:auto;height:auto;max-width:100%;max-height:320px;margin:0 auto}
 .team-photo-cap{display:block;padding:7px 10px 8px;background:#fff;font-size:12px;font-weight:700;color:var(--sage-deep);letter-spacing:-.01em;word-break:keep-all}
+
+/* ---------- v20261227-59: 오늘 화면 — 환경 캡션 세로 줄 · 66칸 진행 · 시트 초심플 ---------- */
+/* 사용자 요청('세로줄로세우는건 어때') — 환경 캡션을 가운데 정렬 세로 줄로, 터치 영역은 살짝 여유 있게 */
+.quest-card .today-env-cap{flex-direction:column;align-items:center;justify-content:center;row-gap:2px;column-gap:0;margin-top:3px}
+.quest-card .today-env-cap .tec-sep{display:none}
+.quest-card .today-env-cap .tec-item{padding:4px 10px;margin:0;line-height:1.45;border-radius:999px}
+.quest-card .today-env-cap .tec-item:active{background:color-mix(in srgb,var(--sage-soft) 55%,transparent)}
+/* 66칸 진행(6칸 · 30칸 · 30칸) — 사용자 지정 '6칸30칸30칸' */
+.wc-count{margin-bottom:5px;text-align:right;font-size:11px;font-weight:700;line-height:1.25;letter-spacing:-.01em;color:var(--muted);font-variant-numeric:tabular-nums}
+.wc-count b{font-weight:800;color:var(--sage-deep)}
+.wc-grid,.wc-labels{display:grid;align-items:start}
+.wc-grp{display:grid;row-gap:2px;column-gap:2px}
+.wc-cell{display:block;aspect-ratio:1/1;min-width:0;border-radius:2.5px;background:#E7EAE4;box-shadow:inset 0 0 0 1px rgba(46,74,50,.04);transition:background .25s ease}
+.wc-cell.is-done{background:#4B7759;box-shadow:inset 0 0 0 1px rgba(26,52,32,.16)}
+.wc-cell.is-next{background:#F4F8F1;box-shadow:inset 0 0 0 1.4px #7FA083}
+.wc-labels{margin-top:4px}
+.wc-labels span{text-align:center;font-size:9.5px;font-weight:700;line-height:1.2;letter-spacing:-.02em;color:#9AA096;font-variant-numeric:tabular-nums;white-space:nowrap}
+.wc-labels span.is-now{color:var(--sage-deep)}
+/* 기상 인증 시트 초심플 — 캡션/제목/보상 한 줄 */
+.sheet .wake-reward{margin-top:9px;font-size:15px;font-weight:700;line-height:1.45;color:var(--sage-deep);letter-spacing:-.01em;word-break:keep-all}
+.sheet .wake-preparing{margin-top:14px;font-size:12.5px;color:var(--muted)}
+.wake-practice-line{margin-top:12px;font-size:12px;line-height:1.5;color:#8A6B1F;letter-spacing:-.01em;word-break:keep-all}
+
+/* ---------- v20261227-59: 모임 → 모닝 카페 테이블 뷰 ---------- */
+.cafe-wrap{display:flex;flex-direction:column;gap:12px;margin-top:8px}
+.cafe-head{position:relative;border-radius:24px;padding:15px 16px 14px;background:linear-gradient(160deg,#FFF9EF 0%,#F7EAD8 58%,#F3E2CB 100%);border:1px solid #EDDCC3;box-shadow:0 1px 2px rgba(90,66,36,.05),0 14px 28px -22px rgba(90,66,36,.35);overflow:hidden}
+.cafe-head::after{content:"";position:absolute;right:-34px;top:-46px;width:132px;height:132px;border-radius:50%;background:radial-gradient(circle at 50% 50%,rgba(246,210,142,.5),rgba(246,210,142,0) 70%);pointer-events:none}
+.cafe-head-row{position:relative;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.cafe-eyebrow{font-size:11px;font-weight:600;letter-spacing:.01em;color:#9A8368}
+.cafe-eyebrow b{font-weight:700;color:#7A6247;font-variant-numeric:tabular-nums}
+.cafe-status{flex:0 0 auto;display:inline-flex;align-items:center;gap:3px;padding:2px 8px;border-radius:999px;background:rgba(255,253,248,.85);border:1px solid #E5D3B8;font-size:10.5px;font-weight:700;color:var(--sage-deep)}
+.cafe-title{position:relative;margin:6px 0 0;font-family:var(--serif);font-size:22px;font-weight:600;line-height:1.3;letter-spacing:-.02em;color:#3B3126}
+.cafe-title b{font-family:var(--sans);font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.cafe-count{font-family:var(--sans);font-size:12px;font-weight:600;color:#8D775B;letter-spacing:-.01em;white-space:nowrap}
+.cafe-seats{position:relative;display:flex;align-items:flex-start;justify-content:space-between;gap:4px;margin-top:13px}
+.cafe-seat{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:5px}
+.cafe-ava{position:relative;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;font-size:15px;font-weight:700;color:#7B6347;background:#FFFDF8;border:1.5px solid #E8D6BB;letter-spacing:-.02em;user-select:none}
+.cafe-seat.is-seated .cafe-ava{background:linear-gradient(160deg,#FFFDF8 0%,#F3E3CB 100%);border:2px solid #D9B98A;color:#5C4530;box-shadow:0 6px 12px -9px rgba(110,78,40,.5)}
+.cafe-seat.is-mine .cafe-ava{border-color:var(--sage);color:var(--sage-deep);background:linear-gradient(160deg,#FFFDF8 0%,var(--sage-soft) 100%)}
+.cafe-seat.is-empty .cafe-ava{border:1.5px dashed #D3BE9F;background:transparent;color:#B39D7F;font-size:11.5px;font-weight:600}
+.cafe-seat-badge{position:absolute;right:-3px;bottom:-2px;display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#FFFDF8;border:1px solid #E1CBA9;font-size:10px;font-style:normal;line-height:1;color:#8A5E2E;box-shadow:0 2px 4px rgba(90,60,20,.14)}
+.cafe-seat.is-mine .cafe-seat-badge{background:var(--sage);border-color:var(--sage);color:#FFF;font-size:9.5px;font-weight:800}
+.cafe-seat-n{max-width:100%;font-size:10.5px;font-weight:600;line-height:1.25;color:#8D775B;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cafe-seat.is-empty .cafe-seat-n{color:#B39D7F;font-weight:500}
+.cafe-feed{display:flex;flex-direction:column;gap:14px}
+.cafe-card{position:relative;padding:12px 12px 11px;border-radius:20px;background:#F6EFE6;border:1px solid #ECDCC6;box-shadow:0 1px 2px rgba(90,66,36,.04),0 12px 24px -20px rgba(90,66,36,.35)}
+.cafe-card.is-mine{background:#F5EFE3;border-color:#DCE3D3}
+.cafe-polaroid{position:relative;padding:9px 9px 0;border-radius:12px;background:#FFFDF8;border:1px solid #F0E4D2;box-shadow:0 8px 16px -12px rgba(96,70,38,.35)}
+.cafe-polaroid::before{content:"";position:absolute;left:50%;top:-6px;width:52px;height:12px;transform:translateX(-50%) rotate(-1.5deg);border-radius:2px;background:rgba(203,183,150,.5);pointer-events:none}
+.cafe-shot{position:relative;border-radius:7px;overflow:hidden;background:#EFE3D1;display:flex;justify-content:center}
+.cafe-photo{display:block;width:100%;height:auto;max-height:320px;object-fit:contain}
+.cafe-illus{position:relative;border-radius:7px;overflow:hidden;height:118px;background:#F8EAD5}
+.cafe-illus svg{display:block;width:100%;height:100%}
+.cafe-cap{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:9px 4px 10px}
+.cafe-reward-t{min-width:0;font-family:var(--serif);font-size:13.5px;font-weight:600;line-height:1.35;color:#3B3126;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cafe-stamp{flex:0 0 auto;font-size:10px;font-weight:600;line-height:1.35;color:#A8947A;letter-spacing:.01em;font-variant-numeric:tabular-nums}
+.cafe-note{margin:9px 2px 0;font-size:12px;line-height:1.45;color:#6F6252;letter-spacing:-.01em;word-break:keep-all}
+.cafe-by{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-top:10px;padding:0 2px}
+.cafe-by-nick{min-width:0;font-size:13px;font-weight:700;color:#3B3126;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cafe-by-nick em{font-style:normal;font-size:10px;font-weight:700;color:var(--sage-deep);background:var(--sage-soft);border-radius:999px;padding:1px 6px;margin-left:5px;vertical-align:1px}
+.cafe-by-sub{flex:0 0 auto;font-size:11px;color:#A08F79;font-variant-numeric:tabular-nums}
+.cafe-reacts{display:flex;gap:6px;margin-top:9px}
+.cafe-react{flex:1 1 0;min-width:0;display:inline-flex;align-items:center;justify-content:center;gap:3px;min-height:36px;padding:0 4px;border-radius:999px;border:1px solid #E7D8C2;background:#FFFDF8;font-size:11px;font-weight:600;color:#7E6B54;letter-spacing:-.03em;white-space:nowrap;transition:background .15s ease,border-color .15s ease,transform .12s ease}
+.cafe-react b{font-weight:700;font-variant-numeric:tabular-nums;color:#A5937B}
+.cafe-react.is-on{background:#F7E6CC;border-color:#DDBB8C;color:#6B4A1F}
+.cafe-react.is-on b{color:#8A5A1C}
+.cafe-react:active{transform:scale(.97)}
+.cafe-says{margin-top:8px;display:flex;flex-direction:column;gap:4px;padding:0 2px}
+.cafe-say-item{font-size:11.5px;line-height:1.45;color:#6F6252;letter-spacing:-.01em;word-break:keep-all}
+.cafe-say-item b{font-weight:700;color:var(--sage-deep);margin-right:5px}
+.cafe-say{display:flex;align-items:center;gap:6px;margin-top:8px}
+.cafe-say-input{flex:1 1 auto;min-width:0;height:36px;border-radius:999px;border:1px solid #E7D8C2;background:#FFFDF8;padding:0 13px;font-size:12px;color:#4A4136;letter-spacing:-.01em}
+.cafe-say-input::placeholder{color:#B7A78F}
+.cafe-say-input:focus{outline:none;border-color:#CDB592;box-shadow:0 0 0 2px rgba(217,185,138,.25)}
+.cafe-say-btn{flex:0 0 auto;height:36px;padding:0 13px;border-radius:999px;background:var(--sage);color:#F8F6EF;font-size:12px;font-weight:700;letter-spacing:-.01em}
+.cafe-say-btn:active{background:var(--sage-deep)}
+.cafe-empty{padding:14px 14px 18px;border-radius:22px;background:#F6EFE6;border:1px solid #ECDCC6;text-align:center}
+.cafe-empty .cafe-illus{margin-bottom:12px}
+.cafe-empty-t{font-size:13.5px;font-weight:700;color:#4A3D2D;letter-spacing:-.01em}
+.cafe-empty-s{margin-top:3px;font-size:11.5px;color:#9A8368;letter-spacing:-.01em}
+.cafe-loading{margin:22px 0}

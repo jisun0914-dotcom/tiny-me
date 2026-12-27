@@ -31,10 +31,16 @@
   /* v20261226-51: 시간대별 기상 모임 — 6:50 팀 ~ 6:00 팀 */
   var WAKE_TEAMS = ['6:50', '6:40', '6:30', '6:20', '6:10', '6:00'];
   var WAKE_TEAMS_LOCAL = 'tinyme.wakeTeams.v1';
-  /* v20261227-57: 기상 인증 시간 = 현재 단계 목표 시각 ±5분(총 10분) · 보상 사진(타임스탬프 각인) 인증 */
-  var WAKE_WINDOW_MIN = 5;
+  /* v20261227-59: 기상 인증 시간 = 현재 단계 목표 시각 ±10분(총 20분, 예: 6:50 → 6:40~7:00) · 보상 사진(타임스탬프 각인) 인증 */
+  var WAKE_WINDOW_MIN = 10;
   var WAKE_PRACTICE_LOCAL = 'tinyme.wakePractice.v1';
   var WAKE_DEFAULT_REWARD = '나만의 아침 보상';
+  /* v20261227-59: 모닝 카페 테이블 — 원터치 아침 인사 리액션 3종 */
+  var TEAM_REACTS = [
+    { key: 'good', emoji: '☕', label: '굿모닝' },
+    { key: 'wow', emoji: '👏', label: '대단해요' },
+    { key: 'cheer', emoji: '🌿', label: '파이팅' }
+  ];
   function groupLabel(key) {
     for (var i = 0; i < GROUPS.length; i++) if (GROUPS[i].key === key) return GROUPS[i].label;
     return '모임';
@@ -70,7 +76,7 @@
     coachDraft: null,
     coachPreferAI: false,
     group: { filter: null, loadedKey: null, loading: false, items: [], offline: false, draft: '', showHabit: true, open: {}, commentDrafts: {} },
-    team: { filter: null, loadedKey: null, loading: false, loaded: false, offline: false, server: [] },
+    team: { filter: null, loadedKey: null, loading: false, loaded: false, offline: false, server: [], says: {} },
     wakeMission: null,
     cal: null,
     confirm: null,
@@ -243,15 +249,13 @@
   }
   /* ---------------- 일일 습관 카드 ---------------- */
   function questActionsHtml(h) {
-    /* v20261226-52: 오늘 메인 초미니멀 — 큰 기상 완료 버튼 하나와, 최소·못 함 기록은 작은 링크 하나로 접습니다. */
+    /* v20261226-52: 오늘 메인 초미니멀 — 큰 기상 완료 버튼 하나만.
+       v20261227-59: 사용자 요청('없애자')으로 버튼 아래 '최소만 했어요 · 아쉽게 못 했어요' 링크를 삭제했습니다. */
     var isWake = !!(h && h.type === 'wake');
     var mainBtn = isWake
       ? '<button type="button" class="btn btn-primary btn-game" data-action="openWakeMission">' + CHECK + '기상 인증하기</button>'
       : '<button type="button" class="btn btn-primary btn-game" data-action="recordDone">' + CHECK + esc(S.t('questClear')) + '</button>';
-    return '<div class="actions">' +
-      mainBtn +
-      '<button type="button" class="quest-link" data-action="openRecord">최소만 했어요 · 아쉽게 못 했어요</button>' +
-      '</div>';
+    return '<div class="actions">' + mainBtn + '</div>';
   }
   /* v20261226-51: 기상 특화 3요소를 오늘 화면에 한 줄씩만 — 일어나서 하고 싶은 일 · 목표 취침 · 주말 유지 */
   function wakeNotesHtml(h) {
@@ -316,7 +320,7 @@
       '<button type="button" class="env-edit" data-action="editEnvItems" data-id="' + h.id + '">수정</button></div>' +
     '</div>';
   }
-  /* ---------------- v20261227-57 기상 인증: 보상 사진 · ±5분 창 · 타임스탬프 ---------------- */
+  /* ---------------- v20261227-57 기상 인증: 보상 사진 · ±10분 창(v59) · 타임스탬프 ---------------- */
   function pad2n(n) { n = parseInt(n, 10) || 0; return (n < 10 ? '0' : '') + n; }
   function minClockLabel(min) {
     min = ((min % 1440) + 1440) % 1440;
@@ -371,7 +375,7 @@
     if (!m) return -1;
     return (parseInt(m[1], 10) % 24) * 60 + parseInt(m[2], 10);
   }
-  /* 현재 단계 목표 시각 ±5분 — 예: 1단계 6:50 → 6:45 ~ 6:55 */
+  /* 현재 단계 목표 시각 ±10분 — 예: 1단계 6:50 → 6:40~7:00 (v20261227-59) */
   function wakeWindowOf(h) {
     var t = wakeTargetMinOf(h);
     if (t < 0) return null;
@@ -379,7 +383,7 @@
       target: t, targetText: minClockLabel(t),
       start: t - WAKE_WINDOW_MIN, end: t + WAKE_WINDOW_MIN,
       startText: minClockLabel(t - WAKE_WINDOW_MIN), endText: minClockLabel(t + WAKE_WINDOW_MIN),
-      label: minClockLabel(t - WAKE_WINDOW_MIN) + ' ~ ' + minClockLabel(t + WAKE_WINDOW_MIN)
+      label: minClockLabel(t - WAKE_WINDOW_MIN) + '~' + minClockLabel(t + WAKE_WINDOW_MIN)
     };
   }
   function wakeWindowState(h, at) {
@@ -506,27 +510,45 @@
       return '<span class="gg' + (i === now ? ' is-now' : '') + '">' + t + '</span>';
     }).join(' · ') + '</p>';
   }
-  /* v20261227-56: 기상 성장 코스 진행 바 — 6일 적응 + (단계 수 × 5일) 당기기 + 정착 = 66일.
-     단계 수가 '지금 → 목표' 차이에 따라 달라지므로(2~11단계) 막대 칸과 숫자도 동적으로 그립니다.
-     예) 6단계(6:50→6:00) 6일 · 30일 · 30일 / 4단계(6:30→6:00) 6일 · 20일 · 40일 */
+  /* v20261227-59: 사용자 지정 '6칸 30칸 30칸' — 66일 진행을 실제 칸으로 보여 줍니다.
+     적응기 6칸(2×3) · 당기기 칸(10×3) · 정착기 칸(10×3)을 3행 그리드로 나란히 두고,
+     완료한 날만큼 칸을 채웁니다(완료 = 진한 세이지, 오늘 채울 차례 = 연한 세이지 테두리, 나머지 = 크림그레이).
+     단계 수가 '지금 → 목표' 차이에 따라 달라지므로(2~11단계) 칸 수도 동적으로 그립니다.
+     예) 6단계(6:50→6:00) 6+30+30 / 4단계(6:30→6:00) 6+20+40 */
+  function wakeCellsGroupHtml(n, offset, doneTotal) {
+    n = Math.max(1, parseInt(n, 10) || 1);
+    var cols = Math.ceil(n / 3);
+    var cells = '';
+    for (var i = 0; i < n; i++) {
+      var g = offset + i;
+      var cls = g < doneTotal ? ' is-done' : (g === doneTotal ? ' is-next' : '');
+      cells += '<i class="wc-cell' + cls + '"></i>';
+    }
+    return '<div class="wc-grp" data-cells="' + n + '" data-cols="' + cols + '" style="grid-template-columns:repeat(' + cols + ',minmax(0,1fr))">' + cells + '</div>';
+  }
   function wakeCourseHtml(g, h) {
     var d = Math.max(0, parseInt(g.successDays, 10) || 0);
     var plan = null;
     try { plan = S.wakePlanOf(h); } catch (e) { plan = null; }
     if (!plan) plan = { adapt: 6, climb: 30, settle: 30, total: 66 };
     var adapt = plan.adapt, climb = plan.climb, settle = plan.settle;
-    var endA = adapt, endC = adapt + climb, endS = adapt + climb + settle;
-    var ph = d <= endA ? 0 : (d <= endC ? 1 : 2);
-    var dayN = Math.min(66, d);
-    function seg(n, label, done, pct, now) {
-      return '<span class="wc-seg' + (done ? ' is-done' : '') + (now ? ' is-now' : '') + '" style="flex:' + n + '"><i style="width:' + Math.max(0, Math.min(100, pct)).toFixed(1) + '%"></i><b class="wc-seg-l">' + label + '</b></span>';
-    }
-    return '<div class="wake-course" aria-label="기상 성장 코스 ' + adapt + ' + ' + climb + ' + ' + settle + ' = 66일">' +
+    var total = adapt + climb + settle;
+    var dayN = Math.min(total, d);
+    var colsA = Math.ceil(adapt / 3), colsC = Math.ceil(climb / 3), colsS = Math.ceil(settle / 3);
+    var nowSeg = d < adapt ? 0 : (d < adapt + climb ? 1 : 2);
+    var gridCols = 'grid-template-columns:' + colsA + 'fr ' + colsC + 'fr ' + colsS + 'fr';
+    var grpGap = 'column-gap:' + (colsA + colsC + colsS > 26 ? 4 : 6) + 'px';
+    return '<div class="wake-course" data-day="' + dayN + '" data-total="' + total + '" aria-label="기상 성장 코스 ' + adapt + ' + ' + climb + ' + ' + settle + ' = ' + total + '일 중 ' + dayN + '일 완료">' +
       '<div class="wc-count"><b class="num">' + dayN + '</b> / 66일</div>' +
-      '<div class="wc-bar">' +
-        seg(adapt, adapt + '일', d >= endA, d / adapt * 100, ph === 0) +
-        seg(climb, climb + '일', d >= endC, (d - endA) / climb * 100, ph === 1) +
-        seg(settle, settle + '일', d >= endS, (d - endC) / settle * 100, ph === 2) +
+      '<div class="wc-grid" style="' + gridCols + ';' + grpGap + '">' +
+        wakeCellsGroupHtml(adapt, 0, dayN) +
+        wakeCellsGroupHtml(climb, adapt, dayN) +
+        wakeCellsGroupHtml(settle, adapt + climb, dayN) +
+      '</div>' +
+      '<div class="wc-labels" style="' + gridCols + ';' + grpGap + '">' +
+        '<span class="' + (nowSeg === 0 ? 'is-now' : '') + '">' + adapt + '일</span>' +
+        '<span class="' + (nowSeg === 1 ? 'is-now' : '') + '">' + climb + '일</span>' +
+        '<span class="' + (nowSeg === 2 ? 'is-now' : '') + '">' + settle + '일</span>' +
       '</div></div>';
   }
   function questTreeHtml(h, st) {
@@ -879,10 +901,47 @@
      바로 반영됩니다(이 기기 localStorage + 기존 Supabase habit_group_cheers 를 그대로 재사용,
      서버에 닿지 않으면 이 기기에만 저장). */
   function wakeTeamsLocal() {
+    var o = {};
+    try { o = JSON.parse(localStorage.getItem(WAKE_TEAMS_LOCAL) || '{}') || {}; } catch (e) { o = {}; }
+    var likes = (o.likes && typeof o.likes === 'object') ? o.likes : {};
+    var reacts = (o.reacts && typeof o.reacts === 'object') ? o.reacts : {};
+    /* v20261227-59: v58의 단일 '👏 응원'(likes) → 원터치 리액션 3종 중 '👏 대단해요'로 옮깁니다. */
+    Object.keys(likes).forEach(function (id) {
+      if (likes[id] && !reacts[id]) reacts[id] = { wow: 1 };
+    });
+    return { checkins: Array.isArray(o.checkins) ? o.checkins : [], likes: likes, reacts: reacts };
+  }
+  /* v20261227-59: 카드마다 한마디(댓글) — 서버 habit_group_comments + 이 기기 로컬 댓글을 합칩니다. */
+  function teamCommentsOf(id, row) {
+    var cs = (row && Array.isArray(row.habit_group_comments)) ? row.habit_group_comments.slice() : [];
+    var seen = {};
+    cs.forEach(function (c) { if (c && c.id != null) seen[String(c.id)] = true; });
+    localCommentsFor(id).forEach(function (c) {
+      if (c && !seen[String(c.id)]) { cs.push(c); seen[String(c.id)] = true; }
+    });
+    return cs.sort(function (a, b) { return String(a && a.created_at || '').localeCompare(String(b && b.created_at || '')); });
+  }
+  /* v20261227-59: 로컬 id('lw…')로 만든 인증이 서버 id(숫자)로 바뀐 뒤에도 한마디·리액션이 이어지게 키를 옮깁니다. */
+  function migrateTeamKey(oldId, newId) {
     try {
-      var o = JSON.parse(localStorage.getItem(WAKE_TEAMS_LOCAL) || '{}') || {};
-      return { checkins: Array.isArray(o.checkins) ? o.checkins : [], likes: (o.likes && typeof o.likes === 'object') ? o.likes : {} };
-    } catch (e) { return { checkins: [], likes: {} }; }
+      var all = localCommentsAll(), ch = false;
+      all.forEach(function (c) { if (c && String(c.post_id) === String(oldId)) { c.post_id = String(newId); ch = true; } });
+      if (ch) localCommentsSave(all);
+      var st = wakeTeamsLocal(), r = false;
+      if (st.reacts && st.reacts[oldId]) { if (!st.reacts[newId]) st.reacts[newId] = st.reacts[oldId]; delete st.reacts[oldId]; r = true; }
+      if (st.likes && st.likes[oldId]) { st.likes[newId] = true; delete st.likes[oldId]; r = true; }
+      if (r) wakeTeamsSave(st);
+    } catch (e) {}
+  }
+  function teamStamp(iso) {
+    var d = iso ? new Date(iso) : new Date();
+    if (isNaN(d.getTime())) return '';
+    return d.getFullYear() + '.' + pad2n(d.getMonth() + 1) + '.' + pad2n(d.getDate()) + ' ' + pad2n(d.getHours()) + ':' + pad2n(d.getMinutes());
+  }
+  function teamFirstName(nick) {
+    var s = String(nick || '').trim() || '손님';
+    var first = s.split(/\s+/)[0] || s;
+    return first.length > 4 ? first.slice(0, 4) : first;
   }
   function wakeTeamsSave(o) {
     try {
@@ -942,7 +1001,8 @@
         days: parseInt(r.days, 10) || 0, mine: !!L,
         message: String(r.message || (L && L.message) || ''),
         photo: (L && L.photo) || '', reward: (L && L.reward) || '',
-        taken_at: (L && L.taken_at) || '', target: (L && L.target) || ''
+        taken_at: (L && L.taken_at) || '', target: (L && L.target) || '',
+        comments: teamCommentsOf(id, r)
       });
     }
     (ui.team.server || []).forEach(function (r) {
@@ -963,7 +1023,7 @@
     if (ui.team.loadedKey === key && (ui.team.loading || ui.team.loaded)) return;
     ui.team.loadedKey = key; ui.team.loading = true; ui.team.loaded = false;
     ui.team.offline = false; ui.team.server = [];
-    var url = GROUP_URL + '?select=id,group_key,nickname,message,cheers,days,streak,created_at&group_key=eq.' + encodeURIComponent(key) + '&order=created_at.desc&limit=60';
+    var url = GROUP_URL + '?select=id,group_key,nickname,message,cheers,days,streak,created_at,habit_group_comments(id,nickname,message,created_at)&group_key=eq.' + encodeURIComponent(key) + '&order=created_at.desc&limit=60';
     fetch(url, { headers: { apikey: GROUP_KEY, Authorization: 'Bearer ' + GROUP_KEY } }).then(function (r) {
       if (!r.ok) throw new Error('http ' + r.status);
       return r.json();
@@ -1027,68 +1087,149 @@
         if (x && String(x.id) === String(rec.id)) { x.id = String(srec.id); x.remote = true; x.created_at = srec.created_at || x.created_at; }
       });
       wakeTeamsSave(st);
+      migrateTeamKey(rec.id, srec.id);
       if (ui.team.filter === rec.group_key) { ui.team.loadedKey = null; ui.team.loaded = false; ui.team.loading = false; }
       if (ui.view === 'group') render();
     }).catch(function () { /* 오프라인이어도 이 기기 로컬 인증은 남습니다 */ });
     return rec;
   }
+  /* ---------------- v20261227-59 모닝 카페 테이블 뷰 ----------------
+     모임(기상 인증) 방을 동네 모닝 카페에 잠깐 들른 같은 공기로:
+     · 상단 `{기상 시각} 테이블 · N명 착석` + 동그란 좌석 줄(오늘 인증한 사람 + 나 + 빈 의자)
+     · 인증 카드 = 폴라로이드(사진 또는 아침 창가 커피 잔 미니 일러스트 + 보상 + YYYY.MM.DD HH:MM)
+     · 원터치 아침 인사 3종(☕ 굿모닝 · 👏 대단해요 · 🌿 파이팅) + 짧은 한마디
+     기존 habit_group_cheers(cheers 정수) · habit_group_comments(post_id) 스키마를 그대로 씁니다. */
+  function cafeIllusHtml() {
+    return '<div class="cafe-illus" aria-hidden="true">' +
+      '<svg viewBox="0 0 300 132" preserveAspectRatio="xMidYMid slice">' +
+        '<rect width="300" height="132" fill="#F8EAD5"/>' +
+        '<circle cx="232" cy="46" r="31" fill="#F6D28E" opacity=".28"/>' +
+        '<circle cx="232" cy="46" r="18" fill="#F5CE86"/>' +
+        '<rect x="150" y="14" width="136" height="86" rx="10" fill="#FFF9EE"/>' +
+        '<rect x="150" y="14" width="136" height="86" rx="10" fill="none" stroke="#E4CDAE" stroke-width="3"/>' +
+        '<path d="M150 57h136M218 14v86" stroke="#E4CDAE" stroke-width="3"/>' +
+        '<path d="M158 88c18-12 34-10 50-2 20 10 42 10 64 0v14h-114Z" fill="#E9D6BB"/>' +
+        '<rect x="0" y="100" width="300" height="32" fill="#E8D2B4"/>' +
+        '<rect x="0" y="100" width="300" height="5" fill="#D9BE98"/>' +
+        '<ellipse cx="78" cy="105" rx="42" ry="7" fill="#D3B48C" opacity=".55"/>' +
+        '<path d="M96 73c11 0 15 5 15 10s-4 10-15 10" fill="none" stroke="#C9AE8A" stroke-width="2.6"/>' +
+        '<path d="M52 66h44l-5 33a8 8 0 0 1-8 7H65a8 8 0 0 1-8-7Z" fill="#FFFDF8" stroke="#C9AE8A" stroke-width="2.6"/>' +
+        '<ellipse cx="74" cy="68" rx="21" ry="5" fill="#8A5E3B"/>' +
+        '<ellipse cx="74" cy="67" rx="21" ry="5" fill="#6E4A2E"/>' +
+        '<path d="M64 54c-4-6 4-8 0-14M74 52c-4-6 4-8 0-14M84 54c-4-6 4-8 0-14" fill="none" stroke="#C9AE8A" stroke-width="2.4" stroke-linecap="round" opacity=".85"/>' +
+        '<path d="M262 96c0-12 6-20 16-24-2 12-6 20-16 24ZM262 96c-1-9-4-15-10-19 1 9 4 15 10 19Z" fill="#7E9A77"/>' +
+        '<rect x="252" y="94" width="20" height="10" rx="3" fill="#E2C7A2"/>' +
+      '</svg>' +
+    '</div>';
+  }
+  function cafeSeatHtml(o) {
+    if (o.kind === 'seated') {
+      var it = o.item;
+      var nm = teamFirstName(it.nickname);
+      return '<div class="cafe-seat is-seated' + (it.mine ? ' is-mine' : '') + '" role="listitem" title="' + esc(it.nickname) + '">' +
+        '<span class="cafe-ava" aria-hidden="true">' + esc(nm.charAt(0)) + '<i class="cafe-seat-badge">' + (it.mine ? '✓' : '☕') + '</i></span>' +
+        '<span class="cafe-seat-n">' + esc(it.mine ? '나' : nm) + '</span></div>';
+    }
+    if (o.kind === 'me') {
+      return '<div class="cafe-seat is-empty is-me" role="listitem" title="내 자리">' +
+        '<span class="cafe-ava" aria-hidden="true">나</span>' +
+        '<span class="cafe-seat-n">나</span></div>';
+    }
+    if (o.kind === 'more') {
+      return '<div class="cafe-seat is-empty is-more" role="listitem"><span class="cafe-ava" aria-hidden="true">+' + o.n + '</span></div>';
+    }
+    return '<div class="cafe-seat is-empty is-blank" aria-hidden="true"><span class="cafe-ava"></span></div>';
+  }
+  function cafeCardHtml(it) {
+    var id = String(it.id);
+    var local = wakeTeamsLocal();
+    var reacts = (local.reacts || {})[id] || {};
+    var tLabel = teamClock(it.taken_at || it.created_at);
+    var rewardTxt = String(it.reward || rewardFromMessage(it.message) || '').trim();
+    var msg = String(it.message || '').trim();
+    var legacyTxt = (!rewardTxt && msg && msg !== '물 한 잔 마시고 기상 인증' && msg.indexOf('기상 인증') !== 0) ? msg : '';
+    if (!rewardTxt) rewardTxt = it.mine ? wakeRewardOf(S.active()) : '기상 인증';
+    var stamp = teamStamp(it.taken_at || it.created_at);
+    var shot = it.photo
+      ? '<div class="cafe-shot"><img class="cafe-photo" src="' + esc(it.photo) + '" alt="기상 인증 보상 사진' + (rewardTxt ? ' · ' + esc(rewardTxt) : '') + '"></div>'
+      : cafeIllusHtml();
+    var reactBtns = TEAM_REACTS.map(function (r) {
+      var on = !!reacts[r.key];
+      var cnt = r.key === 'wow' ? (parseInt(it.cheers, 10) || 0) : (on ? 1 : 0);
+      return '<button type="button" class="cafe-react' + (on ? ' is-on' : '') + '" data-action="reactTeam" data-id="' + esc(id) + '" data-kind="' + r.key + '" aria-pressed="' + (on ? 'true' : 'false') + '">' +
+        '<span aria-hidden="true">' + r.emoji + '</span> ' + r.label + ' <b class="num">' + cnt + '</b></button>';
+    }).join('');
+    var says = it.comments || [];
+    var saysHtml = says.length ? '<div class="cafe-says">' + says.map(function (c) {
+      return '<p class="cafe-say-item"><b>' + esc(teamFirstName(c.nickname || '익명')) + '</b>' + esc(c.message || '') + '</p>';
+    }).join('') + '</div>' : '';
+    var draft = (ui.team.says && ui.team.says[id]) || '';
+    return '<article class="cafe-card' + (it.mine ? ' is-mine' : '') + '" data-team-id="' + esc(id) + '">' +
+      '<div class="cafe-polaroid">' + shot +
+        '<div class="cafe-cap"><span class="cafe-reward-t">' + esc(rewardTxt) + '</span>' +
+        '<span class="cafe-stamp num">' + esc(stamp) + '</span></div>' +
+      '</div>' +
+      (legacyTxt ? '<p class="cafe-note">' + esc(legacyTxt) + '</p>' : '') +
+      '<div class="cafe-by"><span class="cafe-by-nick">' + esc(it.nickname) + (it.mine ? '<em>나</em>' : '') + '</span>' +
+        '<span class="cafe-by-sub">' + esc(tLabel) + (it.streak > 0 ? ' · 연속 ' + it.streak + '일째' : '') + '</span></div>' +
+      '<div class="cafe-reacts">' + reactBtns + '</div>' +
+      saysHtml +
+      '<div class="cafe-say">' +
+        '<input type="text" class="cafe-say-input" id="teamSay-' + esc(id) + '" maxlength="60" placeholder="한마디 건네기" autocomplete="off" value="' + esc(draft) + '">' +
+        '<button type="button" class="cafe-say-btn" data-action="submitTeamSay" data-id="' + esc(id) + '">전송</button>' +
+      '</div>' +
+    '</article>';
+  }
   function viewTeamHtml() {
-    /* v20261227-58: 모임(기상 인증) 탭 시간대 선택 칩 6개 제거 — 선택할 필요 없이
-       내 현재 활성 단계의 기상 시간 모임으로 자동 진입합니다(예: 1단계 6:50, 2단계 6:40, 동적 6:30 등). */
+    /* v20261227-58 유지: 시간대 선택 칩 없이 내 현재 활성 단계 기상 시간 모임으로 자동 입장.
+       v20261227-59: 모닝 카페 테이블 뷰(헤더·좌석 줄·폴라로이드 카드·인사 리액션·한마디). */
     var myKey = myTeamKey();
     ui.team.filter = myKey;
-    var key = myKey;
-    var time = teamTimeLabel(key);
+    var time = teamTimeLabel(myKey);
     var h = S.active();
     var isWake = !!(h && h.type === 'wake');
     var items = teamTodayItems();
     var local = wakeTeamsLocal();
-    var liked = local.likes || {};
-    var myStreak = isWake ? S.comboOf(h) : 0;
     var myChecked = local.checkins.some(function (x) { return x && x.group_key === myKey && x.date === todayKey(); });
-    var list = (ui.team.loading && !items.length) ? '<p class="empty center">불러오는 중…</p>' : (items.length ? items.map(function (it) {
-      /* v20261227-57: 타임스탬프 박힌 보상 사진(이 기기) + 기상 시각 + 보상 한 줄 */
-      var tLabel = teamClock(it.taken_at || it.created_at);
-      var rewardTxt = it.reward || rewardFromMessage(it.message);
-      var msg = String(it.message || '').trim();
-      var msgHtml = (!it.photo && msg && msg !== '물 한 잔 마시고 기상 인증') ? '<span class="team-msg">' + esc(msg) + '</span>' : '';
-      var photoHtml = it.photo
-        ? '<figure class="team-photo-wrap"><img class="team-photo" src="' + esc(it.photo) + '" alt="기상 인증 보상 사진' + (rewardTxt ? ' · ' + esc(rewardTxt) : '') + '">' +
-          (rewardTxt ? '<figcaption class="team-photo-cap">🌅 ' + esc(rewardTxt) + '</figcaption>' : '') + '</figure>'
-        : (msgHtml ? '' : (rewardTxt ? '<span class="team-reward">🌅 ' + esc(rewardTxt) + '</span>' : ''));
-      return '<div class="team-row' + (it.photo ? ' has-photo' : '') + '" data-team-id="' + esc(it.id) + '">' +
-        '<div class="team-head">' +
-          '<div class="team-who"><span class="team-nick">' + esc(it.nickname) + (it.mine ? '<em>나</em>' : '') + '</span>' +
-          '<span class="team-sub">' + esc(tLabel) + (it.streak > 0 ? ' · 연속 ' + it.streak + '일째' : '') + '</span></div>' +
-          '<button type="button" class="cheer-like' + (liked[it.id] ? ' is-on' : '') + '" data-action="likeTeamCheer" data-id="' + esc(it.id) + '">👏 응원 <b class="num">' + it.cheers + '</b></button>' +
-        '</div>' + msgHtml + photoHtml +
-        '</div>';
-    }).join('') : '<p class="empty center">오늘은 아직 인증한 사람이 없어요.</p>');
-    var meLine = '';
-    if (isWake) {
-      meLine = '<div class="team-me">' +
-        '<span>나의 기상 · <b>' + teamTimeLabel(myKey) + '</b> · 연속 <b class="num">' + myStreak + '</b>일째</span>' +
-        '<span class="team-ok' + (myChecked ? ' is-on' : '') + '">' + (myChecked ? '오늘 인증 ✓' : '오늘 인증 전') + '</span>' +
-        '</div>';
+    var ws = isWake ? wakeWindowState(h) : null;
+    var winLabel = ws && ws.label ? ws.label : '';
+    var mineItem = items.filter(function (x) { return x.mine; })[0] || null;
+    var others = items.filter(function (x) { return !x.mine; });
+    var MAX_SEATS = 5;
+    var maxOthers = MAX_SEATS - 1;
+    var showOthers = others.length > maxOthers ? maxOthers - 1 : others.length;
+    var seatList = others.slice(0, showOthers).map(function (x) { return { kind: 'seated', item: x }; });
+    if (others.length > showOthers) seatList.push({ kind: 'more', n: others.length - showOthers });
+    seatList.push(mineItem ? { kind: 'seated', item: mineItem } : { kind: 'me' });
+    while (seatList.length < MAX_SEATS && others.length <= maxOthers) seatList.push({ kind: 'blank' });
+    var seatsHtml = seatList.map(cafeSeatHtml).join('');
+    var head = '<div class="cafe-head">' +
+      '<div class="cafe-head-row">' +
+        '<p class="cafe-eyebrow">기상 인증' + (winLabel ? ' · <b class="num">' + esc(winLabel) + '</b>' : '') + '</p>' +
+        (myChecked ? '<span class="cafe-status">✓ 오늘 착석</span>' : '') +
+      '</div>' +
+      '<h1 class="cafe-title"><b class="num">' + esc(time) + '</b> 테이블 <span class="cafe-count">· ' + items.length + '명 착석</span></h1>' +
+      '<div class="cafe-seats" role="list" aria-label="테이블에 앉은 사람 ' + items.length + '명">' + seatsHtml + '</div>' +
+    '</div>';
+    var listHtml;
+    if (ui.team.loading && !items.length) {
+      listHtml = '<p class="empty center cafe-loading">불러오는 중…</p>';
+    } else if (!items.length) {
+      listHtml = '<div class="cafe-empty">' + cafeIllusHtml() +
+        '<p class="cafe-empty-t">아직 아무도 자리에 없어요.</p>' +
+        '<p class="cafe-empty-s">오늘 첫 번째 손님이 되어 보세요.</p></div>';
+    } else {
+      listHtml = '<div class="cafe-feed">' + items.map(cafeCardHtml).join('') + '</div>';
     }
-    var cta = (isWake && key === myKey && !myChecked)
-      ? '<div class="sheet-foot"><button type="button" class="btn btn-primary wake-cta" data-action="openWakeMission">' + CHECK + '기상 인증하기</button></div>'
-      : '';
     var note = ui.team.offline ? '<p class="group-offline">지금은 서버에 연결하지 못해 이 기기에만 표시되고 있어요.</p>' : '';
-    /* v20261227-58: 시간대 선택 칩 줄 제거 — 내 현재 단계 시각 모임을 바로 보여 줍니다. */
-    return '<div class="page-head"><h1>기상 인증</h1></div>' +
-      note +
-      '<div class="card team-card">' +
-        '<div class="card-head"><h2>' + time + '</h2><span class="pill-note">오늘 ' + items.length + '명 기상</span></div>' +
-        meLine +
-        '<div class="team-list">' + list + '</div>' +
-        cta +
-      '</div>';
+    return '<div class="cafe-wrap">' + head + note + listHtml + '</div>';
   }
 
-  /* ---------------- 기상 인증 시트 (v20261227-57 → v58) ----------------
+  /* ---------------- 기상 인증 시트 (v20261227-57 → v59) ----------------
      오늘의 보상(3/3 '일어나서 하고 싶은 일 · 즉시적 보상') 사진을 카메라로 찍고,
-     현재 단계 목표 시각 ±5분(총 10분) 안에 찍은 사진만 정식 '기상 인증'으로 인정합니다.
+     현재 단계 목표 시각 ±10분(총 20분, 예: 6:50 → 6:40~7:00) 안에 찍은 사진만 정식 '기상 인증'으로 인정합니다.
+     v20261227-59: 사용자 요청('심플하게') — 상단 캡션 '기상 인증 · 6:40~7:00' · 제목 '보상 사진 찍기' ·
+       보상 한 줄만. 중복되는 '인증 시간:' 줄과 긴 안내 줄을 삭제하고 이모지를 최소화했습니다.
      사진에는 촬영 시각(YYYY.MM.DD HH:MM)과 '아침나무 · N단계 6:50'을 Canvas로 각인해
      최대 720px JPEG(0.72)로 줄입니다. 시간 밖에는 '연습으로 찍어 보기'로 미리보기만 합니다.
      v20261227-58: 인앱 브라우저에서 '📷 보상 사진 찍기'가 안 찍히던 문제 —
@@ -1148,18 +1289,19 @@
     var inWindow = !practice && ws.inWindow;
     var official = !practice && !!wm.official;
     var closeBtn = '<button type="button" class="icon-btn sheet-close" data-action="closeSheet" aria-label="닫기">✕</button>';
-    var kick = '기상 인증 · ' + lvl + '단계' + (w ? ' ' + w.targetText : '');
+    /* v20261227-59 초심플: 캡션은 '기상 인증 · 6:40~7:00', 제목은 '보상 사진 찍기', 본문은 보상 이름 한 줄만. */
+    var kick = '기상 인증' + (ws.label ? ' · ' + ws.label : '');
     var head = '<div class="sheet-grip"></div>' + closeBtn +
       '<p class="sheet-kicker">' + esc(kick) + '</p>' +
-      '<h3>오늘의 보상 사진 찍기</h3>' +
-      '<p class="wake-reward"><span aria-hidden="true">🌅</span> ' + esc(reward) + '</p>';
+      '<h3>보상 사진 찍기</h3>' +
+      '<p class="wake-reward">' + esc(reward) + '</p>';
     if (wm.busy) {
-      return head + '<p class="wake-win is-off"><b>사진을 준비하는 중…</b></p>';
+      return head + '<p class="wake-preparing">사진을 준비하는 중…</p>';
     }
     if (wm.camera === 'live') {
-      var camNote = practice || !inWindow
-        ? '찰칵 누르면 연습 사진으로 찍혀요. 실제 인증과 모임에는 올라가지 않아요.'
-        : '찰칵 누르면 사진 아래에 촬영 시각이 자동으로 찍혀요.';
+      var camNote = (practice || !inWindow)
+        ? '연습으로 찍혀요 · 모임에는 올라가지 않아요.'
+        : '촬영 시각이 사진 아래에 자동으로 찍혀요.';
       return head + '<div class="wake-cam">' +
         '<video id="wakeCamVideo" class="wake-cam-video" autoplay playsinline muted></video>' +
         '<div class="wake-cam-actions">' +
@@ -1173,7 +1315,7 @@
       var photoHtml = '<div class="wake-prev' + (official ? '' : ' is-practice') + '">' +
         '<img src="' + esc(wm.photo) + '" alt="보상 사진 미리보기">' +
         (official ? '' : '<span class="wake-prev-badge">연습</span>') + '</div>' +
-        '<p class="wake-prev-cap">' + esc(wm.takenLabel || '') + ' · ' + lvl + '단계 ' + esc(w ? w.targetText : '') + (official ? '' : ' · 연습') + '</p>';
+        '<p class="wake-prev-cap">' + esc(wm.takenLabel || '') + (official ? '' : ' · 연습') + '</p>';
       var retakeBtn = wakeFileButtonHtml({ id: 'wakeCaptureAlbum', capture: '', cls: 'sheet-link wake-retake', inner: '사진 다시 찍기' });
       if (official) {
         return head + photoHtml +
@@ -1182,26 +1324,18 @@
       }
       return head + photoHtml +
         '<p class="wake-practice-note">연습 사진이에요 · 실제 인증과 모임에는 올라가지 않아요.</p>' +
-        retakeBtn +
-        '<button type="button" class="sheet-link" data-action="closeSheet">닫기</button>';
+        retakeBtn;
     }
     if (inWindow) {
-      return head +
-        '<p class="wake-win is-on"><b>지금 바로 인증 가능!</b> <span class="wake-win-time">(' + esc(ws.label) + ')</span></p>' +
-        wakeShotAreaHtml(wm) +
-        '<p class="wake-shot-note">카메라로 찍으면 사진 아래에 촬영 시각이 자동으로 찍혀요.</p>';
+      return head + wakeShotAreaHtml(wm);
     }
     if (practice) {
       return head +
-        '<p class="wake-win is-practice"><b>연습 모드</b> <span class="wake-win-time">실제 인증과 모임에는 올라가지 않아요</span></p>' +
-        wakeShotAreaHtml(wm) +
-        '<p class="wake-shot-note">연습 사진은 이 화면에서만 보이고 저장되지 않아요.</p>' +
-        '<button type="button" class="sheet-link" data-action="closeSheet">닫기</button>';
+        '<p class="wake-practice-line">연습 · 모임에는 올라가지 않아요</p>' +
+        wakeShotAreaHtml(wm);
     }
     return head +
-      '<p class="wake-win is-off"><b>인증 시간: ' + esc(ws.label) + '</b></p>' +
-      '<p class="wake-win-hint">' + (ws.state === 'before' ? esc(ws.startText) + '부터 찍을 수 있어요.' : '오늘 인증 시간이 지났어요. 내일 다시 이어가요.') + '</p>' +
-      '<button type="button" class="btn wake-shot-locked" disabled><span aria-hidden="true">🔒</span> ' + esc(ws.startText + '~' + ws.endText) + '에 열려요</button>' +
+      '<button type="button" class="btn wake-shot-locked" disabled>' + esc(ws.startText + '~' + ws.endText) + '에 열려요</button>' +
       '<button type="button" class="sheet-link wake-practice-link" data-action="practiceWakeMission">연습으로 찍어 보기</button>';
   }
 
@@ -2557,7 +2691,7 @@
 
   /* ---------------- 기상 인증 보상 사진 처리 (v20261227-57) --------------
      카메라/앨범에서 받은 사진 파일을 Canvas로 720px JPEG(0.72)로 줄이고 촬영 시각을 각인합니다.
-     현재 단계 목표 시각 ±5분 안에 찍었고 연습 모드가 아니면 official=true(정식 기상 인증). */
+     현재 단계 목표 시각 ±10분(v59, 총 20분) 안에 찍었고 연습 모드가 아니면 official=true(정식 기상 인증). */
   function handleWakeCaptureFile(file) {
     var wm = ui.wakeMission;
     var h = S.active();
@@ -2751,32 +2885,81 @@
         body: JSON.stringify({ cheers: next })
       }).catch(function () {});
     },
-    teamFilter: function (el) {
-      var key = el && el.dataset ? el.dataset.team : '';
-      if (!key || ui.team.filter === key) return;
-      ui.team.filter = key;
-      ui.team.loadedKey = null; ui.team.loaded = false; ui.team.loading = false; ui.team.server = [];
+    /* v20261227-59: 원터치 아침 인사 리액션 3종 토글 — ☕ 굿모닝 · 👏 대단해요 · 🌿 파이팅.
+       로컬 즉시 반영(이 기기) + '👏 대단해요'는 서버 row(숫자 id)의 cheers 정수에 동기화(PATCH).
+       기존 habit_group_cheers 에는 종류별 컬럼이 없어 굿모닝·파이팅은 이 기기에만 세고,
+       실패해도 오류를 띄우지 않습니다. */
+    reactTeam: function (el) {
+      var id = el && el.dataset ? el.dataset.id : '';
+      var kind = el && el.dataset ? el.dataset.kind : '';
+      if (!id || !kind) return;
+      var item = teamTodayItems().filter(function (x) { return String(x.id) === String(id); })[0];
+      if (!item) return;
+      var store = wakeTeamsLocal();
+      if (!store.reacts) store.reacts = {};
+      var r = store.reacts[id] || {};
+      var on = !r[kind];
+      if (on) r[kind] = 1; else delete r[kind];
+      store.reacts[id] = r;
+      var nextCheers = parseInt(item.cheers, 10) || 0;
+      if (kind === 'wow') {
+        nextCheers = Math.max(0, nextCheers + (on ? 1 : -1));
+        store.checkins.forEach(function (x) { if (x && String(x.id) === String(id)) x.cheers = nextCheers; });
+        (ui.team.server || []).forEach(function (x) { if (x && String(x.id) === String(id)) x.cheers = nextCheers; });
+        if (on) store.likes[id] = true; else delete store.likes[id];
+      }
+      wakeTeamsSave(store);
       render();
+      if (kind === 'wow' && /^\d+$/.test(String(id))) {
+        fetch(GROUP_URL + '?id=eq.' + encodeURIComponent(id), {
+          method: 'PATCH',
+          headers: { apikey: GROUP_KEY, Authorization: 'Bearer ' + GROUP_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+          body: JSON.stringify({ cheers: nextCheers })
+        }).catch(function () {});
+      }
     },
-    likeTeamCheer: function (el) {
+    /* v20261227-59: 카드마다 짧은 한마디 — 기존 habit_group_comments(post_id)를 그대로 씁니다.
+       서버 row(숫자 id)는 POST, 로컬 id·오프라인은 이 기기에만 저장. */
+    submitTeamSay: function (el) {
       var id = el && el.dataset ? el.dataset.id : '';
       if (!id) return;
       var item = teamTodayItems().filter(function (x) { return String(x.id) === String(id); })[0];
       if (!item) return;
-      var store = wakeTeamsLocal();
-      if (store.likes[id]) { toast('이미 응원했어요 👏'); return; }
-      var next = (parseInt(item.cheers, 10) || 0) + 1;
-      store.likes[id] = true;
-      store.checkins.forEach(function (x) { if (String(x.id) === String(id)) x.cheers = next; });
-      wakeTeamsSave(store);
-      (ui.team.server || []).forEach(function (x) { if (x && String(x.id) === String(id)) x.cheers = next; });
-      render();
-      if (!/^\d+$/.test(String(id))) return;
-      fetch(GROUP_URL + '?id=eq.' + encodeURIComponent(id), {
-        method: 'PATCH',
-        headers: { apikey: GROUP_KEY, Authorization: 'Bearer ' + GROUP_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
-        body: JSON.stringify({ cheers: next })
-      }).catch(function () {});
+      var input = document.getElementById('teamSay-' + id);
+      var msg = groupNormText(input ? input.value : ((ui.team.says && ui.team.says[id]) || ''), 60).replace(/\s*\n+\s*/g, ' ');
+      if (!msg) { toast('한마디를 적어 주세요.'); if (input) input.focus(); return; }
+      var nick = anonNick();
+      var isServerPost = /^\d+$/.test(String(id));
+      var clearSay = function () { if (ui.team.says) ui.team.says[id] = ''; };
+      var finishLocal = function (text) {
+        var all = localCommentsAll();
+        all.push({ id: 'lc' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), post_id: String(id), nickname: nick, message: msg, created_at: new Date().toISOString() });
+        localCommentsSave(all);
+        clearSay();
+        render();
+        toast(text);
+      };
+      if (!isServerPost) { finishLocal('한마디를 남겼어요.'); return; }
+      clearSay();
+      fetch(GROUP_COMMENTS_URL, {
+        method: 'POST',
+        headers: { apikey: GROUP_KEY, Authorization: 'Bearer ' + GROUP_KEY, 'Content-Type': 'application/json', Prefer: 'return=representation' },
+        body: JSON.stringify({ post_id: parseInt(id, 10), nickname: nick, message: msg })
+      }).then(function (r) {
+        if (!r.ok) throw new Error('http ' + r.status);
+        return r.json();
+      }).then(function (rows) {
+        var rec = (Array.isArray(rows) && rows[0]) ? rows[0] : null;
+        var all = localCommentsAll();
+        all.push(rec && rec.id != null
+          ? { id: rec.id, post_id: String(id), nickname: rec.nickname || nick, message: rec.message || msg, created_at: rec.created_at || new Date().toISOString() }
+          : { id: 'lc' + Date.now().toString(36), post_id: String(id), nickname: nick, message: msg, created_at: new Date().toISOString() });
+        localCommentsSave(all);
+        render();
+        toast('한마디를 남겼어요.');
+      }).catch(function () {
+        finishLocal('지금은 서버에 연결되지 않아 이 기기에만 남겼어요.');
+      });
     },
     openWakeMission: function () {
       if (!S.active()) return;
@@ -3692,6 +3875,12 @@
         ui.group.commentDrafts[t.id.slice('commentInput-'.length)] = t.value;
         return;
       }
+      if (t.id.indexOf('teamSay-') === 0) {
+        /* v20261227-59: 모닝 카페 카드의 짧은 한마디 초안 유지(리액션 등으로 다시 그려도 날아가지 않게) */
+        if (!ui.team.says) ui.team.says = {};
+        ui.team.says[t.id.slice('teamSay-'.length)] = t.value;
+        return;
+      }
       if (t.id === 'fWakePurpose' && ui.ob && ui.ob.draft) {
         /* v20261227-58: 3/3 보상 입력을 치는 즉시 draft에도 반영해 중간에 다시 그려져도 날아가지 않게 합니다. */
         ui.ob.draft.wakePurpose = String(t.value || '').slice(0, 40);
@@ -3805,6 +3994,10 @@
       if (t.id.indexOf('commentInput-') === 0) {
         e.preventDefault();
         actions.submitComment({ dataset: { id: t.id.slice('commentInput-'.length) } });
+      }
+      if (t.id.indexOf('teamSay-') === 0) {
+        e.preventDefault();
+        actions.submitTeamSay({ dataset: { id: t.id.slice('teamSay-'.length) } });
       }
     });
     scrim.addEventListener('click', closeSheet);
