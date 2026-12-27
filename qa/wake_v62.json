@@ -2,7 +2,7 @@
  "version": "20261227-62",
  "passed": 94,
  "total": 94,
- "at": "2026-12-27T21:08:29+09:00",
+ "at": "2026-12-27T21:12:15+09:00",
  "results": [
   {
    "name": "A1 오늘 화면 — 환경 캡션이 세로 줄(column · 가운데 정렬) · 항목 3개",
@@ -197,12 +197,12 @@
   {
    "name": "D12 한마디 '좋은 아침!' 전송 → habit_group_comments POST {post_id:501, nickname, message} · 시트 댓글 목록 2개(내 닉네임 표시) · 입력칸 비움 · 시트 유지",
    "ok": true,
-   "detail": "[{'post_id': 501, 'nickname': '씩씩한 별 20', 'message': '좋은 아침!'}, ['성실한좋은 아침이에요!', '씩씩한좋은 아침!'], {'id': 'teamSay-501', 'ph': '한마디 건네기', 'val': '', 'h': 42}]"
+   "detail": "[{'post_id': 501, 'nickname': '성실한 햇살 35', 'message': '좋은 아침!'}, ['성실한좋은 아침이에요!', '성실한좋은 아침!'], {'id': 'teamSay-501', 'ph': '한마디 건네기', 'val': '', 'h': 42}]"
   },
   {
    "name": "D13 한마디 Enter 전송 — '굿모닝이에요' POST(같은 내 닉네임) · 시트 댓글 목록 3개",
    "ok": true,
-   "detail": "[{'post_id': 501, 'nickname': '씩씩한 별 20', 'message': '굿모닝이에요'}, ['성실한좋은 아침이에요!', '씩씩한좋은 아침!', '씩씩한굿모닝이에요']]"
+   "detail": "[{'post_id': 501, 'nickname': '성실한 햇살 35', 'message': '굿모닝이에요'}, ['성실한좋은 아침이에요!', '성실한좋은 아침!', '성실한굿모닝이에요']]"
   },
   {
    "name": "D14 빈 한마디 전송 → 거부(토스트 '한마디를 적어 주세요.') · POST 없음",
@@ -227,7 +227,7 @@
   {
    "name": "D18 두 번째 자리에도 한마디 '반가워요' 전송 → POST post_id 502 · 시트에 목록 생김 · 입력칸 비움",
    "ok": true,
-   "detail": "[{'post_id': 502, 'nickname': '씩씩한 별 20', 'message': '반가워요'}, ['씩씩한반가워요'], {'id': 'teamSay-502', 'ph': '한마디 건네기', 'val': '', 'h': 42}]"
+   "detail": "[{'post_id': 502, 'nickname': '성실한 햇살 35', 'message': '반가워요'}, ['성실한반가워요'], {'id': 'teamSay-502', 'ph': '한마디 건네기', 'val': '', 'h': 42}]"
   },
   {
    "name": "D19 두 번째 자리 배지 '💬 1' 등장 · 첫 자리 '💬 3' 유지",
@@ -242,7 +242,7 @@
   {
    "name": "D21 새로고침 후 확대 시트 — 한마디 3개 그대로 · 리액션 3종 없음 · 입력칸 비어 있음",
    "ok": true,
-   "detail": "[['성실한좋은 아침이에요!', '씩씩한좋은 아침!', '씩씩한굿모닝이에요'], 0, {'id': 'teamSay-501', 'ph': '한마디 건네기', 'val': '', 'h': 42}]"
+   "detail": "[['성실한좋은 아침이에요!', '성실한좋은 아침!', '성실한굿모닝이에요'], 0, {'id': 'teamSay-501', 'ph': '한마디 건네기', 'val': '', 'h': 42}]"
   },
   {
    "name": "E1 시간 안 — 라이브 카메라 화면(찰칵) · 안내 '촬영 시각이 사진 아래에 자동으로 찍혀요.'",
@@ -262,12 +262,12 @@
   {
    "name": "E4 서버 기록 POST — group_key 'wake-650' · message '기상 인증 · 06:48 · 커피한잔' · cheers 0",
    "ok": true,
-   "detail": "{'group_key': 'wake-650', 'nickname': '다정한 물방울 92', 'message': '기상 인증 · 06:48 · 커피한잔', 'cheers': 0, 'days': 1, 'streak': 1, 'habit_title': '', 'success_days': 1}"
+   "detail": "{'group_key': 'wake-650', 'nickname': '씩씩한 물방울 98', 'message': '기상 인증 · 06:48 · 커피한잔', 'cheers': 0, 'days': 1, 'streak': 1, 'habit_title': '', 'success_days': 1}"
   },
   {
    "name": "E5 내가 인증하면 내 자리(첫 칸)에 실제 사진 폴라로이드 — '3명 함께' · 세이지 점 + '나' 라벨 · '… · 06:48' · 사진 720px JPEG · 댓글 0개라 배지 없음",
    "ok": true,
-   "detail": "[['tbl-seat is-seated is-mine', True, 640, '다정한 · 06:48나', True, '나', None], ['tbl-seat is-seated', False, 0, '룩말 · 06:47', False, None, '💬 1'], ['tbl-seat is-seated', False, 0, '성실한 · 06:44', False, None, None], ['tbl-seat is-empty', False, 0, None, False, None, None], ['tbl-seat is-empty', False, 0, None, False, None, None], ['tbl-seat is-empty', False, 0, None, False, None, None]]"
+   "detail": "[['tbl-seat is-seated is-mine', True, 640, '씩씩한 · 06:48나', True, '나', None], ['tbl-seat is-seated', False, 0, '룩말 · 06:47', False, None, '💬 1'], ['tbl-seat is-seated', False, 0, '성실한 · 06:44', False, None, None], ['tbl-seat is-empty', False, 0, None, False, None, None], ['tbl-seat is-empty', False, 0, None, False, None, None], ['tbl-seat is-empty', False, 0, None, False, None, None]]"
   },
   {
    "name": "E5a 모임 헤더에는 닉네임 버튼 없음(헤더 깔끔) · '3명 함께'·'6:50 테이블'만",
@@ -277,12 +277,12 @@
   {
    "name": "E5b 오늘 → 설정 화면 — '모임' 섹션 안 '닉네임 변경' 행(현재 닉네임 + ✎ · aria '닉네임 변경 (현재 …)') · 행 높이 48px 이상(탭 영역) · 가로 넘침 0",
    "ok": true,
-   "detail": "{'h1': '설정', 'titles': ['모임', '데이터', '지원 현황', '정보'], 'nickBtn': {'txt': '닉네임 변경모임의 한마디·폴라로이드에 보이는 내 이름다정한 물방울 92✎', 'val': '다정한 물방울 92', 'aria': '닉네임 변경 (현재 다정한 물방울 92)', 'rect': {'top': 155, 'bottom': 241, 'left': 21, 'right': 339, 'w': 318, 'h': 86}, 'h': 86, 'ic': '✎'}, 'nickCount': 1, 'sw': 360, 'docH': 780}"
+   "detail": "{'h1': '설정', 'titles': ['모임', '데이터', '지원 현황', '정보'], 'nickBtn': {'txt': '닉네임 변경모임의 한마디·폴라로이드에 보이는 내 이름씩씩한 물방울 98✎', 'val': '씩씩한 물방울 98', 'aria': '닉네임 변경 (현재 씩씩한 물방울 98)', 'rect': {'top': 155, 'bottom': 241, 'left': 21, 'right': 339, 'w': 318, 'h': 86}, 'h': 86, 'ic': '✎'}, 'nickCount': 1, 'sw': 360, 'docH': 780}"
   },
   {
    "name": "E5c 설정의 '닉네임 변경' 행 탭 → 닉네임 시트 — '모임 닉네임' · 지금 닉네임이 입력칸에 채워짐 · '닉네임 저장' 버튼",
    "ok": true,
-   "detail": "{'val': '다정한 물방울 92', 'sheetTxt': '✕모임 닉네임어떤 닉네임으로 남길까요?상황과 피드백에 표시되는 이름이에요. 이 기기에 저장되고 다음 글부터 바로 쓰여요.닉네임 저장닫기', 'save': '닉네임 저장'}"
+   "detail": "{'val': '씩씩한 물방울 98', 'sheetTxt': '✕모임 닉네임어떤 닉네임으로 남길까요?상황과 피드백에 표시되는 이름이에요. 이 기기에 저장되고 다음 글부터 바로 쓰여요.닉네임 저장닫기', 'save': '닉네임 저장'}"
   },
   {
    "name": "E5d 닉네임 '룩말맘' 저장 → 시트 닫힘 · 설정 화면은 그대로 · '닉네임 변경' 행이 '룩말맘 ✎'로 바로 반영 · 토스트",
@@ -397,7 +397,7 @@
   {
    "name": "H4 오프라인 한마디 — 로컬 저장·시트 목록 표시·입력칸 비움",
    "ok": true,
-   "detail": "[['반짝이는혼자서도 굿모닝'], {'id': 'teamSay-lwoff1', 'ph': '한마디 건네기', 'val': '', 'h': 42}]"
+   "detail": "[['용기있는혼자서도 굿모닝'], {'id': 'teamSay-lwoff1', 'ph': '한마디 건네기', 'val': '', 'h': 42}]"
   },
   {
    "name": "H5 오프라인에서도 한마디가 있으면 내 자리 배지 '💬 1' · 새로고침 후에도 유지",
