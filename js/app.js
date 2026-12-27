@@ -1366,11 +1366,12 @@
       var camNote = (practice || !inWindow)
         ? '연습으로 찍혀요 · 모임에는 올라가지 않아요.'
         : '촬영 시각이 사진 아래에 자동으로 찍혀요.';
+      /* v20261228-64: 사용자 요청('카메라닫기지워줘') — '찰칵' 아래 중복 '카메라 닫기' 링크를 삭제.
+         라이브 카메라는 오른쪽 위 ✕ 닫기·배경 탭(closeSheet → stopWakeCamera)이나 촬영 완료(wakeCamSnap) 때 정상 종료됩니다. */
       return head + '<div class="wake-cam">' +
         '<video id="wakeCamVideo" class="wake-cam-video" autoplay playsinline muted></video>' +
         '<div class="wake-cam-actions">' +
           '<button type="button" class="btn btn-primary btn-game wake-cam-snap" data-action="wakeCamSnap"><span aria-hidden="true">📸</span> 찰칵</button>' +
-          '<button type="button" class="sheet-link wake-cam-close" data-action="wakeCamClose">카메라 닫기</button>' +
         '</div>' +
         '<p class="wake-shot-note">' + camNote + '</p>' +
         '</div>';
@@ -2616,6 +2617,14 @@
     if (ui.closeTimer) { clearTimeout(ui.closeTimer); ui.closeTimer = null; }
     sheetRoot.innerHTML = '<div class="sheet-wrap"><div class="sheet" role="dialog" aria-modal="true">' + inner + '</div></div>';
     var sheet = sheetRoot.querySelector('.sheet');
+    /* v20261228-64: 시트 바깥 배경 탭으로 닫기 — sheetRoot 가 pointer-events:auto 라서 배경(scrim) 클릭이
+       sheet-wrap 에 막혀 있었습니다. .sheet 바깥(배경)을 누르면 closeSheet() → stopWakeCamera() 로 카메라를 끕니다. */
+    var sheetWrap = sheetRoot.querySelector('.sheet-wrap');
+    if (sheetWrap) {
+      sheetWrap.addEventListener('click', function (ev) {
+        if (ev.target === sheetWrap) closeSheet();
+      });
+    }
     /* v20261227-60: 이미 열린 확대 시트를 내용만 바꿔 다시 그릴 때는 아래에서 다시 올라오는 애니메이션 없이 바로 보여 줍니다. */
     var instant = !!(opts && opts.instant);
     /* v20261227-58: 라이브 카메라 영상이 다시 그려져도 끊기지 않게 스트림을 바로 연결합니다. */
@@ -3322,10 +3331,6 @@
         ui.wakeMission.camera = 'fallback';
         openSheet(wakeMissionHtml());
       });
-    },
-    wakeCamClose: function () {
-      stopWakeCamera();
-      if (ui.wakeMission) { ui.wakeMission.camera = 'idle'; openSheet(wakeMissionHtml()); }
     },
     wakeCamSnap: function () {
       var wm = ui.wakeMission;

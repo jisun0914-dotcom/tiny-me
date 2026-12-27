@@ -1,0 +1,303 @@
+{
+ "version": "20261228-64",
+ "passed": 59,
+ "total": 59,
+ "at": "2026-12-28T08:08:07+09:00",
+ "results": [
+  {
+   "name": "A1 2/3 상단 오른쪽 작은 '다음' 완전히 삭제 — .ob-steps 안 버튼은 '이전'뿐(obNext·is-next 0개) · '2 / 3' 표시",
+   "ok": true,
+   "detail": "[[{'txt': '이전', 'hidden': False, 'action': 'obPrev', 'rect': {'top': 62, 'bottom': 90, 'h': 28, 'left': 20, 'right': 64, 'w': 44}}], '2 / 3']"
+  },
+  {
+   "name": "A2 2/3 맨 아래 큰 초록 '다음' — 1/3 주 버튼과 같은 .btn.btn-primary.btn-game · 같은 배경색·높이 · 전체 폭",
+   "ok": true,
+   "detail": "[{'txt': '다음', 'cls': 'btn btn-primary btn-game', 'bg': 'rgb(62, 107, 69)', 'color': 'rgb(248, 246, 239)', 'rect': {'top': 550, 'bottom': 608, 'h': 58, 'left': 22, 'right': 338, 'w': 316}, 'radius': '17px', 'fontSize': '16px', 'fontWeight': '700'}, 'rgb(62, 107, 69)', 58, {'txt': '다음', 'cls': 'btn btn-primary btn-game', 'bg': 'rgb(62, 107, 69)', 'rect': {'top': 463, 'bottom': 521, 'h': 58, 'left':"
+  },
+  {
+   "name": "A3 2/3 360×780 한 화면 — 6단계 사다리 · 66일 완성 흐름 카드 밑에 버튼 · 세로 스크롤 0 · 가로 넘침 0",
+   "ok": true,
+   "detail": "[{'txt': '다음', 'cls': 'btn btn-primary btn-game', 'bg': 'rgb(62, 107, 69)', 'color': 'rgb(248, 246, 239)', 'rect': {'top': 550, 'bottom': 608, 'h': 58, 'left': 22, 'right': 338, 'w': 316}, 'radius': '17px', 'fontSize': '16px', 'fontWeight': '700'}, 532, 780, 6, True]"
+  },
+  {
+   "name": "A4 맨 아래 초록 '다음' 탭 → 3/3 진입 · 3/3 상단에도 작은 '다음' 없음 · '3 / 3' 표시",
+   "ok": true,
+   "detail": "{'topNext': 0, 'meta': '3 / 3', 'hasPurpose': True}"
+  },
+  {
+   "name": "B1 3/3 예시 3줄 — ✎ 아이콘 완전 삭제(.env-edit-ic 0 · '✎' 문자 0) · 오른쪽에 × 삭제 버튼 · 기본 문구 3개 · 인라인 입력칸 유지",
+   "ok": true,
+   "detail": "[0, False, [('fEnvEx0', '11시 50분 전에 자기', '×'), ('fEnvEx1', '주말에도 비슷하게 일어나기', '×'), ('fEnvEx2', '핸드폰 멀리 두기', '×')]]"
+  },
+  {
+   "name": "B2 인라인 수정·체크 토글 그대로 + '+ 추가' 직접 줄에도 × — 예시 줄 ×와 직접 줄 ×가 같은 클래스·크기·글자색·폰트",
+   "ok": true,
+   "detail": "['11시 20분 전에 잠들기', False, [{'id': 'fEnv1', 'val': '커피 머신 옆에 물컵 두기', 'ph': '환경 세팅 예시', 'checked': True, 'on': True, 'hasDel': True, 'del': {'txt': '×', 'tag': 'BUTTON', 'cls': 'env-del', 'aria': '환경 세팅 직접 추가 1 삭제', 'action': 'removeEnvRow', 'idx': '0', 'rect': {'top': 450, 'bottom': 476, 'left': 289, 'right': 315, 'w': 26, 'h': 26}, 'font': '16px', 'color': 'rgb(154, 160, 150)', 'bg': 'rgba(0, 0, 0"
+  },
+  {
+   "name": "B3 예시 줄 × 탭 → 그 줄만 삭제(남은 예시 줄 2개: idx 0·2) · 다른 줄에 고친 문구·체크 상태 그대로 · 가로 넘침 0",
+   "ok": true,
+   "detail": "[[('fEnvEx0', '11시 20분 전에 잠들기'), ('fEnvEx2', '핸드폰 멀리 두기')], 1]"
+  },
+  {
+   "name": "B4 저장 → 오늘 세로 환경 캡션에 삭제한 줄 없이 3개(고친 예시0 · 예시2 · 직접 줄)만 · 저장값 envs에도 삭제 줄 없음 · wakeEnvExDel=[false,true,false]",
+   "ok": true,
+   "detail": "[['11시 20분 전에 잠들기', '핸드폰 멀리 두기', '커피 머신 옆에 물컵 두기'], {'envs': ['11시 20분 전에 잠들기', '핸드폰 멀리 두기', '커피 머신 옆에 물컵 두기'], 'ck': [True, True, True], 'tx': ['11시 20분 전에 잠들기', '주말에도 비슷하게 일어나기', '핸드폰 멀리 두기'], 'del': [False, True, False]}]"
+  },
+  {
+   "name": "B5 새로고침 후에도 오늘 캡션 그대로 — 삭제한 예시 줄 부활 0",
+   "ok": true,
+   "detail": "['11시 20분 전에 잠들기', '핸드폰 멀리 두기', '커피 머신 옆에 물컵 두기']"
+  },
+  {
+   "name": "B6 습관 수정 3/3 재진입 — 삭제한 예시1(fEnvEx1) 없이 예시 2줄(0·2)만 · 고친 문구·직접 줄 그대로 (자동 부활 0)",
+   "ok": true,
+   "detail": "[[('fEnvEx0', '11시 20분 전에 잠들기'), ('fEnvEx2', '핸드폰 멀리 두기')], [{'id': 'fEnv1', 'val': '커피 머신 옆에 물컵 두기', 'ph': '환경 세팅 예시', 'checked': True, 'on': True, 'hasDel': True, 'del': {'txt': '×', 'tag': 'BUTTON', 'cls': 'env-del', 'aria': '환경 세팅 직접 추가 1 삭제', 'action': 'removeEnvRow', 'idx': '0', 'rect': {'top': 394, 'bottom': 420, 'left': 289, 'right': 315, 'w': 26, 'h': 26}, 'font': '16px', 'color': 'rgb(15"
+  },
+  {
+   "name": "B7 남은 예시 줄까지 모두 × 삭제 → '세팅 예시' 라벨·목록 사라짐 · 직접 추가 줄·'+ 추가'만 남음",
+   "ok": true,
+   "detail": "[0, False, 1]"
+  },
+  {
+   "name": "B8 예시 줄 모두 삭제 후 저장 → 오늘 캡션은 직접 줄 1개만 · 새로고침 후에도 그대로",
+   "ok": true,
+   "detail": "[['커피 머신 옆에 물컵 두기'], ['커피 머신 옆에 물컵 두기']]"
+  },
+  {
+   "name": "B9 1/3에서 기상 시각을 바꿔 다시 설계해도 ×로 삭제한 예시 줄은 부활하지 않음 — 예시 0줄 · 직접 줄 유지",
+   "ok": true,
+   "detail": "[0, [{'id': 'fEnv1', 'val': '커피 머신 옆에 물컵 두기', 'ph': '환경 세팅 예시', 'checked': True, 'on': True, 'hasDel': True, 'del': {'txt': '×', 'tag': 'BUTTON', 'cls': 'env-del', 'aria': '환경 세팅 직접 추가 1 삭제', 'action': 'removeEnvRow', 'idx': '0', 'rect': {'top': 254, 'bottom': 280, 'left': 289, 'right': 315, 'w': 26, 'h': 26}, 'font': '16px', 'color': 'rgb(154, 160, 150)', 'bg': 'rgba(0, 0, 0, 0)', 'border': 'none"
+  },
+  {
+   "name": "C1 첫 방문 — visitors-total · visitors-20261227(KST) 각 1회만 hit (네임스페이스 habittree-github-io) · 일반 브라우저(app-installs 없음) · 기기 플래그 저장",
+   "ok": true,
+   "detail": "[['visitors-total', 'visitors-20261227'], [{'ns': 'habittree-github-io', 'key': 'visitors-total'}, {'ns': 'habittree-github-io', 'key': 'visitors-20261227'}], '1', '20261227']"
+  },
+  {
+   "name": "C2 일반 화면(오늘)에는 통계 버튼·숫자 전혀 없음 — '방문자'·'통계' 문구 0 · 통계 시트 요소 0",
+   "ok": true,
+   "detail": "수정1단계6:50기상11시 50분 전에 자기·주말에도 비슷하게 일어나기·핸드폰 멀리 두기0 / 66일6일30일30일기상 인증하기"
+  },
+  {
+   "name": "C3 새로고침해도 기기당 1회 — 추가 hit 0 (여전히 visitors-total · visitors-20261227 각 1회)",
+   "ok": true,
+   "detail": "['visitors-total', 'visitors-20261227']"
+  },
+  {
+   "name": "C4 설정 맨 아래에 '방문자 통계' 행 — 정보 섹션 마지막(full-width 버튼) · 일반 설정 행들(닉네임 변경 등) 그대로 · 숫자 없음",
+   "ok": true,
+   "detail": "[{'txt': '방문자 통계›', 'aria': '방문자 통계', 'rect': {'top': 886, 'bottom': 936, 'h': 50}, 'inLast': True, 'isLastButton': True}, 1]"
+  },
+  {
+   "name": "C5 '방문자 통계' 행 탭 → 4자리 비밀번호 시트(비밀번호 · type=password · inputmode=numeric · maxlength=4 · '확인') — 통계 숫자는 아직 안 보임",
+   "ok": true,
+   "detail": "['비밀번호', {'type': 'password', 'inputmode': 'numeric', 'maxlength': 4, 'focused': True, 'rect': {'top': 633, 'bottom': 686, 'h': 53, 'w': 320}}, '확인']"
+  },
+  {
+   "name": "C6 틀린 비밀번호(0000) → '비밀번호가 맞지 않아요' 표시 · 입력칸 비움 · 비밀번호 시트 유지(통계 안 열림)",
+   "ok": true,
+   "detail": "[False, '비밀번호']"
+  },
+  {
+   "name": "C7 비밀번호 3712 통과 → 방문자 통계 시트 — 오늘 방문 56명 · 누적 방문 1,234명 · 앱 실행(위젯) 7명 · '이 기기 방문 제외' 토글 · 새로고침·닫기",
+   "ok": true,
+   "detail": "[[{'k': '오늘 방문', 'v': '56명'}, {'k': '누적 방문', 'v': '1,234명'}, {'k': '앱 실행(위젯)', 'v': '7명'}], {'checked': False, 'aria': '이 기기 방문 제외', 'rect': {'top': 658, 'bottom': 706, 'h': 48, 'w': 52}}, '새로고침']"
+  },
+  {
+   "name": "C8 통계 조회는 GET /get/habittree-github-io/{visitors-YYYYMMDD, visitors-total, app-installs-total} — 시트를 열어도 hit는 새로 나가지 않음",
+   "ok": true,
+   "detail": "[[{'ns': 'habittree-github-io', 'key': 'visitors-20261227'}, {'ns': 'habittree-github-io', 'key': 'visitors-total'}, {'ns': 'habittree-github-io', 'key': 'app-installs-total'}], ['visitors-total', 'visitors-20261227']]"
+  },
+  {
+   "name": "C9 '이 기기 방문 제외' 토글 켜기 → localStorage tinyme.exclude_visit='1' · '제외 중' 표시 · 토글 checked",
+   "ok": true,
+   "detail": "[{'excl': '1', 'total': '1', 'day': '20261227'}, {'hidden': False, 'txt': '제외 중'}]"
+  },
+  {
+   "name": "C10 제외 중 새로고침 → hit 0건 (플래그를 지워도 다시 세지 않음) · counted 플래그도 안 생김",
+   "ok": true,
+   "detail": "[['visitors-total', 'visitors-20261227'], None]"
+  },
+  {
+   "name": "C11 같은 세션에서 설정 → '방문자 통계'는 비밀번호 없이 바로 시트 · 제외 끄기 → tinyme.exclude_visit 삭제 · 새로고침 시 다시 1회씩 hit",
+   "ok": true,
+   "detail": "['방문자 통계', {'hidden': True, 'txt': '제외 중'}, ['visitors-total', 'visitors-20261227', 'visitors-total', 'visitors-20261227']]"
+  },
+  {
+   "name": "C12 앱 WebView(HabitTreeNative)에서 App 실행(위젯) 카운트 app-installs-total 기기당 1회 — 새로고침해도 추가 0 · counted.install='1'",
+   "ok": true,
+   "detail": "[['visitors-total', 'visitors-20261227', 'app-installs-total'], ['visitors-total', 'visitors-20261227', 'app-installs-total'], '1']"
+  },
+  {
+   "name": "C13 Android WebView UA(...; wv)도 앱으로 판별 → visitors-total · visitors-20261227 · app-installs-total 각 1회",
+   "ok": true,
+   "detail": "['visitors-total', 'visitors-20261227', 'app-installs-total']"
+  },
+  {
+   "name": "C14 딥링크 ?stats=1 → 비밀번호 시트가 자동으로 열림 · 주소에서 stats 파라미터 정리(?v=만 유지) · 아직 통계 숫자 없음",
+   "ok": true,
+   "detail": "['비밀번호', {'search': '?v=20261228-64', 'hash': ''}]"
+  },
+  {
+   "name": "C15 ?stats=1 → 3712 통과 후 통계 시트 · #stats 딥링크도 비밀번호 시트 + 해시 정리",
+   "ok": true,
+   "detail": "['방문자 통계', '56명', '1,234명', '7명']"
+  },
+  {
+   "name": "C16 딥링크 #stats → 비밀번호 시트 자동 열림 · 해시 정리 · '방문자 통계' 비밀번호 화면",
+   "ok": true,
+   "detail": "['비밀번호', {'search': '?v=20261228-64', 'hash': ''}]"
+  },
+  {
+   "name": "D1 모임 롱테이블 — 3열 그리드(repeat(3, 1fr)) · 2명이면 폴라로이드 2 + 맨 끝 빈 커피잔 딱 1개(총 3자리=1줄)",
+   "ok": true,
+   "detail": "['109.328px 109.328px 109.344px', 2, 1, ['tbl-seat is-seated', 'tbl-seat is-seated', 'tbl-seat is-empty']]"
+  },
+  {
+   "name": "D2 3열 비율 — 폴라로이드가 자기 칸 안에 들어오고(칸 109px · 폴라로이드 ~96px) · 커피잔 ~86px · 360 가로 넘침 0 · 한 화면",
+   "ok": true,
+   "detail": "[{'top': 176, 'bottom': 295, 'left': 20, 'right': 121, 'w': 101, 'h': 119}, {'top': 174, 'bottom': 297, 'left': 16, 'right': 125, 'w': 109, 'h': 123}, {'top': 192, 'bottom': 278, 'left': 246, 'right': 332, 'w': 86, 'h': 86}, 360]"
+  },
+  {
+   "name": "D3 3열 글씨·배지 — 캡션 '룩말 · 06:47' 한 줄 · 내 자리 '나' 라벨 · 💬 1 배지(댓글 1개 자리만) · 셀 테이블 폭 340 안 유지",
+   "ok": true,
+   "detail": "['룩말 · 06:47', '💬 1', None, {'top': 123, 'bottom': 349, 'left': 10, 'right': 350, 'w': 340, 'h': 226}]"
+  },
+  {
+   "name": "D4 8명 — 폴라로이드 8 + 맨 끝 빈 커피잔 1 = 9자리(3열 × 3행) · 마지막 칸이 빈 커피잔 · '8명 함께'",
+   "ok": true,
+   "detail": "[8, 1, 9, '109.328px 109.328px 109.344px', '8명 함께']"
+  },
+  {
+   "name": "D5 8명(3행)도 한 화면 또는 자연 스크롤이지만 가로 넘침 0 · 테이블 배경(나뭇결 3겹·620px 반복·햇살 360px·비네팅) 유지 · 버튼 없음",
+   "ok": true,
+   "detail": "[360, 'auto, auto, auto, 100% 620px', '360px', 'rgba(62, 34, 10, 0.3) 0px 0px 34px 5px inset']"
+  },
+  {
+   "name": "D6 0명(빈 테이블) — 빈 커피잔 딱 1개 · '빈 테이블' · 테이블 min-height 아늑함(≥200px) · 360 한 화면 · 가로 넘침 0",
+   "ok": true,
+   "detail": "[0, 1, {'top': 123, 'bottom': 349, 'left': 10, 'right': 350, 'w': 340, 'h': 226}, '226px']"
+  },
+  {
+   "name": "D7 빈 커피잔 자리 탭 → '아직 비어 있는 자리예요' 토스트 · 확대 시트 안 열림",
+   "ok": true,
+   "detail": "['아직 비어 있는 자리예요', True]"
+  },
+  {
+   "name": "D8 1명 — 폴라로이드 1 + 바로 옆 빈 커피잔 1(2자리) · '1명 함께' · 한 화면(세로 스크롤 0) · 빈 커피잔은 폴라로이드 다음 칸",
+   "ok": true,
+   "detail": "[1, 1, '1명 함께', 780]"
+  },
+  {
+   "name": "D9 폴라로이드 탭 → 확대 시트(한마디 전용) — 리액션 3종 0 · 한마디 목록·입력칸·전송 버튼 · 가로 넘침 0",
+   "ok": true,
+   "detail": "[0, ['성실한좋은 아침이에요!'], {'id': 'teamSay-501', 'ph': '한마디 건네기', 'val': ''}]"
+  },
+  {
+   "name": "D10 6명 — 6 + 1 = 7자리(3열: 3+3+1) · 맨 끝 빈 커피잔 1개 · '6명 함께' · 가로 넘침 0",
+   "ok": true,
+   "detail": "[6, 1, '6명 함께']"
+  },
+  {
+   "name": "D11 9명 — 9 + 1 = 10자리(3열 4행) · 맨 끝 빈 커피잔이 탭바에 안 가림 · 가로 넘침 0",
+   "ok": true,
+   "detail": "[9, 1, '9명 함께', {'bottom': 624, 'tabsTop': 715, 'y': 0}]"
+  },
+  {
+   "name": "D12 390×844 — 3열 유지 · 2명 + 커피잔 1 · 한 화면 · 가로 넘침 0 · 테이블 오른쪽 ≤ 380",
+   "ok": true,
+   "detail": "['119.328px 119.328px 119.344px', 2, 844, {'top': 123, 'bottom': 349, 'left': 10, 'right': 380, 'w': 370, 'h': 226}]"
+  },
+  {
+   "name": "E1 오늘 66칸(6·30·30) 그대로 · 세로 2줄 환경 캡션(3개 기본) · '오늘 기록 보기' 링크 0 · 한 화면",
+   "ok": true,
+   "detail": "[66, [6, 30, 30], 'column', 0]"
+  },
+  {
+   "name": "E2 설정 — '닉네임 변경' 행(모임 섹션) 그대로 → 탭하면 닉네임 시트(입력칸·'닉네임 저장') · 맨 아래 '방문자 통계' 행 추가",
+   "ok": true,
+   "detail": "[1, {'hasInput': True, 'btn': '닉네임 저장'}]"
+  },
+  {
+   "name": "E3 1/3 ±10분 조정 버튼 그대로 · 수정 3/3 주 버튼은 '저장하기' · 예시 줄 인라인 입력칸 유지",
+   "ok": true,
+   "detail": "[{'minus': True, 'plus': True, 't': '6:00'}, '저장하기']"
+  },
+  {
+   "name": "E4 위젯 딥링크 #verify → 오늘 탭 + 기상 인증(보상 사진) 시트 자동 열림 · 해시 정리 · 기록/설정 등 다른 것 안 열림",
+   "ok": true,
+   "detail": "{'hasSheet': True, 'kicker': '기상 인증 · 6:40~7:00', 'h3': '보상 사진 찍기', 'reward': '커피한잔', 'url': '', 'search': '?v=20261228-64'}"
+  },
+  {
+   "name": "E5 완료 카드 — '✓ 오늘도 해냈어요!'만 · '오늘 기록 보기 ›' 링크 0 · 360×780 한 화면 · 가로 넘침 0",
+   "ok": true,
+   "detail": "['✓오늘도 해냈어요!', 0, 780]"
+  },
+  {
+   "name": "E6 모임 — 헤더 '6:50 테이블'/'서로 다른 공간, 같은 아침.'/'N명 함께'만(닉네임 버튼 0) · 💬 배지만(☕ 없음) · 리액션 3종 0",
+   "ok": true,
+   "detail": "['6:50 테이블', '서로 다른 공간, 같은 아침.', 0]"
+  },
+  {
+   "name": "F1 닉네임 시트 — 왼쪽 아래 중복 '닫기' 링크 삭제(.sheet-link 0 · '닫기' 텍스트 0) · 오른쪽 위 ✕ 버튼 1개 · '닉네임 저장' 버튼",
+   "ok": true,
+   "detail": "{'closeBtns': 1, 'sheetLinks': [], 'txt': '✕모임 닉네임어떤 닉네임으로 남길까요?상황과 피드백에 표시되는 이름이에요. 이 기기에 저장되고 다음 글부터 바로 쓰여요.닉네임 저장', 'btns': ['닉네임 저장']}"
+  },
+  {
+   "name": "F2 오늘의 기록 시트('오늘은 어땠어요?')도 하단 중복 '닫기' 링크 삭제 — .sheet-link 0 · '닫기' 텍스트 0 · ✕ 버튼 1개",
+   "ok": true,
+   "detail": "{'closeBtns': 1, 'sheetLinks': [], 'txt': '✕오늘의 기록오늘은 어땠어요?그대로 남기면 내일 난이도를 맞춰 드려요.완료했어요!6:50 기상›조금만 했어요.최소 기준만›오늘은 못 했어요.이유 남기기›', 'h3': '오늘은 어땠어요?'}"
+  },
+  {
+   "name": "F3 보상 사진 찍기 시트(시간 안) — '앨범·파일에서 선택' 링크 완전 삭제(.wake-album 0 · #wakeCaptureAlbum 0 · '앨범' 문구 0) · 📷 보상 사진 찍기 버튼만 · ✕ 1개",
+   "ok": true,
+   "detail": "[False, False, {'tag': 'BUTTON', 'txt': '📷 보상 사진 찍기', 'action': 'wakeCameraOpen'}, []]"
+  },
+  {
+   "name": "F4 카메라 열기 실패 fallback — '카메라를 바로 열 수 없어요' + '보상 사진 찍기' 파일 입력(label) capture='environment' · 앨범 링크 0 · 앨범 안내 문구 0",
+   "ok": true,
+   "detail": "['카메라를 바로 열 수 없어요', {'tag': 'LABEL', 'txt': '📷 보상 사진 찍기', 'action': None}, [{'id': 'wakeCapture', 'capture': 'environment', 'accept': 'image/*', 'inLabel': True}], '아래 버튼을 눌러 카메라로 보상 사진을 찍어 주세요.']"
+  },
+  {
+   "name": "F5 찰칵 → 미리보기 — '사진 다시 찍기'도 camera capture='environment' 파일 입력(#wakeCaptureRetake) · 앨범 링크 0 · '기상 인증 완료' 버튼",
+   "ok": true,
+   "detail": "[{'tag': 'LABEL', 'txt': '사진 다시 찍기', 'inputId': 'wakeCaptureRetake', 'capture': 'environment'}, False, False]"
+  },
+  {
+   "name": "F6 시간 밖(08:05) — 잠금 시트 → '연습으로 찍어 보기' → 연습 시트에도 '앨범·파일에서 선택' 없음 · 📷 보상 사진 찍기만(연습 안내 한 줄)",
+   "ok": true,
+   "detail": "['6:40~7:00에 열려요', False, '연습 · 모임에는 올라가지 않아요', {'tag': 'BUTTON', 'txt': '📷 보상 사진 찍기', 'action': 'wakeCameraOpen'}, False]"
+  },
+  {
+   "name": "G1 라이브 카메라 뷰 — '카메라 닫기' 링크/버튼 완전 삭제(.wake-cam-close 0 · data-action=wakeCamClose 0 · '카메라 닫기' 문구 0 · .sheet-link 0) · 찰칵 버튼과 캡션 한 줄·✕ 1개 유지 · 카메라 영상 표시",
+   "ok": true,
+   "detail": "['📸 찰칵', 0, [], 1, '촬영 시각이 사진 아래에 자동으로 찍혀요.', ['live']]"
+  },
+  {
+   "name": "G2 라이브 카메라에서 ✕ 닫기 → track.stop() 1회 호출 · track readyState=ended · 시트 닫힘(#wakeCamVideo 0 · .sheet 0)",
+   "ok": true,
+   "detail": "[1, ['ended'], False, False]"
+  },
+  {
+   "name": "G3 라이브 카메라에서 배경 탭 → track.stop() 호출(누적 2회) · track ended · 시트 닫힘",
+   "ok": true,
+   "detail": "[1, 2, ['ended'], False]"
+  },
+  {
+   "name": "G4 찰칵 촬영 완료 → track.stop() 호출(누적 3회) · track ended · 미리보기 전환 · '카메라 닫기' 0 · .sheet-link는 '사진 다시 찍기'만",
+   "ok": true,
+   "detail": "[3, ['ended'], True, ['사진 다시 찍기']]"
+  },
+  {
+   "name": "G5 390×844 라이브 카메라 — '카메라 닫기' 0 · .sheet-link 0 · 찰칵 버튼 전체 폭(좌≥12·우≤378) · 가로 넘침 0 · ✕ 닫기 track.stop()·ended",
+   "ok": true,
+   "detail": "[0, [], {'left': 20, 'right': 370, 'top': 739, 'bottom': 797, 'w': 350, 'h': 58}, 390, 1, ['ended']]"
+  },
+  {
+   "name": "Z1 JS 오류·콘솔 에러 0건 (abacus·API 모두 로컬 모의 응답 · 'Failed to load resource' 네트워크 로그 제외)",
+   "ok": true,
+   "detail": "[]"
+  }
+ ]
+}
