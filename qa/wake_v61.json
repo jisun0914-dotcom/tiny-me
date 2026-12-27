@@ -2,7 +2,7 @@
  "version": "20261227-61",
  "passed": 78,
  "total": 78,
- "at": "2026-12-27T20:43:38+09:00",
+ "at": "2026-12-27T20:48:00+09:00",
  "results": [
   {
    "name": "A1 오늘 화면 — 환경 캡션이 세로 줄(column · 가운데 정렬) · 항목 3개",
@@ -212,12 +212,12 @@
   {
    "name": "D17 한마디 '좋은 아침!' 전송 → habit_group_comments POST {post_id:502, nickname, message} · 시트 댓글 목록에 표시 · 입력칸 비움",
    "ok": true,
-   "detail": "[{'post_id': 502, 'nickname': '따뜻한 물방울 78', 'message': '좋은 아침!'}, ['따뜻한좋은 아침!'], {'id': 'teamSay-502', 'ph': '한마디 건네기', 'val': '', 'h': 42}]"
+   "detail": "[{'post_id': 502, 'nickname': '다정한 물방울 18', 'message': '좋은 아침!'}, ['다정한좋은 아침!'], {'id': 'teamSay-502', 'ph': '한마디 건네기', 'val': '', 'h': 42}]"
   },
   {
    "name": "D18 한마디 Enter 전송 — '굿모닝이에요' POST · 시트 댓글 목록 2개",
    "ok": true,
-   "detail": "[{'post_id': 502, 'nickname': '따뜻한 물방울 78', 'message': '굿모닝이에요'}, ['따뜻한좋은 아침!', '따뜻한굿모닝이에요']]"
+   "detail": "[{'post_id': 502, 'nickname': '다정한 물방울 18', 'message': '굿모닝이에요'}, ['다정한좋은 아침!', '다정한굿모닝이에요']]"
   },
   {
    "name": "D19 빈 한마디 전송 → 거부(토스트 '한마디를 적어 주세요.') · POST 없음",
@@ -227,7 +227,7 @@
   {
    "name": "D20 새로고침 후 유지 — 👏 대단해요 1(서버 cheers)·활성 · 🌿 파이팅 1·활성 · 한마디 2개 표시",
    "ok": true,
-   "detail": "[[{'kind': 'good', 'txt': '☕ 굿모닝 0', 'on': False, 'pressed': 'false', 'num': '0', 'bg': 'rgb(255, 253, 248)'}, {'kind': 'wow', 'txt': '👏 대단해요 1', 'on': True, 'pressed': 'true', 'num': '1', 'bg': 'rgb(247, 230, 204)'}, {'kind': 'cheer', 'txt': '🌿 파이팅 1', 'on': True, 'pressed': 'true', 'num': '1', 'bg': 'rgb(247, 230, 204)'}], ['따뜻한좋은 아침!', '따뜻한굿모닝이에요']]"
+   "detail": "[[{'kind': 'good', 'txt': '☕ 굿모닝 0', 'on': False, 'pressed': 'false', 'num': '0', 'bg': 'rgb(255, 253, 248)'}, {'kind': 'wow', 'txt': '👏 대단해요 1', 'on': True, 'pressed': 'true', 'num': '1', 'bg': 'rgb(247, 230, 204)'}, {'kind': 'cheer', 'txt': '🌿 파이팅 1', 'on': True, 'pressed': 'true', 'num': '1', 'bg': 'rgb(247, 230, 204)'}], ['다정한좋은 아침!', '다정한굿모닝이에요']]"
   },
   {
    "name": "D21 테이블로 돌아오면 두 번째 폴라로이드에 '☕ 1' 배지 · 첫 자리 '☕ 2' 그대로 · '☕ 굿모닝'은 해제 유지",
@@ -257,17 +257,17 @@
   {
    "name": "E4 서버 기록 POST — group_key 'wake-650' · message '기상 인증 · 06:48 · 커피한잔' · cheers 0",
    "ok": true,
-   "detail": "{'group_key': 'wake-650', 'nickname': '반짝이는 별 31', 'message': '기상 인증 · 06:48 · 커피한잔', 'cheers': 0, 'days': 1, 'streak': 1, 'habit_title': '', 'success_days': 1}"
+   "detail": "{'group_key': 'wake-650', 'nickname': '용기있는 열매 85', 'message': '기상 인증 · 06:48 · 커피한잔', 'cheers': 0, 'days': 1, 'streak': 1, 'habit_title': '', 'success_days': 1}"
   },
   {
    "name": "E5 내가 인증하면 내 자리(첫 칸)에 실제 사진 폴라로이드 — '3명 함께' · 세이지 점 + '나' 라벨 · '… · 06:48' · 사진 720px JPEG",
    "ok": true,
-   "detail": "[['tbl-seat is-seated is-mine', True, 640, '반짝이는 · 06:48나', True, '나'], ['tbl-seat is-seated', False, 0, '룩말 · 06:47', False, None], ['tbl-seat is-seated', False, 0, '성실한 · 06:44', False, None], ['tbl-seat is-empty', False, 0, None, False, None], ['tbl-seat is-empty', False, 0, None, False, None], ['tbl-seat is-empty', False, 0, None, False, None]]"
+   "detail": "[['tbl-seat is-seated is-mine', True, 640, '용기있는 · 06:48나', True, '나'], ['tbl-seat is-seated', False, 0, '룩말 · 06:47', False, None], ['tbl-seat is-seated', False, 0, '성실한 · 06:44', False, None], ['tbl-seat is-empty', False, 0, None, False, None], ['tbl-seat is-empty', False, 0, None, False, None], ['tbl-seat is-empty', False, 0, None, False, None]]"
   },
   {
    "name": "E6 내 사진 확대 시트 — 큰 폴라로이드에 실제 사진 · 보상 '커피한잔' · '… · 06:48 · 연속 1일째' + '나' 라벨 · 시트 높이 ≤ 780",
    "ok": true,
-   "detail": "['커피한잔', '반짝이는 별 31 · 06:48 · 연속 1일째나', 640, 464]"
+   "detail": "['커피한잔', '용기있는 열매 85 · 06:48 · 연속 1일째나', 640, 464]"
   },
   {
    "name": "F1 빈 테이블 — '빈 테이블' · 6자리 모두 커피잔 · '아직 아무도' 빈 카드 없음 · 인증 버튼·칩 없음",
@@ -347,7 +347,7 @@
   {
    "name": "H3 오프라인 확대 시트 — ☕ 굿모닝 토글 1·활성 · 한마디 로컬 저장 · 보상 '커피한잔'",
    "ok": true,
-   "detail": "[{'kind': 'good', 'txt': '☕ 굿모닝 1', 'on': True, 'pressed': 'true', 'num': '1', 'bg': 'rgb(247, 230, 204)'}, ['꾸준한혼자서도 굿모닝'], '커피한잔']"
+   "detail": "[{'kind': 'good', 'txt': '☕ 굿모닝 1', 'on': True, 'pressed': 'true', 'num': '1', 'bg': 'rgb(247, 230, 204)'}, ['성실한혼자서도 굿모닝'], '커피한잔']"
   },
   {
    "name": "I1 3/3 세팅 예시 3줄이 인라인 편집 입력칸 — 왼쪽 체크박스 그대로 · 오른쪽 ✎ 힌트 · 기본 문구 3개 · '+ 추가'",
