@@ -644,6 +644,12 @@ ul,ol{margin:0;padding:0;list-style:none}
 .set-row.row-toggle{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .set-row.row-toggle:active{background:var(--sage-soft)}
 .set-row.row-toggle .rk{padding:6px 0;margin:-6px 0}
+/* v20261227-62: 설정 화면 '닉네임 변경' 행 — 현재 닉네임 + ✎ */
+.set-row-btn{width:100%;background:none;border:0;border-bottom:1px solid var(--line-soft);font:inherit;color:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.set-row-btn:last-child{border-bottom:0}
+.set-row-btn:active{background:var(--sage-soft)}
+.set-row-btn .rv b{font-weight:800;color:var(--sage-deep)}
+.set-row-btn .set-arrow{font-size:12px;color:#C9C3B5;opacity:.85}
 .time-input{border:1px solid var(--line);border-radius:10px;background:#fff;padding:7px 9px;font-size:13px;font-variant-numeric:tabular-nums;outline:none}
 .time-input:focus{border-color:var(--sage)}
 .set-btn{display:block;width:100%;text-align:left;padding:14px 15px;font-size:13.5px;border-bottom:1px solid var(--line-soft);color:var(--charcoal)}
@@ -829,7 +835,7 @@ ul,ol{margin:0;padding:0;list-style:none}
 .quest-link:active{color:var(--sage-deep)}
 
 /* --- 실천 완료 패널 (가운데 정렬 · CLEAR 도장 없음) --- */
-/* v20261226-54: '오늘 기록 보기 ›' 링크를 '오늘도 해냈어요!' 바로 아래 줄 가운데로 (세로 정렬·gap 6px) */
+/* v20261227-62: '오늘 기록 보기 ›' 링크를 삭제하고 결과 배지만 깔끔하게 남깁니다 */
 .record-panel{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:9px;padding-top:8px;border-top:1px solid var(--line);text-align:center}
 .rp-head{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:15px;font-weight:700;letter-spacing:-.015em;color:var(--sage-deep)}
 .rp-head .mark{flex:0 0 auto;width:21px;height:21px;border-radius:50%;display:grid;place-items:center;background:var(--sage);color:#fff;font-size:11px;font-weight:700}
@@ -837,9 +843,6 @@ ul,ol{margin:0;padding:0;list-style:none}
 .record-panel.is-missed .rp-head .mark{background:#EADFD8;color:var(--rose)}
 .record-sub{margin-top:3px;font-size:12px;color:var(--muted);letter-spacing:-.005em;word-break:keep-all}
 .rp-next{margin-top:6px;padding:5px 12px;border-radius:11px;background:color-mix(in srgb,var(--sage-soft) 52%,#fff);font-size:12px;line-height:1.4;color:var(--sage-deep);letter-spacing:-.005em;word-break:keep-all}
-.rp-link{margin-top:0;padding:3px 8px;font-size:11.5px;color:var(--faint);letter-spacing:.01em}
-.rp-link span{margin-left:2px;opacity:.75}
-.rp-link:active{color:var(--sage-deep)}
 /* --- 환경 만들기 카드 (접기·펼치기) --- */
 /* --- 두 번 거르기 주의 배너 (v20261218-29) — 부드러운 앰버/코랄 톤 --- */
 .skip-warn{

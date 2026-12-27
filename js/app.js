@@ -476,14 +476,14 @@
       sub = log.reason ? '이유 · ' + esc(log.reason) : '이유를 남겨 주세요.';
       missed = true; mark = '–';
     }
-    /* 보상은 완료 순간 선물상자(v20261217-19)와 '오늘 기록 보기' 시트에서만 보여 줍니다.
+    /* 보상은 완료 순간 선물상자(v20261217-19)에서 보여 줍니다.
        카드 완료 영역의 '🎁 나를 위한 보상' 한 줄은 중복이라 없앴습니다(v20261218-20).
        체감 난이도 질문(가뿐해요/딱 좋아요/좀 버거워요)과 난이도별 내일 안내 줄도
-       완료 화면에서 빼고(v20261218-29) 결과 배지와 '오늘 기록 보기'만 깔끔하게 남깁니다. */
+       완료 화면에서 빼고(v20261218-29) 결과 배지만 남겼습니다.
+       v20261227-62: 사용자 요청으로 '오늘 기록 보기 ›' 링크를 완전히 삭제했습니다. */
     return '<div class="record-panel' + (missed ? ' is-missed' : '') + (cleared ? ' is-cleared' : '') + '">' +
         '<div class="rp-head"><span class="mark" aria-hidden="true">' + mark + '</span><span class="rp-line">' + line + '</span></div>' +
         (sub ? '<p class="record-sub">' + sub + '</p>' : '') +
-        '<button type="button" class="rp-link" data-action="openHabitRecordSheet">오늘 기록 보기 <span aria-hidden="true">›</span></button>' +
       '</div>';
   }
   function planLineHtml(lv) {
@@ -995,8 +995,9 @@
       if (seen[id]) return;
       seen[id] = true;
       var L = localRec || localById[id] || null;
+      /* v20261227-62: 내 인증은 이 기기의 최신 닉네임을 우선 표시(닉네임 변경 직후 내 폴라로이드에도 바로 반영) */
       out.push({
-        id: id, nickname: r.nickname || '익명', cheers: parseInt(r.cheers, 10) || 0,
+        id: id, nickname: (L && L.nickname) ? L.nickname : (r.nickname || '익명'), cheers: parseInt(r.cheers, 10) || 0,
         created_at: (L && L.created_at) || r.created_at || '', streak: parseInt(r.streak, 10) || 0,
         days: parseInt(r.days, 10) || 0, mine: !!L,
         message: String(r.message || (L && L.message) || ''),
@@ -1097,9 +1098,11 @@
      '서로 다른 공간, 같은 아침.' — 위에서 내려다보는(Top-down) 우드 카페 테이블(2열×3행 = 기본 6자리).
      · 빈 자리 = 린넨 코스터 위 탑뷰 커피잔 SVG(크레마 · 손잡이 · 그림자 · 은은한 김)
      · 인증한 자리 = 살짝 기울어진(-3°~+3°) 폴라로이드(사진 또는 아침 창가 커피 일러스트)
-       + 하단 흰 여백 '닉네임 · 06:48'(내 자리는 세이지 점 + '나' 라벨) + 응원 배지('☕ N', 있을 때만)
+       + 하단 흰 여백 '닉네임 · 06:48'(내 자리는 세이지 점 + '나' 라벨) + 한마디 배지('💬 N', 댓글이 있을 때만)
      · 폴라로이드를 누르면 확대 시트: 큰 폴라로이드 + 보상 + '닉네임 · HH:MM · 연속 N일째'
-       + 원터치 아침 인사 3종(☕ 굿모닝 · 👏 대단해요 · 🌿 파이팅) + 짧은 한마디(댓글)
+       + 한마디(댓글) 목록 + '한마디 건네기' 입력·전송
+     · v20261227-62: 확대 시트의 원터치 인사 3종(☕ 굿모닝 · 👏 대단해요 · 🌿 파이팅) 줄을 삭제하고,
+       테이블 폴라로이드 배지를 응원(☕ N) → 한마디 댓글 수('💬 N', 있을 때만)로 바꿉니다.
      · 빈 커피잔 자리를 누르면 조용히 '아직 비어 있는 자리예요' 안내
      · v20261227-61: 6자리 고정·'이전 테이블 더 보기'를 없앤 끝없이 이어지는 롱테이블 —
        인증자 전부를 2열로 끌어 내리고, 맨 끝에 빈 커피잔을 1잔(홀수) 또는 2잔(짝수) 두어
@@ -1176,8 +1179,9 @@
     var shot = it.photo
       ? '<span class="tbl-shot"><img class="cafe-photo" src="' + esc(it.photo) + '" alt="" loading="lazy"></span>'
       : '<span class="tbl-shot">' + cafeIllusHtml() + '</span>';
-    var cheers = parseInt(it.cheers, 10) || 0;
-    var badge = cheers > 0 ? '<span class="tbl-cheer num" aria-label="응원 ' + cheers + '">☕ ' + cheers + '</span>' : '';
+    /* v20261227-62: 우상단 배지 — 응원(☕ N) 대신 한마디(댓글)가 있을 때만 '💬 N'(0개면 배지 없음) */
+    var sayCount = (it.comments || []).length;
+    var badge = sayCount > 0 ? '<span class="tbl-cheer num" aria-label="한마디 ' + sayCount + '">💬 ' + sayCount + '</span>' : '';
     return '<button type="button" class="tbl-seat is-seated' + (it.mine ? ' is-mine' : '') + '" data-action="openTeamCard" data-id="' + esc(id) + '"' +
         ' aria-label="' + esc(nm) + ' · ' + esc(tLabel) + ' 인증 사진 크게 보기">' +
       '<span class="tbl-pola" style="--rot:' + (o.rot || 0) + 'deg">' +
@@ -1192,10 +1196,9 @@
     '</button>';
   }
   function teamCardModalHtml(it) {
-    /* v20261227-60: 폴라로이드 터치 → 확대 시트(큰 폴라로이드 · 보상 · 닉네임·HH:MM·연속 N일째 · 인사 3종 · 한마디) */
+    /* v20261227-60: 폴라로이드 터치 → 확대 시트(큰 폴라로이드 · 보상 · 닉네임·HH:MM·연속 N일째 · 한마디)
+       v20261227-62: 원터치 인사 3종(☕ 굿모닝 · 👏 대단해요 · 🌿 파이팅) 줄 삭제 — 한마디만 남깁니다. */
     var id = String(it.id);
-    var local = wakeTeamsLocal();
-    var reacts = (local.reacts || {})[id] || {};
     var tLabel = teamClock(it.taken_at || it.created_at);
     var stamp = teamStamp(it.taken_at || it.created_at);
     var rewardTxt = String(it.reward || rewardFromMessage(it.message) || '').trim();
@@ -1203,12 +1206,6 @@
     var shot = it.photo
       ? '<span class="cm-shot"><img class="cafe-photo" src="' + esc(it.photo) + '" alt="기상 인증 보상 사진' + (rewardTxt ? ' · ' + esc(rewardTxt) : '') + '"></span>'
       : '<span class="cm-shot">' + cafeIllusHtml() + '</span>';
-    var reactBtns = TEAM_REACTS.map(function (r) {
-      var on = !!reacts[r.key];
-      var cnt = r.key === 'wow' ? (parseInt(it.cheers, 10) || 0) : (on ? 1 : 0);
-      return '<button type="button" class="cafe-react' + (on ? ' is-on' : '') + '" data-action="reactTeam" data-id="' + esc(id) + '" data-kind="' + r.key + '" aria-pressed="' + (on ? 'true' : 'false') + '">' +
-        '<span aria-hidden="true">' + r.emoji + '</span> ' + r.label + ' <b class="num">' + cnt + '</b></button>';
-    }).join('');
     var says = it.comments || [];
     var saysHtml = says.length ? '<div class="cm-says">' + says.map(function (c) {
       return '<p class="cafe-say-item"><b>' + esc(teamFirstName(c.nickname || '익명')) + '</b>' + esc(c.message || '') + '</p>';
@@ -1222,7 +1219,6 @@
           '<div class="cm-cap"><span class="cm-reward">' + esc(rewardTxt) + '</span><span class="cm-stamp num">' + esc(stamp) + '</span></div>' +
         '</div>' +
         '<p class="cm-by num"><b>' + esc(meta[0]) + '</b> · ' + esc(meta[1]) + (it.streak > 0 ? ' · 연속 ' + esc(String(it.streak)) + '일째' : '') + (it.mine ? '<em>나</em>' : '') + '</p>' +
-        '<div class="cm-reacts cafe-reacts">' + reactBtns + '</div>' +
         saysHtml +
         '<div class="cm-say cafe-say">' +
           '<input type="text" class="cafe-say-input" id="teamSay-' + esc(id) + '" maxlength="60" placeholder="한마디 건네기" autocomplete="off" value="' + esc(draft) + '">' +
@@ -1251,6 +1247,8 @@
       ? '<b class="num">' + plan.seated + '</b><span>명 함께</span>'
       : '<span>빈 테이블</span>';
     var countAria = plan.seated > 0 ? (plan.seated + '명 함께') : '빈 테이블';
+    /* v20261227-62: 모임 헤더는 '6:50 테이블' / '서로 다른 공간, 같은 아침.' / 'N명 함께'만 유지합니다.
+       닉네임 변경 버튼은 모임 헤더가 아니라 오늘 → 설정 화면 안에 둡니다(사용자 확정: '2번으로 가자'). */
     var note = ui.team.offline ? '<p class="group-offline tbl-offline">지금은 서버에 연결하지 못해 이 기기에만 표시되고 있어요.</p>' : '';
     return '<div class="tbl-wrap">' +
       '<header class="tbl-head">' +
@@ -2410,9 +2408,17 @@
        '습관' 섹션(습관 목록·목표 취침·주말 토글·기상 미션 미리보기·초기화)과
        '전날 밤 준비' 섹션(준비 체크리스트·알림 시간·알림 권한·지금 체크리스트 열기)을 통째로 뺐습니다.
        남기는 것은 데이터 · 지원 현황 · 정보 섹션뿐입니다. (메인 오른쪽 위 '수정'은 그대로) */
+    /* v20261227-62: '자기 닉네임 어떻게 바꿔?' → 오늘 → 설정 화면 안에 '닉네임 변경' 행(현재 닉네임 ✎) */
+    var myNick = anonNick();
     return '<div class="page-overlay" role="dialog" aria-label="설정">' +
       '<div class="ov-head"><h1>' + S.t('settings') + '</h1><button type="button" class="ov-close" data-action="closeSettings" aria-label="닫기">✕</button></div>' +
       '<div class="ov-brand">' + D.APP.name + ' · ' + D.APP.slogan + '</div>' +
+
+      '<div class="set-section"><div class="set-title">모임</div><div class="set-card">' +
+      '<button type="button" class="set-row set-row-btn" data-action="openNickEdit" aria-label="닉네임 변경 (현재 ' + esc(myNick) + ')">' +
+      '<span class="rk">닉네임 변경<small>모임의 한마디·폴라로이드에 보이는 내 이름</small></span>' +
+      '<span class="rv"><b class="set-nick-val">' + esc(myNick) + '</b><span class="set-arrow" aria-hidden="true">✎</span></span></button>' +
+      '</div></div>' +
 
       '<div class="set-section"><div class="set-title">데이터</div><div class="set-card">' +
       '<button type="button" class="set-btn" data-action="exportData">JSON으로 백업하기 <span class="arrow">↓</span></button>' +
@@ -2864,6 +2870,12 @@
       var v = String(el ? el.value : '').replace(/\s+/g, ' ').trim().slice(0, 16);
       if (!v) { toast('닉네임을 적어 주세요.'); if (el) el.focus(); return; }
       try { localStorage.setItem('tinyme.nick.v1', v); } catch (e) {}
+      /* v20261227-62: 이 기기에 남긴 내 인증의 닉네임도 함께 바꿔 내 폴라로이드에 바로 반영합니다. */
+      try {
+        var nst = wakeTeamsLocal(), nch = false;
+        (nst.checkins || []).forEach(function (x) { if (x && x.nickname !== v) { x.nickname = v; nch = true; } });
+        if (nch) wakeTeamsSave(nst);
+      } catch (e1) {}
       closeSheet();
       render();
       toast('닉네임을 "' + v + '"로 바꿨어요.');
