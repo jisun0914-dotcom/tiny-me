@@ -2,7 +2,7 @@
  "version": "20261227-60",
  "passed": 69,
  "total": 69,
- "at": "2026-12-27T20:25:32+09:00",
+ "at": "2026-12-27T20:28:31+09:00",
  "results": [
   {
    "name": "A1 오늘 화면 — 환경 캡션이 세로 줄(column · 가운데 정렬) · 항목 3개",
@@ -207,12 +207,12 @@
   {
    "name": "D17 한마디 '좋은 아침!' 전송 → habit_group_comments POST {post_id:502, nickname, message} · 시트 댓글 목록에 표시 · 입력칸 비움",
    "ok": true,
-   "detail": "[{'post_id': 502, 'nickname': '씩씩한 산들바람 90', 'message': '좋은 아침!'}, ['씩씩한좋은 아침!'], {'id': 'teamSay-502', 'ph': '한마디 건네기', 'val': '', 'h': 42}]"
+   "detail": "[{'post_id': 502, 'nickname': '따뜻한 물방울 49', 'message': '좋은 아침!'}, ['따뜻한좋은 아침!'], {'id': 'teamSay-502', 'ph': '한마디 건네기', 'val': '', 'h': 42}]"
   },
   {
    "name": "D18 한마디 Enter 전송 — '굿모닝이에요' POST · 시트 댓글 목록 2개",
    "ok": true,
-   "detail": "[{'post_id': 502, 'nickname': '씩씩한 산들바람 90', 'message': '굿모닝이에요'}, ['씩씩한좋은 아침!', '씩씩한굿모닝이에요']]"
+   "detail": "[{'post_id': 502, 'nickname': '따뜻한 물방울 49', 'message': '굿모닝이에요'}, ['따뜻한좋은 아침!', '따뜻한굿모닝이에요']]"
   },
   {
    "name": "D19 빈 한마디 전송 → 거부(토스트 '한마디를 적어 주세요.') · POST 없음",
@@ -222,7 +222,7 @@
   {
    "name": "D20 새로고침 후 유지 — 👏 대단해요 1(서버 cheers)·활성 · 🌿 파이팅 1·활성 · 한마디 2개 표시",
    "ok": true,
-   "detail": "[[{'kind': 'good', 'txt': '☕ 굿모닝 0', 'on': False, 'pressed': 'false', 'num': '0', 'bg': 'rgb(255, 253, 248)'}, {'kind': 'wow', 'txt': '👏 대단해요 1', 'on': True, 'pressed': 'true', 'num': '1', 'bg': 'rgb(247, 230, 204)'}, {'kind': 'cheer', 'txt': '🌿 파이팅 1', 'on': True, 'pressed': 'true', 'num': '1', 'bg': 'rgb(247, 230, 204)'}], ['씩씩한좋은 아침!', '씩씩한굿모닝이에요']]"
+   "detail": "[[{'kind': 'good', 'txt': '☕ 굿모닝 0', 'on': False, 'pressed': 'false', 'num': '0', 'bg': 'rgb(255, 253, 248)'}, {'kind': 'wow', 'txt': '👏 대단해요 1', 'on': True, 'pressed': 'true', 'num': '1', 'bg': 'rgb(247, 230, 204)'}, {'kind': 'cheer', 'txt': '🌿 파이팅 1', 'on': True, 'pressed': 'true', 'num': '1', 'bg': 'rgb(247, 230, 204)'}], ['따뜻한좋은 아침!', '따뜻한굿모닝이에요']]"
   },
   {
    "name": "D21 테이블로 돌아오면 두 번째 폴라로이드에 '☕ 1' 배지 · 첫 자리 '☕ 2' 그대로 · '☕ 굿모닝'은 해제 유지",
@@ -242,7 +242,7 @@
   {
    "name": "E2 찰칵 → 정식 미리보기 — 타임스탬프 사진(가짜 카메라 640×480, 최대 720px) · '연습' 배지 없음 · 캡션 '2026.12.27 06:48' · 버튼 '기상 인증 완료'",
    "ok": true,
-   "detail": "[{'src': 'data:image/jpeg;base64,', 'len': 19623, 'nw': 640, 'nh': 480}, None, '2026.12.27 06:48', ['기상 인증 완료'], ['사진 다시 찍기'], '커피한잔']"
+   "detail": "[{'src': 'data:image/jpeg;base64,', 'len': 19979, 'nw': 640, 'nh': 480}, None, '2026.12.27 06:48', ['기상 인증 완료'], ['사진 다시 찍기'], '커피한잔']"
   },
   {
    "name": "E3 기상 인증 완료 → 축하 상자에 보상 '커피한잔' · 오늘 완료 한 화면('오늘도 해냈어요!'·'오늘 기록 보기'까지 360×780 안 잘림)",
@@ -252,17 +252,17 @@
   {
    "name": "E4 서버 기록 POST — group_key 'wake-650' · message '기상 인증 · 06:48 · 커피한잔' · cheers 0",
    "ok": true,
-   "detail": "{'group_key': 'wake-650', 'nickname': '꾸준한 열매 40', 'message': '기상 인증 · 06:48 · 커피한잔', 'cheers': 0, 'days': 1, 'streak': 1, 'habit_title': '', 'success_days': 1}"
+   "detail": "{'group_key': 'wake-650', 'nickname': '성실한 물방울 10', 'message': '기상 인증 · 06:48 · 커피한잔', 'cheers': 0, 'days': 1, 'streak': 1, 'habit_title': '', 'success_days': 1}"
   },
   {
    "name": "E5 내가 인증하면 내 자리(첫 칸)에 실제 사진 폴라로이드 — '3/6' · 세이지 점 + '나' 라벨 · '… · 06:48' · 사진 720px JPEG",
    "ok": true,
-   "detail": "[['tbl-seat is-seated is-mine', True, 640, '꾸준한 · 06:48나', True, '나'], ['tbl-seat is-seated', False, 0, '룩말 · 06:47', False, None], ['tbl-seat is-seated', False, 0, '성실한 · 06:44', False, None], ['tbl-seat is-empty', False, 0, None, False, None], ['tbl-seat is-empty', False, 0, None, False, None], ['tbl-seat is-empty', False, 0, None, False, None]]"
+   "detail": "[['tbl-seat is-seated is-mine', True, 640, '성실한 · 06:48나', True, '나'], ['tbl-seat is-seated', False, 0, '룩말 · 06:47', False, None], ['tbl-seat is-seated', False, 0, '성실한 · 06:44', False, None], ['tbl-seat is-empty', False, 0, None, False, None], ['tbl-seat is-empty', False, 0, None, False, None], ['tbl-seat is-empty', False, 0, None, False, None]]"
   },
   {
    "name": "E6 내 사진 확대 시트 — 큰 폴라로이드에 실제 사진 · 보상 '커피한잔' · '… · 06:48 · 연속 1일째' + '나' 라벨 · 시트 높이 ≤ 780",
    "ok": true,
-   "detail": "['커피한잔', '꾸준한 열매 40 · 06:48 · 연속 1일째나', 640, 464]"
+   "detail": "['커피한잔', '성실한 물방울 10 · 06:48 · 연속 1일째나', 640, 464]"
   },
   {
    "name": "F1 빈 테이블 — '0/6' · 6자리 모두 커피잔 · '아직 아무도' 빈 카드 없음 · 인증 버튼·칩 없음",
