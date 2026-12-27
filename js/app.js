@@ -76,7 +76,7 @@
     coachDraft: null,
     coachPreferAI: false,
     group: { filter: null, loadedKey: null, loading: false, items: [], offline: false, draft: '', showHabit: true, open: {}, commentDrafts: {} },
-    team: { filter: null, loadedKey: null, loading: false, loaded: false, offline: false, server: [], says: {}, openId: null, expand: false },
+    team: { filter: null, loadedKey: null, loading: false, loaded: false, offline: false, server: [], says: {}, openId: null },
     wakeMission: null,
     cal: null,
     confirm: null,
@@ -1093,7 +1093,7 @@
     }).catch(function () { /* 오프라인이어도 이 기기 로컬 인증은 남습니다 */ });
     return rec;
   }
-  /* ---------------- v20261227-60 탑뷰 우드 테이블 카페 ----------------
+  /* ---------------- v20261227-60 → v20261227-61 탑뷰 우드 롱테이블 카페 ----------------
      '서로 다른 공간, 같은 아침.' — 위에서 내려다보는(Top-down) 우드 카페 테이블(2열×3행 = 기본 6자리).
      · 빈 자리 = 린넨 코스터 위 탑뷰 커피잔 SVG(크레마 · 손잡이 · 그림자 · 은은한 김)
      · 인증한 자리 = 살짝 기울어진(-3°~+3°) 폴라로이드(사진 또는 아침 창가 커피 일러스트)
@@ -1101,10 +1101,19 @@
      · 폴라로이드를 누르면 확대 시트: 큰 폴라로이드 + 보상 + '닉네임 · HH:MM · 연속 N일째'
        + 원터치 아침 인사 3종(☕ 굿모닝 · 👏 대단해요 · 🌿 파이팅) + 짧은 한마디(댓글)
      · 빈 커피잔 자리를 누르면 조용히 '아직 비어 있는 자리예요' 안내
-     · 6자리를 넘으면 테이블 아래 '이전 테이블 더 보기 ›'로 펼침
+     · v20261227-61: 6자리 고정·'이전 테이블 더 보기'를 없앤 끝없이 이어지는 롱테이블 —
+       인증자 전부를 2열로 끌어 내리고, 맨 끝에 빈 커피잔을 1잔(홀수) 또는 2잔(짝수) 두어
+       행을 깔끔하게 채웁니다(0~4명은 최소 6자리까지). 상단 우측은 'N명 함께' / '빈 테이블'.
      기존 habit_group_cheers(cheers 정수) · habit_group_comments(post_id) 스키마를 그대로 씁니다. */
-  var TBL_SEATS = 6;
+  var TBL_BASE_SEATS = 6;
   var TBL_ROTS = [-2.4, 2.2, -1.6, 2.6, -2.0, 1.4, -1.2, 2.0, -2.6, 1.6];
+  function tblSeatPlan(n) {
+    /* v20261227-61: 2열 롱테이블 자리 수 — 빈 커피잔으로 행(2칸)을 맞춥니다.
+       · 0~4명: 최소 6자리(2×3)까지 빈 커피잔
+       · 5명 이상: 홀수면 1잔(짝수 행 완성) · 짝수면 다음 줄 2잔(언제든 합석 가능한 롱테이블) */
+    var empties = n <= 4 ? (TBL_BASE_SEATS - n) : (n % 2 === 1 ? 1 : 2);
+    return { seated: n, empties: empties, total: n + empties };
+  }
   function cafeIllusHtml() {
     /* 사진이 없는 기록(옛/타인)의 폴라로이드용 — 따뜻한 아침 창가 · 커피 잔 미니 일러스트(정사각) */
     return '<span class="tbl-illus" aria-hidden="true">' +
@@ -1223,7 +1232,8 @@
   }
   function viewTeamHtml() {
     /* v20261227-58 유지: 시간대 선택 칩 없이 내 현재 활성 단계 기상 시간 모임으로 자동 입장.
-       v20261227-60: 위에서 내려다보는 우드 카페 테이블 — 기본 6자리(2열×3행), 빈 자리는 커피잔만. */
+       v20261227-60: 위에서 내려다보는 우드 카페 테이블.
+       v20261227-61: 끝없이 이어지는 2열 롱테이블 — 인증자 전부 + 맨 끝 빈 커피잔(행 맞춤), 펼침 버튼 없음. */
     var myKey = myTeamKey();
     ui.team.filter = myKey;
     var time = teamTimeLabel(myKey);
@@ -1231,21 +1241,16 @@
     var mineItem = items.filter(function (x) { return x.mine; })[0] || null;
     var others = items.filter(function (x) { return !x.mine; });
     var ordered = mineItem ? [mineItem].concat(others) : others.slice();
-    var expand = !!ui.team.expand;
-    var shown = expand ? ordered : ordered.slice(0, TBL_SEATS);
+    var plan = tblSeatPlan(ordered.length);
     var seatsHtml = '';
-    shown.forEach(function (x, i) {
+    ordered.forEach(function (x, i) {
       seatsHtml += tblSeatHtml({ kind: 'seated', item: x, rot: TBL_ROTS[i % TBL_ROTS.length] });
     });
-    if (!expand) {
-      for (var k = shown.length; k < TBL_SEATS; k++) seatsHtml += tblSeatHtml({ kind: 'empty', n: k });
-    }
-    var seated = shown.length;
-    var denom = Math.max(TBL_SEATS, seated);
-    var more = '';
-    if (ordered.length > TBL_SEATS) {
-      more = '<button type="button" class="tbl-more" data-action="toggleTeamMore">' + (expand ? '접기 ›' : '이전 테이블 더 보기 ›') + '</button>';
-    }
+    for (var k = 0; k < plan.empties; k++) seatsHtml += tblSeatHtml({ kind: 'empty', n: ordered.length + k });
+    var countHtml = plan.seated > 0
+      ? '<b class="num">' + plan.seated + '</b><span>명 함께</span>'
+      : '<span>빈 테이블</span>';
+    var countAria = plan.seated > 0 ? (plan.seated + '명 함께') : '빈 테이블';
     var note = ui.team.offline ? '<p class="group-offline tbl-offline">지금은 서버에 연결하지 못해 이 기기에만 표시되고 있어요.</p>' : '';
     return '<div class="tbl-wrap">' +
       '<header class="tbl-head">' +
@@ -1253,12 +1258,12 @@
           '<h1 class="tbl-title"><b class="num">' + esc(time) + '</b> 테이블</h1>' +
           '<p class="tbl-sub">서로 다른 공간, 같은 아침.</p>' +
         '</div>' +
-        '<span class="tbl-count num" aria-label="' + denom + '자리 중 ' + seated + '명 착석">' + seated + '<span>/' + denom + '</span></span>' +
+        '<span class="tbl-count num" aria-label="' + countAria + '">' + countHtml + '</span>' +
       '</header>' +
       '<div class="tbl-table">' +
-        '<div class="tbl-grid" role="group" aria-label="' + esc(time) + ' 테이블 ' + denom + '자리">' + seatsHtml + '</div>' +
+        '<div class="tbl-grid" role="group" aria-label="' + esc(time) + ' 롱테이블 · ' + countAria + '">' + seatsHtml + '</div>' +
       '</div>' +
-      more + note +
+      note +
     '</div>';
   }
   /* v20261227-60: 확대 시트가 열려 있으면 리액션·한마디 뒤에도 같은 자리를 다시 그립니다(깜빡임 없이). */
@@ -3066,11 +3071,6 @@
       if (!item) { toast('아직 비어 있는 자리예요'); return; }
       ui.team.openId = String(id);
       openSheet(teamCardModalHtml(item));
-    },
-    /* v20261227-60: 6자리를 넘으면 '이전 테이블 더 보기 ›'로 펼치고 접기 */
-    toggleTeamMore: function () {
-      ui.team.expand = !ui.team.expand;
-      render();
     },
     openWakeMission: function () {
       if (!S.active()) return;
