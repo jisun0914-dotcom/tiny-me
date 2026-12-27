@@ -76,7 +76,7 @@
     coachDraft: null,
     coachPreferAI: false,
     group: { filter: null, loadedKey: null, loading: false, items: [], offline: false, draft: '', showHabit: true, open: {}, commentDrafts: {} },
-    team: { filter: null, loadedKey: null, loading: false, loaded: false, offline: false, server: [], says: {} },
+    team: { filter: null, loadedKey: null, loading: false, loaded: false, offline: false, server: [], says: {}, openId: null, expand: false },
     wakeMission: null,
     cal: null,
     confirm: null,
@@ -1093,66 +1093,107 @@
     }).catch(function () { /* 오프라인이어도 이 기기 로컬 인증은 남습니다 */ });
     return rec;
   }
-  /* ---------------- v20261227-59 모닝 카페 테이블 뷰 ----------------
-     모임(기상 인증) 방을 동네 모닝 카페에 잠깐 들른 같은 공기로:
-     · 상단 `{기상 시각} 테이블 · N명 착석` + 동그란 좌석 줄(오늘 인증한 사람 + 나 + 빈 의자)
-     · 인증 카드 = 폴라로이드(사진 또는 아침 창가 커피 잔 미니 일러스트 + 보상 + YYYY.MM.DD HH:MM)
-     · 원터치 아침 인사 3종(☕ 굿모닝 · 👏 대단해요 · 🌿 파이팅) + 짧은 한마디
+  /* ---------------- v20261227-60 탑뷰 우드 테이블 카페 ----------------
+     '서로 다른 공간, 같은 아침.' — 위에서 내려다보는(Top-down) 우드 카페 테이블(2열×3행 = 기본 6자리).
+     · 빈 자리 = 린넨 코스터 위 탑뷰 커피잔 SVG(크레마 · 손잡이 · 그림자 · 은은한 김)
+     · 인증한 자리 = 살짝 기울어진(-3°~+3°) 폴라로이드(사진 또는 아침 창가 커피 일러스트)
+       + 하단 흰 여백 '닉네임 · 06:48'(내 자리는 세이지 점 + '나' 라벨) + 응원 배지('☕ N', 있을 때만)
+     · 폴라로이드를 누르면 확대 시트: 큰 폴라로이드 + 보상 + '닉네임 · HH:MM · 연속 N일째'
+       + 원터치 아침 인사 3종(☕ 굿모닝 · 👏 대단해요 · 🌿 파이팅) + 짧은 한마디(댓글)
+     · 빈 커피잔 자리를 누르면 조용히 '아직 비어 있는 자리예요' 안내
+     · 6자리를 넘으면 테이블 아래 '이전 테이블 더 보기 ›'로 펼침
      기존 habit_group_cheers(cheers 정수) · habit_group_comments(post_id) 스키마를 그대로 씁니다. */
+  var TBL_SEATS = 6;
+  var TBL_ROTS = [-2.4, 2.2, -1.6, 2.6, -2.0, 1.4, -1.2, 2.0, -2.6, 1.6];
   function cafeIllusHtml() {
-    return '<div class="cafe-illus" aria-hidden="true">' +
-      '<svg viewBox="0 0 300 132" preserveAspectRatio="xMidYMid slice">' +
-        '<rect width="300" height="132" fill="#F8EAD5"/>' +
-        '<circle cx="232" cy="46" r="31" fill="#F6D28E" opacity=".28"/>' +
-        '<circle cx="232" cy="46" r="18" fill="#F5CE86"/>' +
-        '<rect x="150" y="14" width="136" height="86" rx="10" fill="#FFF9EE"/>' +
-        '<rect x="150" y="14" width="136" height="86" rx="10" fill="none" stroke="#E4CDAE" stroke-width="3"/>' +
-        '<path d="M150 57h136M218 14v86" stroke="#E4CDAE" stroke-width="3"/>' +
-        '<path d="M158 88c18-12 34-10 50-2 20 10 42 10 64 0v14h-114Z" fill="#E9D6BB"/>' +
-        '<rect x="0" y="100" width="300" height="32" fill="#E8D2B4"/>' +
-        '<rect x="0" y="100" width="300" height="5" fill="#D9BE98"/>' +
-        '<ellipse cx="78" cy="105" rx="42" ry="7" fill="#D3B48C" opacity=".55"/>' +
-        '<path d="M96 73c11 0 15 5 15 10s-4 10-15 10" fill="none" stroke="#C9AE8A" stroke-width="2.6"/>' +
-        '<path d="M52 66h44l-5 33a8 8 0 0 1-8 7H65a8 8 0 0 1-8-7Z" fill="#FFFDF8" stroke="#C9AE8A" stroke-width="2.6"/>' +
-        '<ellipse cx="74" cy="68" rx="21" ry="5" fill="#8A5E3B"/>' +
-        '<ellipse cx="74" cy="67" rx="21" ry="5" fill="#6E4A2E"/>' +
-        '<path d="M64 54c-4-6 4-8 0-14M74 52c-4-6 4-8 0-14M84 54c-4-6 4-8 0-14" fill="none" stroke="#C9AE8A" stroke-width="2.4" stroke-linecap="round" opacity=".85"/>' +
-        '<path d="M262 96c0-12 6-20 16-24-2 12-6 20-16 24ZM262 96c-1-9-4-15-10-19 1 9 4 15 10 19Z" fill="#7E9A77"/>' +
-        '<rect x="252" y="94" width="20" height="10" rx="3" fill="#E2C7A2"/>' +
+    /* 사진이 없는 기록(옛/타인)의 폴라로이드용 — 따뜻한 아침 창가 · 커피 잔 미니 일러스트(정사각) */
+    return '<span class="tbl-illus" aria-hidden="true">' +
+      '<svg viewBox="0 0 120 120" preserveAspectRatio="xMidYMid slice">' +
+        '<rect width="120" height="120" fill="#F6E6CE"/>' +
+        '<circle cx="88" cy="32" r="26" fill="#F6D28E" opacity=".35"/>' +
+        '<circle cx="88" cy="32" r="14" fill="#F5CE86"/>' +
+        '<rect x="56" y="10" width="56" height="56" rx="5" fill="#FFF9EE" stroke="#E1C9A6" stroke-width="3"/>' +
+        '<path d="M84 10v56M56 38h56" stroke="#E1C9A6" stroke-width="3"/>' +
+        '<path d="M58 62c10-8 20-7 30-2 10 5 18 6 24 3v7H58Z" fill="#E5CFAF"/>' +
+        '<rect x="0" y="66" width="120" height="54" fill="#E2C7A2"/>' +
+        '<rect x="0" y="66" width="120" height="4" fill="#CFAF86"/>' +
+        '<ellipse cx="52" cy="90" rx="34" ry="7" fill="#CBA97F" opacity=".55"/>' +
+        '<path d="M68 66c8 0 11 4 11 9s-3 9-11 9" fill="none" stroke="#B8976F" stroke-width="2.4"/>' +
+        '<path d="M34 58h40l-4 29a7 7 0 0 1-7 6H45a7 7 0 0 1-7-6Z" fill="#FFFDF8" stroke="#B8976F" stroke-width="2.4"/>' +
+        '<ellipse cx="54" cy="60" rx="19" ry="4.6" fill="#8A5E3B"/>' +
+        '<ellipse cx="54" cy="59.4" rx="19" ry="4.6" fill="#6E4A2E"/>' +
+        '<path d="M45 47c-4-6 4-8 0-14M55 45c-4-6 4-8 0-14M65 47c-4-6 4-8 0-14" fill="none" stroke="#FFFDF8" stroke-width="2.4" stroke-linecap="round" opacity=".9"/>' +
+        '<path d="M102 96c0-11 5-18 14-21-2 11-5 18-14 21ZM102 96c-1-8-4-13-9-17 1 8 4 13 9 17Z" fill="#7E9A77"/>' +
+        '<rect x="93" y="94" width="18" height="10" rx="3" fill="#E2C7A2"/>' +
       '</svg>' +
-    '</div>';
+    '</span>';
   }
-  function cafeSeatHtml(o) {
-    if (o.kind === 'seated') {
-      var it = o.item;
-      var nm = teamFirstName(it.nickname);
-      return '<div class="cafe-seat is-seated' + (it.mine ? ' is-mine' : '') + '" role="listitem" title="' + esc(it.nickname) + '">' +
-        '<span class="cafe-ava" aria-hidden="true">' + esc(nm.charAt(0)) + '<i class="cafe-seat-badge">' + (it.mine ? '✓' : '☕') + '</i></span>' +
-        '<span class="cafe-seat-n">' + esc(it.mine ? '나' : nm) + '</span></div>';
-    }
-    if (o.kind === 'me') {
-      return '<div class="cafe-seat is-empty is-me" role="listitem" title="내 자리">' +
-        '<span class="cafe-ava" aria-hidden="true">나</span>' +
-        '<span class="cafe-seat-n">나</span></div>';
-    }
-    if (o.kind === 'more') {
-      return '<div class="cafe-seat is-empty is-more" role="listitem"><span class="cafe-ava" aria-hidden="true">+' + o.n + '</span></div>';
-    }
-    return '<div class="cafe-seat is-empty is-blank" aria-hidden="true"><span class="cafe-ava"></span></div>';
+  function tblCupHtml(uid) {
+    /* 빈 자리 — 린넨 코스터 위 탑뷰 커피잔(크레마 · 손잡이 · 그림자 · 은은한 김) */
+    var idc = 'tblCof' + uid, idl = 'tblLn' + uid;
+    return '<svg class="tbl-cup-svg" viewBox="0 0 120 120" aria-hidden="true">' +
+      '<defs>' +
+        '<radialGradient id="' + idc + '" cx="42%" cy="38%" r="70%">' +
+          '<stop offset="0" stop-color="#9A6A3E"/><stop offset=".55" stop-color="#77492A"/><stop offset="1" stop-color="#5A3520"/>' +
+        '</radialGradient>' +
+        '<linearGradient id="' + idl + '" x1="0" y1="0" x2="1" y2="1">' +
+          '<stop offset="0" stop-color="#F1E6D2"/><stop offset="1" stop-color="#DCCAA9"/>' +
+        '</linearGradient>' +
+      '</defs>' +
+      '<ellipse cx="66" cy="69" rx="46" ry="42" fill="#3C2410" opacity=".26"/>' +
+      '<circle cx="59" cy="61" r="44" fill="url(#' + idl + ')"/>' +
+      '<circle cx="59" cy="61" r="44" fill="none" stroke="#C2A981" stroke-width="1.6" opacity=".85"/>' +
+      '<circle cx="59" cy="61" r="37" fill="none" stroke="#FFF8EA" stroke-width="1.2" stroke-dasharray="3 4" opacity=".75"/>' +
+      '<circle cx="58" cy="60" r="31" fill="#FFFDF8"/>' +
+      '<circle cx="58" cy="60" r="31" fill="none" stroke="#D9C5A4" stroke-width="1.6"/>' +
+      '<path d="M84 50c11-2 17 3 17 10s-6 12-17 10" fill="none" stroke="#EFE3CE" stroke-width="7" stroke-linecap="round"/>' +
+      '<path d="M84 50c11-2 17 3 17 10s-6 12-17 10" fill="none" stroke="#C9B18C" stroke-width="1.6" stroke-linecap="round"/>' +
+      '<circle cx="58" cy="60" r="24" fill="#EADBC2"/>' +
+      '<circle cx="58" cy="60" r="22" fill="url(#' + idc + ')"/>' +
+      '<path d="M44 54c6-7 17-8 24-3 5 3 9 3 12 1" fill="none" stroke="#D8A66C" stroke-width="2.6" stroke-linecap="round" opacity=".78"/>' +
+      '<path d="M47 65c7 6 18 6 25 1" fill="none" stroke="#C08A52" stroke-width="2.2" stroke-linecap="round" opacity=".55"/>' +
+      '<path d="M51 41c-5-6 4-8 0-14M61 39c-5-6 4-8 0-14" fill="none" stroke="#FFFDF8" stroke-width="2.6" stroke-linecap="round" opacity=".5"/>' +
+    '</svg>';
   }
-  function cafeCardHtml(it) {
+  function tblSeatHtml(o) {
+    if (o.kind === 'empty') {
+      return '<button type="button" class="tbl-seat is-empty" data-action="emptySeat" aria-label="빈 자리">' +
+        '<span class="tbl-spot" aria-hidden="true">' + tblCupHtml(o.n || 0) + '</span></button>';
+    }
+    var it = o.item;
+    var id = String(it.id);
+    var nm = teamFirstName(it.nickname);
+    var tLabel = teamClock(it.taken_at || it.created_at);
+    var shot = it.photo
+      ? '<span class="tbl-shot"><img class="cafe-photo" src="' + esc(it.photo) + '" alt="" loading="lazy"></span>'
+      : '<span class="tbl-shot">' + cafeIllusHtml() + '</span>';
+    var cheers = parseInt(it.cheers, 10) || 0;
+    var badge = cheers > 0 ? '<span class="tbl-cheer num" aria-label="응원 ' + cheers + '">☕ ' + cheers + '</span>' : '';
+    return '<button type="button" class="tbl-seat is-seated' + (it.mine ? ' is-mine' : '') + '" data-action="openTeamCard" data-id="' + esc(id) + '"' +
+        ' aria-label="' + esc(nm) + ' · ' + esc(tLabel) + ' 인증 사진 크게 보기">' +
+      '<span class="tbl-pola" style="--rot:' + (o.rot || 0) + 'deg">' +
+        '<span class="tbl-tape" aria-hidden="true"></span>' +
+        shot +
+        '<span class="tbl-cap">' +
+          (it.mine ? '<i class="tbl-dot" aria-hidden="true"></i>' : '') +
+          '<span class="tbl-nick">' + esc(nm) + '</span> <span class="tbl-time num">· ' + esc(tLabel) + '</span>' +
+          (it.mine ? '<em class="tbl-me">나</em>' : '') +
+        '</span>' +
+      '</span>' + badge +
+    '</button>';
+  }
+  function teamCardModalHtml(it) {
+    /* v20261227-60: 폴라로이드 터치 → 확대 시트(큰 폴라로이드 · 보상 · 닉네임·HH:MM·연속 N일째 · 인사 3종 · 한마디) */
     var id = String(it.id);
     var local = wakeTeamsLocal();
     var reacts = (local.reacts || {})[id] || {};
     var tLabel = teamClock(it.taken_at || it.created_at);
-    var rewardTxt = String(it.reward || rewardFromMessage(it.message) || '').trim();
-    var msg = String(it.message || '').trim();
-    var legacyTxt = (!rewardTxt && msg && msg !== '물 한 잔 마시고 기상 인증' && msg.indexOf('기상 인증') !== 0) ? msg : '';
-    if (!rewardTxt) rewardTxt = it.mine ? wakeRewardOf(S.active()) : '기상 인증';
     var stamp = teamStamp(it.taken_at || it.created_at);
+    var rewardTxt = String(it.reward || rewardFromMessage(it.message) || '').trim();
+    if (!rewardTxt) rewardTxt = it.mine ? wakeRewardOf(S.active()) : '기상 인증';
     var shot = it.photo
-      ? '<div class="cafe-shot"><img class="cafe-photo" src="' + esc(it.photo) + '" alt="기상 인증 보상 사진' + (rewardTxt ? ' · ' + esc(rewardTxt) : '') + '"></div>'
-      : cafeIllusHtml();
+      ? '<span class="cm-shot"><img class="cafe-photo" src="' + esc(it.photo) + '" alt="기상 인증 보상 사진' + (rewardTxt ? ' · ' + esc(rewardTxt) : '') + '"></span>'
+      : '<span class="cm-shot">' + cafeIllusHtml() + '</span>';
     var reactBtns = TEAM_REACTS.map(function (r) {
       var on = !!reacts[r.key];
       var cnt = r.key === 'wow' ? (parseInt(it.cheers, 10) || 0) : (on ? 1 : 0);
@@ -1160,71 +1201,85 @@
         '<span aria-hidden="true">' + r.emoji + '</span> ' + r.label + ' <b class="num">' + cnt + '</b></button>';
     }).join('');
     var says = it.comments || [];
-    var saysHtml = says.length ? '<div class="cafe-says">' + says.map(function (c) {
+    var saysHtml = says.length ? '<div class="cm-says">' + says.map(function (c) {
       return '<p class="cafe-say-item"><b>' + esc(teamFirstName(c.nickname || '익명')) + '</b>' + esc(c.message || '') + '</p>';
     }).join('') + '</div>' : '';
     var draft = (ui.team.says && ui.team.says[id]) || '';
-    return '<article class="cafe-card' + (it.mine ? ' is-mine' : '') + '" data-team-id="' + esc(id) + '">' +
-      '<div class="cafe-polaroid">' + shot +
-        '<div class="cafe-cap"><span class="cafe-reward-t">' + esc(rewardTxt) + '</span>' +
-        '<span class="cafe-stamp num">' + esc(stamp) + '</span></div>' +
-      '</div>' +
-      (legacyTxt ? '<p class="cafe-note">' + esc(legacyTxt) + '</p>' : '') +
-      '<div class="cafe-by"><span class="cafe-by-nick">' + esc(it.nickname) + (it.mine ? '<em>나</em>' : '') + '</span>' +
-        '<span class="cafe-by-sub">' + esc(tLabel) + (it.streak > 0 ? ' · 연속 ' + it.streak + '일째' : '') + '</span></div>' +
-      '<div class="cafe-reacts">' + reactBtns + '</div>' +
-      saysHtml +
-      '<div class="cafe-say">' +
-        '<input type="text" class="cafe-say-input" id="teamSay-' + esc(id) + '" maxlength="60" placeholder="한마디 건네기" autocomplete="off" value="' + esc(draft) + '">' +
-        '<button type="button" class="cafe-say-btn" data-action="submitTeamSay" data-id="' + esc(id) + '">전송</button>' +
-      '</div>' +
-    '</article>';
+    var meta = [it.nickname || '익명', tLabel];
+    if (it.streak > 0) meta.push('연속 ' + it.streak + '일째');
+    return '<div class="sheet-grip"></div><button type="button" class="icon-btn sheet-close" data-action="closeSheet" aria-label="닫기">✕</button>' +
+      '<div class="cafe-modal' + (it.mine ? ' is-mine' : '') + '" data-team-id="' + esc(id) + '">' +
+        '<div class="cm-pola">' + shot +
+          '<div class="cm-cap"><span class="cm-reward">' + esc(rewardTxt) + '</span><span class="cm-stamp num">' + esc(stamp) + '</span></div>' +
+        '</div>' +
+        '<p class="cm-by num"><b>' + esc(meta[0]) + '</b> · ' + esc(meta[1]) + (it.streak > 0 ? ' · 연속 ' + esc(String(it.streak)) + '일째' : '') + (it.mine ? '<em>나</em>' : '') + '</p>' +
+        '<div class="cm-reacts cafe-reacts">' + reactBtns + '</div>' +
+        saysHtml +
+        '<div class="cm-say cafe-say">' +
+          '<input type="text" class="cafe-say-input" id="teamSay-' + esc(id) + '" maxlength="60" placeholder="한마디 건네기" autocomplete="off" value="' + esc(draft) + '">' +
+          '<button type="button" class="cafe-say-btn" data-action="submitTeamSay" data-id="' + esc(id) + '">전송</button>' +
+        '</div>' +
+      '</div>';
   }
   function viewTeamHtml() {
     /* v20261227-58 유지: 시간대 선택 칩 없이 내 현재 활성 단계 기상 시간 모임으로 자동 입장.
-       v20261227-59: 모닝 카페 테이블 뷰(헤더·좌석 줄·폴라로이드 카드·인사 리액션·한마디). */
+       v20261227-60: 위에서 내려다보는 우드 카페 테이블 — 기본 6자리(2열×3행), 빈 자리는 커피잔만. */
     var myKey = myTeamKey();
     ui.team.filter = myKey;
     var time = teamTimeLabel(myKey);
-    var h = S.active();
-    var isWake = !!(h && h.type === 'wake');
     var items = teamTodayItems();
-    var local = wakeTeamsLocal();
-    var myChecked = local.checkins.some(function (x) { return x && x.group_key === myKey && x.date === todayKey(); });
-    var ws = isWake ? wakeWindowState(h) : null;
-    var winLabel = ws && ws.label ? ws.label : '';
     var mineItem = items.filter(function (x) { return x.mine; })[0] || null;
     var others = items.filter(function (x) { return !x.mine; });
-    var MAX_SEATS = 5;
-    var maxOthers = MAX_SEATS - 1;
-    var showOthers = others.length > maxOthers ? maxOthers - 1 : others.length;
-    var seatList = others.slice(0, showOthers).map(function (x) { return { kind: 'seated', item: x }; });
-    if (others.length > showOthers) seatList.push({ kind: 'more', n: others.length - showOthers });
-    seatList.push(mineItem ? { kind: 'seated', item: mineItem } : { kind: 'me' });
-    while (seatList.length < MAX_SEATS && others.length <= maxOthers) seatList.push({ kind: 'blank' });
-    var seatsHtml = seatList.map(cafeSeatHtml).join('');
-    var head = '<div class="cafe-head">' +
-      '<div class="cafe-head-row">' +
-        '<p class="cafe-eyebrow">기상 인증' + (winLabel ? ' · <b class="num">' + esc(winLabel) + '</b>' : '') + '</p>' +
-        (myChecked ? '<span class="cafe-status">✓ 오늘 착석</span>' : '') +
-      '</div>' +
-      '<h1 class="cafe-title"><b class="num">' + esc(time) + '</b> 테이블 <span class="cafe-count">· ' + items.length + '명 착석</span></h1>' +
-      '<div class="cafe-seats" role="list" aria-label="테이블에 앉은 사람 ' + items.length + '명">' + seatsHtml + '</div>' +
-    '</div>';
-    var listHtml;
-    if (ui.team.loading && !items.length) {
-      listHtml = '<p class="empty center cafe-loading">불러오는 중…</p>';
-    } else if (!items.length) {
-      listHtml = '<div class="cafe-empty">' + cafeIllusHtml() +
-        '<p class="cafe-empty-t">아직 아무도 자리에 없어요.</p>' +
-        '<p class="cafe-empty-s">오늘 첫 번째 손님이 되어 보세요.</p></div>';
-    } else {
-      listHtml = '<div class="cafe-feed">' + items.map(cafeCardHtml).join('') + '</div>';
+    var ordered = mineItem ? [mineItem].concat(others) : others.slice();
+    var expand = !!ui.team.expand;
+    var shown = expand ? ordered : ordered.slice(0, TBL_SEATS);
+    var seatsHtml = '';
+    shown.forEach(function (x, i) {
+      seatsHtml += tblSeatHtml({ kind: 'seated', item: x, rot: TBL_ROTS[i % TBL_ROTS.length] });
+    });
+    if (!expand) {
+      for (var k = shown.length; k < TBL_SEATS; k++) seatsHtml += tblSeatHtml({ kind: 'empty', n: k });
     }
-    var note = ui.team.offline ? '<p class="group-offline">지금은 서버에 연결하지 못해 이 기기에만 표시되고 있어요.</p>' : '';
-    return '<div class="cafe-wrap">' + head + note + listHtml + '</div>';
+    var seated = shown.length;
+    var denom = Math.max(TBL_SEATS, seated);
+    var more = '';
+    if (ordered.length > TBL_SEATS) {
+      more = '<button type="button" class="tbl-more" data-action="toggleTeamMore">' + (expand ? '접기 ›' : '이전 테이블 더 보기 ›') + '</button>';
+    }
+    var note = ui.team.offline ? '<p class="group-offline tbl-offline">지금은 서버에 연결하지 못해 이 기기에만 표시되고 있어요.</p>' : '';
+    return '<div class="tbl-wrap">' +
+      '<header class="tbl-head">' +
+        '<div class="tbl-head-t">' +
+          '<h1 class="tbl-title"><b class="num">' + esc(time) + '</b> 테이블</h1>' +
+          '<p class="tbl-sub">서로 다른 공간, 같은 아침.</p>' +
+        '</div>' +
+        '<span class="tbl-count num" aria-label="' + denom + '자리 중 ' + seated + '명 착석">' + seated + '<span>/' + denom + '</span></span>' +
+      '</header>' +
+      '<div class="tbl-table">' +
+        '<div class="tbl-grid" role="group" aria-label="' + esc(time) + ' 테이블 ' + denom + '자리">' + seatsHtml + '</div>' +
+      '</div>' +
+      more + note +
+    '</div>';
   }
-
+  /* v20261227-60: 확대 시트가 열려 있으면 리액션·한마디 뒤에도 같은 자리를 다시 그립니다(깜빡임 없이). */
+  function refreshTeamCardModal() {
+    if (!ui.team.openId || !sheetRoot) return;
+    var sheet = sheetRoot.querySelector('.sheet');
+    if (!sheet || !sheet.querySelector('.cafe-modal')) return;
+    var item = teamTodayItems().filter(function (x) { return String(x.id) === String(ui.team.openId); })[0];
+    if (!item) return;
+    var top = sheet.scrollTop;
+    var act = document.activeElement;
+    var wasSay = !!(act && act.id === 'teamSay-' + ui.team.openId);
+    var caret = wasSay ? act.selectionStart : null;
+    openSheet(teamCardModalHtml(item), { instant: true });
+    var ns = sheetRoot.querySelector('.sheet');
+    if (ns) ns.scrollTop = top;
+    if (wasSay) {
+      var inp = document.getElementById('teamSay-' + ui.team.openId);
+      if (inp) { try { inp.focus(); if (caret != null) inp.setSelectionRange(caret, caret); } catch (e) {} }
+    }
+  }
   /* ---------------- 기상 인증 시트 (v20261227-57 → v59) ----------------
      오늘의 보상(3/3 '일어나서 하고 싶은 일 · 즉시적 보상') 사진을 카메라로 찍고,
      현재 단계 목표 시각 ±10분(총 20분, 예: 6:50 → 6:40~7:00) 안에 찍은 사진만 정식 '기상 인증'으로 인정합니다.
@@ -1979,7 +2034,7 @@
   function isWakeBedEnvText(s) {
     var t = String(s || '').trim();
     if (t.indexOf(WAKE_BED_OLD_MARK) >= 0) return true;
-    return /^\d{1,2}시(\s\d{1,2}분)?\s?전에 자기$/.test(t);
+    return /^\d{1,2}시(\s\d{1,2}분)?\s?전에 (?:자기|잠들기)$/.test(t);
   }
   function wakeEnvExamples(d) {
     var bed = '';
@@ -2003,6 +2058,16 @@
       return idx >= 0 ? (ck[idx] !== false) : true;
     });
   }
+  /* v20261227-60: 세팅 예시 문구도 3/3에서 직접 고칠 수 있습니다 — 줄마다 input 으로 보여 줄 현재 문구.
+     수정한 문구는 d.wakeEnvExText[i] 에 남고, 저장 시 envs 에 그 문구 그대로 들어갑니다. */
+  function wakeEnvExTexts(d) {
+    var exs = wakeEnvExamples(d);
+    var tx = Array.isArray(d && d.wakeEnvExText) ? d.wakeEnvExText : [];
+    return exs.map(function (t, i) {
+      var v = tx[i];
+      return (v === undefined || v === null) ? t : String(v);
+    });
+  }
   function wakeEnvCustomState(d) {
     if (Array.isArray(d.wakeEnvCustom)) return d.wakeEnvCustom.map(function (c) { c = c || {}; return { text: String(c.text || ''), on: c.on !== false, placeholder: String(c.placeholder || ENV_PH) }; });
     var exs = wakeEnvExamples(d);
@@ -2019,38 +2084,50 @@
     return out;
   }
   function wakeEnvFromStored(h) {
-    /* 수정 진입: 저장된 envs/envChecked를 예시 3개 체크 상태 + 직접 입력 목록으로 나눕니다. */
+    /* 수정 진입: 저장된 envs/envChecked를 예시 3개 체크 상태 + 문구 + 직접 입력 목록으로 나눕니다.
+       v20261227-60: 예시 줄 문구를 고쳐 저장한 기록(예: '11시 전에 자기')도 예시 줄로 되돌려
+       체크 상태·바뀐 문구 그대로 보여 줍니다. */
     var exs = wakeEnvExamples(h);
     var envs = Array.isArray(h.envs) ? h.envs : [];
     var ck = Array.isArray(h.envChecked) ? h.envChecked : [];
-    var exOn = exs.map(function (t, i) {
-      var idx = envs.indexOf(t);
-      if (idx < 0 && i === 0 && t) {
-        for (var j = 0; j < envs.length; j++) if (isWakeBedEnvText(envs[j])) { idx = j; break; }
-      }
-      return idx >= 0 ? (ck[idx] !== false) : false;
-    });
+    var exOn = exs.map(function () { return false; });
+    var exText = exs.slice();
+    var savedTx = Array.isArray(h.wakeEnvExText) ? h.wakeEnvExText : [];
     var custom = [];
     envs.forEach(function (t, i) {
       var s = String(t || '').trim();
       if (!s) return;
-      if (exs.indexOf(s) >= 0) return;
-      if (isWakeBedEnvText(s)) return;
-      custom.push({ text: s, on: ck[i] !== false, placeholder: ENV_PH });
+      var on = ck[i] !== false;
+      var exIdx = exs.indexOf(s);
+      /* v20261227-60: 예시 줄을 고쳐 저장한 문구는 저장해 둔 예시 문구 목록(wakeEnvExText)으로 찾아
+         같은 예시 줄에 그대로 돌려놓습니다. */
+      if (exIdx < 0) {
+        for (var k = 0; k < exs.length; k++) {
+          var sv = String(savedTx[k] == null ? '' : savedTx[k]).trim();
+          if (sv && sv === s) { exIdx = k; break; }
+        }
+      }
+      if (exIdx < 0 && isWakeBedEnvText(s)) exIdx = 0;
+      if (exIdx >= 0 && !exOn[exIdx]) { exOn[exIdx] = on; exText[exIdx] = s; return; }
+      custom.push({ text: s, on: on, placeholder: ENV_PH });
     });
-    return { ex: exOn, custom: custom };
+    return { ex: exOn, custom: custom, text: exText };
   }
   function wakeEnvBlockHtml(d) {
     var exs = wakeEnvExamples(d);
     var exOn = wakeEnvExState(d);
     var cus = wakeEnvCustomState(d);
     var hints = envHintsOf(ui.ob, d);
+    var exTexts = wakeEnvExTexts(d);
     var exHtml = exs.map(function (t, i) {
       var on = exOn[i] !== false;
+      /* v20261227-60: 왼쪽 체크박스 = 체크/해제, 오른쪽 입력칸 = 문구를 직접 눌러 수정 */
       return '<div class="env-item env-ex-item' + (on ? ' is-on' : '') + '">' +
         '<input type="checkbox" class="env-cb" id="envExCb' + i + '" data-env-ex="' + i + '"' + (on ? ' checked' : '') + '>' +
         '<label class="env-box" for="envExCb' + i + '">' + CHECK + '</label>' +
-        '<span class="env-ex-txt">' + esc(t) + '</span></div>';
+        '<input type="text" class="env-input env-ex-input" id="fEnvEx' + i + '" value="' + esc(exTexts[i]) + '" maxlength="60" placeholder="' + esc(t) + '" aria-label="환경 세팅 예시 ' + (i + 1) + ' 문구 수정" autocomplete="off">' +
+        '<span class="env-edit-ic" aria-hidden="true">✎</span>' +
+        '</div>';
     }).join('');
     var cusHtml = cus.map(function (c, i) {
       var on = c.on !== false;
@@ -2237,12 +2314,20 @@
       /* v20261227-55: 기상 3/3 — '세팅 예시' 4개 체크 상태 + '+ 추가' 직접 입력 목록을 모아
          선택된 항목만 저장 envs(환경 체크)로 넣습니다. */
       var exs = wakeEnvExamples(o.draft);
-      var exOn = exs.map(function (_, i) {
+      var prevExTx = Array.isArray(o.draft.wakeEnvExText) ? o.draft.wakeEnvExText : [];
+      var exOn = [], exTx = [];
+      exs.forEach(function (t, i) {
         var cb = document.getElementById('envExCb' + i);
+        var elx = document.getElementById('fEnvEx' + i);
         var prev = !!(o.draft.wakeEnvEx && o.draft.wakeEnvEx[i] !== false);
-        return cb ? !!cb.checked : prev;
+        var txt = elx ? String(elx.value).replace(/\s+/g, ' ').trim().slice(0, 60)
+          : (prevExTx[i] !== undefined ? String(prevExTx[i]) : t);
+        if (!txt) txt = t;
+        exOn.push(cb ? !!cb.checked : prev);
+        exTx.push(txt);
       });
       o.draft.wakeEnvEx = exOn;
+      o.draft.wakeEnvExText = exTx;
       var prevCus = Array.isArray(o.draft.wakeEnvCustom) ? o.draft.wakeEnvCustom : [];
       var cusNext = prevCus.map(function (c, i) {
         var el = document.getElementById('fEnv' + (i + 1));
@@ -2256,7 +2341,7 @@
       o.draft.wakeEnvCustom = cusNext;
       o.envRows = Math.max(1, cusNext.length);
       var wEnvs = [], wCks = [];
-      exs.forEach(function (t, i) { if (exOn[i] !== false) { wEnvs.push(t); wCks.push(true); } });
+      exs.forEach(function (t, i) { if (exOn[i] !== false) { wEnvs.push(exTx[i] || t); wCks.push(true); } });
       cusNext.forEach(function (c) { if (c.text && c.on !== false) { wEnvs.push(c.text); wCks.push(true); } });
       o.draft.envs = wEnvs;
       o.draft.envChecked = wCks;
@@ -2347,10 +2432,12 @@
   }
 
   /* ---------------- sheets ---------------- */
-  function openSheet(inner) {
+  function openSheet(inner, opts) {
     if (ui.closeTimer) { clearTimeout(ui.closeTimer); ui.closeTimer = null; }
     sheetRoot.innerHTML = '<div class="sheet-wrap"><div class="sheet" role="dialog" aria-modal="true">' + inner + '</div></div>';
     var sheet = sheetRoot.querySelector('.sheet');
+    /* v20261227-60: 이미 열린 확대 시트를 내용만 바꿔 다시 그릴 때는 아래에서 다시 올라오는 애니메이션 없이 바로 보여 줍니다. */
+    var instant = !!(opts && opts.instant);
     /* v20261227-58: 라이브 카메라 영상이 다시 그려져도 끊기지 않게 스트림을 바로 연결합니다. */
     var camVideo = sheetRoot.querySelector('#wakeCamVideo');
     if (camVideo && wakeCamStream) {
@@ -2363,6 +2450,11 @@
     scrim.hidden = false;
     sheetRoot.style.pointerEvents = 'auto';
     document.body.style.overflow = 'hidden';
+    if (instant) {
+      if (sheet) sheet.classList.add('is-on');
+      scrim.classList.add('is-on');
+      return;
+    }
     requestAnimationFrame(function () {
       if (sheet) sheet.classList.add('is-on');
       scrim.classList.add('is-on');
@@ -2373,6 +2465,7 @@
     if (!sheet) return;
     stopWakeCamera();
     if (ui.wakeMission) ui.wakeMission.camera = 'idle';
+    if (ui.team) ui.team.openId = null;
     sheet.classList.remove('is-on');
     scrim.classList.remove('is-on');
     ui.closeTimer = setTimeout(function () {
@@ -2960,6 +3053,24 @@
       }).catch(function () {
         finishLocal('지금은 서버에 연결되지 않아 이 기기에만 남겼어요.');
       });
+    },
+    /* v20261227-60: 빈 커피잔 자리 탭 → 조용히 안내 */
+    emptySeat: function () {
+      toast('아직 비어 있는 자리예요');
+    },
+    /* v20261227-60: 폴라로이드 탭 → 확대 시트(큰 사진 · 보상 · 인사 3종 · 한마디) */
+    openTeamCard: function (el) {
+      var id = el && el.dataset ? el.dataset.id : '';
+      if (!id) return;
+      var item = teamTodayItems().filter(function (x) { return String(x.id) === String(id); })[0];
+      if (!item) { toast('아직 비어 있는 자리예요'); return; }
+      ui.team.openId = String(id);
+      openSheet(teamCardModalHtml(item));
+    },
+    /* v20261227-60: 6자리를 넘으면 '이전 테이블 더 보기 ›'로 펼치고 접기 */
+    toggleTeamMore: function () {
+      ui.team.expand = !ui.team.expand;
+      render();
     },
     openWakeMission: function () {
       if (!S.active()) return;
@@ -3569,6 +3680,7 @@
           var we0 = wakeEnvFromStored(redone);
           redone.wakeEnvEx = we0.ex;
           redone.wakeEnvCustom = we0.custom;
+          redone.wakeEnvExText = we0.text;
           o.envRows = Math.max(1, we0.custom.length);
         }
         o.draft = redone;
@@ -3602,6 +3714,7 @@
     if (draft.type === 'wake') {
       /* v20261227-55: 기상 3/3 — '세팅 예시' 4개는 기본 모두 체크, 직접 추가는 빈 목록으로 시작. */
       draft.wakeEnvEx = wakeEnvExamples(draft).map(function () { return true; });
+      draft.wakeEnvExText = wakeEnvExamples(draft).slice();
       draft.wakeEnvCustom = [];
       draft.envs = [];
       draft.envChecked = [];
@@ -3649,6 +3762,7 @@
       /* v20261227-55: 저장된 환경 항목 → '세팅 예시' 체크 상태 + 직접 추가 목록으로 나눔. */
       var weEdit = wakeEnvFromStored(h);
       ui.ob.draft.wakeEnvEx = weEdit.ex;
+      ui.ob.draft.wakeEnvExText = weEdit.text;
       ui.ob.draft.wakeEnvCustom = weEdit.custom;
       ui.ob.envRows = Math.max(1, weEdit.custom.length);
     }
@@ -3717,6 +3831,9 @@
       patch.wakeWeekend = d.wakeWeekend !== false;
       /* v20261227-56: 1/3 에서 고른 '지금' 기상 시각을 함께 저장합니다. */
       patch.wakeStart = String(d.wakeStart || '').trim();
+      /* v20261227-60: 3/3에서 고쳐 쓴 세팅 예시 문구를 함께 저장해, 수정 화면에 다시 들어와도
+         같은 예시 줄에 바뀐 문구가 그대로 보이게 합니다. */
+      patch.wakeEnvExText = Array.isArray(d.wakeEnvExText) ? d.wakeEnvExText.map(function (x) { return String(x || '').replace(/\s+/g, ' ').trim().slice(0, 60); }) : [];
     }
     /* 기존 습관 수정에서 목표(goal)이나 습관 종류(type)가 바뀌면 새 목표로 보고
        기록·성공 일수·성장 단계를 오늘부터 처음으로 되돌립니다. (v20261218-31) */
@@ -3777,6 +3894,7 @@
       ui.team.filter = myTeamKey();
       ensureTeamLoad();
       groupSec.innerHTML = viewTeamHtml();
+      refreshTeamCardModal();
     }
     if (ui.coachOpen && has) {
       var ch = S.active();
@@ -3954,6 +4072,12 @@
         if (row) row.classList.toggle('is-on', t.checked);
         return;
       }
+      /* v20261227-60: 3/3 '세팅 예시' 체크박스도 줄 테두리·색을 바로 따라가게 합니다. */
+      if (t.matches && t.matches('[data-env-ex]')) {
+        var rowEx = t.closest('.env-item');
+        if (rowEx) rowEx.classList.toggle('is-on', t.checked);
+        return;
+      }
       if (t.matches && t.matches('[data-prep]')) {
         var h = S.active();
         if (h) {
@@ -4004,6 +4128,28 @@
   }
 
   /* ---------------- init ---------------- */
+  function wakeDeepLinkWanted() {
+    try {
+      var hs = String(location.hash || '').replace(/^#\/?/, '').toLowerCase();
+      if (hs === 'verify' || hs.indexOf('verify') === 0) return true;
+      var q = new URLSearchParams(location.search || '');
+      return q.get('action') === 'verify';
+    } catch (e) { return false; }
+  }
+  function maybeOpenWakeDeepLink() {
+    if (!wakeDeepLinkWanted()) return;
+    var h = S.active();
+    if (!h || h.type !== 'wake') return;
+    if (ui.ob) return;
+    if (ui.view !== 'today') { ui.view = 'today'; render(); }
+    actions.openWakeMission();
+    try {
+      var u = new URL(location.href);
+      u.hash = '';
+      if (u.searchParams.get('action') === 'verify') u.searchParams.delete('action');
+      history.replaceState(null, '', u.pathname + (u.search || ''));
+    } catch (e) {}
+  }
   function init() {
     sheetRoot = document.getElementById('sheetRoot');
     overlayRoot = document.getElementById('overlayRoot');
@@ -4020,6 +4166,10 @@
     } else {
       render();
     }
+    /* v20261227-60: 안드로이드 위젯(v1.6.0) '기상 인증하기' 딥링크 — #verify 또는 ?action=verify 로 오면
+       오늘 탭의 보상 사진 촬영 시트를 바로 엽니다(시간 안이면 촬영, 밖이면 잠금/연습 상태 그대로). */
+    window.addEventListener('hashchange', maybeOpenWakeDeepLink);
+    if (S.habits().length) setTimeout(maybeOpenWakeDeepLink, 0);
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function () {
         navigator.serviceWorker.register('./sw.js').catch(function () { /* file:// or unsupported */ });

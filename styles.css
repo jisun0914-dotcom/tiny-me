@@ -1400,61 +1400,95 @@ label.wake-album{margin-top:8px;font-size:12px}
 .sheet .wake-preparing{margin-top:14px;font-size:12.5px;color:var(--muted)}
 .wake-practice-line{margin-top:12px;font-size:12px;line-height:1.5;color:#8A6B1F;letter-spacing:-.01em;word-break:keep-all}
 
-/* ---------- v20261227-59: 모임 → 모닝 카페 테이블 뷰 ---------- */
-.cafe-wrap{display:flex;flex-direction:column;gap:12px;margin-top:8px}
-.cafe-head{position:relative;border-radius:24px;padding:15px 16px 14px;background:linear-gradient(160deg,#FFF9EF 0%,#F7EAD8 58%,#F3E2CB 100%);border:1px solid #EDDCC3;box-shadow:0 1px 2px rgba(90,66,36,.05),0 14px 28px -22px rgba(90,66,36,.35);overflow:hidden}
-.cafe-head::after{content:"";position:absolute;right:-34px;top:-46px;width:132px;height:132px;border-radius:50%;background:radial-gradient(circle at 50% 50%,rgba(246,210,142,.5),rgba(246,210,142,0) 70%);pointer-events:none}
-.cafe-head-row{position:relative;display:flex;align-items:center;justify-content:space-between;gap:8px}
-.cafe-eyebrow{font-size:11px;font-weight:600;letter-spacing:.01em;color:#9A8368}
-.cafe-eyebrow b{font-weight:700;color:#7A6247;font-variant-numeric:tabular-nums}
-.cafe-status{flex:0 0 auto;display:inline-flex;align-items:center;gap:3px;padding:2px 8px;border-radius:999px;background:rgba(255,253,248,.85);border:1px solid #E5D3B8;font-size:10.5px;font-weight:700;color:var(--sage-deep)}
-.cafe-title{position:relative;margin:6px 0 0;font-family:var(--serif);font-size:22px;font-weight:600;line-height:1.3;letter-spacing:-.02em;color:#3B3126}
-.cafe-title b{font-family:var(--sans);font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
-.cafe-count{font-family:var(--sans);font-size:12px;font-weight:600;color:#8D775B;letter-spacing:-.01em;white-space:nowrap}
-.cafe-seats{position:relative;display:flex;align-items:flex-start;justify-content:space-between;gap:4px;margin-top:13px}
-.cafe-seat{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:5px}
-.cafe-ava{position:relative;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;font-size:15px;font-weight:700;color:#7B6347;background:#FFFDF8;border:1.5px solid #E8D6BB;letter-spacing:-.02em;user-select:none}
-.cafe-seat.is-seated .cafe-ava{background:linear-gradient(160deg,#FFFDF8 0%,#F3E3CB 100%);border:2px solid #D9B98A;color:#5C4530;box-shadow:0 6px 12px -9px rgba(110,78,40,.5)}
-.cafe-seat.is-mine .cafe-ava{border-color:var(--sage);color:var(--sage-deep);background:linear-gradient(160deg,#FFFDF8 0%,var(--sage-soft) 100%)}
-.cafe-seat.is-empty .cafe-ava{border:1.5px dashed #D3BE9F;background:transparent;color:#B39D7F;font-size:11.5px;font-weight:600}
-.cafe-seat-badge{position:absolute;right:-3px;bottom:-2px;display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#FFFDF8;border:1px solid #E1CBA9;font-size:10px;font-style:normal;line-height:1;color:#8A5E2E;box-shadow:0 2px 4px rgba(90,60,20,.14)}
-.cafe-seat.is-mine .cafe-seat-badge{background:var(--sage);border-color:var(--sage);color:#FFF;font-size:9.5px;font-weight:800}
-.cafe-seat-n{max-width:100%;font-size:10.5px;font-weight:600;line-height:1.25;color:#8D775B;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cafe-seat.is-empty .cafe-seat-n{color:#B39D7F;font-weight:500}
-.cafe-feed{display:flex;flex-direction:column;gap:14px}
-.cafe-card{position:relative;padding:12px 12px 11px;border-radius:20px;background:#F6EFE6;border:1px solid #ECDCC6;box-shadow:0 1px 2px rgba(90,66,36,.04),0 12px 24px -20px rgba(90,66,36,.35)}
-.cafe-card.is-mine{background:#F5EFE3;border-color:#DCE3D3}
-.cafe-polaroid{position:relative;padding:9px 9px 0;border-radius:12px;background:#FFFDF8;border:1px solid #F0E4D2;box-shadow:0 8px 16px -12px rgba(96,70,38,.35)}
-.cafe-polaroid::before{content:"";position:absolute;left:50%;top:-6px;width:52px;height:12px;transform:translateX(-50%) rotate(-1.5deg);border-radius:2px;background:rgba(203,183,150,.5);pointer-events:none}
-.cafe-shot{position:relative;border-radius:7px;overflow:hidden;background:#EFE3D1;display:flex;justify-content:center}
-.cafe-photo{display:block;width:100%;height:auto;max-height:320px;object-fit:contain}
-.cafe-illus{position:relative;border-radius:7px;overflow:hidden;height:118px;background:#F8EAD5}
-.cafe-illus svg{display:block;width:100%;height:100%}
-.cafe-cap{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:9px 4px 10px}
-.cafe-reward-t{min-width:0;font-family:var(--serif);font-size:13.5px;font-weight:600;line-height:1.35;color:#3B3126;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cafe-stamp{flex:0 0 auto;font-size:10px;font-weight:600;line-height:1.35;color:#A8947A;letter-spacing:.01em;font-variant-numeric:tabular-nums}
-.cafe-note{margin:9px 2px 0;font-size:12px;line-height:1.45;color:#6F6252;letter-spacing:-.01em;word-break:keep-all}
-.cafe-by{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-top:10px;padding:0 2px}
-.cafe-by-nick{min-width:0;font-size:13px;font-weight:700;color:#3B3126;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cafe-by-nick em{font-style:normal;font-size:10px;font-weight:700;color:var(--sage-deep);background:var(--sage-soft);border-radius:999px;padding:1px 6px;margin-left:5px;vertical-align:1px}
-.cafe-by-sub{flex:0 0 auto;font-size:11px;color:#A08F79;font-variant-numeric:tabular-nums}
-.cafe-reacts{display:flex;gap:6px;margin-top:9px}
-.cafe-react{flex:1 1 0;min-width:0;display:inline-flex;align-items:center;justify-content:center;gap:3px;min-height:36px;padding:0 4px;border-radius:999px;border:1px solid #E7D8C2;background:#FFFDF8;font-size:11px;font-weight:600;color:#7E6B54;letter-spacing:-.03em;white-space:nowrap;transition:background .15s ease,border-color .15s ease,transform .12s ease}
+/* ---------- v20261227-60: 모임 → 탑뷰 우드 카페 테이블 ('서로 다른 공간, 같은 아침.') ---------- */
+.tbl-wrap{display:flex;flex-direction:column;gap:10px;margin:0 -20px;padding:0 10px 4px}
+.tbl-head{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;padding:2px 8px 0}
+.tbl-head-t{min-width:0}
+.tbl-title{margin:0;font-family:var(--serif);font-size:21px;font-weight:600;line-height:1.25;letter-spacing:-.02em;color:#3B3126}
+.tbl-title b{font-family:var(--sans);font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.tbl-sub{margin-top:3px;font-size:11.5px;font-weight:500;line-height:1.35;color:#8D775B;letter-spacing:-.005em}
+.tbl-count{flex:0 0 auto;padding-bottom:1px;font-size:12.5px;font-weight:800;line-height:1.2;color:#7A6247;letter-spacing:-.01em;white-space:nowrap}
+.tbl-count span{font-weight:600;color:#A8947A}
+
+/* 우드 테이블 — 원목 나뭇결 + 옅은 햇살 사선 + 따뜻한 가장자리 비네팅 */
+.tbl-table{
+  position:relative;border-radius:26px;padding:8px 6px 9px;overflow:hidden;
+  background:
+    linear-gradient(118deg, rgba(255,238,202,.22) 0%, rgba(255,238,202,.06) 28%, rgba(255,238,202,0) 50%),
+    repeating-linear-gradient(91deg, rgba(72,42,16,.085) 0 1.5px, rgba(72,42,16,0) 1.5px 9px, rgba(84,50,20,.05) 9px 10.5px, rgba(84,50,20,0) 10.5px 23px),
+    repeating-linear-gradient(89deg, rgba(255,226,180,.055) 0 31px, rgba(0,0,0,.035) 31px 32.5px, rgba(0,0,0,0) 32.5px 67px),
+    repeating-linear-gradient(90.5deg, rgba(255,240,214,.04) 0 4px, rgba(60,34,10,.045) 4px 5px, rgba(0,0,0,0) 5px 17px),
+    linear-gradient(166deg, #D6A578 0%, #C3905F 28%, #AF7C4F 60%, #9A6A42 100%);
+  box-shadow:inset 0 1px 0 rgba(255,230,194,.4), inset 0 0 0 1px rgba(78,46,18,.3), inset 0 0 46px 10px rgba(72,40,12,.3), 0 16px 28px -18px rgba(60,36,14,.5);
+}
+.tbl-table::before{content:"";position:absolute;inset:-10%;pointer-events:none;background:linear-gradient(124deg, rgba(255,242,208,.2) 14%, rgba(255,242,208,.06) 30%, rgba(255,242,208,0) 44%)}
+.tbl-table::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;box-shadow:inset 0 0 34px 5px rgba(62,34,10,.3)}
+.tbl-grid{position:relative;z-index:1;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:clamp(150px, 22dvh, 190px);align-items:center;justify-items:center}
+.tbl-seat{position:relative;width:100%;height:100%;display:grid;place-items:center;padding:0;border-radius:20px;transition:transform .12s ease}
+.tbl-seat:active{transform:scale(.98)}
+
+/* 빈 자리 — 린넨 코스터 위 탑뷰 커피잔 */
+.tbl-spot{display:block;width:112px;height:112px}
+.tbl-cup-svg{display:block;width:100%;height:100%}
+
+/* 인증한 자리 — 살짝 기울어진 폴라로이드 */
+.tbl-pola{
+  position:relative;display:flex;flex-direction:column;width:126px;padding:6px 6px 0;border-radius:3px;
+  background:linear-gradient(180deg,#FFFEFB 0%,#FBF6EA 100%);
+  box-shadow:0 13px 18px -10px rgba(40,22,8,.58), 0 2px 4px rgba(40,22,8,.28);
+  transform:rotate(var(--rot,0deg));
+  transition:transform .16s ease, box-shadow .16s ease;
+}
+.tbl-seat:active .tbl-pola{transform:rotate(var(--rot,0deg)) scale(.97);box-shadow:0 6px 10px -6px rgba(40,22,8,.52)}
+.tbl-tape{position:absolute;left:50%;top:-6px;z-index:3;width:38px;height:12px;transform:translateX(-50%) rotate(-2deg);border-radius:1px;background:linear-gradient(180deg, rgba(247,236,208,.92), rgba(232,214,176,.82));box-shadow:0 1px 1px rgba(60,40,16,.18)}
+.tbl-shot{position:relative;display:block;width:100%;aspect-ratio:1/1;border-radius:2px;overflow:hidden;background:#EADBC4}
+.tbl-shot .tbl-illus{display:block;width:100%;height:100%}
+.tbl-shot .tbl-illus svg{display:block;width:100%;height:100%}
+.tbl-shot .cafe-photo{display:block;width:100%;height:100%;object-fit:contain;background:#EFE3D1}
+.tbl-cap{display:flex;align-items:center;justify-content:center;gap:3px;height:29px;padding:0 1px;white-space:nowrap;overflow:hidden}
+.tbl-dot{flex:0 0 auto;width:5px;height:5px;margin-right:1px;border-radius:50%;background:var(--sage)}
+.tbl-nick{min-width:0;font-size:11px;font-weight:700;line-height:1;color:#3B3126;letter-spacing:-.02em;overflow:hidden;text-overflow:ellipsis}
+.tbl-time{flex:0 0 auto;font-size:10px;font-weight:600;line-height:1;color:#8A7457;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.tbl-me{flex:0 0 auto;margin-left:1px;padding:2px 4px;border-radius:999px;background:var(--sage);color:#FFFDF8;font-style:normal;font-size:8.5px;font-weight:800;line-height:1}
+.tbl-cheer{position:absolute;right:2px;top:0;z-index:4;padding:2px 7px;border-radius:999px;background:rgba(255,252,244,.97);border:1px solid #E6D2B0;font-size:10px;font-weight:700;line-height:1.35;color:#7A4F1E;box-shadow:0 2px 5px rgba(60,36,12,.25)}
+.tbl-more{display:block;margin:-2px auto 0;padding:6px 14px;font-size:11.5px;font-weight:600;line-height:1.4;color:#7A6247;letter-spacing:-.01em}
+.tbl-offline{margin:0 6px}
+
+/* 3/3 환경 세팅 예시 줄 — 문구 직접 편집(오른쪽 ✎는 '눌러서 고칠 수 있어요' 힌트) */
+.env-ex-item .env-ex-input{cursor:text}
+.env-edit-ic{flex:0 0 auto;margin-left:-3px;font-size:12px;line-height:1;color:var(--faint);opacity:.75;pointer-events:none}
+.env-ex-item:not(.is-on) .env-edit-ic{opacity:.4}
+
+/* 폴라로이드 확대 시트 */
+.cafe-modal{display:flex;flex-direction:column}
+.cm-pola{position:relative;width:min(236px, 66vw);margin:4px auto 0;padding:8px 8px 0;border-radius:4px;background:#FFFEFB;box-shadow:0 18px 28px -16px rgba(40,22,8,.5), 0 2px 5px rgba(40,22,8,.2);transform:rotate(-1.4deg)}
+.cm-shot{position:relative;display:block;width:100%;aspect-ratio:1/1;border-radius:2px;overflow:hidden;background:#EADBC4}
+.cm-shot .tbl-illus{display:block;width:100%;height:100%}
+.cm-shot .tbl-illus svg{display:block;width:100%;height:100%}
+.cm-shot .cafe-photo{display:block;width:100%;height:100%;object-fit:contain;background:#EFE3D1}
+.cm-cap{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:9px 3px 10px}
+.cm-reward{min-width:0;font-family:var(--serif);font-size:14px;font-weight:600;line-height:1.3;color:#3B3126;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cm-stamp{flex:0 0 auto;font-size:10px;font-weight:600;line-height:1.3;color:#A8947A;letter-spacing:.01em;font-variant-numeric:tabular-nums}
+.cm-by{margin-top:16px;text-align:center;font-size:13px;font-weight:600;line-height:1.45;color:#6F6252;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.cm-by b{font-weight:800;color:#3B3126}
+.cm-by em{margin-left:5px;padding:1px 6px;border-radius:999px;background:var(--sage-soft);color:var(--sage-deep);font-style:normal;font-size:10px;font-weight:700;vertical-align:1px}
+.cm-reacts{margin-top:12px}
+.cm-says{margin-top:12px;display:flex;flex-direction:column;gap:5px;padding:10px 12px;border-radius:14px;background:#FFFDF8;border:1px solid #EFE3D0}
+.cm-say{margin-top:12px}
+
+/* 원터치 아침 인사 3종 · 한마디 (v59 로직 그대로, 시트 안에서는 살짝 크게) */
+.cafe-reacts{display:flex;gap:6px}
+.cafe-react{flex:1 1 0;min-width:0;display:inline-flex;align-items:center;justify-content:center;gap:3px;min-height:38px;padding:0 4px;border-radius:999px;border:1px solid #E7D8C2;background:#FFFDF8;font-size:11.5px;font-weight:600;color:#7E6B54;letter-spacing:-.03em;white-space:nowrap;transition:background .15s ease,border-color .15s ease,transform .12s ease}
 .cafe-react b{font-weight:700;font-variant-numeric:tabular-nums;color:#A5937B}
 .cafe-react.is-on{background:#F7E6CC;border-color:#DDBB8C;color:#6B4A1F}
 .cafe-react.is-on b{color:#8A5A1C}
 .cafe-react:active{transform:scale(.97)}
-.cafe-says{margin-top:8px;display:flex;flex-direction:column;gap:4px;padding:0 2px}
-.cafe-say-item{font-size:11.5px;line-height:1.45;color:#6F6252;letter-spacing:-.01em;word-break:keep-all}
-.cafe-say-item b{font-weight:700;color:var(--sage-deep);margin-right:5px}
-.cafe-say{display:flex;align-items:center;gap:6px;margin-top:8px}
-.cafe-say-input{flex:1 1 auto;min-width:0;height:36px;border-radius:999px;border:1px solid #E7D8C2;background:#FFFDF8;padding:0 13px;font-size:12px;color:#4A4136;letter-spacing:-.01em}
+.cafe-modal .cafe-react{min-height:42px;font-size:12.5px}
+.cafe-say-item{font-size:12px;line-height:1.45;color:#6F6252;letter-spacing:-.01em;word-break:keep-all}
+.cafe-say-item b{margin-right:5px;font-weight:700;color:var(--sage-deep)}
+.cafe-say{display:flex;align-items:center;gap:6px}
+.cafe-say-input{flex:1 1 auto;min-width:0;height:42px;border-radius:999px;border:1px solid #E7D8C2;background:#FFFDF8;padding:0 14px;font-size:12.5px;color:#4A4136;letter-spacing:-.01em}
 .cafe-say-input::placeholder{color:#B7A78F}
 .cafe-say-input:focus{outline:none;border-color:#CDB592;box-shadow:0 0 0 2px rgba(217,185,138,.25)}
-.cafe-say-btn{flex:0 0 auto;height:36px;padding:0 13px;border-radius:999px;background:var(--sage);color:#F8F6EF;font-size:12px;font-weight:700;letter-spacing:-.01em}
+.cafe-say-btn{flex:0 0 auto;height:42px;padding:0 15px;border-radius:999px;background:var(--sage);color:#F8F6EF;font-size:12.5px;font-weight:700;letter-spacing:-.01em}
 .cafe-say-btn:active{background:var(--sage-deep)}
-.cafe-empty{padding:14px 14px 18px;border-radius:22px;background:#F6EFE6;border:1px solid #ECDCC6;text-align:center}
-.cafe-empty .cafe-illus{margin-bottom:12px}
-.cafe-empty-t{font-size:13.5px;font-weight:700;color:#4A3D2D;letter-spacing:-.01em}
-.cafe-empty-s{margin-top:3px;font-size:11.5px;color:#9A8368;letter-spacing:-.01em}
-.cafe-loading{margin:22px 0}
