@@ -104,6 +104,7 @@ def main():
             ctx = b.new_context(viewport={"width": w, "height": h}, device_scale_factor=2,
                                 locale="ko-KR", timezone_id="Asia/Seoul", is_mobile=True, has_touch=True)
             page = ctx.new_page()
+            page.route("**/abacus.jasoncameron.dev/**", lambda r: r.abort())  # v20261227-63: 비공개 방문 통계 실제 카운터 보호
             errs = []
             page.on("pageerror", lambda e: errs.append(str(e)))
             page.on("console", lambda m: errs.append(m.text) if m.type == "error" else None)

@@ -105,6 +105,7 @@ def main():
         ctx = b.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2,
                             locale="ko-KR", timezone_id="Asia/Seoul", is_mobile=True, has_touch=True)
         page = ctx.new_page()
+        page.route("**/abacus.jasoncameron.dev/**", lambda r: r.abort())  # v20261227-63: 비공개 방문 통계 실제 카운터 보호
         page.on("console", lambda m: errs.append(m.text) if m.type == "error" else None)
         page.on("pageerror", lambda e: perrs.append(str(e)))
         route_local(page)
@@ -293,6 +294,7 @@ def main():
         ctx2 = b.new_context(viewport={"width": 360, "height": 780}, device_scale_factor=2,
                              locale="ko-KR", timezone_id="Asia/Seoul", is_mobile=True, has_touch=True)
         pg = ctx2.new_page()
+        pg.route("**/abacus.jasoncameron.dev/**", lambda r: r.abort())  # v20261227-63: 비공개 방문 통계 실제 카운터 보호
         pg.on("console", lambda m: errs.append(m.text) if m.type == "error" else None)
         pg.on("pageerror", lambda e: perrs.append(str(e)))
         route_local(pg, {"ok": True, "model": "mock", "design": ai_design})
@@ -326,6 +328,7 @@ def main():
         ctx3 = b.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2,
                              locale="ko-KR", timezone_id="Asia/Seoul", is_mobile=True, has_touch=True)
         p3 = ctx3.new_page()
+        p3.route("**/abacus.jasoncameron.dev/**", lambda r: r.abort())  # v20261227-63: 비공개 방문 통계 실제 카운터 보호
         p3.on("console", lambda m: errs.append(m.text) if m.type == "error" else None)
         p3.on("pageerror", lambda e: perrs.append(str(e)))
         route_local(p3)

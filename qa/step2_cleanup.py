@@ -91,6 +91,7 @@ def main():
                 locale="ko-KR", timezone_id="Asia/Seoul", is_mobile=True, has_touch=True,
             )
             page = ctx.new_page()
+            page.route("**/abacus.jasoncameron.dev/**", lambda r: r.abort())  # v20261227-63: 비공개 방문 통계 실제 카운터 보호
             page.on("console", lambda m, t=tag: errors.append({"vp": t, "text": m.text}) if m.type == "error" else None)
             page.on("pageerror", lambda e, t=tag: pageerrors.append({"vp": t, "text": str(e)}))
             page.route("**/functions/v1/habit-ai", lambda r: r.fulfill(

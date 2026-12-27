@@ -70,6 +70,7 @@ def main():
                 locale="ko-KR", timezone_id="Asia/Seoul", is_mobile=True, has_touch=True,
             )
             page = ctx.new_page()
+            page.route("**/abacus.jasoncameron.dev/**", lambda r: r.abort())  # v20261227-63: 비공개 방문 통계 실제 카운터 보호
             errs, perrs = [], []
             page.on("console", lambda m: errs.append({"type": m.type, "text": m.text}) if m.type == "error" else None)
             page.on("pageerror", lambda e: perrs.append(str(e)))
@@ -311,6 +312,7 @@ def main():
             locale="ko-KR", timezone_id="Asia/Seoul", is_mobile=True, has_touch=True,
         )
         page2 = ctx2.new_page()
+        page2.route("**/abacus.jasoncameron.dev/**", lambda r: r.abort())  # v20261227-63: 비공개 방문 통계 실제 카운터 보호
         page2.route("**/functions/v1/habit-ai", lambda r: r.fulfill(
             status=503, content_type="application/json", body=json.dumps({"ok": False})))
         page2.route("**/rest/v1/**", lambda r: r.abort())

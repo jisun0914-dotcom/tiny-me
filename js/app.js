@@ -35,6 +35,15 @@
   var WAKE_WINDOW_MIN = 10;
   var WAKE_PRACTICE_LOCAL = 'tinyme.wakePractice.v1';
   var WAKE_DEFAULT_REWARD = '나만의 아침 보상';
+  /* v20261227-63: 비공개 방문자 통계 (지선님 전용 — 일반 화면에는 버튼·숫자를 노출하지 않음)
+     abacus.jasoncameron.dev 무료 카운터. 설정 맨 아래 '방문자 통계' → 4자리 비밀번호 → 통계 시트. */
+  var CNT_API = 'https://abacus.jasoncameron.dev';
+  var CNT_NS = 'habittree-github-io';
+  var VISIT_EXCLUDE_KEY = 'tinyme.exclude_visit';
+  var STATS_AUTH_KEY = 'tinyme.stats_auth';
+  /* 비밀번호는 평문 대신 해시로만 둔다 ("tinyme-stats:" + 4자리 코드) */
+  var STATS_PASS_SHA256 = '3993913ee5ea58a7e9c2aa34b0f421c8465ef1b542ce4221ecf3306dd121df00';
+  var STATS_PASS_FNV = 0xa95323ca;
   /* v20261227-59: 모닝 카페 테이블 — 원터치 아침 인사 리액션 3종 */
   var TEAM_REACTS = [
     { key: 'good', emoji: '☕', label: '굿모닝' },
@@ -1108,14 +1117,11 @@
        인증자 전부를 2열로 끌어 내리고, 맨 끝에 빈 커피잔을 1잔(홀수) 또는 2잔(짝수) 두어
        행을 깔끔하게 채웁니다(0~4명은 최소 6자리까지). 상단 우측은 'N명 함께' / '빈 테이블'.
      기존 habit_group_cheers(cheers 정수) · habit_group_comments(post_id) 스키마를 그대로 씁니다. */
-  var TBL_BASE_SEATS = 6;
   var TBL_ROTS = [-2.4, 2.2, -1.6, 2.6, -2.0, 1.4, -1.2, 2.0, -2.6, 1.6];
   function tblSeatPlan(n) {
-    /* v20261227-61: 2열 롱테이블 자리 수 — 빈 커피잔으로 행(2칸)을 맞춥니다.
-       · 0~4명: 최소 6자리(2×3)까지 빈 커피잔
-       · 5명 이상: 홀수면 1잔(짝수 행 완성) · 짝수면 다음 줄 2잔(언제든 합석 가능한 롱테이블) */
-    var empties = n <= 4 ? (TBL_BASE_SEATS - n) : (n % 2 === 1 ? 1 : 2);
-    return { seated: n, empties: empties, total: n + empties };
+    /* v20261227-63: 사용자 요청('가로세줄 / 끝에 커피잔한개만보이게') — 가로 3열 롱테이블.
+       인증자 전원 + 맨 끝에 빈 커피잔 딱 1개 (0명이면 커피잔 1개, 1명이면 폴라로이드 1 + 커피잔 1, 8명이면 8 + 1) */
+    return { seated: n, empties: 1, total: n + 1 };
   }
   function cafeIllusHtml() {
     /* 사진이 없는 기록(옛/타인)의 폴라로이드용 — 따뜻한 아침 창가 · 커피 잔 미니 일러스트(정사각) */
@@ -1322,7 +1328,7 @@
     var out = '';
     if (cam === 'fallback') {
       out += '<p class="wake-win is-off"><b>카메라를 바로 열 수 없어요</b></p>' +
-        '<p class="wake-win-hint wake-cam-hint">아래 버튼을 눌러 사진을 찍거나 앨범에서 골라 주세요.</p>';
+        '<p class="wake-win-hint wake-cam-hint">아래 버튼을 눌러 카메라로 보상 사진을 찍어 주세요.</p>';
     }
     if (cam === 'opening') {
       out += '<button type="button" class="btn btn-primary btn-game wake-shot" disabled><span aria-hidden="true">📷</span> 카메라 여는 중…</button>';
@@ -1331,8 +1337,8 @@
     } else {
       out += wakeFileButtonHtml({ id: 'wakeCapture', capture: 'environment', cls: 'btn btn-primary btn-game wake-shot', inner: '<span aria-hidden="true">📷</span> 보상 사진 찍기' });
     }
-    /* 보조·fallback: 앨범·파일에서 선택 (capture 없음 — 카메라 앱 강제 안 함) */
-    out += wakeFileButtonHtml({ id: 'wakeCaptureAlbum', capture: '', cls: 'sheet-link wake-album', inner: '앨범·파일에서 선택' });
+    /* v20261227-63: '앨범·파일에서 선택' 링크 완전히 삭제 — 기상 인증은 지금 바로 카메라 촬영만 씁니다.
+       (파일 입력 폴백도 capture="environment" 로 카메라 호출을 유지) */
     return out;
   }
   function wakeMissionHtml() {
@@ -1374,7 +1380,8 @@
         '<img src="' + esc(wm.photo) + '" alt="보상 사진 미리보기">' +
         (official ? '' : '<span class="wake-prev-badge">연습</span>') + '</div>' +
         '<p class="wake-prev-cap">' + esc(wm.takenLabel || '') + (official ? '' : ' · 연습') + '</p>';
-      var retakeBtn = wakeFileButtonHtml({ id: 'wakeCaptureAlbum', capture: '', cls: 'sheet-link wake-retake', inner: '사진 다시 찍기' });
+      /* v20261227-63: '사진 다시 찍기'도 앨범이 아니라 카메라 호출 우선(capture="environment") */
+      var retakeBtn = wakeFileButtonHtml({ id: 'wakeCaptureRetake', capture: 'environment', cls: 'sheet-link wake-retake', inner: '사진 다시 찍기' });
       if (official) {
         return head + photoHtml +
           '<div class="sheet-foot"><button type="button" class="btn btn-primary" data-action="wakeMissionDone">기상 인증 완료</button></div>' +
@@ -1398,12 +1405,150 @@
   }
 
   function nickSheetHtml() {
+    /* v20261227-63: 오른쪽 위 ✕ 가 이미 있어 왼쪽 아래 중복 '닫기' 링크를 삭제했습니다. */
     return '<div class="sheet-grip"></div><button type="button" class="icon-btn sheet-close" data-action="closeSheet" aria-label="닫기">✕</button>' +
       '<p class="sheet-kicker">모임 닉네임</p><h3>어떤 닉네임으로 남길까요?</h3>' +
       '<p class="sheet-desc">상황과 피드백에 표시되는 이름이에요. 이 기기에 저장되고 다음 글부터 바로 쓰여요.</p>' +
       '<input type="text" class="field nick-input" id="nickInput" value="' + esc(anonNick()) + '" maxlength="16" placeholder="예: 햇살맘" autocomplete="off">' +
-      '<div class="sheet-foot"><button type="button" class="btn btn-primary" data-action="saveNick">닉네임 저장</button></div>' +
-      '<button type="button" class="sheet-link" data-action="closeSheet">닫기</button>';
+      '<div class="sheet-foot"><button type="button" class="btn btn-primary" data-action="saveNick">닉네임 저장</button></div>';
+  }
+
+  /* ---------------- v20261227-63 비공개 방문자 통계 ----------------
+     abacus.jasoncameron.dev 카운터 (네임스페이스 habittree-github-io)
+     · visitors-total        누적 방문 — 기기당 1회 (tinyme.counted.total)
+     · visitors-YYYYMMDD     오늘 방문 — KST 기준 하루 1회 (tinyme.counted.day)
+     · app-installs-total    Android WebView(앱) 실행 — 기기당 1회 (tinyme.counted.install)
+     tinyme.exclude_visit === '1' 이면 모든 hit를 건너뛰고, 통계 시트에서 토글합니다.
+     일반 화면에는 통계 버튼·숫자를 노출하지 않고, 설정 맨 아래 '방문자 통계' → 비밀번호(4자리) → 시트로만 엽니다. */
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function lsDel(k) { try { localStorage.removeItem(k); } catch (e) {} }
+  function ssGet(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }
+  function ssSet(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} }
+  function statsKstDay() {
+    var d = new Date(Date.now() + 9 * 3600 * 1000);
+    var mo = d.getUTCMonth() + 1, da = d.getUTCDate();
+    return d.getUTCFullYear() + (mo < 10 ? '0' : '') + mo + (da < 10 ? '0' : '') + da;
+  }
+  function visitExcluded() { return lsGet(VISIT_EXCLUDE_KEY) === '1'; }
+  function setVisitExclude(on) { if (on) lsSet(VISIT_EXCLUDE_KEY, '1'); else lsDel(VISIT_EXCLUDE_KEY); }
+  function cntHit(key) {
+    if (visitExcluded()) return Promise.resolve(null);
+    try {
+      return fetch(CNT_API + '/hit/' + CNT_NS + '/' + encodeURIComponent(key), { cache: 'no-store', credentials: 'omit' })
+        .then(function (r) {
+          if (!r.ok) return null;
+          return r.json().then(function (j) { return (j && typeof j.value === 'number') ? j.value : null; }).catch(function () { return null; });
+        }).catch(function () { return null; });
+    } catch (e) { return Promise.resolve(null); }
+  }
+  function cntGet(key) {
+    try {
+      return fetch(CNT_API + '/get/' + CNT_NS + '/' + encodeURIComponent(key), { cache: 'no-store', credentials: 'omit' })
+        .then(function (r) {
+          if (r.status === 404) {
+            /* 아직 한 번도 없었던 카운터는 0으로 시작한다 (없을 때만 새로 만들어 둔다) */
+            return fetch(CNT_API + '/create/' + CNT_NS + '/' + encodeURIComponent(key) + '?initializer=0', { cache: 'no-store', credentials: 'omit' })
+              .catch(function () {}).then(function () { return 0; });
+          }
+          if (!r.ok) return null;
+          return r.json().then(function (j) { return (j && typeof j.value === 'number') ? j.value : null; }).catch(function () { return null; });
+        }).catch(function () { return null; });
+    } catch (e) { return Promise.resolve(null); }
+  }
+  /* 기기당 한 번만 세는 카운터 (로컬 표시가 저장된 뒤에만 실제로 올린다) */
+  function countOnce(key, flagKey) {
+    if (visitExcluded()) return;
+    if (lsGet(flagKey) === '1') return;
+    cntHit(key).then(function (v) { if (v !== null) lsSet(flagKey, '1'); });
+  }
+  function countVisit() {
+    if (visitExcluded()) return;
+    var day = statsKstDay();
+    /* 누적 방문: 기기당 1회 */
+    countOnce('visitors-total', 'tinyme.counted.total');
+    /* 오늘 방문: 기기당 하루 1회 (한국 시간 기준) */
+    if (lsGet('tinyme.counted.day') !== day) {
+      lsSet('tinyme.counted.day', day);
+      cntHit('visitors-' + day).then(function (v) {
+        if (v === null && lsGet('tinyme.counted.day') === day) lsDel('tinyme.counted.day');
+      });
+    }
+    /* 앱 실행(위젯): Android WebView(앱)에서 기기당 1회 — 앱 WebView 가 주입하는 HabitTreeNative 또는 wv UA 로 판별
+       (window.TM_NATIVE 는 일반 브라우저에서도 native-bridge.js 가 항상 정의하므로 쓰지 않습니다.) */
+    var isApp = !!window.HabitTreeNative || /HabitTree|wv/i.test(navigator.userAgent || '');
+    if (isApp) countOnce('app-installs-total', 'tinyme.counted.install');
+  }
+  function statNumText(n) {
+    return (n === null || n === undefined) ? '—' : (Number(n).toLocaleString('ko-KR') + '명');
+  }
+  function loadVisitorStats() {
+    var a = document.getElementById('stToday'), b = document.getElementById('stTotal'), c = document.getElementById('stInstall');
+    if (!a || !b || !c) return;
+    a.textContent = '…'; b.textContent = '…'; c.textContent = '…';
+    Promise.all([cntGet('visitors-' + statsKstDay()), cntGet('visitors-total'), cntGet('app-installs-total')]).then(function (vals) {
+      var a2 = document.getElementById('stToday'), b2 = document.getElementById('stTotal'), c2 = document.getElementById('stInstall');
+      if (a2) a2.textContent = statNumText(vals[0]);
+      if (b2) b2.textContent = statNumText(vals[1]);
+      if (c2) c2.textContent = statNumText(vals[2]);
+    });
+  }
+  function updateStatsExcludeUI() {
+    var on = visitExcluded();
+    var st = document.getElementById('stExcludeState');
+    var cb = document.getElementById('stExclude');
+    if (st) st.hidden = !on;
+    if (cb) cb.checked = on;
+  }
+  function statsPassSheetHtml() {
+    return '<div class="sheet-grip"></div><button type="button" class="icon-btn sheet-close" data-action="closeSheet" aria-label="닫기">✕</button>' +
+      '<p class="sheet-kicker">방문자 통계</p><h3>비밀번호</h3>' +
+      '<p class="sheet-desc">4자리 비밀번호를 입력해 주세요.</p>' +
+      '<input type="password" class="field stats-pass-input" id="statsPassInput" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="••••" aria-label="4자리 비밀번호" autocomplete="off">' +
+      '<p class="stats-pass-error" id="statsPassError" hidden>비밀번호가 맞지 않아요</p>' +
+      '<div class="sheet-foot"><button type="button" class="btn btn-primary" data-action="submitStatsPass">확인</button></div>';
+  }
+  function statsSheetHtml() {
+    var ex = visitExcluded();
+    return '<div class="sheet-grip"></div><button type="button" class="icon-btn sheet-close" data-action="closeSheet" aria-label="닫기">✕</button>' +
+      '<p class="sheet-kicker">나만 보는 통계</p><h3>방문자 통계</h3>' +
+      '<ul class="stat-list">' +
+        '<li><span>오늘 방문</span><b id="stToday" class="num">…</b></li>' +
+        '<li><span>누적 방문</span><b id="stTotal" class="num">…</b></li>' +
+        '<li><span>앱 실행(위젯)</span><b id="stInstall" class="num">…</b></li>' +
+      '</ul>' +
+      '<p class="stat-note">Play 스토어 실제 다운로드 수는 Play Console에서만 정확히 보여요.</p>' +
+      '<div class="stat-exclude"><span>이 기기 방문 제외</span><span id="stExcludeState" class="stat-exclude-state"' + (ex ? '' : ' hidden') + '>제외 중</span>' +
+        '<label class="switch"><input type="checkbox" id="stExclude"' + (ex ? ' checked' : '') + ' aria-label="이 기기 방문 제외"><span class="track"></span><span class="knob"></span></label></div>' +
+      '<div class="stat-actions"><button type="button" class="stat-btn" data-action="refreshVisitorStats">새로고침</button>' +
+      '<button type="button" class="stat-btn primary" data-action="closeSheet">닫기</button></div>';
+  }
+  function openStatsSheet() { openSheet(statsSheetHtml()); loadVisitorStats(); }
+  function openStatsPassSheet() {
+    if (ssGet(STATS_AUTH_KEY) === '1') { openStatsSheet(); return; }
+    openSheet(statsPassSheetHtml());
+    setTimeout(function () { var el = document.getElementById('statsPassInput'); if (el) { try { el.focus(); } catch (e) {} } }, 140);
+  }
+  function fnv1a(str) {
+    var h = 0x811c9dc5;
+    for (var i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 0x01000193) >>> 0;
+    }
+    return h >>> 0;
+  }
+  function checkStatsPass(code) {
+    if (!/^\d{4}$/.test(code)) return Promise.resolve(false);
+    var msg = 'tinyme-stats:' + code;
+    if (window.crypto && crypto.subtle && crypto.subtle.digest && window.TextEncoder) {
+      try {
+        return crypto.subtle.digest('SHA-256', new TextEncoder().encode(msg)).then(function (buf) {
+          var hex = Array.from(new Uint8Array(buf)).map(function (b) { return b.toString(16).padStart(2, '0'); }).join('');
+          return hex === STATS_PASS_SHA256;
+        }).catch(function () { return fnv1a(msg) === STATS_PASS_FNV; });
+      } catch (e) {}
+    }
+    return Promise.resolve(fnv1a(msg) === STATS_PASS_FNV);
   }
 
   /* ---------------- 열매 (저장값 표시만) ----------------
@@ -1643,11 +1788,12 @@
       var cls = n < o.step ? 'done' : (n === o.step ? 'on' : '');
       return '<span class="ob-step-seg ' + cls + '"></span>';
     }).join('');
+    /* v20261227-63: 상단 오른쪽 작은 '다음' 버튼을 없애고, 2/3 '다음'은 맨 아래
+       큰 초록 버튼(1/3·3/3 주 버튼과 같은 .btn.btn-primary.btn-game)으로 옮겼습니다. */
     return '<div class="ob-steps">' +
       '<button type="button" class="ob-step-btn" data-action="obPrev"' + (o.step === 1 ? ' hidden' : '') + '>이전</button>' +
       '<div class="ob-step-mid"><div class="ob-step-track">' + segs + '</div>' +
       '<div class="ob-step-meta"><b class="num">' + o.step + ' / 3</b></div></div>' +
-      '<button type="button" class="ob-step-btn is-next" data-action="obNext"' + (o.step === 1 || o.step === 3 ? ' hidden' : '') + '>다음</button>' +
       '</div>';
   }
   /* v20261226-54: 온보딩 1/3 — 메모장 입력칸·삐뚤한 칩을 걷어 내고
@@ -1861,7 +2007,9 @@
     return '<div class="ob">' +
       '<p class="lead">5일마다 10분씩 앞당겨요.</p>' +
       twoMinRuleHtml(d.type, d, true) +
-      (d.type === 'wake' ? wakeRoad66Html(d) : '') + '</div>';
+      (d.type === 'wake' ? wakeRoad66Html(d) : '') +
+      '<div class="ob-actions"><button type="button" class="btn btn-primary btn-game" data-action="obNext">다음</button></div>' +
+      '</div>';
   }
   /* 《아주 작은 습관의 힘》 '2분 규칙'과 현재 설계 중인 습관 종류(d.type)에 맞는 단계 예시(5단계·기상은 6단계) — 1단계(LV.1) 설정 화면에만 보여 줍니다.
      v20261218-31: 어떤 습관을 골라도 '일찍 일어난다'만 보이던 고정 예시를 11종 유형별 제목·행동으로 바꿉니다. */
@@ -2071,6 +2219,13 @@
       return (v === undefined || v === null) ? t : String(v);
     });
   }
+  /* v20261227-63: 세팅 예시 줄도 직접 추가 줄처럼 ×로 삭제합니다. 삭제한 예시 줄은
+     d.wakeEnvExDel[i] = true 로 남겨, 저장 후 수정 화면에 다시 들어와도 되살아나지 않습니다. */
+  function wakeEnvExDelState(d) {
+    var exs = wakeEnvExamples(d);
+    var del = Array.isArray(d && d.wakeEnvExDel) ? d.wakeEnvExDel : [];
+    return exs.map(function (_, i) { return del[i] === true; });
+  }
   function wakeEnvCustomState(d) {
     if (Array.isArray(d.wakeEnvCustom)) return d.wakeEnvCustom.map(function (c) { c = c || {}; return { text: String(c.text || ''), on: c.on !== false, placeholder: String(c.placeholder || ENV_PH) }; });
     var exs = wakeEnvExamples(d);
@@ -2096,6 +2251,8 @@
     var exOn = exs.map(function () { return false; });
     var exText = exs.slice();
     var savedTx = Array.isArray(h.wakeEnvExText) ? h.wakeEnvExText : [];
+    var savedDel = Array.isArray(h.wakeEnvExDel) ? h.wakeEnvExDel : [];
+    var exDel = exs.map(function (_, i) { return savedDel[i] === true; });
     var custom = [];
     envs.forEach(function (t, i) {
       var s = String(t || '').trim();
@@ -2111,27 +2268,32 @@
         }
       }
       if (exIdx < 0 && isWakeBedEnvText(s)) exIdx = 0;
+      /* v20261227-63: ×로 삭제한 예시 줄과 같은 문구의 저장값은 예시 줄을 되살리지 않고 직접 입력 줄로 둡니다. */
+      if (exIdx >= 0 && exDel[exIdx]) exIdx = -1;
       if (exIdx >= 0 && !exOn[exIdx]) { exOn[exIdx] = on; exText[exIdx] = s; return; }
       custom.push({ text: s, on: on, placeholder: ENV_PH });
     });
-    return { ex: exOn, custom: custom, text: exText };
+    return { ex: exOn, custom: custom, text: exText, del: exDel };
   }
   function wakeEnvBlockHtml(d) {
     var exs = wakeEnvExamples(d);
     var exOn = wakeEnvExState(d);
+    var exDel = wakeEnvExDelState(d);
     var cus = wakeEnvCustomState(d);
     var hints = envHintsOf(ui.ob, d);
     var exTexts = wakeEnvExTexts(d);
     var exHtml = exs.map(function (t, i) {
+      if (exDel[i]) return '';
       var on = exOn[i] !== false;
-      /* v20261227-60: 왼쪽 체크박스 = 체크/해제, 오른쪽 입력칸 = 문구를 직접 눌러 수정 */
+      /* v20261227-60: 왼쪽 체크박스 = 체크/해제, 오른쪽 입력칸 = 문구를 직접 눌러 수정
+         v20261227-63: 오른쪽 ✎ 아이콘을 빼고, 직접 추가 줄과 같은 × 삭제 버튼을 답니다. */
       return '<div class="env-item env-ex-item' + (on ? ' is-on' : '') + '">' +
         '<input type="checkbox" class="env-cb" id="envExCb' + i + '" data-env-ex="' + i + '"' + (on ? ' checked' : '') + '>' +
         '<label class="env-box" for="envExCb' + i + '">' + CHECK + '</label>' +
         '<input type="text" class="env-input env-ex-input" id="fEnvEx' + i + '" value="' + esc(exTexts[i]) + '" maxlength="60" placeholder="' + esc(t) + '" aria-label="환경 세팅 예시 ' + (i + 1) + ' 문구 수정" autocomplete="off">' +
-        '<span class="env-edit-ic" aria-hidden="true">✎</span>' +
-        '</div>';
+        '<button type="button" class="env-del" data-action="removeEnvExRow" data-idx="' + i + '" aria-label="환경 세팅 예시 ' + (i + 1) + ' 삭제">×</button></div>';
     }).join('');
+    var exVisible = exs.some(function (_, i) { return !exDel[i]; });
     var cusHtml = cus.map(function (c, i) {
       var on = c.on !== false;
       var ph = c.placeholder || hints[i] || ENV_PH;
@@ -2143,8 +2305,8 @@
     }).join('');
     return '<div class="t3-card env-block"><h2 class="t3-title env-head-title">환경 세팅</h2>' +
       '<p class="fhint env-guide">' + ENV_GUIDE + '</p>' +
-      '<p class="env-ex-label">세팅 예시</p>' +
-      '<div class="env-list env-ex-list">' + exHtml + '</div>' +
+      (exVisible ? '<p class="env-ex-label">세팅 예시</p>' : '') +
+      (exVisible ? '<div class="env-list env-ex-list">' + exHtml + '</div>' : '') +
       (cusHtml ? '<div class="env-list env-custom-list">' + cusHtml + '</div>' : '') +
       '<button type="button" class="env-add" data-action="addEnvRow">+ 추가</button></div>';
   }
@@ -2318,19 +2480,23 @@
          선택된 항목만 저장 envs(환경 체크)로 넣습니다. */
       var exs = wakeEnvExamples(o.draft);
       var prevExTx = Array.isArray(o.draft.wakeEnvExText) ? o.draft.wakeEnvExText : [];
-      var exOn = [], exTx = [];
+      var prevDel = Array.isArray(o.draft.wakeEnvExDel) ? o.draft.wakeEnvExDel : [];
+      var exOn = [], exTx = [], exDel = [];
       exs.forEach(function (t, i) {
+        var isDel = prevDel[i] === true;
+        exDel.push(isDel);
         var cb = document.getElementById('envExCb' + i);
         var elx = document.getElementById('fEnvEx' + i);
         var prev = !!(o.draft.wakeEnvEx && o.draft.wakeEnvEx[i] !== false);
         var txt = elx ? String(elx.value).replace(/\s+/g, ' ').trim().slice(0, 60)
           : (prevExTx[i] !== undefined ? String(prevExTx[i]) : t);
         if (!txt) txt = t;
-        exOn.push(cb ? !!cb.checked : prev);
+        exOn.push(isDel ? false : (cb ? !!cb.checked : prev));
         exTx.push(txt);
       });
       o.draft.wakeEnvEx = exOn;
       o.draft.wakeEnvExText = exTx;
+      o.draft.wakeEnvExDel = exDel;
       var prevCus = Array.isArray(o.draft.wakeEnvCustom) ? o.draft.wakeEnvCustom : [];
       var cusNext = prevCus.map(function (c, i) {
         var el = document.getElementById('fEnv' + (i + 1));
@@ -2344,7 +2510,7 @@
       o.draft.wakeEnvCustom = cusNext;
       o.envRows = Math.max(1, cusNext.length);
       var wEnvs = [], wCks = [];
-      exs.forEach(function (t, i) { if (exOn[i] !== false) { wEnvs.push(exTx[i] || t); wCks.push(true); } });
+      exs.forEach(function (t, i) { if (!exDel[i] && exOn[i] !== false) { wEnvs.push(exTx[i] || t); wCks.push(true); } });
       cusNext.forEach(function (c) { if (c.text && c.on !== false) { wEnvs.push(c.text); wCks.push(true); } });
       o.draft.envs = wEnvs;
       o.draft.envChecked = wCks;
@@ -2436,6 +2602,9 @@
       '<div class="set-section"><div class="set-title">정보</div><div class="set-card">' +
       '<div class="set-row"><span class="rk">버전</span><span class="rv num">' + D.APP.version + '</span></div>' +
       '<div class="set-row"><span class="rk">설계 원리</span><span class="rv">아주 작은 습관 · 정체성 기반</span></div>' +
+      /* v20261227-63: 설정 맨 아래 '방문자 통계' 행 — 누르면 4자리 비밀번호(지선님만) → 통계 시트 */
+      '<button type="button" class="set-row set-row-btn" data-action="openVisitorStats" aria-label="방문자 통계">' +
+      '<span class="rk">방문자 통계</span><span class="rv"><span class="set-arrow" aria-hidden="true">›</span></span></button>' +
       '</div></div>' +
       '<input type="file" id="importFile" accept="application/json,.json" hidden>' +
       '<p class="empty center" style="margin-top:22px">' + D.APP.name + ' · ' + D.APP.slogan + '</p>' +
@@ -2504,7 +2673,7 @@
       '<button type="button" class="choice" data-action="pickDone"><span>' + S.t('done') + (desc ? '<span class="desc">' + desc + '</span>' : '') + '</span><span class="arrow">›</span></button>' +
       '<button type="button" class="choice" data-action="pickPartial"><span>' + S.t('partial') + '<span class="desc">최소 기준만</span></span><span class="arrow">›</span></button>' +
       '<button type="button" class="choice" data-action="pickMissed"><span>' + S.t('missed') + '<span class="desc">이유 남기기</span></span><span class="arrow">›</span></button>' +
-      '</div><button type="button" class="sheet-link" data-action="closeSheet">닫기</button>';
+      '</div>';
   }
   function difficultySheetHtml() {
     var h = S.active();
@@ -2865,6 +3034,24 @@
       render();
     },
     openNickEdit: function () { openSheet(nickSheetHtml()); },
+    /* v20261227-63: 비공개 방문자 통계 — 설정 맨 아래 행 → 비밀번호 시트 → 통계 시트 */
+    openVisitorStats: function () { openStatsPassSheet(); },
+    submitStatsPass: function () {
+      var el = document.getElementById('statsPassInput');
+      var code = String(el ? el.value : '').trim();
+      checkStatsPass(code).then(function (ok) {
+        if (!ok) {
+          var err = document.getElementById('statsPassError');
+          if (err) err.hidden = false;
+          var el2 = document.getElementById('statsPassInput');
+          if (el2) { el2.value = ''; try { el2.focus(); } catch (e) {} }
+          return;
+        }
+        ssSet(STATS_AUTH_KEY, '1');
+        openStatsSheet();
+      });
+    },
+    refreshVisitorStats: function () { loadVisitorStats(); },
     saveNick: function () {
       var el = document.getElementById('nickInput');
       var v = String(el ? el.value : '').replace(/\s+/g, ' ').trim().slice(0, 16);
@@ -3263,6 +3450,20 @@
         var el = document.getElementById('fEnv' + o.envRows);
         if (el) { try { el.scrollIntoView({ block: 'nearest' }); } catch (e) {} el.focus(); }
       }, 30);
+    },
+    removeEnvExRow: function (el) {
+      var o = ui.ob;
+      if (!o || !o.draft) return;
+      collectStep3();
+      var exs = wakeEnvExamples(o.draft);
+      var idx = parseInt(el.dataset.idx, 10);
+      if (!(idx >= 0 && idx < exs.length)) return;
+      /* v20261227-63: 세팅 예시 줄을 ×로 삭제 — 다시 그리지 않고, 저장·재진입에도 남도록 표시해 둡니다. */
+      var del = Array.isArray(o.draft.wakeEnvExDel) ? o.draft.wakeEnvExDel.slice() : exs.map(function () { return false; });
+      del[idx] = true;
+      o.draft.wakeEnvExDel = del;
+      if (Array.isArray(o.draft.wakeEnvEx)) o.draft.wakeEnvEx[idx] = false;
+      render();
     },
     removeEnvRow: function (el) {
       var o = ui.ob;
@@ -3687,12 +3888,15 @@
            시각을 바꾸는 순간 유형별 예시로 되살아났습니다. 빈 배열도 그대로 옮깁니다. */
         redone.envs = Array.isArray(prev.envs) ? prev.envs.slice() : [];
         redone.envChecked = (Array.isArray(prev.envChecked) ? prev.envChecked : []).slice();
+        /* v20261227-63: ×로 삭제해 둔 세팅 예시 줄은 시각을 바꿔 다시 설계해도 되살리지 않습니다. */
+        redone.wakeEnvExDel = Array.isArray(prev.wakeEnvExDel) ? prev.wakeEnvExDel.slice() : [];
         o.envRows = Math.max(1, redone.envs.length);
         if (redone.type === 'wake') {
           var we0 = wakeEnvFromStored(redone);
           redone.wakeEnvEx = we0.ex;
           redone.wakeEnvCustom = we0.custom;
           redone.wakeEnvExText = we0.text;
+          redone.wakeEnvExDel = we0.del;
           o.envRows = Math.max(1, we0.custom.length);
         }
         o.draft = redone;
@@ -3727,6 +3931,7 @@
       /* v20261227-55: 기상 3/3 — '세팅 예시' 4개는 기본 모두 체크, 직접 추가는 빈 목록으로 시작. */
       draft.wakeEnvEx = wakeEnvExamples(draft).map(function () { return true; });
       draft.wakeEnvExText = wakeEnvExamples(draft).slice();
+      draft.wakeEnvExDel = wakeEnvExamples(draft).map(function () { return false; });
       draft.wakeEnvCustom = [];
       draft.envs = [];
       draft.envChecked = [];
@@ -3775,6 +3980,7 @@
       var weEdit = wakeEnvFromStored(h);
       ui.ob.draft.wakeEnvEx = weEdit.ex;
       ui.ob.draft.wakeEnvExText = weEdit.text;
+      ui.ob.draft.wakeEnvExDel = weEdit.del;
       ui.ob.draft.wakeEnvCustom = weEdit.custom;
       ui.ob.envRows = Math.max(1, weEdit.custom.length);
     }
@@ -3846,6 +4052,8 @@
       /* v20261227-60: 3/3에서 고쳐 쓴 세팅 예시 문구를 함께 저장해, 수정 화면에 다시 들어와도
          같은 예시 줄에 바뀐 문구가 그대로 보이게 합니다. */
       patch.wakeEnvExText = Array.isArray(d.wakeEnvExText) ? d.wakeEnvExText.map(function (x) { return String(x || '').replace(/\s+/g, ' ').trim().slice(0, 60); }) : [];
+      /* v20261227-63: ×로 삭제한 세팅 예시 줄 표시를 저장해, 수정 화면에 다시 들어와도 되살아나지 않게 합니다. */
+      patch.wakeEnvExDel = Array.isArray(d.wakeEnvExDel) ? d.wakeEnvExDel.map(function (b) { return b === true; }) : [];
     }
     /* 기존 습관 수정에서 목표(goal)이나 습관 종류(type)가 바뀌면 새 목표로 보고
        기록·성공 일수·성장 단계를 오늘부터 처음으로 되돌립니다. (v20261218-31) */
@@ -3994,6 +4202,11 @@
     document.addEventListener('input', function (e) {
       var t = e.target;
       if (!t || !t.id) return;
+      if (t.id === 'statsPassInput') {
+        var pe = document.getElementById('statsPassError');
+        if (pe) pe.hidden = true;
+        return;
+      }
       if (t.id === 'coachText') { ui.coachDraft = t.value; return; }
       if (t.id === 'groupInput') {
         ui.group.draft = t.value;
@@ -4078,6 +4291,12 @@
         if (swH) S.updateHabit(swH.id, { wakeWeekend: !!t.checked });
         return;
       }
+      if (t.id === 'stExclude') {
+        /* v20261227-63: '이 기기 방문 제외' 토글 — 켜면 이 기기에서 visitors hit를 모두 건너뜁니다. */
+        setVisitExclude(!!t.checked);
+        updateStatsExcludeUI();
+        return;
+      }
       if (t.id === 'groupHabitToggle') { ui.group.showHabit = !!t.checked; return; }
       if (t.matches && t.matches('[data-env]')) {
         var row = t.closest('.env-item');
@@ -4135,6 +4354,10 @@
         e.preventDefault();
         actions.submitTeamSay({ dataset: { id: t.id.slice('teamSay-'.length) } });
       }
+      if (t.id === 'statsPassInput') {
+        e.preventDefault();
+        actions.submitStatsPass();
+      }
     });
     scrim.addEventListener('click', closeSheet);
   }
@@ -4162,6 +4385,24 @@
       history.replaceState(null, '', u.pathname + (u.search || ''));
     } catch (e) {}
   }
+  function statsDeepLinkWanted() {
+    try {
+      if (String(location.hash || '').replace(/^#\/?/, '').toLowerCase() === 'stats') return true;
+      var q = new URLSearchParams(location.search || '');
+      return q.get('stats') === '1';
+    } catch (e) { return false; }
+  }
+  /* v20261227-63: ?stats=1 / #stats 딥링크도 비밀번호 시트를 거쳐 열고 주소는 정리합니다. */
+  function maybeOpenStatsDeepLink() {
+    if (!statsDeepLinkWanted()) return;
+    try {
+      var u = new URL(location.href);
+      if (String(u.hash || '').replace(/^#\/?/, '').toLowerCase() === 'stats') u.hash = '';
+      if (u.searchParams.get('stats') === '1') u.searchParams.delete('stats');
+      history.replaceState(null, '', u.pathname + (u.search || '') + u.hash);
+    } catch (e) {}
+    openStatsPassSheet();
+  }
   function init() {
     sheetRoot = document.getElementById('sheetRoot');
     overlayRoot = document.getElementById('overlayRoot');
@@ -4188,6 +4429,11 @@
       });
     }
     scheduleNotify();
+    /* v20261227-63: 비공개 방문자 통계 — 페이지가 열릴 때 기기당 1회(오늘·누적)·앱은 기기당 1회 hit.
+       tinyme.exclude_visit === '1' 이면 모두 건너뜀. 일반 화면에는 아무것도 표시하지 않습니다. */
+    countVisit();
+    window.addEventListener('hashchange', maybeOpenStatsDeepLink);
+    setTimeout(maybeOpenStatsDeepLink, 160);
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

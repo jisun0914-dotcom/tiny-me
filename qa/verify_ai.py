@@ -52,6 +52,7 @@ def main():
             has_touch=True,
         )
         page = ctx.new_page()
+        page.route("**/abacus.jasoncameron.dev/**", lambda r: r.abort())  # v20261227-63: 비공개 방문 통계 실제 카운터 보호
         page.on("console", lambda m: errors.append({"type": m.type, "text": m.text}) if m.type == "error" else None)
         page.on("pageerror", lambda e: pageerrors.append(str(e)))
 

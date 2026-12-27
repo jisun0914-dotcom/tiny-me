@@ -1363,7 +1363,6 @@ label.sheet-link{position:relative;display:block;cursor:pointer}
 .wake-cam-video{display:block;width:100%;max-height:300px;margin-top:8px;border-radius:16px;background:#0f1f16;object-fit:cover}
 .wake-cam-snap{width:100%;margin-top:12px}
 .wake-cam-close{display:block;width:100%;background:none;border:0;cursor:pointer}
-label.wake-album{margin-top:8px;font-size:12px}
 .wake-cam-hint{margin-top:4px}
 .sheet .wake-practice-link{display:block;background:none;border:0;width:100%;cursor:pointer}
 .wake-prev{position:relative;margin-top:14px;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#0f1f16;display:flex;justify-content:center}
@@ -1420,6 +1419,7 @@ label.wake-album{margin-top:8px;font-size:12px}
    햇살 사선은 테이블 맨 위 고정 높이에서 아래로 투명하게 사라져 긴 테이블 아래쪽과 이어집니다. */
 .tbl-table{
   position:relative;border-radius:26px;padding:8px 6px 9px;overflow:hidden;
+  display:flex;align-items:center;min-height:226px;
   background-color:#C49161;
   background-image:
     repeating-linear-gradient(91deg, rgba(72,42,16,.085) 0 1.5px, rgba(72,42,16,0) 1.5px 9px, rgba(84,50,20,.05) 9px 10.5px, rgba(84,50,20,0) 10.5px 23px),
@@ -1435,40 +1435,39 @@ label.wake-album{margin-top:8px;font-size:12px}
   -webkit-mask-image:linear-gradient(180deg, #000 0%, #000 30%, transparent 100%);
   mask-image:linear-gradient(180deg, #000 0%, #000 30%, transparent 100%)}
 .tbl-table::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;box-shadow:inset 0 0 34px 5px rgba(62,34,10,.3)}
-.tbl-grid{position:relative;z-index:1;display:grid;grid-template-columns:repeat(2, 1fr);grid-auto-rows:clamp(150px, 22dvh, 190px);align-items:center;justify-items:center}
+/* v20261227-63: 가로 3열 — 360px에서도 폴라로이드·커피잔이 앙증맞고 또렷한 비율로 */
+.tbl-grid{position:relative;z-index:1;width:100%;display:grid;grid-template-columns:repeat(3, minmax(0,1fr));grid-auto-rows:clamp(122px, 15.8dvh, 152px);align-items:center;justify-items:center}
 .tbl-seat{position:relative;width:100%;height:100%;display:grid;place-items:center;padding:0;border-radius:20px;transition:transform .12s ease}
 .tbl-seat:active{transform:scale(.98)}
 
 /* 빈 자리 — 린넨 코스터 위 탑뷰 커피잔 */
-.tbl-spot{display:block;width:112px;height:112px}
+.tbl-spot{display:block;width:86px;height:86px}
 .tbl-cup-svg{display:block;width:100%;height:100%}
 
-/* 인증한 자리 — 살짝 기울어진 폴라로이드 */
+/* 인증한 자리 — 살짝 기울어진 폴라로이드 (3열 비율: 폭 96px) */
 .tbl-pola{
-  position:relative;display:flex;flex-direction:column;width:126px;padding:6px 6px 0;border-radius:3px;
+  position:relative;display:flex;flex-direction:column;width:96px;padding:5px 5px 0;border-radius:3px;
   background:linear-gradient(180deg,#FFFEFB 0%,#FBF6EA 100%);
   box-shadow:0 13px 18px -10px rgba(40,22,8,.58), 0 2px 4px rgba(40,22,8,.28);
   transform:rotate(var(--rot,0deg));
   transition:transform .16s ease, box-shadow .16s ease;
 }
 .tbl-seat:active .tbl-pola{transform:rotate(var(--rot,0deg)) scale(.97);box-shadow:0 6px 10px -6px rgba(40,22,8,.52)}
-.tbl-tape{position:absolute;left:50%;top:-6px;z-index:3;width:38px;height:12px;transform:translateX(-50%) rotate(-2deg);border-radius:1px;background:linear-gradient(180deg, rgba(247,236,208,.92), rgba(232,214,176,.82));box-shadow:0 1px 1px rgba(60,40,16,.18)}
+.tbl-tape{position:absolute;left:50%;top:-5px;z-index:3;width:30px;height:10px;transform:translateX(-50%) rotate(-2deg);border-radius:1px;background:linear-gradient(180deg, rgba(247,236,208,.92), rgba(232,214,176,.82));box-shadow:0 1px 1px rgba(60,40,16,.18)}
 .tbl-shot{position:relative;display:block;width:100%;aspect-ratio:1/1;border-radius:2px;overflow:hidden;background:#EADBC4}
 .tbl-shot .tbl-illus{display:block;width:100%;height:100%}
 .tbl-shot .tbl-illus svg{display:block;width:100%;height:100%}
 .tbl-shot .cafe-photo{display:block;width:100%;height:100%;object-fit:contain;background:#EFE3D1}
-.tbl-cap{display:flex;align-items:center;justify-content:center;gap:3px;height:29px;padding:0 1px;white-space:nowrap;overflow:hidden}
-.tbl-dot{flex:0 0 auto;width:5px;height:5px;margin-right:1px;border-radius:50%;background:var(--sage)}
-.tbl-nick{min-width:0;font-size:11px;font-weight:700;line-height:1;color:#3B3126;letter-spacing:-.02em;overflow:hidden;text-overflow:ellipsis}
-.tbl-time{flex:0 0 auto;font-size:10px;font-weight:600;line-height:1;color:#8A7457;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
-.tbl-me{flex:0 0 auto;margin-left:1px;padding:2px 4px;border-radius:999px;background:var(--sage);color:#FFFDF8;font-style:normal;font-size:8.5px;font-weight:800;line-height:1}
-.tbl-cheer{position:absolute;right:2px;top:0;z-index:4;padding:2px 7px;border-radius:999px;background:rgba(255,252,244,.97);border:1px solid #E6D2B0;font-size:10px;font-weight:700;line-height:1.35;color:#7A4F1E;box-shadow:0 2px 5px rgba(60,36,12,.25)}
+.tbl-cap{display:flex;align-items:center;justify-content:center;gap:2px;height:24px;padding:0 1px;white-space:nowrap;overflow:hidden}
+.tbl-dot{flex:0 0 auto;width:4px;height:4px;margin-right:0;border-radius:50%;background:var(--sage)}
+.tbl-nick{min-width:0;font-size:9.5px;font-weight:700;line-height:1;color:#3B3126;letter-spacing:-.03em;overflow:hidden;text-overflow:ellipsis}
+.tbl-time{flex:0 0 auto;font-size:8.5px;font-weight:600;line-height:1;color:#8A7457;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.tbl-me{flex:0 0 auto;margin-left:0;padding:1.5px 3px;border-radius:999px;background:var(--sage);color:#FFFDF8;font-style:normal;font-size:7px;font-weight:800;line-height:1}
+.tbl-cheer{position:absolute;right:1px;top:-1px;z-index:4;padding:1.5px 5px;border-radius:999px;background:rgba(255,252,244,.97);border:1px solid #E6D2B0;font-size:8.5px;font-weight:700;line-height:1.35;color:#7A4F1E;box-shadow:0 2px 5px rgba(60,36,12,.25)}
 .tbl-offline{margin:0 6px}
 
-/* 3/3 환경 세팅 예시 줄 — 문구 직접 편집(오른쪽 ✎는 '눌러서 고칠 수 있어요' 힌트) */
+/* 3/3 환경 세팅 예시 줄 — 문구 직접 편집(입력칸을 누르면 바로 고쳐 씀) · v20261227-63: ✎ 아이콘을 빼고 × 삭제 버튼으로 통일 */
 .env-ex-item .env-ex-input{cursor:text}
-.env-edit-ic{flex:0 0 auto;margin-left:-3px;font-size:12px;line-height:1;color:var(--faint);opacity:.75;pointer-events:none}
-.env-ex-item:not(.is-on) .env-edit-ic{opacity:.4}
 
 /* 폴라로이드 확대 시트 */
 .cafe-modal{display:flex;flex-direction:column}
@@ -1503,3 +1502,19 @@ label.wake-album{margin-top:8px;font-size:12px}
 .cafe-say-input:focus{outline:none;border-color:#CDB592;box-shadow:0 0 0 2px rgba(217,185,138,.25)}
 .cafe-say-btn{flex:0 0 auto;height:42px;padding:0 15px;border-radius:999px;background:var(--sage);color:#F8F6EF;font-size:12.5px;font-weight:700;letter-spacing:-.01em}
 .cafe-say-btn:active{background:var(--sage-deep)}
+
+/* ---------- v20261227-63 비공개 방문자 통계 (설정 맨 아래 '방문자 통계' → 4자리 비밀번호 → 통계 시트) ---------- */
+.stats-pass-input{margin-top:14px;font-size:18px;letter-spacing:.35em;text-align:center;font-variant-numeric:tabular-nums;padding:12px 12px}
+.stats-pass-error{margin-top:8px;font-size:12px;color:var(--rose);text-align:center}
+.stat-list{margin-top:14px;border-radius:16px;background:var(--paper);border:1px solid var(--line);overflow:hidden}
+.stat-list li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 16px;font-size:13.5px;color:var(--muted);border-bottom:1px solid var(--line-soft)}
+.stat-list li:last-child{border-bottom:0}
+.stat-list b{font-size:16px;font-weight:700;color:var(--charcoal);font-variant-numeric:tabular-nums}
+.stat-note{margin:10px 2px 0;font-size:11px;line-height:1.5;color:var(--faint)}
+.stat-exclude{display:flex;align-items:center;gap:10px;margin-top:12px;padding:4px 6px 4px 16px;border-radius:16px;background:var(--paper);border:1px solid var(--line);font-size:13.5px;color:var(--charcoal)}
+.stat-exclude>span:first-child{margin-right:auto}
+.stat-exclude-state{font-size:11.5px;font-weight:600;color:var(--sage-deep)}
+.stat-actions{display:flex;gap:8px;margin-top:14px}
+.stat-btn{flex:1;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--paper);font:inherit;font-size:13px;font-weight:600;color:var(--muted)}
+.stat-btn.primary{background:var(--sage);border-color:var(--sage);color:#fff}
+.stat-btn:active{opacity:.85}

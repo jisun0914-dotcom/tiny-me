@@ -81,6 +81,7 @@ def main():
         # ---------- 1) 일반 브라우저: 온보딩 2단계 빈칸 → placeholder 저장 ----------
         ctx = b.new_context(viewport={"width": 390, "height": 844}, locale="ko-KR", timezone_id="Asia/Seoul")
         page = ctx.new_page()
+        page.route("**/abacus.jasoncameron.dev/**", lambda r: r.abort())  # v20261227-63: 비공개 방문 통계 실제 카운터 보호
         route_offline(page)
         page.on("pageerror", lambda e: perrs.append(str(e)))
         page.goto(base, wait_until="domcontentloaded")
@@ -135,6 +136,7 @@ def main():
         ctx = b.new_context(viewport={"width": 390, "height": 844}, locale="ko-KR", timezone_id="Asia/Seoul")
         ctx.add_init_script(NATIVE_MOCK)
         page = ctx.new_page()
+        page.route("**/abacus.jasoncameron.dev/**", lambda r: r.abort())  # v20261227-63: 비공개 방문 통계 실제 카운터 보호
         route_offline(page)
         page.on("pageerror", lambda e: perrs.append(str(e)))
         page.goto(base, wait_until="domcontentloaded")
@@ -330,6 +332,7 @@ def main():
         ctx = b.new_context(viewport={"width": 390, "height": 844}, locale="ko-KR", timezone_id="Asia/Seoul")
         ctx.add_init_script(NATIVE_MOCK)
         page = ctx.new_page()
+        page.route("**/abacus.jasoncameron.dev/**", lambda r: r.abort())  # v20261227-63: 비공개 방문 통계 실제 카운터 보호
         route_offline(page)
         page.on("pageerror", lambda e: perrs.append(str(e)))
         page.goto(base, wait_until="domcontentloaded")

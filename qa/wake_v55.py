@@ -66,6 +66,7 @@ def main():
         ctx = browser.new_context(viewport={"width": 360, "height": 780}, device_scale_factor=1,
                                   has_touch=True, is_mobile=True, locale="ko-KR", timezone_id="Asia/Seoul")
         page = ctx.new_page()
+        page.route("**/abacus.jasoncameron.dev/**", lambda r: r.abort())  # v20261227-63: 비공개 방문 통계 실제 카운터 보호
         errors = []
         page.on("pageerror", lambda e: errors.append(str(e)))
         page.route("**/functions/v1/habit-ai*", lambda r: r.abort())
@@ -616,6 +617,7 @@ def main():
             ctx2 = browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=1,
                                        has_touch=True, is_mobile=True, locale="ko-KR", timezone_id="Asia/Seoul")
             page2 = ctx2.new_page()
+            page2.route("**/abacus.jasoncameron.dev/**", lambda r: r.abort())  # v20261227-63: 비공개 방문 통계 실제 카운터 보호
             page2.on("pageerror", lambda e: errors.append("390:" + str(e)))
             page2.route("**/functions/v1/habit-ai*", lambda r: r.abort())
             page2.route("**/rest/v1/habit_group_cheers*", lambda r: r.continue_() if r.request.method in ("GET", "OPTIONS") else r.abort())
@@ -651,6 +653,7 @@ def main():
             ctx3 = browser.new_context(viewport={"width": 360, "height": 780}, device_scale_factor=1,
                                        has_touch=True, is_mobile=True, locale="ko-KR", timezone_id="Asia/Seoul")
             page3 = ctx3.new_page()
+            page3.route("**/abacus.jasoncameron.dev/**", lambda r: r.abort())  # v20261227-63: 비공개 방문 통계 실제 카운터 보호
             page3.on("pageerror", lambda e: errors.append("gift:" + str(e)))
             page3.route("**/functions/v1/habit-ai*", lambda r: r.abort())
             page3.route("**/rest/v1/habit_group_cheers*", lambda r: r.continue_() if r.request.method in ("GET", "OPTIONS") else r.abort())

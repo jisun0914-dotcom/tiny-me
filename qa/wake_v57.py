@@ -105,6 +105,7 @@ def main():
         ctx = browser.new_context(viewport={"width": vw, "height": vh}, device_scale_factor=1,
                                   has_touch=True, is_mobile=True, locale="ko-KR", timezone_id="Asia/Seoul")
         page = ctx.new_page()
+        page.route("**/abacus.jasoncameron.dev/**", lambda r: r.abort())  # v20261227-63: 비공개 방문 통계 실제 카운터 보호
         page.on("pageerror", lambda e: errors.append(tag + str(e)) if errors is not None else None)
         posts = []
         page.route("**/functions/v1/habit-ai*", lambda r: r.abort())

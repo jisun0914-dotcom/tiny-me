@@ -172,6 +172,7 @@ def main():
                             locale="ko-KR", timezone_id="Asia/Seoul")
         ctx.add_init_script(NATIVE_MOCK)
         page = ctx.new_page()
+        page.route("**/abacus.jasoncameron.dev/**", lambda r: r.abort())  # v20261227-63: 비공개 방문 통계 실제 카운터 보호
         page.route("**/*", lambda r: r.continue_() if r.request.url.startswith("http://127.0.0.1") else r.abort())
         page.on("console", lambda m: errs.append(m.text) if m.type == "error" else None)
         page.on("pageerror", lambda e: perrs.append(str(e)))
@@ -285,6 +286,7 @@ def main():
         ctx2 = b.new_context(viewport={"width": 360, "height": 780}, device_scale_factor=2,
                              locale="ko-KR", timezone_id="Asia/Seoul")
         pg2 = ctx2.new_page()
+        pg2.route("**/abacus.jasoncameron.dev/**", lambda r: r.abort())  # v20261227-63: 비공개 방문 통계 실제 카운터 보호
         pg2.route("**/*", lambda r: r.continue_() if r.request.url.startswith("http://127.0.0.1") else r.abort())
         pg2.on("pageerror", lambda e: perrs.append(str(e)))
         pg2.goto(base, wait_until="domcontentloaded")
