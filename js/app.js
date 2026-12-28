@@ -35,7 +35,8 @@
   var WAKE_WINDOW_MIN = 10;
   var WAKE_PRACTICE_LOCAL = 'tinyme.wakePractice.v1';
   var WAKE_DEFAULT_REWARD = '나만의 아침 보상';
-  /* v20261228-66: 기상송 5곡 — 설정 → 기상송 선택 · 미리듣기 · Android 알람 앱(v1.7.0) 연동
+  /* v20261228-66: 기상송 6곡 — 설정 → 기상송 선택 · 미리듣기 · Android 알람 앱(v1.7.0) 연동
+     (v66 추가 요청: K-트로트 제외, '은은한 모닝 클래식'(classic) 1곱 추가 — 총 6곱)
      localStorage tinyme.alarm.v1 = { enabled: true, soundId: 'acoustic' } (기본 acoustic 추천 · 알람 사용 ON) */
   var ALARM_LOCAL = 'tinyme.alarm.v1';
   var ALARM_SOUNDS = [
@@ -43,7 +44,8 @@
     { id: 'energetic', name: '상큼·발랄 업템포', desc: '드럼·손뼉 박자로 벌떡 일어나요 · 46초', file: 'audio/morning-tree-alarm-v2-energetic.mp3' },
     { id: 'instrumental', name: '숲속 카페 연주곡', desc: '가사 없이 마림바·종소리 · 50초', file: 'audio/morning-tree-alarm-v3-instrumental.mp3' },
     { id: 'comic', name: '코믹 비상경보', desc: '팡파르 → 레트로 디스코 급발진 · 45초', file: 'audio/morning-tree-alarm-v4-comic.mp3' },
-    { id: 'hiphop', name: '힙합 모닝 랩', desc: '쫀득한 비트에 리듬 타며 눈 뜨기 · 45초', file: 'audio/morning-tree-alarm-v5-hiphop.mp3' }
+    { id: 'hiphop', name: '힙합 모닝 랩', desc: '쫀득한 비트에 리듬 타며 눈 뜨기 · 45초', file: 'audio/morning-tree-alarm-v5-hiphop.mp3' },
+    { id: 'classic', name: '은은한 모닝 클래식', desc: '펠트 피아노 미니멀 연주 · 48초', file: 'audio/morning-tree-alarm-v7-classic-v2.mp3' }
   ];
   var ALARM_DEFAULT_SOUND = 'acoustic';
   var alarmPreview = { id: null, audio: null, state: 'idle' };
@@ -2776,6 +2778,8 @@
     return '<div class="set-section"><div class="set-title">기상송</div><div class="set-card alarm-card">' +
       '<label class="set-row row-toggle" for="setAlarmEnabled"><span class="rk">알람 사용<small>기상 시각에 고른 기상송을 울려요</small></span>' +
       '<span class="rv"><span class="switch"><input type="checkbox" id="setAlarmEnabled"' + (cfg.enabled ? ' checked' : '') + ' aria-label="알람 사용"><span class="track"></span><span class="knob"></span></span></span></label>' +
+      /* v20261228-66: 알람 스위치 바로 아래 — 사진 인증 전까지 알람이 꺼지지 않는다는 안내 */
+      '<p class="alarm-notice" role="note"><span class="alarm-notice-ic" aria-hidden="true">💡</span><span>사진을 찍어 인증하기 전까지 알람이 꺼지지 않아요.</span></p>' +
       '<div class="alarm-list" role="radiogroup" aria-label="기상송 선택">' + rows + '</div>' +
       '<div class="set-note">고른 기상송은 안드로이드 앱 알람(v1.7.0)에 적용돼요. 여기서는 미리듣기만 해요.</div>' +
       '</div></div>';

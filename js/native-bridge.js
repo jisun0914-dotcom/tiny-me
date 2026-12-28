@@ -8,7 +8,7 @@
 
   var MISS_REASON_MAX = 24;
   var ALARM_KEY = 'tinyme.alarm.v1';
-  var ALARM_IDS = ['acoustic', 'energetic', 'instrumental', 'comic', 'hiphop'];
+  var ALARM_IDS = ['acoustic', 'energetic', 'instrumental', 'comic', 'hiphop', 'classic'];
   var ALARM_DEFAULT_ID = 'acoustic';
   var WAKE_WINDOW_MIN = 10;
 
@@ -144,7 +144,7 @@
   window.TM_NATIVE = { applyPending: applyPending, sync: sync, syncAlarmConfig: syncAlarmConfig, alarmConfig: readAlarmConfig };
 
   /* v20261228-66: 기상송 설정을 Android 알람 앱(v1.7.0)에 넘깁니다.
-     payload(JSON): { enabled: boolean, soundId: 'acoustic'|'energetic'|'instrumental'|'comic'|'hiphop',
+     payload(JSON): { enabled: boolean, soundId: 'acoustic'|'energetic'|'instrumental'|'comic'|'hiphop'|'classic',
                       targetTime: '6:50'(현재 단계 목표 시각, 없으면 ''), wakeWindowMin: 10 }
      웹의 설정 → 기상송에서 바꿀 때마다(app.js saveAlarmConfig → TM_NATIVE.syncAlarmConfig),
      앱 로드·화면 전환(render)·백그라운드 이동 때마다 호출됩니다.

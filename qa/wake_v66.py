@@ -44,8 +44,9 @@ AUDIO_FILES = [
     "morning-tree-alarm-v3-instrumental.mp3",
     "morning-tree-alarm-v4-comic.mp3",
     "morning-tree-alarm-v5-hiphop.mp3",
+    "morning-tree-alarm-v7-classic-v2.mp3",
 ]
-SOUND_IDS = ["acoustic", "energetic", "instrumental", "comic", "hiphop"]
+SOUND_IDS = ["acoustic", "energetic", "instrumental", "comic", "hiphop", "classic"]
 
 
 def dt(h, m, s=0):
@@ -219,9 +220,13 @@ ALARM_JS = r"""() => {
   const tog = document.getElementById('setAlarmEnabled');
   const nk = ov.querySelector('[data-action="openNickEdit"]');
   const stats = ov.querySelector('[data-action="openVisitorStats"]');
+  const notice = sec ? sec.querySelector('.alarm-notice') : null;
+  const listEl = sec ? sec.querySelector('.alarm-list') : null;
+  const togRow = tog ? tog.closest('.set-row') : null;
   return {
     hasSec: !!sec, secIndex: secs.indexOf(sec), titleOrder: secs.map(s => { const t = s.querySelector('.set-title'); return t ? t.textContent.trim() : ''; }),
-    rows, toggle: tog ? { checked: tog.checked, aria: tog.getAttribute('aria-label'), rect: rec(tog.closest('.switch')) } : null,
+    rows, toggle: tog ? { checked: tog.checked, aria: tog.getAttribute('aria-label'), rect: rec(tog.closest('.switch')), rowRect: rec(togRow) } : null,
+    notice: notice ? { txt: notice.textContent.replace(/\s+/g, ' ').trim(), rect: rec(notice), bg: getComputedStyle(notice).backgroundColor, color: getComputedStyle(notice).color, weight: getComputedStyle(notice).fontWeight, size: getComputedStyle(notice).fontSize, afterToggle: !!(togRow && (togRow.compareDocumentPosition(notice) & Node.DOCUMENT_POSITION_FOLLOWING)), beforeList: !!(listEl && (notice.compareDocumentPosition(listEl) & Node.DOCUMENT_POSITION_FOLLOWING)), inCard: !!(sec && sec.querySelector('.alarm-card') && sec.querySelector('.alarm-card').contains(notice)), icon: !!notice.querySelector('.alarm-notice-ic') } : null,
     note: sec && sec.querySelector('.set-note') ? sec.querySelector('.set-note').textContent.trim() : null,
     nickBeforeSec: !!(nk && sec && (nk.compareDocumentPosition(sec) & Node.DOCUMENT_POSITION_FOLLOWING)),
     statsInLast: !!(stats && secs.length && secs[secs.length - 1].contains(stats)),
@@ -587,20 +592,29 @@ def main():
             onboard(page)
             open_settings(page)
             al = page.evaluate(ALARM_JS)
-            check("A1 설정 '기상송' 섹션 — '모임'(닉네임 변경) 바로 아래 · 5곡(acoustic·energetic·instrumental·comic·hiphop) 각각 곡명·한 줄 설명·미리듣기 버튼 · 기본 선택 acoustic 1개 · 알람 사용 기본 ON · 가로 넘침 0",
+            check("A1 설정 '기상송' 섹션 — '모임'(닉네임 변경) 바로 아래 · 6곡(acoustic·energetic·instrumental·comic·hiphop·classic) 각각 곡명·한 줄 설명·미리듣기 버튼 · 기본 선택 acoustic 1개 · 알람 사용 기본 ON · 가로 넘침 0",
                   al and al["hasSec"] and al["nickBeforeSec"] and [r["id"] for r in al["rows"]] == SOUND_IDS
                   and all(r["name"] and r["desc"] and r["play"] == "▶ 미리듣기" and r["role"] == "radio" for r in al["rows"])
-                  and [r["on"] for r in al["rows"]] == [True, False, False, False, False]
-                  and [r["checked"] for r in al["rows"]] == ["true", "false", "false", "false", "false"]
+                  and [r["on"] for r in al["rows"]] == [True, False, False, False, False, False]
+                  and [r["checked"] for r in al["rows"]] == ["true", "false", "false", "false", "false", "false"]
+                  and al["rows"][5]["name"] == "은은한 모닝 클래식" and "피아노" in al["rows"][5]["desc"] and "48초" in al["rows"][5]["desc"]
                   and al["toggle"] is not None and al["toggle"]["checked"] is True and al["toggle"]["aria"] == "알람 사용"
                   and al["statsInLast"] and al["sw"] <= 360,
                   [al and [r["id"] for r in al["rows"]], al and [r["on"] for r in al["rows"]], al and al["toggle"], al and al["titleOrder"]])
-            check("A2 5곡 모두 한 줄 설명이 한 줄로 들어감 — 각 descLines 1 · 미리듣기 버튼 곡 줄 안(겹침 0) · 섹션 안내 한 줄",
+            nt = al["notice"] if al else None
+            check("A1b 알람 스위치 바로 아래 안내 캡션 — '💡 사진을 찍어 인증하기 전까지 알람이 꺼지지 않아요.' · 알람 카드 안·토글 행 다음·곡 목록 위 · 따뜻한 크림 배경(#FFF7E6)·굵은 갈색 글씨로 눈에 띔",
+                  nt and nt["txt"].startswith("💡") and nt["txt"].replace("💡", "").strip() == "사진을 찍어 인증하기 전까지 알람이 꺼지지 않아요." and nt["icon"]
+                  and nt["inCard"] and nt["afterToggle"] and nt["beforeList"]
+                  and nt["rect"]["top"] >= al["toggle"]["rowRect"]["bottom"] - 1 and nt["rect"]["bottom"] <= al["rows"][0]["rect"]["top"] + 1
+                  and nt["bg"] == "rgb(255, 247, 230)" and nt["color"] == "rgb(124, 90, 23)" and nt["weight"] == "700"
+                  and nt["rect"]["h"] >= 30 and al["rows"][0]["descLines"] == 1,
+                  [nt, al and al["toggle"]])
+            check("A2 6곡 모두 한 줄 설명이 한 줄로 들어감 — 각 descLines 1 · 미리듣기 버튼 곡 줄 안(겹침 0) · 섹션 안내 한 줄",
                   al and all(r["descLines"] == 1 for r in al["rows"])
                   and all(r["playRect"] and r["playRect"]["right"] <= r["rect"]["right"] and r["playRect"]["left"] >= r["rect"]["left"] for r in al["rows"])
                   and al["note"] and "v1.7.0" in al["note"],
                   al and [(r["descLines"], r["playRect"]) for r in al["rows"]])
-            shot(page, "01-settings-alarm-5songs-360.png", full=True)
+            shot(page, "01-settings-alarm-6songs-360.png", full=True)
             # A3 미리듣기 ▶
             audio_resps.clear()
             page.locator('.alarm-play[data-sound="acoustic"]').click()
@@ -608,7 +622,7 @@ def main():
             al2 = page.evaluate(ALARM_JS)
             a_ac = [x for x in audio_resps if "v1-acoustic" in x["url"]]
             check("A3 미리듣기 ▶ 탭 → acoustic 곡(audio/morning-tree-alarm-v1-acoustic.mp3) 요청 200(audio) · 그 버튼만 '■ 정지'·is-playing·aria-pressed=true · 나머지 4곡은 '▶ 미리듣기'",
-                  al2 and [r["playing"] for r in al2["rows"]] == [True, False, False, False, False]
+                  al2 and [r["playing"] for r in al2["rows"]] == [True, False, False, False, False, False]
                   and al2["rows"][0]["play"] == "■ 정지" and al2["rows"][0]["pressed"] == "true"
                   and all(r["play"] == "▶ 미리듣기" and r["pressed"] == "false" for r in al2["rows"][1:])
                   and any(x["status"] in (200, 206) and "audio" in (x["ct"] or "") for x in a_ac),
@@ -621,7 +635,7 @@ def main():
             al3 = page.evaluate(ALARM_JS)
             a_co = [x for x in audio_resps if "v4-comic" in x["url"]]
             check("A4 재생 중 다른 곡(comic) ▶ 탭 → acoustic 정지('▶ 미리듣기'·is-playing 0) · comic만 '■ 정지' · comic 요청 200 · 한 번에 한 곡만 재생",
-                  al3 and [r["playing"] for r in al3["rows"]] == [False, False, False, True, False]
+                  al3 and [r["playing"] for r in al3["rows"]] == [False, False, False, True, False, False]
                   and al3["rows"][0]["play"] == "▶ 미리듣기" and al3["rows"][3]["play"] == "■ 정지"
                   and any(x["status"] in (200, 206) and "audio" in (x["ct"] or "") for x in a_co),
                   [al3 and [(r["play"], r["playing"]) for r in al3["rows"]], audio_resps[-3:]])
@@ -629,7 +643,7 @@ def main():
             page.locator('.alarm-play[data-sound="comic"]').click()
             page.wait_for_timeout(420)
             al4 = page.evaluate(ALARM_JS)
-            check("A5 재생 중인 곡(comic)을 다시 탭 → 정지 — 5곡 모두 '▶ 미리듣기' · is-playing 0 · aria-pressed=false",
+            check("A5 재생 중인 곡(comic)을 다시 탭 → 정지 — 6곡 모두 '▶ 미리듣기' · is-playing 0 · aria-pressed=false",
                   al4 and all(r["play"] == "▶ 미리듣기" and (not r["playing"]) and r["pressed"] == "false" for r in al4["rows"]),
                   al4 and [(r["play"], r["playing"]) for r in al4["rows"]])
             # A6 재생 중 설정 닫기 → 다시 열면 정지 상태
@@ -662,8 +676,8 @@ def main():
             st7 = state(page)
             toast_txt = page.evaluate("() => document.getElementById('toast').textContent.trim()")
             check("A8 '힙합 모닝 랩' 선택 → is-on·aria-checked 이동 · tinyme.alarm.v1 {enabled:true, soundId:'hiphop'} · 안내 토스트",
-                  al7 and [r["on"] for r in al7["rows"]] == [False, False, False, False, True]
-                  and [r["checked"] for r in al7["rows"]] == ["false", "false", "false", "false", "true"]
+                  al7 and [r["on"] for r in al7["rows"]] == [False, False, False, False, True, False]
+                  and [r["checked"] for r in al7["rows"]] == ["false", "false", "false", "false", "true", "false"]
                   and st7["alarm"] == '{"enabled":true,"soundId":"hiphop"}' and "힙합 모닝 랩" in toast_txt,
                   [al7 and [r["on"] for r in al7["rows"]], st7["alarm"], toast_txt])
             shot(page, "03-alarm-picked-hiphop-360.png", full=True)
@@ -683,7 +697,7 @@ def main():
             open_settings(page)
             al9 = page.evaluate(ALARM_JS)
             check("A10 새로고침 후에도 기상송 설정 유지 — 알람 사용 꺼짐 · '힙합 모닝 랩' 선택 그대로",
-                  al9 and al9["toggle"]["checked"] is False and [r["on"] for r in al9["rows"]] == [False, False, False, False, True],
+                  al9 and al9["toggle"]["checked"] is False and [r["on"] for r in al9["rows"]] == [False, False, False, False, True, False],
                   [al9 and al9["toggle"], al9 and [r["on"] for r in al9["rows"]]])
             page.locator("#setAlarmEnabled").check(force=True)
             page.wait_for_timeout(360)
@@ -692,6 +706,32 @@ def main():
             check("A11 '알람 사용' 다시 켜기 → enabled=true · 새로고침 없이 즉시 저장",
                   al10 and al10["toggle"]["checked"] is True and st10["alarm"] == '{"enabled":true,"soundId":"hiphop"}',
                   [al10 and al10["toggle"], st10["alarm"]])
+            # A11b classic(은은한 모닝 클래식) 미리듣기 · 선택 · 브리지
+            audio_resps.clear()
+            page.locator('.alarm-play[data-sound="classic"]').click()
+            page.wait_for_timeout(900)
+            al12 = page.evaluate(ALARM_JS)
+            a_cl = [x for x in audio_resps if "v7-classic" in x["url"]]
+            check("A11b '은은한 모닝 클래식'(classic) 미리듣기 ▶ → audio/morning-tree-alarm-v7-classic-v2.mp3 요청 200(audio) · classic만 '■ 정지'·is-playing · 나머지 5곡 정지",
+                  al12 and [r["playing"] for r in al12["rows"]] == [False, False, False, False, False, True]
+                  and al12["rows"][5]["play"] == "■ 정지" and al12["rows"][5]["pressed"] == "true"
+                  and any(x["status"] in (200, 206) and "audio" in (x["ct"] or "") for x in a_cl),
+                  [al12 and [(r["id"], r["play"], r["playing"]) for r in al12["rows"]], audio_resps[-3:]])
+            page.locator('.alarm-pick[data-sound="classic"]').click()
+            page.wait_for_timeout(360)
+            al13 = page.evaluate(ALARM_JS)
+            st13 = state(page)
+            nat13 = page.evaluate("() => window.__native.filter(x => x.fn === 'syncAlarmConfig').slice(-1)")
+            cfg13 = json.loads(nat13[0]["arg"]) if nat13 else None
+            toast13 = page.evaluate("() => document.getElementById('toast').textContent.trim()")
+            check("A11c '은은한 모닝 클래식' 선택 → is-on·aria-checked 이동 · tinyme.alarm.v1 soundId 'classic' · syncAlarmConfig {enabled:true, soundId:'classic', targetTime:'6:50', wakeWindowMin:10} · 안내 토스트",
+                  al13 and [r["on"] for r in al13["rows"]] == [False, False, False, False, False, True]
+                  and [r["checked"] for r in al13["rows"]] == ["false", "false", "false", "false", "false", "true"]
+                  and st13["alarm"] == '{"enabled":true,"soundId":"classic"}'
+                  and cfg13 == {"enabled": True, "soundId": "classic", "targetTime": "6:50", "wakeWindowMin": 10}
+                  and "은은한 모닝 클래식" in toast13,
+                  [al13 and [r["on"] for r in al13["rows"]], st13["alarm"], cfg13, toast13])
+            shot(page, "05b-alarm-classic-selected-360.png", full=True)
             ctx.close()
 
             # A12 오디오 5곡 배치 · sw.js · 390×844
@@ -709,8 +749,8 @@ def main():
             except Exception as e:
                 sw_txt = ""
             assets_block = sw_txt.split("var ASSETS = [")[1].split("];")[0] if "var ASSETS = [" in sw_txt else ""
-            check("A12 기상송 5곡 MP3 정적 서빙 — audio/morning-tree-alarm-v{1..5}-*.mp3 모두 200 · audio/mpeg · 1MB 내외 · sw.js 캐시 habitgarden-20261228-66 · 프리캐시(ASSETS)에 audio 없음",
-                  len(audio_codes) == 5 and all(c[1] == 200 and "audio" in (c[2] or "") and c[3] > 900000 for c in audio_codes)
+            check("A12 기상송 6곡 MP3 정적 서빙 — audio/morning-tree-alarm-v{1..5}-*.mp3 · v7-classic 모두 200 · audio/mpeg · 1MB 내외 · sw.js 캐시 habitgarden-20261228-66 · 프리캐시(ASSETS)에 audio 없음",
+                  len(audio_codes) == 6 and all(c[1] == 200 and "audio" in (c[2] or "") and c[3] > 900000 for c in audio_codes)
                   and "habitgarden-20261228-66" in sw_txt and assets_block and ".mp3" not in assets_block and "audio" not in assets_block,
                   [audio_codes, "habitgarden-20261228-66" in sw_txt, ".mp3" in assets_block])
 
@@ -718,8 +758,8 @@ def main():
             onboard(page)
             open_settings(page)
             al390 = page.evaluate(ALARM_JS)
-            check("A13 390×844 — 기상송 5곡 모두 표시 · 한 줄 설명 유지 · 가로 넘침 0 · 미리듣기 버튼 곡 줄 안",
-                  al390 and al390["hasSec"] and len(al390["rows"]) == 5 and al390["sw"] <= 390
+            check("A13 390×844 — 기상송 6곡 모두 표시 · 한 줄 설명 유지 · 가로 넘침 0 · 미리듣기 버튼 곡 줄 안",
+                  al390 and al390["hasSec"] and len(al390["rows"]) == 6 and al390["sw"] <= 390
                   and all(r["descLines"] == 1 and r["playRect"]["right"] <= 390 for r in al390["rows"]),
                   [al390 and len(al390["rows"]), al390 and al390["sw"], al390 and [r["descLines"] for r in al390["rows"]]])
             shot(page, "04-settings-alarm-390.png", full=True)
