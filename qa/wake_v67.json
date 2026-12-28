@@ -2,7 +2,7 @@
  "version": "20261228-67",
  "passed": 88,
  "total": 88,
- "at": "2026-12-28T10:51:21+09:00",
+ "at": "2026-12-28T10:56:27+09:00",
  "results": [
   {
    "name": "A1 설정 '기상송' 섹션 — '모임'(닉네임 변경) 바로 아래 · 6곡(acoustic·energetic·instrumental·comic·hiphop·classic) 각각 곡명·한 줄 설명·미리듣기 버튼 · 기본 선택 acoustic 1개 · 알람 사용 기본 ON · 가로 넘침 0",
@@ -22,12 +22,12 @@
   {
    "name": "A3 미리듣기 ▶ 탭 → acoustic 곡(audio/morning-tree-alarm-v1-acoustic.mp3) 요청 200(audio) · 그 버튼만 '■ 정지'·is-playing·aria-pressed=true · 나머지 4곡은 '▶ 미리듣기'",
    "ok": true,
-   "detail": "[[('■ 정지', True), ('▶ 미리듣기', False), ('▶ 미리듣기', False), ('▶ 미리듣기', False), ('▶ 미리듣기', False), ('▶ 미리듣기', False)], [{'tag': 'A:', 'url': 'morning-tree-alarm-v1-acoustic.mp3', 'status': 200, 'ct': 'audio/mpeg'}]]"
+   "detail": "[[('■ 정지', True), ('▶ 미리듣기', False), ('▶ 미리듣기', False), ('▶ 미리듣기', False), ('▶ 미리듣기', False), ('▶ 미리듣기', False)], [{'tag': 'A:', 'url': 'morning-tree-alarm-v1-acoustic.mp3', 'status': 206, 'ct': 'audio/mp3'}]]"
   },
   {
    "name": "A4 재생 중 다른 곡(comic) ▶ 탭 → acoustic 정지('▶ 미리듣기'·is-playing 0) · comic만 '■ 정지' · comic 요청 200 · 한 번에 한 곡만 재생",
    "ok": true,
-   "detail": "[[('▶ 미리듣기', False), ('▶ 미리듣기', False), ('▶ 미리듣기', False), ('■ 정지', True), ('▶ 미리듣기', False), ('▶ 미리듣기', False)], [{'tag': 'A:', 'url': 'morning-tree-alarm-v4-comic.mp3', 'status': 200, 'ct': 'audio/mpeg'}]]"
+   "detail": "[[('▶ 미리듣기', False), ('▶ 미리듣기', False), ('▶ 미리듣기', False), ('■ 정지', True), ('▶ 미리듣기', False), ('▶ 미리듣기', False)], [{'tag': 'A:', 'url': 'morning-tree-alarm-v4-comic.mp3', 'status': 206, 'ct': 'audio/mp3'}]]"
   },
   {
    "name": "A5 재생 중인 곡(comic)을 다시 탭 → 정지 — 6곡 모두 '▶ 미리듣기' · is-playing 0 · aria-pressed=false",
@@ -67,7 +67,7 @@
   {
    "name": "A11b '은은한 모닝 클래식'(classic) 미리듣기 ▶ → audio/morning-tree-alarm-v7-classic-v2.mp3 요청 200(audio) · classic만 '■ 정지'·is-playing · 나머지 5곡 정지",
    "ok": true,
-   "detail": "[[('acoustic', '▶ 미리듣기', False), ('energetic', '▶ 미리듣기', False), ('instrumental', '▶ 미리듣기', False), ('comic', '▶ 미리듣기', False), ('hiphop', '▶ 미리듣기', False), ('classic', '■ 정지', True)], [{'tag': 'A:', 'url': 'morning-tree-alarm-v7-classic-v2.mp3', 'status': 200, 'ct': 'audio/mpeg'}]]"
+   "detail": "[[('acoustic', '▶ 미리듣기', False), ('energetic', '▶ 미리듣기', False), ('instrumental', '▶ 미리듣기', False), ('comic', '▶ 미리듣기', False), ('hiphop', '▶ 미리듣기', False), ('classic', '■ 정지', True)], [{'tag': 'A:', 'url': 'morning-tree-alarm-v7-classic-v2.mp3', 'status': 206, 'ct': 'audio/mp3'}]]"
   },
   {
    "name": "A11c '은은한 모닝 클래식' 선택 → is-on·aria-checked 이동 · tinyme.alarm.v1 soundId 'classic' · syncAlarmConfig {enabled:true, soundId:'classic', targetTime:'6:50', wakeWindowMin:10} · 안내 토스트",
@@ -77,7 +77,7 @@
   {
    "name": "A12 기상송 6곡 MP3 정적 서빙 — audio/morning-tree-alarm-v{1..5}-*.mp3 · v7-classic 모두 200 · audio/mpeg · 1MB 내외 · sw.js 캐시 habitgarden-20261228-67 · 프리캐시(ASSETS)에 audio 없음",
    "ok": true,
-   "detail": "[[('morning-tree-alarm-v1-acoustic.mp3', 200, 'audio/mpeg', 1077440), ('morning-tree-alarm-v2-energetic.mp3', 200, 'audio/mpeg', 1102784), ('morning-tree-alarm-v3-instrumental.mp3', 200, 'audio/mpeg', 1213952), ('morning-tree-alarm-v4-comic.mp3', 200, 'audio/mpeg', 1090112), ('morning-tree-alarm-v5-hiphop.mp3', 200, 'audio/mpeg', 1094144), ('morning-tree-alarm-v7-classic-v2.mp3', 200, 'audio/mpeg'"
+   "detail": "[[('morning-tree-alarm-v1-acoustic.mp3', 200, 'audio/mp3', 1077440), ('morning-tree-alarm-v2-energetic.mp3', 200, 'audio/mp3', 1102784), ('morning-tree-alarm-v3-instrumental.mp3', 200, 'audio/mp3', 1213952), ('morning-tree-alarm-v4-comic.mp3', 200, 'audio/mp3', 1090112), ('morning-tree-alarm-v5-hiphop.mp3', 200, 'audio/mp3', 1094144), ('morning-tree-alarm-v7-classic-v2.mp3', 200, 'audio/mp3', 1160"
   },
   {
    "name": "A13 390×844 — 기상송 6곡 모두 표시 · 한 줄 설명 유지 · 가로 넘침 0 · 미리듣기 버튼 곡 줄 안",
@@ -127,12 +127,12 @@
   {
    "name": "C6 시간 외 기록 저장값 — log.status='offtime' · 본인 기록 사진(data:image/jpeg) 저장 · 모임 checkins 1(offtime=1 · stamped=1 · '기상 인증 · 08:05 · 커피한잔' · 같은 사진) · habit_group_cheers POST 1회 · mission reward_photo",
    "ok": true,
-   "detail": "[{'key': '2026-12-28', 'status': 'offtime', 'photo': 'data:image/jpeg;base64,', 'photoLen': 12807, 'mission': 'reward_photo', 'level': 1, 'photoAt': '2026-12-27T23:05:25.336Z', 'reward': '커피한잔', 'checkins': 1, 'ids': ['701'], 'c0': {'id': '701', 'offtime': 1, 'stamped': 1, 'msg': '기상 인증 · 08:05 · 커피한잔', 'pl': 12807, 'photoHead': 'data:image/jpeg;base64,', 'taken': '2026-12-27T23:05:25.336Z', 'crea"
+   "detail": "[{'key': '2026-12-28', 'status': 'offtime', 'photo': 'data:image/jpeg;base64,', 'photoLen': 12807, 'mission': 'reward_photo', 'level': 1, 'photoAt': '2026-12-27T23:05:25.371Z', 'reward': '커피한잔', 'checkins': 1, 'ids': ['701'], 'c0': {'id': '701', 'offtime': 1, 'stamped': 1, 'msg': '기상 인증 · 08:05 · 커피한잔', 'pl': 12807, 'photoHead': 'data:image/jpeg;base64,', 'taken': '2026-12-27T23:05:25.371Z', 'crea"
   },
   {
    "name": "C7 새로고침 후에도 시간 외 기록 유지(도장 0 · 문구 그대로) · 모임 테이블에 내 시간 외 폴라로이드 1장(사진 · '· 08:05' · '나' · is-offtime) + 빈 커피잔 1 · '1명 함께' — 중복 없음",
    "ok": true,
-   "detail": "['·시간 외 기상 기록기상 시각(6:40~7:00) 밖이라 도장은 안 찍혔지만 모임 테이블에 올렸어요.', 1, '1명 함께', {'cls': 'tbl-seat is-seated is-mine is-offtime', 'rect': {'top': 173, 'bottom': 296, 'left': 16, 'right': 125, 'w': 109, 'h': 123}, 'pola': {'top': 175, 'bottom': 294, 'left': 20, 'right': 121, 'w': 101, 'h': 119}, 'spot': None, 'dataId': '701', 'action': 'likeTeamPost', 'pressed': 'false', 'aria': '반짝이는 · 08:05 · 시간 외 좋아요', "
+   "detail": "['·시간 외 기상 기록기상 시각(6:40~7:00) 밖이라 도장은 안 찍혔지만 모임 테이블에 올렸어요.', 1, '1명 함께', {'cls': 'tbl-seat is-seated is-mine is-offtime', 'rect': {'top': 173, 'bottom': 296, 'left': 16, 'right': 125, 'w': 109, 'h': 123}, 'pola': {'top': 175, 'bottom': 294, 'left': 20, 'right': 121, 'w': 101, 'h': 119}, 'spot': None, 'dataId': '701', 'action': 'likeTeamPost', 'pressed': 'false', 'aria': '차분한 · 08:05 · 시간 외 좋아요', '"
   },
   {
    "name": "C8 시간 안(06:48) — 시트 바로 촬영 가능 · 카메라 안내 '촬영 시각이 사진 아래에 자동으로 찍혀요.' · 찰칵 미리보기는 '기상 인증 완료' 버튼(기록 저장하기 0) · 캡션 '2026.12.28 06:48' · '연습' 0",
@@ -142,22 +142,22 @@
   {
    "name": "C9 '기상 인증 완료' → 선물상자 → 카드 '오늘도 해냈어요!' · 66칸 중 1칸 도장 · 1 / 66일 · log.status='done'",
    "ok": true,
-   "detail": "['✓오늘도 해냈어요!', 1, {'key': '2026-12-28', 'status': 'done', 'photo': '', 'photoLen': 0, 'mission': 'reward_photo', 'level': 1, 'photoAt': '2026-12-27T21:48:23.796Z', 'reward': '커피한잔', 'checkins': 1, 'ids': ['701'], 'c0': {'id': '701', 'offtime': 0, 'stamped': 1, 'msg': '기상 인증 · 06:48 · 커피한잔', 'pl': 18939, 'photoHead': 'data:image/jpeg;base64,', 'taken': '2026-12-27T21:48:23.796Z', 'created': '2026-1"
+   "detail": "['✓오늘도 해냈어요!', 1, {'key': '2026-12-28', 'status': 'done', 'photo': '', 'photoLen': 0, 'mission': 'reward_photo', 'level': 1, 'photoAt': '2026-12-27T21:48:23.834Z', 'reward': '커피한잔', 'checkins': 1, 'ids': ['701'], 'c0': {'id': '701', 'offtime': 0, 'stamped': 1, 'msg': '기상 인증 · 06:48 · 커피한잔', 'pl': 18939, 'photoHead': 'data:image/jpeg;base64,', 'taken': '2026-12-27T21:48:23.834Z', 'created': '2026-1"
   },
   {
    "name": "C10 성공 인증 → 모임 인증에 등록 — checkins 1 · stamped=1 · message '기상 인증 · 06:48 · 커피한잔' · photo data:image/jpeg >5000 · habit_group_cheers POST 1회",
    "ok": true,
-   "detail": "[{'id': '701', 'offtime': 0, 'stamped': 1, 'msg': '기상 인증 · 06:48 · 커피한잔', 'pl': 18939, 'photoHead': 'data:image/jpeg;base64,', 'taken': '2026-12-27T21:48:23.796Z', 'created': '2026-12-27T21:48:23.796Z', 'cheers': 0, 'gk': 'wake-650', 'date': '2026-12-28'}, 1]"
+   "detail": "[{'id': '701', 'offtime': 0, 'stamped': 1, 'msg': '기상 인증 · 06:48 · 커피한잔', 'pl': 18939, 'photoHead': 'data:image/jpeg;base64,', 'taken': '2026-12-27T21:48:23.834Z', 'created': '2026-12-27T21:48:23.834Z', 'cheers': 0, 'gk': 'wake-650', 'date': '2026-12-28'}, 1]"
   },
   {
    "name": "C11 모임 테이블에 내 폴라로이드 — 사진(.cafe-photo) · '나' 라벨 · 우상단 '아침나무' 로고(data-stamped=1) · 빈 커피잔은 우하단 1개",
    "ok": true,
-   "detail": "[{'cls': 'tbl-seat is-seated is-mine', 'rect': {'top': 173, 'bottom': 296, 'left': 16, 'right': 125, 'w': 109, 'h': 123}, 'pola': {'top': 175, 'bottom': 294, 'left': 20, 'right': 121, 'w': 101, 'h': 119}, 'spot': None, 'dataId': '701', 'action': 'likeTeamPost', 'pressed': 'false', 'aria': '성실한 · 06:48 좋아요', 'like': None, 'likeOn': False, 'likeAria': None, 'likeRect': None, 'pop': False, 'liked': F"
+   "detail": "[{'cls': 'tbl-seat is-seated is-mine', 'rect': {'top': 173, 'bottom': 296, 'left': 16, 'right': 125, 'w': 109, 'h': 123}, 'pola': {'top': 175, 'bottom': 294, 'left': 20, 'right': 121, 'w': 101, 'h': 119}, 'spot': None, 'dataId': '701', 'action': 'likeTeamPost', 'pressed': 'false', 'aria': '차분한 · 06:48 좋아요', 'like': None, 'likeOn': False, 'likeAria': None, 'likeRect': None, 'pop': False, 'liked': F"
   },
   {
    "name": "C12 시간 밖 기록(08:05·offtime·도장 0·checkins 1 offtime) 뒤 시간 안(06:48)에 다시 찍으면 '기상 인증 완료'로 성공 — 도장 1칸 · log 'done' · 같은 자리 1개만 최신 성공 사진으로 갱신(offtime 해제 · stamped · '기상 인증 · 06:48 · 커피한잔' · PATCH) · habit_group_cheers POST 1회(중복 0)",
    "ok": true,
-   "detail": "['offtime', {'id': '701', 'offtime': 1, 'stamped': 1, 'msg': '기상 인증 · 08:05 · 커피한잔', 'pl': 18287, 'photoHead': 'data:image/jpeg;base64,', 'taken': '2026-12-27T23:05:23.725Z', 'created': '2026-12-27T23:05:23.725Z', 'cheers': 0, 'gk': 'wake-650', 'date': '2026-12-28'}, '기상 인증 완료', '✓오늘도 해냈어요!', {'key': '2026-12-28', 'status': 'done', 'photo': '', 'photoLen': 0, 'mission': 'reward_photo', 'level': 1,"
+   "detail": "['offtime', {'id': '701', 'offtime': 1, 'stamped': 1, 'msg': '기상 인증 · 08:05 · 커피한잔', 'pl': 18287, 'photoHead': 'data:image/jpeg;base64,', 'taken': '2026-12-27T23:05:23.718Z', 'created': '2026-12-27T23:05:23.718Z', 'cheers': 0, 'gk': 'wake-650', 'date': '2026-12-28'}, '기상 인증 완료', '✓오늘도 해냈어요!', {'key': '2026-12-28', 'status': 'done', 'photo': '', 'photoLen': 0, 'mission': 'reward_photo', 'level': 1,"
   },
   {
    "name": "C13 이미 성공한 날(06:48 성공) 시간 밖(08:05)에서 다시 찍으면 미리보기는 '기록 저장하기' · 저장해도 '오늘은 이미 기상 인증을 마쳤어요.' — 성공 기록·도장 1칸·checkins 1 그대로",
@@ -207,7 +207,7 @@
   {
    "name": "F2 전광판 탭 → 한마디 입력 시트(아침 전광판 · 오늘 아침 한마디 · maxlength 30 · '올리기') → 등록 즉시 전광판에 반영 · localStorage 저장 · '전광판에 올렸어요.'",
    "ok": true,
-   "detail": "[{'h3': '오늘 아침 한마디', 'kicker': '아침 전광판', 'input': {'maxlength': 30, 'placeholder': '예: 오늘도 힘내요!', 'type': 'text'}, 'btn': '올리기', 'closeBtns': 1}, '8 / 30', {'rect': {'top': 133, 'bottom': 167, 'left': 20, 'right': 340, 'w': 320, 'h': 34}, 'cls': 'tbl-board', 'empty': False, 'action': 'openBoardSay', 'aria': '아침 전광판 · 따뜻한: 오늘도 힘내요! · 눌러서 한마디 남기기', 'txt': '따뜻한: 오늘도 힘내요!·따뜻한: 오늘도 힘내요!·따뜻한: 오늘도 힘내요!·따"
+   "detail": "[{'h3': '오늘 아침 한마디', 'kicker': '아침 전광판', 'input': {'maxlength': 30, 'placeholder': '예: 오늘도 힘내요!', 'type': 'text'}, 'btn': '올리기', 'closeBtns': 1}, '8 / 30', {'rect': {'top': 133, 'bottom': 167, 'left': 20, 'right': 340, 'w': 320, 'h': 34}, 'cls': 'tbl-board', 'empty': False, 'action': 'openBoardSay', 'aria': '아침 전광판 · 차분한: 오늘도 힘내요! · 눌러서 한마디 남기기', 'txt': '차분한: 오늘도 힘내요!·차분한: 오늘도 힘내요!·차분한: 오늘도 힘내요!·차"
   },
   {
    "name": "F3 전광판이 왼쪽으로 천천히 무한 흐름 — CSS animation tblBoardScroll · linear · infinite · 16~48초 · 한 벌이 창 폭보다 길어 빈칸 없이 이어짐(2벌 복제) · 크림색 반투명 띠 · 가로 넘침 0",
@@ -217,7 +217,7 @@
   {
    "name": "F4 두 번째 한마디 등록 — 최신이 앞에 오고 '·'로 이어 흐름 · 새로고침 후에도 두 한마디 그대로·로컬 유지",
    "ok": true,
-   "detail": "['따뜻한: 따뜻한 라떼 한 잔·따뜻한: 오늘도 힘내요!·따뜻한: 따뜻한 라떼 한 잔·따뜻한: 오늘도 힘내요!', '따뜻한: 따뜻한 라떼 한 잔·따뜻한: 오늘도 힘내요!·따뜻한: 따뜻한 라떼 한 잔·따뜻한: 오늘도 힘내요!']"
+   "detail": "['차분한: 따뜻한 라떼 한 잔·차분한: 오늘도 힘내요!·차분한: 따뜻한 라떼 한 잔·차분한: 오늘도 힘내요!', '차분한: 따뜻한 라떼 한 잔·차분한: 오늘도 힘내요!·차분한: 따뜻한 라떼 한 잔·차분한: 오늘도 힘내요!']"
   },
   {
    "name": "F5 폴라로이드 사진 탭 → 댓글창·확대 시트가 열리지 않고 좋아요(♥) 숫자만 올라감 — ♥ 2 → ♥ 3 · is-on · ❤️ 팝 애니메이션 · aria-pressed=true · 로컬 likes[501] · habit_group_cheers PATCH cheers=3",
@@ -257,22 +257,22 @@
   {
    "name": "G3 시간 외 기록 저장값 + 모임 자리 — log.status='offtime' · checkins 1 · offtime=1 · stamped=1 · message '기상 인증 · 10:24 · 커피한잔' · 사진 = 본인 기록과 같은 data:image/jpeg · taken_at 10:24(KST) · habit_group_cheers POST 1회",
    "ok": true,
-   "detail": "[{'key': '2026-12-28', 'status': 'offtime', 'photo': 'data:image/jpeg;base64,', 'photoLen': 17991, 'mission': 'reward_photo', 'level': 1, 'photoAt': '2026-12-28T01:24:23.841Z', 'reward': '커피한잔', 'checkins': 1, 'ids': ['701'], 'c0': {'id': '701', 'offtime': 1, 'stamped': 1, 'msg': '기상 인증 · 10:24 · 커피한잔', 'pl': 17991, 'photoHead': 'data:image/jpeg;base64,', 'taken': '2026-12-28T01:24:23.841Z', 'crea"
+   "detail": "[{'key': '2026-12-28', 'status': 'offtime', 'photo': 'data:image/jpeg;base64,', 'photoLen': 18099, 'mission': 'reward_photo', 'level': 1, 'photoAt': '2026-12-28T01:24:23.731Z', 'reward': '커피한잔', 'checkins': 1, 'ids': ['701'], 'c0': {'id': '701', 'offtime': 1, 'stamped': 1, 'msg': '기상 인증 · 10:24 · 커피한잔', 'pl': 18099, 'photoHead': 'data:image/jpeg;base64,', 'taken': '2026-12-28T01:24:23.731Z', 'crea"
   },
   {
    "name": "G4 모임 테이블 — 내 폴라로이드 1장(사진 · '나' · '· 10:24' 캡션) · 시간 외 표시는 은은하게(빈 링 점 · 시각 한 톤 옅게 #A3927C · 추가 배지·경고 문구 0) · '1명 함께' · 빈 커피잔 1 우하단 · 가로 넘침 0",
    "ok": true,
-   "detail": "['1명 함께', {'cls': 'tbl-seat is-seated is-mine is-offtime', 'rect': {'top': 173, 'bottom': 296, 'left': 16, 'right': 125, 'w': 109, 'h': 123}, 'pola': {'top': 175, 'bottom': 294, 'left': 20, 'right': 121, 'w': 101, 'h': 119}, 'spot': None, 'dataId': '701', 'action': 'likeTeamPost', 'pressed': 'false', 'aria': '꾸준한 · 10:24 · 시간 외 좋아요', 'like': None, 'likeOn': False, 'likeAria': None, 'likeRect': Non"
+   "detail": "['1명 함께', {'cls': 'tbl-seat is-seated is-mine is-offtime', 'rect': {'top': 173, 'bottom': 296, 'left': 16, 'right': 125, 'w': 109, 'h': 123}, 'pola': {'top': 175, 'bottom': 294, 'left': 20, 'right': 121, 'w': 101, 'h': 119}, 'spot': None, 'dataId': '701', 'action': 'likeTeamPost', 'pressed': 'false', 'aria': '씩씩한 · 10:24 · 시간 외 좋아요', 'like': None, 'likeOn': False, 'likeAria': None, 'likeRect': Non"
   },
   {
    "name": "G5 시간 외 폴라로이드도 좋아요(♥) 토글 — ♥ 1 배지 · is-on · aria-pressed=true · aria에 '시간 외'+'좋아요 취소' · 댓글창·확대 시트 안 열림 · 서버 행 PATCH cheers=1 · 로컬 likes[id]",
    "ok": true,
-   "detail": "[{'cls': 'tbl-seat is-seated is-mine is-liked is-offtime', 'rect': {'top': 173, 'bottom': 296, 'left': 16, 'right': 125, 'w': 109, 'h': 123}, 'pola': {'top': 175, 'bottom': 294, 'left': 20, 'right': 121, 'w': 101, 'h': 119}, 'spot': None, 'dataId': '701', 'action': 'likeTeamPost', 'pressed': 'true', 'aria': '꾸준한 · 10:24 · 시간 외 좋아요 취소', 'like': '♥ 1', 'likeOn': True, 'likeAria': '좋아요 1', 'likeRect'"
+   "detail": "[{'cls': 'tbl-seat is-seated is-mine is-liked is-offtime', 'rect': {'top': 173, 'bottom': 296, 'left': 16, 'right': 125, 'w': 109, 'h': 123}, 'pola': {'top': 175, 'bottom': 294, 'left': 20, 'right': 121, 'w': 101, 'h': 119}, 'spot': None, 'dataId': '701', 'action': 'likeTeamPost', 'pressed': 'true', 'aria': '씩씩한 · 10:24 · 시간 외 좋아요 취소', 'like': '♥ 1', 'likeOn': True, 'likeAria': '좋아요 1', 'likeRect'"
   },
   {
    "name": "G6 시간 외 폴라로이드 좋아요 다시 탭 → 취소 — ♥ 0 배지 숨김 · is-on 해제 · aria-pressed=false · PATCH cheers=0",
    "ok": true,
-   "detail": "[{'cls': 'tbl-seat is-seated is-mine is-offtime', 'rect': {'top': 173, 'bottom': 296, 'left': 16, 'right': 125, 'w': 109, 'h': 123}, 'pola': {'top': 175, 'bottom': 294, 'left': 20, 'right': 121, 'w': 101, 'h': 119}, 'spot': None, 'dataId': '701', 'action': 'likeTeamPost', 'pressed': 'false', 'aria': '꾸준한 · 10:24 · 시간 외 좋아요', 'like': None, 'likeOn': False, 'likeAria': None, 'likeRect': None, 'pop':"
+   "detail": "[{'cls': 'tbl-seat is-seated is-mine is-offtime', 'rect': {'top': 173, 'bottom': 296, 'left': 16, 'right': 125, 'w': 109, 'h': 123}, 'pola': {'top': 175, 'bottom': 294, 'left': 20, 'right': 121, 'w': 101, 'h': 119}, 'spot': None, 'dataId': '701', 'action': 'likeTeamPost', 'pressed': 'false', 'aria': '씩씩한 · 10:24 · 시간 외 좋아요', 'like': None, 'likeOn': False, 'likeAria': None, 'likeRect': None, 'pop':"
   },
   {
    "name": "G7 v66에서 시간 외로만 찍어 둔 10:24 기록(모임 자리 없음) — 새로고침만으로 모임 자리 자동 생성(checkins 1 · offtime=1 · message '기상 인증 · 10:24 · 커피한잔' · taken_at 10:24 KST · 사진) · habit_group_cheers POST 1회 · 오늘 카드도 '시간 외 기상 기록' 유지(도장 0)",
@@ -282,7 +282,7 @@
   {
    "name": "G8 자동 생성된 자리가 모임 테이블에 그대로 — '1명 함께' · 내 폴라로이드(사진 · is-offtime · '· 10:24' · '나') · 빈 링 점 · 빈 커피잔 1 우하단 · 가로 넘침 0",
    "ok": true,
-   "detail": "['1명 함께', {'cls': 'tbl-seat is-seated is-mine is-offtime', 'rect': {'top': 173, 'bottom': 296, 'left': 16, 'right': 125, 'w': 109, 'h': 123}, 'pola': {'top': 175, 'bottom': 294, 'left': 20, 'right': 121, 'w': 101, 'h': 119}, 'spot': None, 'dataId': '701', 'action': 'likeTeamPost', 'pressed': 'false', 'aria': '씩씩한 · 10:24 · 시간 외 좋아요', 'like': None, 'likeOn': False, 'likeAria': None, 'likeRect': Non"
+   "detail": "['1명 함께', {'cls': 'tbl-seat is-seated is-mine is-offtime', 'rect': {'top': 173, 'bottom': 296, 'left': 16, 'right': 125, 'w': 109, 'h': 123}, 'pola': {'top': 175, 'bottom': 294, 'left': 20, 'right': 121, 'w': 101, 'h': 119}, 'spot': None, 'dataId': '701', 'action': 'likeTeamPost', 'pressed': 'false', 'aria': '따뜻한 · 10:24 · 시간 외 좋아요', 'like': None, 'likeOn': False, 'likeAria': None, 'likeRect': Non"
   },
   {
    "name": "G9 새로고침 반복에도 자동 생성은 한 번만 — checkins 1 · POST 1 그대로 · 폴라로이드 1장(중복 카드 0)",
@@ -292,7 +292,7 @@
   {
    "name": "G10 서버에 못 닿아도(오프라인) 시간 외 사진은 이 기기 모임 테이블에 — checkins 1(offtime=1 · lw id) · 서버 오프라인 안내 · 내 폴라로이드 1장(사진 · '· 10:24') · 가로 넘침 0",
    "ok": true,
-   "detail": "[{'key': '2026-12-28', 'status': 'offtime', 'photo': 'data:image/jpeg;base64,', 'photoLen': 18099, 'mission': 'reward_photo', 'level': 1, 'photoAt': '2026-12-28T01:24:23.648Z', 'reward': '커피한잔', 'checkins': 1, 'ids': ['lwmy6lgu5gbv2'], 'c0': {'id': 'lwmy6lgu5gbv2', 'offtime': 1, 'stamped': 1, 'msg': '기상 인증 · 10:24 · 커피한잔', 'pl': 18099, 'photoHead': 'data:image/jpeg;base64,', 'taken': '2026-12-28T0"
+   "detail": "[{'key': '2026-12-28', 'status': 'offtime', 'photo': 'data:image/jpeg;base64,', 'photoLen': 18099, 'mission': 'reward_photo', 'level': 1, 'photoAt': '2026-12-28T01:24:23.733Z', 'reward': '커피한잔', 'checkins': 1, 'ids': ['lwmy6lgu7t801'], 'c0': {'id': 'lwmy6lgu7t801', 'offtime': 1, 'stamped': 1, 'msg': '기상 인증 · 10:24 · 커피한잔', 'pl': 18099, 'photoHead': 'data:image/jpeg;base64,', 'taken': '2026-12-28T0"
   },
   {
    "name": "G11 390×844 시간 외 — 내 폴라로이드 1장('· 10:24' 캡션 한 줄로 안 잘림: scrollWidth ≤ clientWidth) · 빈 링 점 · '1명 함께' · 테이블 탭바 바로 위 · 한 화면(높이 ≤844 · 가로 넘침 0)",
@@ -322,7 +322,7 @@
   {
    "name": "H5 3/4 미리듣기 ▶ — acoustic 요청 200(audio) · 그 버튼만 '■ 정지'·is-playing · 나머지 5곡 '▶ 미리듣기' · 한 번에 한 곡만",
    "ok": true,
-   "detail": "[[('acoustic', '■ 정지', True), ('energetic', '▶ 미리듣기', False), ('instrumental', '▶ 미리듣기', False), ('comic', '▶ 미리듣기', False), ('hiphop', '▶ 미리듣기', False), ('classic', '▶ 미리듣기', False)], [{'tag': 'H:', 'url': 'morning-tree-alarm-v1-acoustic.mp3', 'status': 200, 'ct': 'audio/mpeg'}]]"
+   "detail": "[[('acoustic', '■ 정지', True), ('energetic', '▶ 미리듣기', False), ('instrumental', '▶ 미리듣기', False), ('comic', '▶ 미리듣기', False), ('hiphop', '▶ 미리듣기', False), ('classic', '▶ 미리듣기', False)], [{'tag': 'H:', 'url': 'morning-tree-alarm-v1-acoustic.mp3', 'status': 206, 'ct': 'audio/mp3'}]]"
   },
   {
    "name": "H6 3/4 다른 곡(comic) ▶ → acoustic 정지 · comic만 '■ 정지'(한 번에 한 곡)",
