@@ -457,14 +457,18 @@
     var img = new Image();
     img.onload = function () {
       try {
-        var MAX = 720;
+        /* v20261228-74: 먼저 1:1 정사각형 중앙 크롭 — 세로(3:4·9:16)·가로(16:9) 사진도 결과는 정확히 1:1 정사각.
+           폴라로이드(1:1 cover)·확대 시트 어디서도 우상단 '아침나무' 워터마크와 좌하단 날짜·시간이 1px도 잘리지 않습니다. */
+        var MAX = 960;
         var sw = img.naturalWidth || img.width || MAX, sh = img.naturalHeight || img.height || MAX;
-        var scale = Math.min(1, MAX / Math.max(sw, sh));
-        var cw = Math.max(1, Math.round(sw * scale)), ch = Math.max(1, Math.round(sh * scale));
+        var side = Math.max(1, Math.min(sw, sh));
+        var sx = Math.max(0, Math.floor((sw - side) / 2)), sy = Math.max(0, Math.floor((sh - side) / 2));
+        var outSide = Math.max(1, Math.round(Math.min(side, MAX)));
+        var cw = outSide, ch = outSide;
         var cv = document.createElement('canvas');
         cv.width = cw; cv.height = ch;
         var ctx = cv.getContext('2d');
-        ctx.drawImage(img, 0, 0, cw, ch);
+        ctx.drawImage(img, sx, sy, side, side, 0, 0, cw, ch);
         var gh = Math.max(76, Math.round(ch * 0.30));
         var grd = ctx.createLinearGradient(0, ch - gh, 0, ch);
         grd.addColorStop(0, 'rgba(16,36,24,0)');
@@ -675,6 +679,21 @@
   function fitIdentityLines() {
     var els = document.querySelectorAll('.quest-card .identity h1');
     for (var i = 0; i < els.length; i++) fitIdentityLine(els[i]);
+  }
+  /* v20261228-74: 오늘 카드가 화면 높이를 꽉 채우면서, 환경 항목이 많아 나무 스테이지가 좁아졌을 때만
+     나무를 그 높이에 맞춰 정사각 그대로 살짝 줄입니다(넘쳐 잘리는 일 없게). 보통 2~3개면 --tree-size 그대로. */
+  function fitTodayTree() {
+    var card = document.getElementById('questCard');
+    if (!card) return;
+    var tree = card.querySelector('.quest-tree');
+    var svg = card.querySelector('.qt-svg');
+    if (!tree || !svg) return;
+    card.style.removeProperty('--tree-size');
+    var avail = tree.clientHeight;
+    var want = svg.getBoundingClientRect().height;
+    if (avail > 0 && want > avail + 0.5) {
+      card.style.setProperty('--tree-size', Math.max(120, Math.floor(avail)) + 'px');
+    }
   }
   /* 두 번 거르기 주의 배너(v20261218-29 · 조건 변경 v20261219-41) — 그제·어제 이틀 모두
      습관 시작일 이후이면서 성공 기록이 아니고, 오늘도 아직 성공 기록이 없을 때
@@ -1243,20 +1262,56 @@
   var BOARD_LOCAL = 'tinyme.board.v1';
   var BOARD_MAX = 30;
   var BOARD_PLACEHOLDER = '여기를 눌러 오늘 아침 한마디 남기기';
+  /* v20261228-74: 한 사람(본인)의 글이 여러 개 쌓여 나오지 않도록 —
+     · 본인 글(mine:true 또는 지금 닉네임)은 항상 최신 1개만 남기고 덮어씁니다(닉네임이 바뀌어도 mine:true 로 계속 본인 글).
+     · 같은 닉네임·같은 문장이 완전히 겹치면 최신 1개만 남깁니다. */
+  function boardNickKey(n) { return String(n == null ? '' : n).replace(/\s+/g, ' ').trim().toLowerCase(); }
+  function boardMsgKey(m) { return String(m == null ? '' : m).replace(/\s+/g, ' ').trim(); }
+  function boardIsMine(it, curKey) {
+    return !!it && (it.mine === true || (!!curKey && boardNickKey(it.nickname || '익명') === curKey));
+  }
+  function boardTime(x) {
+    var t = Date.parse((x && (x.created_at || x.date)) || '');
+    return isNaN(t) ? 0 : t;
+  }
+  function boardCleanSays(arr) {
+    var curKey = boardNickKey(anonNick());
+    var list = (Array.isArray(arr) ? arr : []).filter(function (x) { return x && boardMsgKey(x.message); });
+    list = list.slice().sort(function (a, b) { return boardTime(b) - boardTime(a); });
+    var out = [], seen = {}, mineKept = false;
+    list.forEach(function (it) {
+      if (boardIsMine(it, curKey)) {
+        if (mineKept) return;
+        mineKept = true;
+      }
+      var dup = boardNickKey(it.nickname || '익명') + '\u0001' + boardMsgKey(it.message);
+      if (seen[dup]) return;
+      seen[dup] = true;
+      out.push(it);
+    });
+    return out;
+  }
   function boardSays() {
     try {
       var o = JSON.parse(localStorage.getItem(BOARD_LOCAL) || '{}') || {};
-      var arr = Array.isArray(o.says) ? o.says : [];
+      var raw = Array.isArray(o.says) ? o.says : [];
+      var cleaned = boardCleanSays(raw);
+      /* 불러올 때 이미 쌓여 있던 내 글·같은 문장 중복을 자동 정리해 저장소도 깔끔하게 유지 */
+      if (cleaned.length !== raw.length) {
+        try { localStorage.setItem(BOARD_LOCAL, JSON.stringify({ says: cleaned })); } catch (e0) {}
+      }
       var cut = S.dkey(S.addDays(S.today(), -6));
-      return arr.filter(function (x) { return x && String(x.message || '').trim() && String(x.date || '') >= cut; }).slice(0, BOARD_MAX);
+      return cleaned.filter(function (x) { return String(x.message || '').trim() && String(x.date || '') >= cut; }).slice(0, BOARD_MAX);
     } catch (e) { return []; }
   }
   function boardSave(message) {
-    var o = {};
-    try { o = JSON.parse(localStorage.getItem(BOARD_LOCAL) || '{}') || {}; } catch (e) { o = {}; }
-    var arr = Array.isArray(o.says) ? o.says : [];
-    arr.unshift({ id: 'b' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), nickname: anonNick(), message: message, created_at: new Date().toISOString(), date: todayKey() });
-    try { localStorage.setItem(BOARD_LOCAL, JSON.stringify({ says: arr.slice(0, BOARD_MAX) })); } catch (e) {}
+    var cur = anonNick();
+    var curKey = boardNickKey(cur);
+    /* 본인 글(어떤 닉네임으로 올렸든 mine:true, 지금 닉네임과 같은 글)은 모두 빼고 새 한 줄로 덮어쓰기 */
+    var keep = boardSays().filter(function (x) { return !boardIsMine(x, curKey); });
+    keep.unshift({ id: 'b' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), nickname: cur, message: message, created_at: new Date().toISOString(), date: todayKey(), mine: true });
+    var cleaned = boardCleanSays(keep);
+    try { localStorage.setItem(BOARD_LOCAL, JSON.stringify({ says: cleaned.slice(0, BOARD_MAX) })); } catch (e) {}
   }
   function boardItemHtml(it) {
     return '<b>' + esc(teamFirstName(it.nickname || '익명')) + '</b>: ' + esc(it.message);
@@ -1267,21 +1322,72 @@
       return '<button type="button" class="tbl-board is-empty" data-action="openBoardSay" aria-label="아침 전광판 · 오늘 아침 한마디 남기기">' +
         '<span class="tbl-board-win"><span class="tbl-board-track"><span class="tbl-board-seq">' + esc(BOARD_PLACEHOLDER) + '</span></span></span></button>';
     }
-    var sep = '<i>·</i>';
-    var inner = says.map(boardItemHtml).join(sep);
-    var plainLen = says.reduce(function (n, x) { return n + teamFirstName(x.nickname || '익명').length + String(x.message || '').length + 3; }, 0);
-    /* 한 벌이 창 폭(약 320px)보다 길도록 짧은 내용은 반복해, 두 벌을 이어 붙여도 빈칸 없이 무한히 흐릅니다. */
-    var reps = Math.max(1, Math.ceil(46 / Math.max(1, plainLen)));
-    var seqParts = [];
-    for (var i = 0; i < reps; i++) seqParts.push(inner);
-    var seqHtml = seqParts.join(sep);
-    var dur = Math.max(16, Math.min(48, Math.round(plainLen * reps * 0.42)));
+    /* v20261228-74: 두 벌 복제·'·' 이어 붙이기 없이, 처음엔 첫 문장 1개만 담아 두고 JS 회전(startBoardRotator)이
+       한 문장씩 오른쪽 끝 → 왼쪽 끝으로 흘려 보냅니다. */
     var txt = says.map(function (x) { return teamFirstName(x.nickname || '익명') + ': ' + String(x.message || ''); }).join(' · ');
-    return '<button type="button" class="tbl-board" data-action="openBoardSay" aria-label="아침 전광판 · ' + esc(shortText(txt, 60)) + ' · 눌러서 한마디 남기기">' +
-      '<span class="tbl-board-win"><span class="tbl-board-track" style="--dur:' + dur + 's">' +
-        '<span class="tbl-board-seq">' + seqHtml + '</span>' +
-        '<span class="tbl-board-seq" aria-hidden="true">' + seqHtml + '</span>' +
+    return '<button type="button" class="tbl-board" data-action="openBoardSay" data-board-n="' + says.length + '" aria-label="아침 전광판 · ' + esc(shortText(txt, 60)) + ' · 눌러서 한마디 남기기">' +
+      '<span class="tbl-board-win"><span class="tbl-board-track is-rot" data-board-rot="' + says.length + '">' +
+        '<span class="tbl-board-seq">' + boardItemHtml(says[0]) + '</span>' +
       '</span></span></button>';
+  }
+  /* v20261228-74: 아침 전광판 순차 흐름 — 한 번에 딱 1문장만 전광판 오른쪽 끝 바깥에서 출발해 왼쪽 끝 바깥으로
+     천천히(대략 8~16초, 짧은 문장도 8초 이상) 흘러 나가고, 완전히 빠져나가면 다음 문장 1개가 다시 오른쪽에서 나옵니다.
+     문장이 1개뿐이면 그 문장이 계속 반복됩니다. */
+  var boardRot = { timer: null, run: 0, sig: '', idx: 0, startedAt: 0, dur: 0 };
+  function stopBoardRotator() {
+    boardRot.run++;
+    if (boardRot.timer) { clearTimeout(boardRot.timer); boardRot.timer = null; }
+    boardRot.sig = ''; boardRot.idx = 0; boardRot.startedAt = 0; boardRot.dur = 0;
+  }
+  function startBoardRotator() {
+    var prev = { sig: boardRot.sig, idx: boardRot.idx, startedAt: boardRot.startedAt, dur: boardRot.dur };
+    if (boardRot.timer) { clearTimeout(boardRot.timer); boardRot.timer = null; }
+    var run = boardRot.run + 1;
+    boardRot.run = run;
+    boardRot.sig = ''; boardRot.idx = 0; boardRot.startedAt = 0; boardRot.dur = 0;
+    var track = document.querySelector('#view-group .tbl-board-track[data-board-rot]');
+    if (!track) return;
+    var win = track.parentElement;
+    var says = boardSays();
+    if (!says.length) return;
+    var sig = says.map(function (x) { return String(x.id || '') + '@' + String(x.created_at || x.date || ''); }).join(',');
+    if (prev.sig === sig && prev.dur > 0 && Date.now() - prev.startedAt >= 0 && Date.now() - prev.startedAt < prev.dur + 600) {
+      /* 같은 목록으로 다시 그려졌으면(피드 로딩·좋아요 등) 흐르던 문장을 끊지 않고 이어서 */
+      var resumeAt = Date.now() - prev.startedAt;
+      boardRot.show = function () { step(prev.idx, resumeAt); };
+    } else {
+      boardRot.show = function () { step(0, 0); };
+    }
+    boardRot.sig = sig;
+    var reduce = false;
+    try { reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) {}
+    if (reduce) {
+      track.classList.add('is-static');
+      track.style.transform = 'none';
+      track.innerHTML = '<span class="tbl-board-seq">' + boardItemHtml(says[0]) + '</span>';
+      return;
+    }
+    function step(idx, elapsed) {
+      if (boardRot.run !== run || !track.isConnected) return;
+      var it = says[idx % says.length];
+      track.innerHTML = '<span class="tbl-board-seq">' + boardItemHtml(it) + '</span>';
+      var winW = Math.max(1, win.clientWidth || 0);
+      var textW = Math.max(1, track.scrollWidth || track.getBoundingClientRect().width || 0);
+      var dur = Math.max(8000, Math.min(16000, Math.round((winW + textW) / 48 * 1000)));
+      var el = Math.min(Math.max(0, elapsed || 0), dur);
+      var x0 = winW + (-textW - winW) * (el / dur);
+      track.style.transition = 'none';
+      track.style.transform = 'translateX(' + x0.toFixed(2) + 'px)';
+      void track.offsetWidth;
+      track.style.transition = 'transform ' + Math.max(1, dur - el) + 'ms linear';
+      track.style.transform = 'translateX(' + (-textW) + 'px)';
+      boardRot.idx = idx % says.length; boardRot.dur = dur; boardRot.startedAt = Date.now() - el;
+      boardRot.timer = setTimeout(function () {
+        if (boardRot.run !== run) return;
+        step((idx + 1) % says.length, 0);
+      }, Math.max(1, dur - el) + 600);
+    }
+    boardRot.show();
   }
   function boardSaySheetHtml() {
     var draft = String(ui.boardDraft || '');
@@ -4544,6 +4650,7 @@
     if (teamHeadEl) teamHeadEl.hidden = ui.view !== 'group';
     if (ui.view === 'today') todaySec.innerHTML = viewTodayHtml();
     if (ui.view === 'today') fitIdentityLines();
+    if (ui.view === 'today') fitTodayTree();
     if (ui.view === 'group') {
       ui.team.filter = myTeamKey();
       /* v20261228-67: v66에서 시간 외로만 저장해 둔 오늘 사진도 모임 테이블에 바로 보이게 */
@@ -4552,6 +4659,10 @@
       groupSec.innerHTML = viewTeamHtml();
       if (teamHeadEl) teamHeadEl.innerHTML = teamHeadHtml();
       refreshTeamCardModal();
+      /* v20261228-74: 아침 전광판은 한 번에 한 문장씩 오른쪽 → 왼쪽 순차 흐름 */
+      startBoardRotator();
+    } else {
+      stopBoardRotator();
     }
     if (ui.coachOpen && has) {
       var ch = S.active();
@@ -4931,9 +5042,10 @@
     scrim = document.getElementById('scrim');
     toastEl = document.getElementById('toast');
     bind();
-    window.addEventListener('resize', fitIdentityLines);
-    window.addEventListener('orientationchange', function () { setTimeout(fitIdentityLines, 120); });
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitIdentityLines);
+    var refitToday = function () { fitIdentityLines(); fitTodayTree(); };
+    window.addEventListener('resize', refitToday);
+    window.addEventListener('orientationchange', function () { setTimeout(refitToday, 120); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(refitToday);
     /* 위젯에서 먼저 누른 오늘 완료를 앱 기록에 반영한 뒤 첫 화면을 그립니다. (안드로이드 위젯 앱에서만 동작) */
     if (window.TM_NATIVE && window.TM_NATIVE.applyPending) { try { window.TM_NATIVE.applyPending(); } catch (e) {} }
     if (!S.habits().length) {

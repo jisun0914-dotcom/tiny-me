@@ -1636,3 +1636,36 @@ label.sheet-link{position:relative;display:block;cursor:pointer}
 /* v20261228-66: 설정 → 기상송 — 알람 스위치 바로 아래 '사진 인증 전까지 알람이 꺼지지 않아요' 안내 */
 .alarm-notice{display:flex;align-items:flex-start;gap:6px;margin:0;padding:10px 15px;background:#FFF7E6;border-bottom:1px solid #F0E2C0;font-size:12px;font-weight:700;line-height:1.45;color:#7C5A17;letter-spacing:-.01em;word-break:keep-all}
 .alarm-notice-ic{flex:0 0 auto;font-size:12px;line-height:1.45}
+
+/* ---------- v20261228-74: 오늘 탭 카드가 하단 탭바 바로 위까지 꽉 차게 + 중앙 나무 확대 ---------- */
+/* 카드 아래 연초록 빈 여백 제거: .main을 세로 flex로 두고 #view-today·오늘 카드가 남은 높이를 채웁니다.
+   .main 하단 여백 = 탭바 높이(65px) + 14px = 79px — 카드 하단과 탭바 사이 14px. */
+.main{display:flex;flex-direction:column;padding-bottom:calc(79px + var(--safe-bottom))}
+#view-today{display:flex;flex-direction:column;flex:1 1 auto;min-height:0}
+.today-card.quest-card{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;max-height:calc(100dvh - 153px - var(--safe-bottom) - env(safe-area-inset-top,0px))}
+.quest-card .quest-top,.quest-card .today-head,.quest-card .wake-course,.quest-card .record-panel,.quest-card .actions{flex:0 0 auto}
+/* 나무 스테이지: 남은 세로 공간 전부 차지 + 세로 가운데 정렬(flex:1) */
+.quest-card .quest-tree,
+.quest-card[data-env-n="3"] .quest-tree,
+.quest-card[data-env-n="4"] .quest-tree,
+.quest-card[data-env-n="5"] .quest-tree{flex:1 1 auto;height:auto;min-height:0;display:flex;align-items:center;justify-content:center}
+/* 나무 크기: 360×780(202px)은 기존 그대로, 긴 화면(390×844·412×915)에서는 최대 240px까지 자연스럽게 확대 */
+.quest-card{--tree-size:clamp(202px,calc(100dvh - 580px),240px)}
+.quest-card .qt-svg,
+.quest-card[data-env-n="3"] .qt-svg,
+.quest-card[data-env-n="4"] .qt-svg,
+.quest-card[data-env-n="5"] .qt-svg{height:var(--tree-size);width:auto;max-width:100%;max-height:100%;aspect-ratio:1/1}
+/* 나무 밑 타원 그림자: 스테이지 맨 아래가 아니라 나무 발밑(나무 크기에 비례)에 붙도록 .qt-svg 기준으로 옮깁니다 */
+.quest-card .quest-tree::before{display:none}
+.quest-card .qt-svg::before{content:"";position:absolute;left:50%;bottom:4.9%;width:120.6%;height:15.7%;transform:translateX(-50%);border-radius:50%;background:radial-gradient(ellipse at 50% 50%,color-mix(in srgb,var(--sage-line) 62%,#fff) 0%,color-mix(in srgb,var(--sage-soft) 55%,transparent) 62%,transparent 100%);pointer-events:none}
+.quest-card .quest-tree.is-watering .qt-svg::before{background:radial-gradient(ellipse at 50% 50%,var(--sage-line) 0%,var(--sage-soft) 62%,transparent 100%)}
+
+/* ---------- v20261228-74: 아침 전광판 — 한 번에 한 문장씩 오른쪽 → 왼쪽 순차 흐름 ---------- */
+.tbl-board-track.is-rot{animation:none;display:inline-block;will-change:transform;transform:translateX(420px)}
+.tbl-board-track.is-rot .tbl-board-seq{display:inline-block;padding-right:0}
+.tbl-board-track.is-static{animation:none;display:block;text-align:center;transform:none}
+.tbl-board-track.is-static .tbl-board-seq{padding-right:0}
+
+/* ---------- v20261228-74: 새로 찍는 보상 사진은 1:1 정사각 중앙 크롭 후 각인 ----------
+   예전에 세로 사진 그대로 각인·저장된 stamped 사진은 테이블 썸네일에서 위쪽 워터마크가 덜 잘리도록 위 정렬 */
+.tbl-shot .ph-fit[data-stamped="1"] .cafe-photo{object-position:center top}
