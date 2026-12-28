@@ -3884,9 +3884,10 @@
         closeSheet();
         S.setLog(h.id, todayK, { status: 'offtime', met: false, minutes: 0, level: h.currentLevel, mission: 'reward_photo', reward: reward, photoAt: takenIso, photo: photo });
         addWakeTeamCheckin(h, 'photo', { reward: reward, photo: photo, takenAt: takenIso, hhmm: hhmm, stamped: true, offtime: true });
-        render();
         /* v20261228-71: 시간 외 토스트도 카메라/미리보기 안내와 같은 짧은 한 줄로 통일 */
         toast('시간 외라 도장 없이 아침카페에 올렸어요.');
+        /* v20261228-77: 저장이 끝나면 바로 아침카페 탭(6:50 테이블)으로 이동 */
+        goCafeAfterWakeSave();
         return;
       }
       var before = S.xpOf(h);
@@ -3894,6 +3895,8 @@
       S.setLog(h.id, todayK, { status: 'done', met: true, minutes: lv.minutes, level: h.currentLevel, mission: 'reward_photo', reward: reward, photoAt: takenIso, photo: '' });
       addWakeTeamCheckin(h, 'photo', { reward: reward, photo: photo, takenAt: takenIso, hhmm: hhmm, stamped: true });
       playClearFx(h, before, { giftFollow: true, toast: '오늘 성공! 🌅' });
+      /* v20261228-77: 저장이 끝나면 바로 아침카페 탭(6:50 테이블)으로 이동 — 성공 선물상자는 그 위에 620ms 뒤에 떠요 */
+      goCafeAfterWakeSave();
       setTimeout(function () { showGift(S.active()); }, 620);
     },
     resetHabit: function () {
@@ -4686,6 +4689,18 @@
     syncAlarmNative();
     /* 설정 화면을 닫으면 미리듣기도 정지 */
     if (!ui.settings && alarmPreview.audio) stopAlarmPreview();
+  }
+  /* v20261228-77: 기상 인증 사진 저장(wakeMissionDone) 직후 아침카페 탭으로 자동 이동.
+     내 폴라로이드는 테이블 그리드 맨 앞(첫 자리)에 놓이므로 테이블 맨 위로 스크롤하면 방금 올린 사진이 바로 보입니다.
+     시트 닫기(×) · 이미 오늘 인증을 마친 경우 · 연습(존재하지 않음)에서는 부르지 않습니다. */
+  function goCafeAfterWakeSave() {
+    ui.view = 'group';
+    ui.settings = false;
+    ui.coachOpen = false;
+    ui.team.openId = null;
+    ui.team.filter = myTeamKey();
+    render();
+    window.scrollTo(0, 0);
   }
   function setTabbarLabels() {
     var tabs = document.querySelectorAll('.tab');

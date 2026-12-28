@@ -1,5 +1,5 @@
 /* 아침나무 service worker — app shell cache, network-first so updates arrive */
-var CACHE = 'habitgarden-20261228-76';
+var CACHE = 'habitgarden-20261228-77';
 var ASSETS = [
   './',
   './index.html',
@@ -9,19 +9,19 @@ var ASSETS = [
   './js/ai.js',
   './js/app.js',
   './js/native-bridge.js',
-  './manifest.json?v=20261228-76',
-  './icons/icon-192.png?v=20261228-76',
-  './icons/icon-512.png?v=20261228-76',
-  './icons/icon-maskable-512.png?v=20261228-76',
-  './icons/apple-touch-icon.png?v=20261228-76',
-  './icons/favicon-64.png?v=20261228-76',
-  './assets/trees/seed.webp?v=20261228-76',
-  './assets/trees/sprout.webp?v=20261228-76',
-  './assets/trees/sapling.webp?v=20261228-76',
-  './assets/trees/tree.webp?v=20261228-76',
-  './assets/trees/flower.webp?v=20261228-76',
-  './assets/trees/fruit.webp?v=20261228-76',
-  './assets/trees/logo.webp?v=20261228-76'
+  './manifest.json?v=20261228-77',
+  './icons/icon-192.png?v=20261228-77',
+  './icons/icon-512.png?v=20261228-77',
+  './icons/icon-maskable-512.png?v=20261228-77',
+  './icons/apple-touch-icon.png?v=20261228-77',
+  './icons/favicon-64.png?v=20261228-77',
+  './assets/trees/seed.webp?v=20261228-77',
+  './assets/trees/sprout.webp?v=20261228-77',
+  './assets/trees/sapling.webp?v=20261228-77',
+  './assets/trees/tree.webp?v=20261228-77',
+  './assets/trees/flower.webp?v=20261228-77',
+  './assets/trees/fruit.webp?v=20261228-77',
+  './assets/trees/logo.webp?v=20261228-77'
 ];
 /* v20261228-70: 기상송 5곡(mp3, 각 ~1.1MB)은 설치를 느리게 하지 않도록 프리캐시(ASSETS)에서 빼고,
    실제로 미리듣기·재생할 때만(fetch 핸들러의 network-first) 캐시에 담습니다. */

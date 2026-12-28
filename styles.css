@@ -1728,3 +1728,77 @@ label.sheet-link{position:relative;display:block;cursor:pointer}
 .record-panel.is-offtime + .actions{margin-top:14px}
 .quest-card .actions .btn{font-size:18.5px}
 
+
+/* ---------- v20261228-77: 온보딩·수정 위저드(1/4~4/4) + 설정 화면 작은 글씨 확대 ----------
+   사용자 요청: "설정도 조그마한글씨는 키워보자" · "각각설정다" (캡처 1000015147 — 1/4 화면).
+   오늘 메인 화면(v76) 글씨는 건드리지 않고, 위저드 네 단계와 설정 화면의 작은 라벨·안내·버튼 글씨만
+   +1.5~2px 수준으로 올립니다. 좁은 360×780에서는 한 단계씩 덜 키워 넘침·겹침을 막습니다. */
+/* 공통 — 위저드 상단 진행('1 / 4'·'이전') · 리드 · 주 버튼 */
+.ob-step-btn{font-size:14.5px}
+.ob-step-meta{font-size:13.5px}
+.ob .lead{font-size:16px;letter-spacing:-.04em}
+.ob .fine{font-size:14px}
+.ob .btn-game{font-size:18.5px}
+.ob .btn-quiet{font-size:17px}
+.ob .field{font-size:16px}
+
+/* 1/4 — 지금·목표 시각 카드 */
+.clock-pick .cp-k{font-size:14px}
+.clock-pick .cp-ap{font-size:13.5px}
+.clock-pick .cp-t{font-size:22.5px}
+.clock-step{font-size:14px}
+.clock-ampm{font-size:17px}
+.clock-flow{font-size:14.5px}
+
+/* 2/4 — 기상 단계 사다리 · 66일 완성 흐름 */
+.rule5-lv{min-width:36px;font-size:12.5px}
+.rule5-text{font-size:15px}
+.rule5-deg{font-size:12px}
+.rule5-title{font-size:13.5px}
+.rule5-kicker{font-size:11.5px}
+.rule2-badge{font-size:12.5px}
+.rule2-quote{font-size:15px}
+.rule2-hint{font-size:13.5px}
+.road66-title{font-size:15px}
+.road66-sum{font-size:13.5px}
+.road66-bar{height:26px}
+.road66-seg{font-size:13.5px}
+.road66-col .road66-phase{font-size:14px}
+.road66-col .road66-tm{font-size:15px}
+.road66-col .road66-note{font-size:12.5px}
+
+/* 3/4 · 4/4 — 닉네임·기상송·환경 세팅·하고 싶은 일 */
+.t3-title{font-size:17.5px}
+.t3-card .env-guide{font-size:14.5px}
+.set-title{font-size:13.5px}
+.set-row .rk{font-size:16px}
+.set-row .rk small{font-size:14px}
+.set-row .rv{font-size:15px}
+.alarm-notice{padding:10px 8px 10px 9px;gap:5px;font-size:14.5px;letter-spacing:-.02em}
+.alarm-notice-ic{font-size:14.5px}
+.alarm-meta b{font-size:16px}
+.alarm-meta small{font-size:13.5px}
+.alarm-play{font-size:14px;min-height:36px;padding:0 12px}
+.set-note{font-size:14px}
+.env-input{font-size:15.5px}
+.env-add{font-size:15px}
+.env-del{font-size:18px}
+.env-ex-label{font-size:13.5px}
+
+/* 설정 화면 — 섹션 제목('데이터'·'지원 현황'·'정보') · 행 제목/값 · 배지 · 보조 설명 · 하단 문구 */
+.ov-brand{font-size:13.5px}
+.set-btn{font-size:16px}
+.set-row-btn .set-arrow{font-size:15px}
+.unsupported .badge,.supported .badge{font-size:12.5px}
+.unsupported .x,.supported .x{font-size:15px}
+.unsupported .d,.supported .d{font-size:14px}
+.page-overlay .empty{font-size:14.5px}
+
+@media (max-width:380px){
+  .rule5-lv{min-width:34px;font-size:12px}
+  .rule5-text{font-size:14.5px}
+  .rule5-deg{font-size:11.5px}
+  .rule2-quote{font-size:14.5px}
+  .road66-col .road66-note{font-size:12px}
+  .alarm-notice{padding:10px 6px 10px 8px;font-size:14px}
+}
