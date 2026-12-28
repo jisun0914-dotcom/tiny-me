@@ -2,7 +2,7 @@
  "version": "20261228-73",
  "passed": 40,
  "total": 40,
- "at": "2026-12-28T13:56:34+09:00",
+ "at": "2026-12-28T13:59:57+09:00",
  "results": [
   {
    "name": "V1 360 오늘 카드 상단 한 줄 — [1단계] 알약(11.5px·23px)이 '6:50 기상' 왼쪽 같은 줄 · flex center · gap 10px · 세로 중심 일치(≤0.75px) · 카드 가운데 정렬(≤1px) · 행 42px(2줄 70px→1줄) · 헤드 154.3→123px(−31px) · 겹침/줄바꿈 0 · 서브 줄과 3px",
@@ -52,7 +52,7 @@
   {
    "name": "A8 아침 전광판 유지 — 탭 → '아침 전광판 · 오늘 아침 한마디' 시트(maxlength 30 · '올리기') → 등록 즉시 반영 · 마퀴(tblBoardScroll · linear · infinite · 두 벌) · 여전히 테이블 맨 위 · localStorage 저장 · 헤더 '3명 함께' 그대로",
    "ok": true,
-   "detail": "[{'txt': '✕아침 전광판오늘 아침 한마디테이블 위 전광판에 짧게 흘러요0 / 30올리기', 'h3': '오늘 아침 한마디', 'kicker': '아침 전광판', 'maxlength': 30, 'hasInput': True, 'save': '올리기', 'desc': {'txt': '테이블 위 전광판에 짧게 흘러요', 'ws': 'nowrap', 'fs': '13px', 'lh': '21.45px', 'h': 21.44, 'lines': 1, 'sw': 320, 'cw': 320, 'textW': 152.3, 'l': 20, 'r': 340, 'sheetL': 0, 'sheetR': 360, 'inSheet': True, 'hasOld': False, 'hasOldSheet': False}}, 'tblBoardScroll', 2, '3명 함께', {'says': [{'id': 'bmy6dr62ac8v', 'nickname': '룩말♡', 'message': '오늘도 힘내요!', 'created_at': '2026-12-27T21:48:29.170Z', 'date': '2026-12-28'}]}]"
+   "detail": "[{'txt': '✕아침 전광판오늘 아침 한마디테이블 위 전광판에 짧게 흘러요0 / 30올리기', 'h3': '오늘 아침 한마디', 'kicker': '아침 전광판', 'maxlength': 30, 'hasInput': True, 'save': '올리기', 'desc': {'txt': '테이블 위 전광판에 짧게 흘러요', 'ws': 'nowrap', 'fs': '13px', 'lh': '21.45px', 'h': 21.44, 'lines': 1, 'sw': 320, 'cw': 320, 'textW': 152.3, 'l': 20, 'r': 340, 'sheetL': 0, 'sheetR': 360, 'inSheet': True, 'hasOld': False, 'hasOldSheet': False}}, 'tblBoardScroll', 2, '3명 함께', {'says': [{'id': 'bmy6dr6ak5hy', 'nickname': '룩말♡', 'message': '오늘도 힘내요!', 'created_at': '2026-12-27T21:48:29.468Z', 'date': '2026-12-28'}]}]"
   },
   {
    "name": "V6 360 아침 전광판 시트 설명 한 줄 — '테이블 위 전광판에 짧게 흘러요'(13px · nowrap · 21.45px · 1줄) · 예전 문구('천천히 흘러요'·'짧고 따뜻한 인사 한 줄') 없음 · 시트 안쪽 폭 안 · 글자 폭 ≤ 320px",
