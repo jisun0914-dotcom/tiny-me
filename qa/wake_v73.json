@@ -1,0 +1,208 @@
+{
+ "version": "20261228-73",
+ "passed": 40,
+ "total": 40,
+ "at": "2026-12-28T13:56:34+09:00",
+ "results": [
+  {
+   "name": "V1 360 오늘 카드 상단 한 줄 — [1단계] 알약(11.5px·23px)이 '6:50 기상' 왼쪽 같은 줄 · flex center · gap 10px · 세로 중심 일치(≤0.75px) · 카드 가운데 정렬(≤1px) · 행 42px(2줄 70px→1줄) · 헤드 154.3→123px(−31px) · 겹침/줄바꿈 0 · 서브 줄과 3px",
+   "ok": true,
+   "detail": "[{'rowCs': {'display': 'flex', 'ai': 'center', 'jc': 'center', 'gap': '10px'}, 'lv': {'t': 114.5, 'b': 137.5, 'l': 93.86, 'r': 144.22, 'w': 50.36, 'h': 23, 'fs': '11.5px', 'lh': '11.5px', 'mt': '0px', 'pt': '0px', 'ws': 'nowrap', 'sh': 21, 'ch': 21, 'sw': 48, 'cw': 48}, 'hero': {'t': 105, 'b': 147, 'l': 154.22, 'r': 266.13, 'w': 111.91, 'h': 42, 'fs': '40px', 'lh': '42px', 'mt': '0px', 'pt': '0px', 'ws': 'nowrap', 'sh': 45, 'ch': 42, 'sw': 112, 'cw': 112}, 'gap': 10.0, 'centers': [126.0, 126.0, 126.0], 'groupCenter': [179.995, 180.0, 180], 'rowH': 42, 'expLh': 42.0, 'heroSW': [112, 112], 'rowSW': [286, 286], 'subGap': 3, 'sw': 360, 'groups': [6, 30, 30], 'cells': 66}, 123.02]"
+  },
+  {
+   "name": "V2 360 시간 외 상태 — [1단계] 6:50 기상 한 줄 유지 · 카드 하단↔탭바 37px(≥30) · 버튼 하단↔탭바 50px(≥40) · 버튼이 카드 안(≥8px) · 스크롤·잘림 0(docH ≤ 780) · 여백 13/7/16 유지 · 도장 0",
+   "ok": true,
+   "detail": "{'gap_card_tab': 37.09, 'gap_btn_tab': 50.09, 'gap_btn_card': 13.0, 'gap_rp_act': 16.0, 'card': {'t': 74, 'b': 677.91, 'l': 20, 'r': 340, 'w': 320, 'h': 603.91, 'fs': '16px', 'lh': '25.6px', 'mt': '10px', 'pt': '14px', 'ws': 'normal', 'sh': 602, 'ch': 602, 'sw': 364, 'cw': 318}, 'rp': {'t': 529.52, 'b': 590.91, 'l': 37, 'r': 323, 'w': 286, 'h': 61.39, 'fs': '16px', 'lh': '25.6px', 'mt': '13px', 'pt': '12px', 'ws': 'normal', 'sh': 60, 'ch': 60, 'sw': 286, 'cw': 286}, 'btn': {'t': 606.91, 'b': 664.91, 'l': 37, 'r': 323, 'w': 286, 'h': 58, 'fs': '16px', 'lh': 'normal', 'mt': '0px', 'pt': '0px', 'ws': 'normal', 'sh': 56, 'ch': 56, 'sw': 284, 'cw': 284}, 'tab': {'t': 715, 'b': 780, 'l': 0, 'r': 3"
+  },
+  {
+   "name": "A1 오늘 탭 회귀 — 상단 '아침나무' 로고 그대로 · #teamHead 숨김 · topbar 60px · 66칸(6·30·30) 한 화면 · '기상 인증하기' 하나 · 가로 넘침 0",
+   "ok": true,
+   "detail": "['flex', {'top': 0, 'bottom': 60, 'left': 0, 'right': 360, 'w': 360, 'h': 60}, 66, 780, ['기상 인증하기']]"
+  },
+  {
+   "name": "A2 360 모임 헤더 한 줄 — 🌳 아침나무 · 6:50 테이블 · '3명 함께'(제목 바로 오른쪽) · 해 아이콘 순서 · 세로 중심 차 ≤ 3px · 겹침 0 · 제목 잘림 0 · 상단바 60px(오늘 탭과 동일)",
+   "ok": true,
+   "detail": "{'gap_bt': 6.0, 'gap_tc': 5.0, 'gap_cs': 40.8, 'centers': [30.0, 30.0, 30.0], 'titleW': [104, 104], 'countFs': '11px', 'countColor': 'rgb(111, 124, 110)', 'topbar': {'t': 0, 'b': 60, 'l': 0, 'r': 360, 'w': 360, 'h': 60}, 'countInTopbar': True, 'countInTable': False, 'metaCount': 0, 'allCount': 1, 'sw': 360, 'docH': 780}"
+  },
+  {
+   "name": "A3 인원 배지 위치 — 해 아이콘 아래 배지 제거(우드 테이블 안 .tbl-count 0 · .tbl-meta 0 · 문서 전체 .tbl-count 1개) · '3명 함께'는 topbar 안 · 세이지 그레이(11px · nowrap · 배경 투명) · '빈 테이블'·'명 함께'가 테이블 안에 없음",
+   "ok": true,
+   "detail": "['3명 함께', {'t': 27.5, 'b': 40.69, 'l': 217.77, 'r': 257.22, 'w': 39.45, 'h': 13.19}, '11px', 'rgb(111, 124, 110)', '여기를 눌러 오늘 아침 한마디 남기기 아침나무 MORNING TREE ♥ 2 룩말♡ · 06:47 아침나무 MORNING TREE 성실한 · 0']"
+  },
+  {
+   "name": "A4 우드 테이블 안 깔끔 — 전광판이 테이블 첫 요소 · 바로 아래 그리드(사이에 인원 칩 없음) · 전광판 크림색 띠·테이프·radius 8px 유지 · 부제 '서로 다른 공간, 같은 아침.' 없음",
+   "ok": true,
+   "detail": "{'kids': ['tbl-board is-empty', 'tbl-grid', 'tbl-cup-zone'], 'board': {'t': 74, 'b': 108, 'l': 20, 'r': 340, 'w': 320, 'h': 34}, 'grid': {'t': 116, 'b': 496.63, 'l': 16, 'r': 344, 'w': 328, 'h': 380.63}, 'table': {'t': 64, 'b': 678, 'l': 10, 'r': 350, 'w': 340, 'h': 614}}"
+  },
+  {
+   "name": "A5 2열 큰 폴라로이드 유지(360) — 그리드 2트랙(164px 164px) · 3장(.tbl-pola/.tbl-tape 각 3) · 폴라로이드 156px · 사진 148×148 · 흰 테두리·테이프·기울기·그림자 · 캡션 한 줄 · '아침나무' 워터마크(44%) · ♥ 배지와 겹침 0",
+   "ok": true,
+   "detail": "{'cols': ['164px', '164px'], 'pola': {'rect': {'t': 120.75, 'b': 301.56, 'l': 17.27, 'r': 178.73, 'w': 161.45, 'h': 180.81}, 'offW': 156, 'offH': 176, 'bgImage': 'linear-gradient(rgb(255, 254, 251) 0%, rgb(251, 246, 234) 100%)', 'padding': '4px 4px 0px', 'radius': '3px', 'shadow': 'rgba(40, 22, 8, 0.58) 0px 13px 18px -10px, rgba(40, 22, 8, 0.28) 0px 2px 4px 0px', 'transform': 'matrix(0.999507, -0.0314108, 0.0314108, 0.999507, 0, 0)'}, 'shot': {'rect': {'t': 124.87, 'b': 277.45, 'l': 21.4, 'r': 173.97, 'w': 152.58, 'h': 152.58}, 'offW': 148, 'offH': 148, 'offT': 4}, 'cap': '룩말♡ · 06:47', 'wm': 'block'}"
+  },
+  {
+   "name": "A6 우하단 빈 커피잔 1개(96px) 고정 · 폴라로이드끼리/커피잔 겹침 0 · 롱테이블 높이 ≥ 600 · 탭바 위 여백 16~40 · 한 화면",
+   "ok": true,
+   "detail": "[{'cls': 'tbl-seat is-empty', 'rect': {'t': 573, 'b': 669, 'l': 180, 'r': 344, 'w': 164, 'h': 96}, 'inCupZone': True, 'isEmpty': True, 'spot': {'t': 573, 'b': 669, 'l': 214, 'r': 310, 'w': 96, 'h': 96}, 'cup': True, 'aria': '빈 자리'}, {'t': 573, 'b': 669, 'l': 214, 'r': 310, 'w': 96, 'h': 96}, False, False, 614, 37]"
+  },
+  {
+   "name": "A7 폴라로이드 원터치 좋아요 유지 — 탭하면 ♥ 2 → ♥ 3(is-on · PATCH cheers=3) · 다시 탭하면 ♥ 2(PATCH cheers=2) · 시트 안 열림",
+   "ok": true,
+   "detail": "[{'txt': '♥ 3', 'on': True, 'rect': {'t': 118.68, 'b': 140.1, 'l': 12.09, 'r': 48.71, 'w': 36.62, 'h': 21.42}, 'insidePola': True}, {'txt': '♥ 2', 'on': False, 'rect': {'t': 118.65, 'b': 140.1, 'l': 12.09, 'r': 49.71, 'w': 37.62, 'h': 21.45}, 'insidePola': True}, [{'url': 'https://ppiidimdbncxfkdbivzc.supabase.co/rest/v1/habit_group_cheers?id=eq.501', 'body': {'cheers': 3}}, {'url': 'https://ppiidimdbncxfkdbivzc.supabase.co/rest/v1/habit_group_cheers?id=eq.501', 'body': {'cheers': 2}}]]"
+  },
+  {
+   "name": "A8 아침 전광판 유지 — 탭 → '아침 전광판 · 오늘 아침 한마디' 시트(maxlength 30 · '올리기') → 등록 즉시 반영 · 마퀴(tblBoardScroll · linear · infinite · 두 벌) · 여전히 테이블 맨 위 · localStorage 저장 · 헤더 '3명 함께' 그대로",
+   "ok": true,
+   "detail": "[{'txt': '✕아침 전광판오늘 아침 한마디테이블 위 전광판에 짧게 흘러요0 / 30올리기', 'h3': '오늘 아침 한마디', 'kicker': '아침 전광판', 'maxlength': 30, 'hasInput': True, 'save': '올리기', 'desc': {'txt': '테이블 위 전광판에 짧게 흘러요', 'ws': 'nowrap', 'fs': '13px', 'lh': '21.45px', 'h': 21.44, 'lines': 1, 'sw': 320, 'cw': 320, 'textW': 152.3, 'l': 20, 'r': 340, 'sheetL': 0, 'sheetR': 360, 'inSheet': True, 'hasOld': False, 'hasOldSheet': False}}, 'tblBoardScroll', 2, '3명 함께', {'says': [{'id': 'bmy6dr62ac8v', 'nickname': '룩말♡', 'message': '오늘도 힘내요!', 'created_at': '2026-12-27T21:48:29.170Z', 'date': '2026-12-28'}]}]"
+  },
+  {
+   "name": "V6 360 아침 전광판 시트 설명 한 줄 — '테이블 위 전광판에 짧게 흘러요'(13px · nowrap · 21.45px · 1줄) · 예전 문구('천천히 흘러요'·'짧고 따뜻한 인사 한 줄') 없음 · 시트 안쪽 폭 안 · 글자 폭 ≤ 320px",
+   "ok": true,
+   "detail": "{'txt': '테이블 위 전광판에 짧게 흘러요', 'ws': 'nowrap', 'fs': '13px', 'lh': '21.45px', 'h': 21.44, 'lines': 1, 'sw': 320, 'cw': 320, 'textW': 152.3, 'l': 20, 'r': 340, 'sheetL': 0, 'sheetR': 360, 'inSheet': True, 'hasOld': False, 'hasOldSheet': False}"
+  },
+  {
+   "name": "A9 오늘↔모임 좌우 스와이프 유지 — 오른쪽: 모임→오늘(로고 그대로 · #teamHead 숨김 · topbar 60) · 왼쪽: 오늘→모임(헤더 한 줄 '아침나무 · 6:50 테이블 · 3명 함께 · 해' 유지) · 가로 넘침 0",
+   "ok": true,
+   "detail": "{'gap_bt': 6.0, 'gap_tc': 5.0, 'gap_cs': 40.8, 'centers': [30.0, 30.0, 30.0], 'titleW': [104, 104], 'countFs': '11px', 'countColor': 'rgb(111, 124, 110)', 'topbar': {'t': 0, 'b': 60, 'l': 0, 'r': 360, 'w': 360, 'h': 60}, 'countInTopbar': True, 'countInTable': False, 'metaCount': 0, 'allCount': 1, 'sw': 360, 'docH': 780}"
+  },
+  {
+   "name": "B1 세로 사진(720×1280) 꽉 채우기 유지 — img 경계 == .tbl-shot(빈 여백 0) · object-fit:cover · 내 폴라로이드 '룩말♡ · 06:48 나' · 헤더 '3명 함께'(피드 2 + 나) 한 줄",
+   "ok": true,
+   "detail": "[{'img': {'t': 124.87, 'b': 277.45, 'l': 21.4, 'r': 173.97, 'w': 152.58, 'h': 152.58}, 'shot': {'t': 124.87, 'b': 277.45, 'l': 21.4, 'r': 173.97, 'w': 152.58, 'h': 152.58}, 'css': {'objectFit': 'cover', 'display': 'block', 'maxW': 'none', 'maxH': 'none'}}, {'rect': {'t': 272.8, 'b': 301.44, 'l': 26.05, 'r': 174.73, 'w': 148.68, 'h': 28.64}, 'offH': 24, 'txt': '룩말♡ · 06:48나', 'ws': 'nowrap', 'scrollW': 148, 'clientW': 148, 'nickColor': 'rgb(59, 49, 38)', 'timeColor': 'rgb(138, 116, 87)', 'dot': {'cls': 'tbl-dot', 'bg': 'rgb(62, 107, 69)', 'sh': 'none'}, 'me': '나', 'insidePola': True}, {'gap_bt': 6.0, 'gap_tc': 5.0, 'gap_cs': 40.8, 'centers': [30.0, 30.0, 30.0], 'titleW': [104, 104], 'countFs'"
+  },
+  {
+   "name": "B2 시간 외 사진(세로 · 10:24) 표시 유지 — is-offtime · 점 빈 링 · 시각 한 톤 옅게 · '룩말♡ · 10:24 나' · 헤더 '2명 함께'(피드 1 + 나) 한 줄",
+   "ok": true,
+   "detail": "{'gap_bt': 6.0, 'gap_tc': 5.0, 'gap_cs': 39.8, 'centers': [30.0, 30.0, 30.0], 'titleW': [104, 104], 'countFs': '11px', 'countColor': 'rgb(111, 124, 110)', 'topbar': {'t': 0, 'b': 60, 'l': 0, 'r': 360, 'w': 360, 'h': 60}, 'countInTopbar': True, 'countInTable': False, 'metaCount': 0, 'allCount': 1, 'sw': 360, 'docH': 780}"
+  },
+  {
+   "name": "B3 사용자 캡처 시나리오(360 · 1명) — 헤더 '🌳 아침나무 6:50 테이블 1명 함께 [해]' 한 줄 · 우드 테이블 안엔 전광판 아래 바로 내 폴라로이드 1장 · 테이블 안 인원 표시 0 · 커피잔 1개 겹침 0",
+   "ok": true,
+   "detail": "[{'gap_bt': 6.0, 'gap_tc': 5.0, 'gap_cs': 39.8, 'centers': [30.0, 30.0, 30.0], 'titleW': [104, 104], 'countFs': '11px', 'countColor': 'rgb(111, 124, 110)', 'topbar': {'t': 0, 'b': 60, 'l': 0, 'r': 360, 'w': 360, 'h': 60}, 'countInTopbar': True, 'countInTable': False, 'metaCount': 0, 'allCount': 1, 'sw': 360, 'docH': 780}, {'kids': ['tbl-board is-empty', 'tbl-grid', 'tbl-cup-zone'], 'board': {'t': 74, 'b': 108, 'l': 20, 'r': 340, 'w': 320, 'h': 34}, 'grid': {'t': 116, 'b': 306.31, 'l': 16, 'r': 344, 'w': 328, 'h': 190.31}, 'table': {'t': 64, 'b': 678, 'l': 10, 'r': 350, 'w': 340, 'h': 614}}, '1명 함께']"
+  },
+  {
+   "name": "C1 0명(360) — 헤더 '빈 테이블' 한 줄(잘림/겹침 0) · 빈 전광판('여기를 눌러 오늘 아침 한마디 남기기') 테이블 맨 위 · 폴라로이드 0 · 커피잔 1개 · 테이블 안 인원 표시 0 · 한 화면",
+   "ok": true,
+   "detail": "[{'gap_bt': 6.0, 'gap_tc': 5.0, 'gap_cs': 37.8, 'centers': [30.0, 30.0, 30.0], 'titleW': [104, 104], 'countFs': '11px', 'countColor': 'rgb(111, 124, 110)', 'topbar': {'t': 0, 'b': 60, 'l': 0, 'r': 360, 'w': 360, 'h': 60}, 'countInTopbar': True, 'countInTable': False, 'metaCount': 0, 'allCount': 1, 'sw': 360, 'docH': 780}, {'kids': ['tbl-board is-empty', 'tbl-grid', 'tbl-cup-zone'], 'board': {'t': 74, 'b': 108, 'l': 20, 'r': 340, 'w': 320, 'h': 34}, 'grid': {'t': 116, 'b': 116, 'l': 16, 'r': 344, 'w': 328, 'h': 0}, 'table': {'t': 64, 'b': 678, 'l': 10, 'r': 350, 'w': 340, 'h': 614}}, 'tbl-board is-empty', '여기를 눌러 오늘 아침 한마디 남기기']"
+  },
+  {
+   "name": "C2 1명(360) — 헤더 '1명 함께' 한 줄 · 폴라로이드 1장(156px · 사진 148px) 2열 첫 칸 · 캡션 한 줄 · 커피잔 겹침 0 · 테이블 안 인원 0 · 한 화면",
+   "ok": true,
+   "detail": "{'gap_bt': 6.0, 'gap_tc': 5.0, 'gap_cs': 39.8, 'centers': [30.0, 30.0, 30.0], 'titleW': [104, 104], 'countFs': '11px', 'countColor': 'rgb(111, 124, 110)', 'topbar': {'t': 0, 'b': 60, 'l': 0, 'r': 360, 'w': 360, 'h': 60}, 'countInTopbar': True, 'countInTable': False, 'metaCount': 0, 'allCount': 1, 'sw': 360, 'docH': 780}"
+  },
+  {
+   "name": "C3 2명(360) — 헤더 '2명 함께' 한 줄 · 두 폴라로이드 한 줄 · 2열 폭 156px 동일 · 서로/커피잔 겹침 0 · 한 화면",
+   "ok": true,
+   "detail": "{'gap_bt': 6.0, 'gap_tc': 5.0, 'gap_cs': 39.8, 'centers': [30.0, 30.0, 30.0], 'titleW': [104, 104], 'countFs': '11px', 'countColor': 'rgb(111, 124, 110)', 'topbar': {'t': 0, 'b': 60, 'l': 0, 'r': 360, 'w': 360, 'h': 60}, 'countInTopbar': True, 'countInTable': False, 'metaCount': 0, 'allCount': 1, 'sw': 360, 'docH': 780}"
+  },
+  {
+   "name": "C4 4명(360) — 헤더 '4명 함께' 한 줄(간격 유지 · 잘림 0) · 2열×2행 · 서로 겹침 0 · 그리드가 커피잔 영역 위에서 끝남 · 가로 넘침 0",
+   "ok": true,
+   "detail": "[{'gap_bt': 6.0, 'gap_tc': 5.0, 'gap_cs': 39.8, 'centers': [30.0, 30.0, 30.0], 'titleW': [104, 104], 'countFs': '11px', 'countColor': 'rgb(111, 124, 110)', 'topbar': {'t': 0, 'b': 60, 'l': 0, 'r': 360, 'w': 360, 'h': 60}, 'countInTopbar': True, 'countInTable': False, 'metaCount': 0, 'allCount': 1, 'sw': 360, 'docH': 780}, [6, 16], False]"
+  },
+  {
+   "name": "V3 390 오늘 카드 상단 한 줄 — [1단계] 6:50 기상 · 시계 42px · gap 10px · 세로 중심 일치 · 가운데 정렬 · 행 44.1px · 겹침/줄바꿈 0",
+   "ok": true,
+   "detail": "{'rowCs': {'display': 'flex', 'ai': 'center', 'jc': 'center', 'gap': '10px'}, 'lv': {'t': 117.55, 'b': 140.55, 'l': 106.48, 'r': 156.84, 'w': 50.36, 'h': 23, 'fs': '11.5px', 'lh': '11.5px', 'mt': '0px', 'pt': '0px', 'ws': 'nowrap', 'sh': 21, 'ch': 21, 'sw': 48, 'cw': 48}, 'hero': {'t': 107, 'b': 151.09, 'l': 166.84, 'r': 283.52, 'w': 116.67, 'h': 44.09, 'fs': '42px', 'lh': '44.1px', 'mt': '0px', 'pt': '0px', 'ws': 'nowrap', 'sh': 47, 'ch': 44, 'sw': 117, 'cw': 117}, 'gap': 10.0, 'centers': [129.05, 129.04500000000002, 129.04500000000002], 'groupCenter': [195.0, 195.0, 195], 'rowH': 44.09, 'expLh': 44.1, 'heroSW': [117, 117], 'rowSW': [312, 312], 'subGap': 3.0, 'sw': 390, 'groups': [6, 30, 30"
+  },
+  {
+   "name": "V4 390 시간 외 상태 — 한 줄 유지 · 카드 하단↔탭바 91px(≥30) · 버튼 하단↔탭바 106px(≥40) · 스크롤·잘림 0(docH ≤ 844) · 여백 13/7/16 유지",
+   "ok": true,
+   "detail": "{'gap_card_tab': 91.44, 'gap_btn_tab': 106.44, 'gap_btn_card': 15.0, 'gap_rp_act': 16.0, 'card': {'t': 74, 'b': 687.56, 'l': 20, 'r': 370, 'w': 350, 'h': 613.56, 'fs': '16px', 'lh': '25.6px', 'mt': '10px', 'pt': '16px', 'ws': 'normal', 'sh': 612, 'ch': 612, 'sw': 394, 'cw': 348}, 'rp': {'t': 537.17, 'b': 598.56, 'l': 39, 'r': 351, 'w': 312, 'h': 61.39, 'fs': '16px', 'lh': '25.6px', 'mt': '13px', 'pt': '12px', 'ws': 'normal', 'sh': 60, 'ch': 60, 'sw': 312, 'cw': 312}, 'btn': {'t': 614.56, 'b': 672.56, 'l': 39, 'r': 351, 'w': 312, 'h': 58, 'fs': '16px', 'lh': 'normal', 'mt': '0px', 'pt': '0px', 'ws': 'normal', 'sh': 56, 'ch': 56, 'sw': 310, 'cw': 310}, 'tab': {'t': 779, 'b': 844, 'l': 0, 'r': "
+  },
+  {
+   "name": "D1 390 모임 헤더 한 줄 — 아침나무 · 6:50 테이블(21px) · '3명 함께'(11.5px 세이지 그레이) · 해 아이콘 · 겹침/잘림 0 · 상단바 60px · 우드 테이블 안 인원 0",
+   "ok": true,
+   "detail": "[{'gap_bt': 8.0, 'gap_tc': 7.0, 'gap_cs': 58.9, 'centers': [30.0, 30.005000000000003, 30.0], 'titleW': [111, 111], 'countFs': '11.5px', 'countColor': 'rgb(111, 124, 110)', 'topbar': {'t': 0, 'b': 60, 'l': 0, 'r': 390, 'w': 390, 'h': 60}, 'countInTopbar': True, 'countInTable': False, 'metaCount': 0, 'allCount': 1, 'sw': 390, 'docH': 844}, {'top': 0, 'bottom': 60, 'left': 0, 'right': 390, 'w': 390, 'h': 60}]"
+  },
+  {
+   "name": "D2 390×844 모임 회귀 — 2열 큰 폴라로이드(179px 179px · 166px · 사진 158×158) · 테이프/기울기/캡션 한 줄 · 워터마크 44% · 커피잔 겹침 0 · 테이블 탭바 바로 위(여백 16~40 · 높이 ≥ 600) · 한 화면(docH ≤ 844) · 가로 넘침 0",
+   "ok": true,
+   "detail": "[{'cols': ['179px', '179px'], 'pola': {'rect': {'t': 123.39, 'b': 314.51, 'l': 19.62, 'r': 191.38, 'w': 171.76, 'h': 191.12}, 'offW': 166, 'offH': 186, 'bgImage': 'linear-gradient(rgb(255, 254, 251) 0%, rgb(251, 246, 234) 100%)', 'padding': '4px 4px 0px', 'radius': '3px', 'shadow': 'rgba(40, 22, 8, 0.58) 0px 13px 18px -10px, rgba(40, 22, 8, 0.28) 0px 2px 4px 0px', 'transform': 'matrix(0.999507, -0.0314108, 0.0314108, 0.999507, 0, 0)'}, 'shot': {'rect': {'t': 127.52, 'b': 290.4, 'l': 23.74, 'r': 186.63, 'w': 162.88, 'h': 162.88}, 'offW': 158, 'offH': 158, 'offT': 4}, 'cap': '룩말♡ · 06:47', 'wm': 'block'}, {'t': 64, 'b': 742, 'l': 10, 'r': 380, 'w': 370, 'h': 678}, 37, 844]"
+  },
+  {
+   "name": "V5 390 아침 전광판 시트 설명 한 줄 — '테이블 위 전광판에 짧게 흘러요'(nowrap · 21.45px · 1줄) · 예전 문구 없음 · 시트 안쪽 폭 안 · 글자 폭 ≤ 350px",
+   "ok": true,
+   "detail": "{'txt': '테이블 위 전광판에 짧게 흘러요', 'ws': 'nowrap', 'fs': '13px', 'lh': '21.45px', 'h': 21.44, 'lines': 1, 'sw': 350, 'cw': 350, 'textW': 152.3, 'l': 20, 'r': 370, 'sheetL': 0, 'sheetR': 390, 'inSheet': True, 'hasOld': False, 'hasOldSheet': False}"
+  },
+  {
+   "name": "D3 390×844 빈 테이블 — 헤더 한 줄(겹침·줄바꿈·잘림 0 · 상단바 60px) · 테이블 안 인원 0 · 폴라로이드 0장 · 가로 넘침 0",
+   "ok": true,
+   "detail": "[{'gap_bt': 8.0, 'gap_tc': 7.0, 'gap_cs': 56.9, 'centers': [30.0, 30.005000000000003, 30.0], 'titleW': [111, 111], 'countFs': '11.5px', 'countColor': 'rgb(111, 124, 110)', 'topbar': {'t': 0, 'b': 60, 'l': 0, 'r': 390, 'w': 390, 'h': 60}, 'countInTopbar': True, 'countInTable': False, 'metaCount': 0, 'allCount': 1, 'sw': 390, 'docH': 844}, {'kids': ['tbl-board is-empty', 'tbl-grid', 'tbl-cup-zone'], 'board': {'t': 74, 'b': 108, 'l': 20, 'r': 370, 'w': 350, 'h': 34}, 'grid': {'t': 116, 'b': 116, 'l': 16, 'r': 374, 'w': 358, 'h': 0}, 'table': {'t': 64, 'b': 742, 'l': 10, 'r': 380, 'w': 370, 'h': 678}}, '빈 테이블', 0]"
+  },
+  {
+   "name": "D3 390×844 1명 함께 — 헤더 한 줄(겹침·줄바꿈·잘림 0 · 상단바 60px) · 테이블 안 인원 0 · 폴라로이드 1장 · 가로 넘침 0",
+   "ok": true,
+   "detail": "[{'gap_bt': 8.0, 'gap_tc': 7.0, 'gap_cs': 58.9, 'centers': [30.0, 30.005000000000003, 30.0], 'titleW': [111, 111], 'countFs': '11.5px', 'countColor': 'rgb(111, 124, 110)', 'topbar': {'t': 0, 'b': 60, 'l': 0, 'r': 390, 'w': 390, 'h': 60}, 'countInTopbar': True, 'countInTable': False, 'metaCount': 0, 'allCount': 1, 'sw': 390, 'docH': 844}, {'kids': ['tbl-board is-empty', 'tbl-grid', 'tbl-cup-zone'], 'board': {'t': 74, 'b': 108, 'l': 20, 'r': 370, 'w': 350, 'h': 34}, 'grid': {'t': 116, 'b': 321.92, 'l': 16, 'r': 374, 'w': 358, 'h': 205.92}, 'table': {'t': 64, 'b': 742, 'l': 10, 'r': 380, 'w': 370, 'h': 678}}, '1명 함께', 1]"
+  },
+  {
+   "name": "D3 390×844 4명 함께 — 헤더 한 줄(겹침·줄바꿈·잘림 0 · 상단바 60px) · 테이블 안 인원 0 · 폴라로이드 4장 · 가로 넘침 0",
+   "ok": true,
+   "detail": "[{'gap_bt': 8.0, 'gap_tc': 7.0, 'gap_cs': 58.9, 'centers': [30.0, 30.005000000000003, 30.0], 'titleW': [111, 111], 'countFs': '11.5px', 'countColor': 'rgb(111, 124, 110)', 'topbar': {'t': 0, 'b': 60, 'l': 0, 'r': 390, 'w': 390, 'h': 60}, 'countInTopbar': True, 'countInTable': False, 'metaCount': 0, 'allCount': 1, 'sw': 390, 'docH': 844}, {'kids': ['tbl-board is-empty', 'tbl-grid', 'tbl-cup-zone'], 'board': {'t': 74, 'b': 108, 'l': 20, 'r': 370, 'w': 350, 'h': 34}, 'grid': {'t': 116, 'b': 527.84, 'l': 16, 'r': 374, 'w': 358, 'h': 411.84}, 'table': {'t': 64, 'b': 742, 'l': 10, 'r': 380, 'w': 370, 'h': 678}}, '4명 함께', 4]"
+  },
+  {
+   "name": "E1 설정 화면에서 '모임(닉네임 변경)' · '기상송' 완전히 제거 — 섹션 ['데이터','지원 현황','정보']뿐 · #setAlarmEnabled 0 · .alarm-row 0 · .alarm-notice 0 · .alarm-play 0 · openNickEdit 0 · 문구(닉네임·기상송·알람 사용·미리듣기·사진을 찍어 인증하기 전까지) 0",
+   "ok": true,
+   "detail": "[['데이터', '지원 현황', '정보'], False, False, 0, False, False, False]"
+  },
+  {
+   "name": "E2 설정 나머지 유지 — JSON 백업/복원/모든 기록 지우기 · 지원 현황 · 정보(버전 20261228-73 · 설계 원리) · 방문자 통계 행은 맨 아래 섹션 · 한 화면",
+   "ok": true,
+   "detail": "[['JSON으로 백업하기 ↓', 'JSON 백업 복원하기 ↑', '모든 기록 지우기 ›'], '20261228-73', True, 780]"
+  },
+  {
+   "name": "E3 방문자 통계(3712) 유지 — 비밀번호 시트 → 3712 → 오늘 56명 · 누적 1,234명 · 앱 실행 7명 · abacus 요청 전부 모의 응답(실제 카운터 0) · hit visitors-total/visitors-20261228/app-installs-total",
+   "ok": true,
+   "detail": "[{'h3': '비밀번호', 'pass': {'type': 'password', 'maxlength': 4}}, {'h3': '방문자 통계', 'today': '56명', 'total': '1,234명', 'install': '7명'}, ['visitors-total', 'visitors-20261228', 'app-installs-total'], []]"
+  },
+  {
+   "name": "F1 3/4 '이름과 기상송을 정해요' 유지 — 라벨 '닉네임' · placeholder '예: 룩말♡' · maxlength 16 · 기상송 6곡(acoustic~classic) · 알람 사용 ON · 안내 띠 '사진을 찍어 인증하기 전까지 알람이 꺼지지 않아요.' · 미리듣기 6개 · 4칸 '3 / 4' · '모임 이름' 없음",
+   "ok": true,
+   "detail": "['닉네임', 6, ['acoustic'], True, '💡사진을 찍어 인증하기 전까지 알람이 꺼지지 않아요.', '3 / 4']"
+  },
+  {
+   "name": "F2 3/4 조작 동작 — '은은한 모닝 클래식' 선택 → .alarm-row.is-on classic 이동 · 알람 스위치 끄기 → tinyme.alarm.v1 {enabled:false, soundId:'classic'} · HabitTreeNative.syncAlarmConfig 호출 · 미리듣기 버튼 6개 그대로",
+   "ok": true,
+   "detail": "[['classic'], {'enabled': False, 'soundId': 'classic'}, [{'enabled': True, 'soundId': 'classic', 'targetTime': '', 'wakeWindowMin': 10}, {'enabled': False, 'soundId': 'classic', 'targetTime': '', 'wakeWindowMin': 10}]]"
+  },
+  {
+   "name": "F3 3/4에서 정한 닉네임 저장 유지 — 저장 후 tinyme.nick.v1 '아침산책' · tinyme.alarm.v1 그대로 · 오늘 카드 복귀 · 알람 설정 다시 열어도 남아 있음",
+   "ok": true,
+   "detail": "['아침산책', {'enabled': False, 'soundId': 'classic'}]"
+  },
+  {
+   "name": "F4 오늘 '수정' → 1/4 → 2/4 → 3/4에서 닉네임 변경 유지 — 3/4 #obNick에 '아침산책'이 들어 있고 '새벽산책'으로 바꿔 저장 → tinyme.nick.v1 '새벽산책' · 오늘 화면 복귀 · 가로 넘침 0",
+   "ok": true,
+   "detail": "['1 / 4', '2 / 4', '아침산책', '새벽산책']"
+  },
+  {
+   "name": "L1 360×780 1~6단계 모두 '[N단계]  6:50→6:00 기상' 한 줄 · 가운데 정렬 · gap 10px · 세로 중심/겹침/줄바꿈 0 · 가로 넘침 0",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "L1 390×844 1~6단계 모두 '[N단계]  6:50→6:00 기상' 한 줄 · 가운데 정렬 · gap 10px · 세로 중심/겹침/줄바꿈 0 · 가로 넘침 0",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "H1 버전 20261228-73 — index.html ?v=20261228-73 · manifest.json ?v=20261228-73 · data.js version '20261228-73' · sw.js CACHE 'habitgarden-20261228-73'(이전 72 캐시 아님)",
+   "ok": true,
+   "detail": "[True, True, True, [\"var CACHE = 'habitgarden-20261228-73';\"]]"
+  },
+  {
+   "name": "H2 v73 코드 반영 — app.js today-head-row 안에 today-level + today-hero · board-say-desc '테이블 위 전광판에 짧게 흘러요' · 예전 긴 설명 제거 · styles.css .today-head-row flex center gap 10px · .today-head-row .today-hero.today-hero-clock margin-top 0 · .sheet .board-say-desc nowrap · .today-level/.today-hero.today-hero-clock nowrap",
+   "ok": true,
+   "detail": "[True, True, True, False, True, True]"
+  },
+  {
+   "name": "H3 v72 코드 반영 유지 — app.js 헤더 .tbl-headline(제목 + .tbl-count) · .tbl-meta 없음 · .tbl-count 세이지 그레이(#6F7C6E) · 설정에서 닉네임 변경·기상송 제거(alarmSettingsSectionHtml() 2회 · 3/4에서만 호출)",
+   "ok": true,
+   "detail": "[True, False, False, False, 2]"
+  },
+  {
+   "name": "Z1 JS 오류·콘솔 에러 0건 (abacus·API 모두 로컬 모의 응답)",
+   "ok": true,
+   "detail": "[]"
+  }
+ ]
+}

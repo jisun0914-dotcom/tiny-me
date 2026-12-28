@@ -579,6 +579,8 @@ ul,ol{margin:0;padding:0;list-style:none}
 .sheet-kicker{font-size:10.5px;font-weight:600;letter-spacing:.05em;color:var(--faint)}
 .sheet h3{font-family:var(--serif);font-size:21px;font-weight:500;letter-spacing:-.02em;margin-top:8px;line-height:1.45;word-break:keep-all}
 .sheet .sheet-desc{font-size:13px;color:var(--muted);line-height:1.65;margin-top:8px;word-break:keep-all}
+/* v20261228-73: '오늘 아침 한마디' 시트 설명은 어떤 폰 폭에서도 정확히 한 줄 */
+.sheet .board-say-desc{white-space:nowrap}
 .sheet .sheet-close{position:absolute;right:16px;top:16px}
 .choice-list{display:flex;flex-direction:column;gap:8px;margin-top:18px}
 .choice{
@@ -1257,10 +1259,15 @@ body.gift-open{overflow:hidden}
 /* ---------- v20261226-52 오늘 메인 초미니멀 (360×780 한 화면) ---------- */
 .quest-card{padding:16px 18px 14px}
 .today-head{margin-top:2px;text-align:center}
+/* v20261228-73: '1단계' 알약을 큰 기상 시각 왼쪽 같은 줄에 나란히 — [1단계]  6:50 기상 (가운데 정렬 · gap 10px · 위 2줄→1줄로 세로 30px 확보) */
+.today-head-row{display:flex;align-items:center;justify-content:center;gap:10px;min-width:0}
+.today-head-row .today-level{flex:0 0 auto}
+.today-head-row .today-hero{margin-top:0;min-width:0}
+.today-head-row .today-hero.today-hero-clock{margin-top:0}
 /* v20261226-54: 오늘 상단 시계 타이포 — '1단계' 알약 + 큰 시각 40px + 작은 취침 서브 */
-.today-level{display:inline-flex;align-items:center;justify-content:center;height:23px;padding:0 11px;border-radius:999px;background:var(--sage-soft);border:1px solid var(--sage-line);font-size:11.5px;font-weight:800;line-height:1;letter-spacing:.01em;color:var(--sage)}
+.today-level{display:inline-flex;align-items:center;justify-content:center;height:23px;padding:0 11px;border-radius:999px;background:var(--sage-soft);border:1px solid var(--sage-line);font-size:11.5px;font-weight:800;line-height:1;letter-spacing:.01em;color:var(--sage);white-space:nowrap}
 .today-hero{margin:0;font-size:27px;line-height:1.25;font-weight:800;letter-spacing:-.03em;color:var(--sage-deep);word-break:keep-all}
-.today-hero.today-hero-clock{margin-top:5px;font-size:42px;line-height:1.05;font-weight:600;letter-spacing:-.03em;color:#1F4A2D;font-variant-numeric:tabular-nums}
+.today-hero.today-hero-clock{margin-top:5px;font-size:42px;line-height:1.05;font-weight:600;letter-spacing:-.03em;color:#1F4A2D;font-variant-numeric:tabular-nums;white-space:nowrap}
 /* v20261227-55: 큰 기상 시각('6:50') 바로 오른쪽에 작은 '기상'을 baseline 정렬로 붙입니다. */
 .today-hero.today-hero-clock .today-hero-unit{display:inline-block;margin-left:4px;font-size:15.5px;line-height:1;font-weight:500;letter-spacing:-.01em;color:#4E6B55;vertical-align:baseline}
 .today-hero.is-act{font-size:20px;line-height:1.35;font-weight:700;color:var(--charcoal)}

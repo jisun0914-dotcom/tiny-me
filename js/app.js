@@ -739,9 +739,12 @@
       '<div class="quest-top">' +
         '<span class="qt-topright"><button type="button" class="quest-edit" data-action="editHabit" data-id="' + h.id + '">' + S.t('edit') + '</button></span>' +
       '</div>' +
+      /* v20261228-73: '1단계' 알약을 큰 시각 왼쪽 같은 줄로 — [1단계]  6:50 기상 (수평 가운데 정렬 · gap 10px) */
       '<div class="today-head">' +
-        (isWake ? '<span class="today-level">' + h.currentLevel + '단계</span>' : '') +
-        '<h1 class="today-hero' + (isWake ? ' today-hero-clock num' : ' is-act') + '">' + hero + '</h1>' +
+        '<div class="today-head-row">' +
+          (isWake ? '<span class="today-level">' + h.currentLevel + '단계</span>' : '') +
+          '<h1 class="today-hero' + (isWake ? ' today-hero-clock num' : ' is-act') + '">' + hero + '</h1>' +
+        '</div>' +
         headSubHtml +
       '</div>' +
       questTreeHtml(h, st) +
@@ -1284,7 +1287,8 @@
     var draft = String(ui.boardDraft || '');
     return '<div class="sheet-grip"></div><button type="button" class="icon-btn sheet-close" data-action="closeSheet" aria-label="닫기">✕</button>' +
       '<p class="sheet-kicker">아침 전광판</p><h3>오늘 아침 한마디</h3>' +
-      '<p class="sheet-desc">테이블 위 전광판에 천천히 흘러요. 짧고 따뜻한 인사 한 줄 남겨 주세요.</p>' +
+      /* v20261228-73: 설명 한 줄 정리 — '테이블 위 전광판에 짧게 흘러요' */
+      '<p class="sheet-desc board-say-desc">테이블 위 전광판에 짧게 흘러요</p>' +
       '<input type="text" class="field board-input" id="boardInput" maxlength="30" placeholder="예: 오늘도 힘내요!" autocomplete="off" value="' + esc(draft) + '">' +
       '<div class="board-count"><span id="boardCount">' + draft.length + ' / 30</span></div>' +
       '<div class="sheet-foot"><button type="button" class="btn btn-primary" data-action="saveBoardSay">올리기</button></div>';
