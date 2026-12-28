@@ -439,13 +439,15 @@
     d = d || new Date();
     return d.getFullYear() + '.' + pad2n(d.getMonth() + 1) + '.' + pad2n(d.getDate()) + ' ' + pad2n(d.getHours()) + ':' + pad2n(d.getMinutes());
   }
-  /* v20261228-65: '아침나무' 로고 스탬프 — 보상 사진 Canvas 합성과 폴라로이드 CSS(.wake-wm)가 같은 도형·비율을 씁니다.
-     참고 TIME STAMP 워터마크처럼 사진 오른쪽 위에 얇고 반듯한 반투명 흰색 나무 심볼 + '아침나무'. */
-  var WAKE_WM_PATH = 'M12 2.4c-3.9 0-6.8 2.6-6.8 6 0 2.4 1.5 4.4 3.7 5.3v1.2h6.2v-1.2c2.2-.9 3.7-2.9 3.7-5.3 0-3.4-2.9-6-6.8-6ZM10.8 14.9h2.4v4.6c0 1.2-.5 1.9-1.2 1.9s-1.2-.7-1.2-1.9v-4.6Z';
+  /* v20261228-68: '아침나무' 워터마크 — 미니 새싹 라인 아이콘 + '아침나무' + 작은 영문 'MORNING TREE'.
+     보상 사진 Canvas 합성과 화면 오버레이(CSS .wake-wm)가 같은 도형·비율(폭 44% · 오른쪽 5% · 위 5%)을 씁니다. */
+  var WAKE_WM_W = 0.44, WAKE_WM_R = 0.05, WAKE_WM_T = 0.05;
+  var WAKE_WM_ICON = 'M18 44.5V22.5M11 45.5h14M18 28.5c.8-8 6.8-13 15-14-1 8-7 13.5-15 14ZM18 37.5c-.8-6-5-10-12.5-11.2 1 6 5.2 10.5 12.5 11.2Z';
   function wakeWmHtml() {
-    return '<span class="wake-wm" aria-hidden="true"><svg viewBox="0 0 138 32" focusable="false">' +
-      '<path transform="translate(1 2) scale(1.2)" d="' + WAKE_WM_PATH + '"/>' +
-      '<text x="35" y="25" font-size="26" font-weight="600" letter-spacing="-.5">아침나무</text>' +
+    return '<span class="wake-wm" aria-hidden="true"><svg viewBox="0 0 140 52" focusable="false">' +
+      '<path class="wake-wm-ic" d="' + WAKE_WM_ICON + '"/>' +
+      '<text class="wake-wm-name" x="40" y="30.5">아침나무</text>' +
+      '<text class="wake-wm-sub" x="41.5" y="44.5">MORNING TREE</text>' +
     '</svg></span>';
   }
   /* 보상 사진을 최대 720px JPEG(quality 0.72)로 줄이고, 아래 딥그린 스크림 위에 촬영 시각을 각인
@@ -487,25 +489,31 @@
           ctx.font = '700 ' + small + 'px Pretendard, "Noto Sans KR", system-ui, -apple-system, sans-serif';
           ctx.fillText(meta.badge, cw - pad, bigBase);
         }
-        /* v20261228-65: 오른쪽 위 '아침나무' 로고 스탬프 — CSS(.wake-wm)와 같은 비율(폭 26% · 오른쪽 4.8% · 위 4.2%) */
-        var wmW = Math.max(64, Math.round(cw * 0.26));
-        var wmS = wmW / 138;
+        /* v20261228-68: 오른쪽 위 '아침나무' 워터마크 — CSS(.wake-wm)와 같은 비율(폭 44% · 오른쪽 5% · 위 5%).
+           새싹 라인 아이콘 + '아침나무' + 작은 'MORNING TREE', 박스 없이 흰색 + 은은한 그림자만. */
+        var wmW = Math.max(72, Math.round(cw * WAKE_WM_W));
+        var wmS = wmW / 140;
         ctx.save();
-        ctx.shadowColor = 'rgba(0,0,0,0.45)';
-        ctx.shadowBlur = Math.max(2, Math.round(wmW * 0.035));
+        ctx.shadowColor = 'rgba(0,0,0,0.55)';
+        ctx.shadowBlur = Math.max(2, Math.round(wmW * 0.04));
         ctx.shadowOffsetY = Math.max(1, Math.round(wmW * 0.012));
-        ctx.fillStyle = 'rgba(255,255,255,0.88)';
-        ctx.translate(cw - Math.round(cw * 0.048) - wmW, Math.round(ch * 0.042));
+        ctx.strokeStyle = 'rgba(255,255,255,0.96)';
+        ctx.fillStyle = 'rgba(255,255,255,0.96)';
+        ctx.lineWidth = 2.6;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.translate(cw - Math.round(cw * WAKE_WM_R) - wmW, Math.round(ch * WAKE_WM_T));
         ctx.scale(wmS, wmS);
-        ctx.save();
-        ctx.translate(1, 2); ctx.scale(1.2, 1.2);
-        ctx.fill(new Path2D(WAKE_WM_PATH));
-        ctx.restore();
-        ctx.font = '600 26px Pretendard, "Noto Sans KR", system-ui, -apple-system, sans-serif';
+        ctx.stroke(new Path2D(WAKE_WM_ICON));
         ctx.textAlign = 'left';
         ctx.textBaseline = 'alphabetic';
-        try { ctx.letterSpacing = '-0.5px'; } catch (eLs) {}
-        ctx.fillText('아침나무', 35, 25);
+        ctx.font = '600 22.5px Pretendard, "Noto Sans KR", system-ui, -apple-system, sans-serif';
+        try { ctx.letterSpacing = '1.2px'; } catch (eLs) {}
+        ctx.fillText('아침나무', 40, 30.5);
+        ctx.fillStyle = 'rgba(255,255,255,0.82)';
+        ctx.font = '600 7.2px Pretendard, "Noto Sans KR", system-ui, -apple-system, sans-serif';
+        try { ctx.letterSpacing = '3.4px'; } catch (eLs2) {}
+        ctx.fillText('MORNING TREE', 41.5, 44.5);
         ctx.restore();
         var out = cv.toDataURL('image/jpeg', 0.72);
         var b64 = out.replace(/^data:image\/jpeg;base64,/, '');
@@ -1371,19 +1379,18 @@
     if (liked && likeCnt < 1) likeCnt = 1;
     var badge = likeCnt > 0 ? '<span class="tbl-like num' + (liked ? ' is-on' : '') + '" aria-label="좋아요 ' + likeCnt + '"><span class="tbl-like-ic" aria-hidden="true">♥</span> ' + likeCnt + '</span>' : '';
     var pop = ui.team.justLiked === id ? '<span class="tbl-like-pop" aria-hidden="true">❤️</span>' : '';
-    /* v20261228-67: 시간 외(도장 없이 올라온) 사진은 과한 배지 없이 — 점만 빈 링으로, 시각을 한 톤 옅게.
-       캡션 글자는 기본 카드와 똑같이 '• 닉네임 · HH:MM 나'입니다. */
+    /* v20261228-67 → 68: 시간 외(도장 없이 올라온) 사진은 점만 빈 링으로, 시각을 한 톤 옅게.
+       캡션 글자는 기본 카드와 똑같이 '• 닉네임 · HH:MM 나'이고, 사진 바로 아래 한 줄로 붙습니다. */
     return '<button type="button" class="tbl-seat is-seated' + (it.mine ? ' is-mine' : '') + (liked ? ' is-liked' : '') + (isOff ? ' is-offtime' : '') + '" data-action="likeTeamPost" data-id="' + esc(id) + '"' + (isOff ? ' data-offtime="1"' : '') +
         ' aria-label="' + esc(nm) + ' · ' + esc(tLabel) + (isOff ? ' · 시간 외' : '') + (liked ? ' 좋아요 취소' : ' 좋아요') + '" aria-pressed="' + (liked ? 'true' : 'false') + '">' +
-      '<span class="tbl-pola" style="--rot:' + (o.rot || 0) + 'deg">' +
-        '<span class="tbl-tape" aria-hidden="true"></span>' +
-        shot +
-        '<span class="tbl-cap">' +
-          (it.mine ? '<i class="tbl-dot' + (isOff ? ' is-off' : '') + '" aria-hidden="true"></i>' : '') +
-          '<span class="tbl-nick">' + esc(nm) + '</span> <span class="tbl-time num">· ' + esc(tLabel) + '</span>' +
-          (it.mine ? '<em class="tbl-me">나</em>' : '') +
-        '</span>' +
-      '</span>' + badge + pop +
+      '<span class="tbl-card">' +
+        shot + badge + pop +
+      '</span>' +
+      '<span class="tbl-cap">' +
+        (it.mine ? '<i class="tbl-dot' + (isOff ? ' is-off' : '') + '" aria-hidden="true"></i>' : '') +
+        '<span class="tbl-nick">' + esc(nm) + '</span> <span class="tbl-time num">· ' + esc(tLabel) + '</span>' +
+        (it.mine ? '<em class="tbl-me">나</em>' : '') +
+      '</span>' +
     '</button>';
   }
   function teamCardModalHtml(it) {
@@ -1417,10 +1424,23 @@
         '</div>' +
       '</div>';
   }
+  /* v20261228-68: 모임 상단바 내용 — '6:50 테이블' 제목 + '서로 다른 공간, 같은 아침.' + 'N명 함께'.
+     제목은 해(설정) 아이콘과 같은 줄, 부제와 인원은 그 바로 아래 한 줄에 놓입니다(#teamHead). */
+  function teamHeadHtml() {
+    var myKey = ui.team.filter || myTeamKey();
+    var time = teamTimeLabel(myKey);
+    var n = teamTodayItems().length;
+    var countHtml = n > 0 ? '<b class="num">' + n + '</b><span>명 함께</span>' : '<span>빈 테이블</span>';
+    var countAria = n > 0 ? (n + '명 함께') : '빈 테이블';
+    return '<h1 class="tbl-title"><b class="num">' + esc(time) + '</b> 테이블</h1>' +
+      '<p class="tbl-sub">서로 다른 공간, 같은 아침.</p>' +
+      '<span class="tbl-count num" aria-label="' + countAria + '">' + countHtml + '</span>';
+  }
   function viewTeamHtml() {
     /* v20261227-58 유지: 시간대 선택 칩 없이 내 현재 활성 단계 기상 시간 모임으로 자동 입장.
        v20261227-60: 위에서 내려다보는 우드 카페 테이블.
-       v20261227-61: 끝없이 이어지는 2열 롱테이블 — 인증자 전부 + 맨 끝 빈 커피잔(행 맞춤), 펼침 버튼 없음. */
+       v20261227-61: 끝없이 이어지는 롱테이블 — 인증자 전부 + 우하단 빈 커피잔 1개, 펼침 버튼 없음.
+       v20261228-68: 2열 큰 사진 카드 + 아침 전광판은 우드 테이블 밖 바로 위로. */
     var myKey = myTeamKey();
     ui.team.filter = myKey;
     var time = teamTimeLabel(myKey);
@@ -1431,29 +1451,17 @@
     var plan = tblSeatPlan(ordered.length);
     var seatsHtml = '';
     var cupHtml = '';
-    ordered.forEach(function (x, i) {
-      seatsHtml += tblSeatHtml({ kind: 'seated', item: x, rot: TBL_ROTS[i % TBL_ROTS.length] });
+    ordered.forEach(function (x) {
+      seatsHtml += tblSeatHtml({ kind: 'seated', item: x });
     });
     for (var k = 0; k < plan.empties; k++) cupHtml += tblSeatHtml({ kind: 'empty', n: ordered.length + k });
-    var countHtml = plan.seated > 0
-      ? '<b class="num">' + plan.seated + '</b><span>명 함께</span>'
-      : '<span>빈 테이블</span>';
     var countAria = plan.seated > 0 ? (plan.seated + '명 함께') : '빈 테이블';
-    /* v20261227-62: 모임 헤더는 '6:50 테이블' / '서로 다른 공간, 같은 아침.' / 'N명 함께'만 유지합니다.
-       닉네임 변경 버튼은 모임 헤더가 아니라 오늘 → 설정 화면 안에 둡니다(사용자 확정: '2번으로 가자'). */
     var note = ui.team.offline ? '<p class="group-offline tbl-offline">지금은 서버에 연결하지 못해 이 기기에만 표시되고 있어요.</p>' : '';
     return '<div class="tbl-wrap">' +
-      '<header class="tbl-head">' +
-        '<div class="tbl-head-t">' +
-          '<h1 class="tbl-title"><b class="num">' + esc(time) + '</b> 테이블</h1>' +
-          '<p class="tbl-sub">서로 다른 공간, 같은 아침.</p>' +
-        '</div>' +
-        '<span class="tbl-count num" aria-label="' + countAria + '">' + countHtml + '</span>' +
-      '</header>' +
+      boardHtml() +
       '<div class="tbl-table">' +
-        boardHtml() +
         '<div class="tbl-grid" role="group" aria-label="' + esc(time) + ' 롱테이블 · ' + countAria + '">' + seatsHtml + '</div>' +
-        /* v20261228-65: 빈 커피잔 1개는 그리드 흐름이 아니라 테이블 우하단 모서리(.tbl-cup-zone)에 놓습니다 — 인증자가 1~3명일 때도 1행 2열이 아니라 우하단 */
+        /* v20261228-65 → 68: 빈 커피잔 1개는 그리드 흐름이 아니라 테이블 우하단 모서리(.tbl-cup-zone)에 고정 */
         (cupHtml ? '<div class="tbl-cup-zone">' + cupHtml + '</div>' : '') +
       '</div>' +
       note +
@@ -1590,7 +1598,7 @@
     /* v20261227-63: 오른쪽 위 ✕ 가 이미 있어 왼쪽 아래 중복 '닫기' 링크를 삭제했습니다. */
     return '<div class="sheet-grip"></div><button type="button" class="icon-btn sheet-close" data-action="closeSheet" aria-label="닫기">✕</button>' +
       '<p class="sheet-kicker">모임 닉네임</p><h3>어떤 닉네임으로 남길까요?</h3>' +
-      '<p class="sheet-desc">상황과 피드백에 표시되는 이름이에요. 이 기기에 저장되고 다음 글부터 바로 쓰여요.</p>' +
+      '<p class="sheet-desc">모임 테이블 사진과 한마디에 보이는 이름이에요. 이 기기에 저장되고 다음 글부터 바로 쓰여요.</p>' +
       '<input type="text" class="field nick-input" id="nickInput" value="' + esc(anonNick()) + '" maxlength="16" placeholder="예: 햇살맘" autocomplete="off">' +
       '<div class="sheet-foot"><button type="button" class="btn btn-primary" data-action="saveNick">닉네임 저장</button></div>';
   }
@@ -2623,8 +2631,8 @@
     return '<div class="ob ob-step3">' +
       '<h1 class="ob-h1-one">이름과 기상송을 정해요</h1>' +
       '<div class="t3-card ob-nick">' +
-        '<h2 class="t3-title">모임 이름</h2>' +
-        '<input type="text" class="field" id="obNick" value="' + esc(nickVal) + '" maxlength="16" placeholder="예: 룩말♡" autocomplete="off" aria-label="모임 이름">' +
+        '<h2 class="t3-title">닉네임</h2>' +
+        '<input type="text" class="field" id="obNick" value="' + esc(nickVal) + '" maxlength="16" placeholder="예: 룩말♡" autocomplete="off" aria-label="닉네임">' +
       '</div>' +
       alarmSettingsSectionHtml() +
       '<div class="ob-actions"><button type="button" class="btn btn-primary btn-game" data-action="obNext">다음</button></div>' +
@@ -2900,7 +2908,7 @@
 
       '<div class="set-section"><div class="set-title">모임</div><div class="set-card">' +
       '<button type="button" class="set-row set-row-btn" data-action="openNickEdit" aria-label="닉네임 변경 (현재 ' + esc(myNick) + ')">' +
-      '<span class="rk">닉네임 변경<small>모임의 한마디·폴라로이드에 보이는 내 이름</small></span>' +
+      '<span class="rk">닉네임 변경<small>모임 테이블 사진과 한마디에 보이는 내 이름</small></span>' +
       '<span class="rv"><b class="set-nick-val">' + esc(myNick) + '</b><span class="set-arrow" aria-hidden="true">✎</span></span></button>' +
       '</div></div>' +
 
@@ -4525,6 +4533,11 @@
     if (ui.view !== 'group') ui.view = 'today';
     todaySec.hidden = ui.view !== 'today';
     groupSec.hidden = ui.view !== 'group';
+    /* v20261228-68: 모임 탭에서만 상단 '아침나무' 로고를 숨기고 #teamHead(제목·부제·인원)를 올립니다. 오늘 탭은 그대로. */
+    var shellEl = document.getElementById('appShell');
+    if (shellEl) shellEl.classList.toggle('is-group', ui.view === 'group');
+    var teamHeadEl = document.getElementById('teamHead');
+    if (teamHeadEl) teamHeadEl.hidden = ui.view !== 'group';
     if (ui.view === 'today') todaySec.innerHTML = viewTodayHtml();
     if (ui.view === 'today') fitIdentityLines();
     if (ui.view === 'group') {
@@ -4533,6 +4546,7 @@
       syncOfftimeTeamCheckins();
       ensureTeamLoad();
       groupSec.innerHTML = viewTeamHtml();
+      if (teamHeadEl) teamHeadEl.innerHTML = teamHeadHtml();
       refreshTeamCardModal();
     }
     if (ui.coachOpen && has) {

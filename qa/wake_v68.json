@@ -1,0 +1,173 @@
+{
+ "version": "20261228-68",
+ "passed": 33,
+ "total": 33,
+ "at": "2026-12-28T11:57:46+09:00",
+ "results": [
+  {
+   "name": "A1 오늘 탭 — 상단 '아침나무' 로고 그대로 보임(display flex) · 모임용 제목/부제 없음(#teamHead 숨김) · topbar 60px 그대로 · 66칸 카드 한 화면 · 가로 넘침 0",
+   "ok": true,
+   "detail": "['flex', True, {'top': 0, 'bottom': 60, 'left': 0, 'right': 360, 'w': 360, 'h': 60}, 66, 780, ['기상 인증하기']]"
+  },
+  {
+   "name": "A2 모임 탭 — 상단 '아침나무' 로고 숨김(display none · brandVisible false) · 해(설정) 아이콘은 그대로 보임 · 상단바 축소(topbar 72px 이하)",
+   "ok": true,
+   "detail": "['none', False, 'app-shell is-group', {'top': 0, 'bottom': 72, 'left': 0, 'right': 360, 'w': 360, 'h': 72}]"
+  },
+  {
+   "name": "A3 '6:50 테이블' 제목이 해 아이콘과 같은 줄(세로 중심 차 ≤ 3px) · 제목은 상단바 안(#teamHead in .topbar) · view-group 안에 헤더 없음",
+   "ok": true,
+   "detail": "['6:50 테이블', True, 30.0, 30.0, {'top': 16, 'bottom': 44, 'left': 22, 'right': 284, 'w': 262, 'h': 28}, {'top': 10, 'bottom': 50, 'left': 298, 'right': 338, 'w': 40, 'h': 40}]"
+  },
+  {
+   "name": "A4 부제 '서로 다른 공간, 같은 아침.'(왼쪽) + '3명 함께'(오른쪽)가 제목 바로 아래 한 줄 — sub nowrap · 한 줄 높이(lineHeight×1) · 겹침 0 · 둘 다 상단바 안 · 가로 넘침 0",
+   "ok": true,
+   "detail": "['nowrap', {'top': 50, 'bottom': 66, 'left': 22, 'right': 139, 'w': 117, 'h': 16}, {'top': 50, 'bottom': 65, 'left': 294, 'right': 338, 'w': 44, 'h': 15}, 15.525]"
+  },
+  {
+   "name": "A5 상단 여백 축소 — 전광판이 상단바 바로 아래(topbar.bottom + 4px) · 우드 테이블은 전광판 바로 아래 · 테이블 상단이 전광판 아래로 내려오지 않고 자연스럽게 이어짐",
+   "ok": true,
+   "detail": "[{'top': 0, 'bottom': 72, 'left': 0, 'right': 360, 'w': 360, 'h': 72}, {'top': 76, 'bottom': 110, 'left': 10, 'right': 350, 'w': 340, 'h': 34}, {'top': 118, 'bottom': 690, 'left': 10, 'right': 350, 'w': 340, 'h': 572}]"
+  },
+  {
+   "name": "A6 아침 전광판은 우드 테이블 밖 바로 위 — table.contains(board) false · board가 table 앞 · teamHead 다음 · 테이프(::before/::after) 없음 · 크림색 반투명 띠 · 둥근 모서리 · 테이블과 같은 폭",
+   "ok": true,
+   "detail": "[False, True, 'none|none', 'linear-gradient(rgba(255, 250, 236, 0.94) 0%, rgba(250, 240, 219, 0.88) 100%)', '10px', {'top': 76, 'bottom': 110, 'left': 10, 'right': 350, 'w': 340, 'h': 34}]"
+  },
+  {
+   "name": "A7 사진 카드 2열 — grid 2트랙(164px 164px) · 폴라로이드/테이프 0 · 사진 156px(3열 86px의 1.8배) · 둥근 모서리 15px · 흰 프레임/기울기/하단 여백 없음",
+   "ok": true,
+   "detail": "[['164px', '164px'], 0, 0, {'top': 131, 'bottom': 287, 'left': 20, 'right': 176, 'w': 156, 'h': 156}, '15px', {'top': 131, 'bottom': 287, 'left': 20, 'right': 176, 'w': 156, 'h': 156}, 'none']"
+  },
+  {
+   "name": "A8 캡션은 사진 바로 아래 얇은 한 줄 — 사진 bottom + 3~8px · 크림색(#FFF9EE) 글씨 + 약한 text-shadow · 옅은 회색 시간 · 넘침 없음('룩말♡ · 06:47') · 12px/10.5px",
+   "ok": true,
+   "detail": "[{'top': 292, 'bottom': 310, 'left': 62, 'right': 134, 'w': 71, 'h': 18}, {'top': 131, 'bottom': 287, 'left': 20, 'right': 176, 'w': 156, 'h': 156}, '룩말♡ · 06:47', 'rgb(255, 249, 238)', 'rgba(46, 24, 6, 0.72) 0px 1px 2px', 71, 71]"
+  },
+  {
+   "name": "A9 사진 우상단 '아침나무' 워터마크 — 새싹 라인 아이콘(.wake-wm-ic) + '아침나무' + 'MORNING TREE' · 폭 44% · 오른쪽/위 여백 약 5% · 사진 안 우상단 · 박스/테두리 없음 · 그림자 필터 · ♥ 2 배지와 겹침 0",
+   "ok": true,
+   "detail": "[{'display': 'block', 'rect': {'top': 139, 'bottom': 164, 'left': 100, 'right': 168, 'w': 69, 'h': 25}, 'text': '아침나무MORNING TREE', 'svg': True, 'ic': True, 'name': '아침나무', 'sub': 'MORNING TREE', 'filter': 'drop-shadow(rgba(0, 0, 0, 0.55) 0px 1px 1.8px) drop-shadow(rgba(0, 0, 0, 0.22) 0px 0px 5px)', 'bg': 'rgba(0, 0, 0, 0)', 'border': 'none'}, 0.442, 0.051, 0.051, {'top': 127, 'bottom': 147, 'left': 17, 'right': 54, 'w': 37, 'h': 20}]"
+  },
+  {
+   "name": "A10 우하단 빈 커피잔 1개(96px) — cup-zone 안 · 테이블 오른쪽 절반·아래쪽 · 어떤 사진 카드와도 겹침 0 · 0이면 '빈 자리' 안내",
+   "ok": true,
+   "detail": "[{'cls': 'tbl-seat is-empty', 'rect': {'top': 585, 'bottom': 681, 'left': 180, 'right': 344, 'w': 164, 'h': 96}, 'inCupZone': True, 'isEmpty': True, 'spot': {'top': 585, 'bottom': 681, 'left': 214, 'right': 310, 'w': 96, 'h': 96}, 'cup': True, 'aria': '빈 자리'}, {'top': 585, 'bottom': 681, 'left': 214, 'right': 310, 'w': 96, 'h': 96}, False]"
+  },
+  {
+   "name": "A11 롱테이블 유지 — 3명 모두 2열(2+1) · 테이블 높이 520px 이상 · 탭바 위 여백 16~40px · 한 화면(docH ≤ 780) · 가로 넘침 0",
+   "ok": true,
+   "detail": "[3, {'top': 118, 'bottom': 690, 'left': 10, 'right': 350, 'w': 340, 'h': 572}, 25, 780]"
+  },
+  {
+   "name": "B1 0명 — '빈 테이블'(count) · 빈 전광판 안내 한 줄 · 사진 카드 0 · 커피잔 1개 우하단 · 테이블·전광판 정상 · 한 화면 · 가로 넘침 0",
+   "ok": true,
+   "detail": "['빈 테이블', 0, 1, 'tbl-board is-empty', '여기를 눌러 오늘 아침 한마디 남기기 · 서로 다른 공간, 같은 아침', 780]"
+  },
+  {
+   "name": "B2 1명 — '1명 함께' · 카드 1장(156px) 2열 첫 칸 · 캡션 한 줄 · 커피잔 1개와 겹침 0 · 한 화면",
+   "ok": true,
+   "detail": "['1명 함께', 1, '164px 164px', {'top': 131, 'bottom': 287, 'left': 20, 'right': 176, 'w': 156, 'h': 156}]"
+  },
+  {
+   "name": "B3 2명 — '2명 함께' · 두 카드가 한 줄(같은 top · 왼쪽 16~ · 오른쪽 열) · 2열 폭 동일 · 커피잔 1개와 겹침 0 · 테이블 탭바 바로 위 · 한 화면",
+   "ok": true,
+   "detail": "['2명 함께', 2, [131, 131], {'top': 118, 'bottom': 690, 'left': 10, 'right': 350, 'w': 340, 'h': 572}, 780]"
+  },
+  {
+   "name": "B4 4명 — '4명 함께' · 2열×2행(행 2개) · 그리드가 커피잔 영역 위에서 끝남(grid.bottom ≤ cupZone.top - 8) · 겹침 0 · 가로 넘침 0",
+   "ok": true,
+   "detail": "['4명 함께', 4, [131, 321], {'top': 126, 'bottom': 506, 'left': 16, 'right': 344, 'w': 328, 'h': 381}, {'top': 585, 'bottom': 681, 'left': 180, 'right': 344, 'w': 164, 'h': 96}]"
+  },
+  {
+   "name": "C1 성공 인증(06:48) 미리보기 — '기상 인증 완료' · Canvas 합성 사진(JPEG 640×480) 우상단 새 '아침나무' 워터마크(오른쪽 위 47%×21% 영역 밝은 픽셀 다수 · 'MORNING TREE' 띠에도 흰 픽셀) · 좌하단 날짜·시간 크게 · 오른쪽 위가 아닌 왼쪽 중앙(0.30~0.48W)은 워터마크 없음",
+   "ok": true,
+   "detail": "[{'done': '기상 인증 완료', 'imgSrc': 'data:image/jpeg;base64,', 'prevCap': '2026.12.28 06:48'}, {'wmBand': {'mean': 99.1, 'bright': 4724, 'vb': 3504, 'n': 30401}, 'wmInner': {'mean': 102.2, 'bright': 2444, 'vb': 2136, 'n': 14760}, 'topMidLeft': {'mean': 87.1, 'bright': 854, 'vb': 2, 'n': 11615}, 'botLeft': {'mean': 64.9, 'bright': 3028, 'vb': 2647, 'n': 29568}}]"
+  },
+  {
+   "name": "C2 모임 내 카드 — 내 사진(.cafe-photo JPEG) · data-stamped=1 · 화면 오버레이 워터마크 display none(합성본과 이중 겹침 0) · '나' 라벨 · 점(채운 크림) · 4명 함께 · 커피잔과 겹침 0",
+   "ok": true,
+   "detail": "[{'isMine': True, 'hasPhoto': True, 'stamped': '1', 'wm': {'display': 'none', 'rect': {'top': 0, 'bottom': 0, 'left': 0, 'right': 0, 'w': 0, 'h': 0}, 'text': '아침나무MORNING TREE', 'svg': True, 'ic': True, 'name': '아침나무', 'sub': 'MORNING TREE', 'filter': 'drop-shadow(rgba(0, 0, 0, 0.55) 0px 1px 1.8px) drop-shadow(rgba(0, 0, 0, 0.22) 0px 0px 5px)', 'bg': 'rgba(0, 0, 0, 0)', 'border': 'none'}, 'me': '나', 'dot': {'cls': 'tbl-dot', 'bg': 'rgb(255, 243, 218)', 'sh': 'rgba(46, 24, 6, 0.45) 0px 1px 1.5px "
+  },
+  {
+   "name": "D1 시간 외(10:24) 저장 → 모임 카드 — is-offtime · 점 빈 링(bg 투명 · inset ring) · 시간 한 톤 옅게 · '· 10:24' · '나' · 사진 있음 · data-stamped=1이라 오버레이 워터마크 숨김 · '3명 함께'",
+   "ok": true,
+   "detail": "[{'offNote': '기상 시각(6:40~7:00) 밖이에요 · 저장하면 도장 없이 모임 테이블에 올라가요.', 'done': '기록 저장하기'}, {'isOfftime': True, 'dot': {'cls': 'tbl-dot is-off', 'bg': 'rgba(0, 0, 0, 0)', 'sh': 'rgb(255, 243, 218) 0px 0px 0px 1.3px inset, rgba(46, 24, 6, 0.35) 0px 1px 1.5px 0px'}, 'capTxt': '룩말♡ · 10:24나', 'me': '나', 'stamped': '1', 'wm': {'display': 'none', 'rect': {'top': 0, 'bottom': 0, 'left': 0, 'right': 0, 'w': 0, 'h': 0}, 'text': '아침나무MORNING TREE', 'svg': True, 'ic': True, 'name': '아침나무', 'sub': 'MORNING TREE',"
+  },
+  {
+   "name": "D2 일러스트 카드(사진 없는 기록) — data-stamped 없음 → 화면 오버레이 워터마크 표시(display block) · 새싹 아이콘 + '아침나무' + 'MORNING TREE' · 사진 영역 우상단 · 폭 44%",
+   "ok": true,
+   "detail": "[{'display': 'block', 'rect': {'top': 139, 'bottom': 164, 'left': 264, 'right': 332, 'w': 69, 'h': 25}, 'text': '아침나무MORNING TREE', 'svg': True, 'ic': True, 'name': '아침나무', 'sub': 'MORNING TREE', 'filter': 'drop-shadow(rgba(0, 0, 0, 0.55) 0px 1px 1.8px) drop-shadow(rgba(0, 0, 0, 0.22) 0px 0px 5px)', 'bg': 'rgba(0, 0, 0, 0)', 'border': 'none'}, {'top': 131, 'bottom': 287, 'left': 184, 'right': 340, 'w': 156, 'h': 156}]"
+  },
+  {
+   "name": "D3 사진 카드 원터치 좋아요 — 탭하면 ♥ 2 → ♥ 3(is-on · aria-pressed=true) · habit_group_cheers PATCH cheers=3 · 시트 안 열림",
+   "ok": true,
+   "detail": "[('♥ 3', True, 'true'), [{'url': 'https://ppiidimdbncxfkdbivzc.supabase.co/rest/v1/habit_group_cheers?id=eq.501', 'body': {'cheers': 3}}]]"
+  },
+  {
+   "name": "D4 같은 카드 다시 탭 → 좋아요 취소 — ♥ 2로 돌아오고 is-on 해제 · PATCH cheers=2",
+   "ok": true,
+   "detail": "[('♥ 2', False), [{'url': 'https://ppiidimdbncxfkdbivzc.supabase.co/rest/v1/habit_group_cheers?id=eq.501', 'body': {'cheers': 2}}]]"
+  },
+  {
+   "name": "D5 아침 전광판(테이블 밖) 탭 → '아침 전광판' 시트(maxlength 30 · '올리기') → '오늘도 힘내요!' 등록 → 띠에 반영 · 왼쪽으로 천천히 무한 흐름(tblBoardScroll · linear · infinite) · 두 벌 복제 · 한 벌이 창 폭보다 김 · 여전히 테이블 밖 · localStorage 저장",
+   "ok": true,
+   "detail": "[{'txt': '✕아침 전광판오늘 아침 한마디테이블 위 전광판에 천천히 흘러요. 짧고 따뜻한 인사 한 줄 남겨 주세요.0 / 30올리기', 'h3': '오늘 아침 한마디', 'kicker': '아침 전광판', 'maxlength': 30, 'hasInput': True, 'save': '올리기'}, '룩말♡: 오늘도 힘내요!·룩말♡: 오늘도 힘내요!·룩말♡: 오늘도 힘내요!·룩말♡: 오늘도 힘내요!룩말♡: 오늘도 힘내요!·룩말♡: 오늘도 힘내요!·룩말♡: 오늘도 힘내요!·룩말♡: 오늘도 힘내요!', 'tblBoardScroll', 2, 460, 314]"
+  },
+  {
+   "name": "D6 오늘↔모임 좌우 스와이프 — 오른쪽 스와이프: 모임→오늘(로고 다시 보임 · #teamHead 숨김) · 왼쪽 스와이프: 오늘→모임(로고 숨김 · '6:50 테이블' 상단바 제목) · 가로 넘침 0",
+   "ok": true,
+   "detail": "[True, True, 'none', True]"
+  },
+  {
+   "name": "E1 3/4 '이름과 기상송을 정해요' — 입력칸 위 라벨 h2 '닉네임'(#obNick aria-label '닉네임') · 화면 어디에도 '모임 이름' 없음 · placeholder '예: 룩말♡' · maxlength 16 · 기상송 6곡·안내 띠 그대로 · 막대 4칸 '3 / 4' · '다음'",
+   "ok": true,
+   "detail": "['닉네임', '닉네임', False, '3 / 4']"
+  },
+  {
+   "name": "E2 4/4 '환경과 보상을 정해요' — '일어나서 하고 싶은 일 (인증사진 찍기)' · '세팅 예시' 없음 · 저장 버튼 · 가로 넘침 0",
+   "ok": true,
+   "detail": "['4 / 4', '환경과 보상을 정해요', '🌱 습관 시작!']"
+  },
+  {
+   "name": "E3 3/4에서 정한 닉네임 '아침산책' 저장 → tinyme.nick.v1 '아침산책' · 모임 탭은 2열 카드(156px) 그대로 · '2명 함께' · 상단바 제목 정상",
+   "ok": true,
+   "detail": "['아침산책', '164px 164px', '2명 함께']"
+  },
+  {
+   "name": "E4 설정 화면 — '닉네임 변경'(현재 '아침산책') 설명 '모임 테이블 사진과 한마디에 보이는 내 이름'(폴라로이드 표현 제거) · 방문자 통계 맨 아래 · 일반 화면에 '방문자 통계' 없음",
+   "ok": true,
+   "detail": "['모임 테이블 사진과 한마디에 보이는 내 이름', '아침산책', True]"
+  },
+  {
+   "name": "E5 비공개 방문자 통계 — 비밀번호 시트 → 3712 → 오늘 56명 · 누적 1,234명 · 앱 실행 7명 · abacus 요청 전부 모의(실제 카운터 요청 0) · hit visitors-total/visitors-20261228/app-installs-total",
+   "ok": true,
+   "detail": "[{'h3': '비밀번호', 'pass': {'type': 'password', 'maxlength': 4}}, {'h3': '방문자 통계', 'today': '56명', 'total': '1,234명', 'install': '7명'}, ['visitors-total', 'visitors-20261228', 'app-installs-total'], []]"
+  },
+  {
+   "name": "F1 390×844 오늘 — 로고 그대로 · 66칸 한 화면 · 가로 넘침 0",
+   "ok": true,
+   "detail": "[True, 66, 844]"
+  },
+  {
+   "name": "F2 390×844 모임 상단바 — 로고 숨김 · '6:50 테이블' 해 아이콘과 같은 줄(중심 차 ≤ 3px) · 부제 한 줄(nowrap) + '3명 함께' 같은 줄 · 겹침 0 · 전광판 테이블 밖 · 상단바 76px 이하",
+   "ok": true,
+   "detail": "['none', 30.0, 30.0, {'top': 50, 'bottom': 66, 'left': 22, 'right': 139, 'w': 117, 'h': 16}, {'top': 50, 'bottom': 65, 'left': 324, 'right': 368, 'w': 44, 'h': 15}, {'top': 0, 'bottom': 72, 'left': 0, 'right': 390, 'w': 390, 'h': 72}]"
+  },
+  {
+   "name": "F3 390×844 모임 2열 — 2트랙(179px 179px) · 사진 158px 둥근 모서리 15px · 캡션 한 줄(넘침 0) · 새 워터마크 우상단(폭 44% · 여백 5%) · 커피잔 1개 겹침 0 · 테이블 탭바 바로 위(여백 16~40 · 높이 ≥600) · 한 화면",
+   "ok": true,
+   "detail": "[['179px', '179px'], {'top': 138, 'bottom': 296, 'left': 27, 'right': 185, 'w': 158, 'h': 158}, 71, {'display': 'block', 'rect': {'top': 146, 'bottom': 172, 'left': 107, 'right': 177, 'w': 70, 'h': 26}, 'text': '아침나무MORNING TREE', 'svg': True, 'ic': True, 'name': '아침나무', 'sub': 'MORNING TREE', 'filter': 'drop-shadow(rgba(0, 0, 0, 0.55) 0px 1px 1.8px) drop-shadow(rgba(0, 0, 0, 0.22) 0px 0px 5px)', 'bg': 'rgba(0, 0, 0, 0)', 'border': 'none'}, {'top': 118, 'bottom': 754, 'left': 10, 'right': 380, '"
+  },
+  {
+   "name": "G1 버전 20261228-68 — index.html ?v=20261228-68 · manifest.json ?v=20261228-68 · data.js version '20261228-68' · sw.js CACHE 'habitgarden-20261228-68'(이전 67 캐시 아님)",
+   "ok": true,
+   "detail": "[True, True, True, [\"var CACHE = 'habitgarden-20261228-68';\"]]"
+  },
+  {
+   "name": "Z1 JS 오류·콘솔 에러 0건 (abacus·API 모두 로컬 모의 응답)",
+   "ok": true,
+   "detail": "[]"
+  }
+ ]
+}
