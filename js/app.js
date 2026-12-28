@@ -1564,8 +1564,10 @@
     var badge = likeCnt > 0 ? '<span class="tbl-like num' + (liked ? ' is-on' : '') + '" aria-label="좋아요 ' + likeCnt + '"><span class="tbl-like-ic" aria-hidden="true">♥</span> ' + likeCnt + '</span>' : '';
     var pop = ui.team.justLiked === id ? '<span class="tbl-like-pop" aria-hidden="true">❤️</span>' : '';
     /* v20261228-69: 사진 카드를 다시 폴라로이드로 — 흰 테두리 + 상단 마스킹 테이프 + 미세한 기울기 + 그림자,
-       하단 흰 여백에 '• 닉네임 · HH:MM 나' 캡션. 3열 작은 폴라로이드가 아니라 2열 큰 폭 그대로입니다.
-       시간 외(도장 없이 올라온) 사진은 점만 빈 링으로, 시각을 한 톤 옅게. */
+       하단 흰 여백에 '• 닉네임 나' 캡션. 3열 작은 폴라로이드가 아니라 2열 큰 폭 그대로입니다.
+       시간 외(도장 없이 올라온) 사진은 점만 빈 링으로.
+       v20261228-79: 사진 안 좌하단에 이미 'YYYY.MM.DD HH:MM' 각인이 선명하게 찍혀 있어,
+       하단 캡션의 중복 시간('· HH:MM', .tbl-time)을 없앴습니다(사용자 캡처 1000015160 — 파란 동그라미·X). */
     return '<button type="button" class="tbl-seat is-seated' + (it.mine ? ' is-mine' : '') + (liked ? ' is-liked' : '') + (isOff ? ' is-offtime' : '') + '" data-action="likeTeamPost" data-id="' + esc(id) + '"' + (isOff ? ' data-offtime="1"' : '') +
         ' aria-label="' + esc(nm) + ' · ' + esc(tLabel) + (isOff ? ' · 시간 외' : '') + (liked ? ' 좋아요 취소' : ' 좋아요') + '" aria-pressed="' + (liked ? 'true' : 'false') + '">' +
       '<span class="tbl-pola" style="--rot:' + (o.rot || 0) + 'deg">' +
@@ -1573,7 +1575,7 @@
         shot + badge + pop +
         '<span class="tbl-cap">' +
           (it.mine ? '<i class="tbl-dot' + (isOff ? ' is-off' : '') + '" aria-hidden="true"></i>' : '') +
-          '<span class="tbl-nick">' + esc(nm) + '</span> <span class="tbl-time num">· ' + esc(tLabel) + '</span>' +
+          '<span class="tbl-nick">' + esc(nm) + '</span>' +
           (it.mine ? '<em class="tbl-me">나</em>' : '') +
         '</span>' +
       '</span>' +

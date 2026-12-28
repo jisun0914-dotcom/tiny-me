@@ -1,0 +1,48 @@
+{
+ "version": "20261228-79",
+ "passed": 8,
+ "total": 8,
+ "at": "2026-12-28T20:12:51+09:00",
+ "results": [
+  {
+   "name": "A1 360×780 카메라 인증 저장 → 아침카페 자동 이동 · 본인 카드 캡션 '● 룩말♡ [나]' · 다른 사람 카드 '아침햇살' — 캡션 '· HH:MM' 0개(.tbl-time 0 · 시간/가운뎃점 0) · 두 캡션 모두 가운데 정렬(±1.2px) · 한 줄 넘침 0 · 사진 각인 유지(data-stamped=1 · 오버레이 워터마크 숨김) · 밝은 오크 · 전광판 테이프 제거 · 스와이프 넘침 0 · 토스트 '오늘 성공! 🌅'",
+   "ok": true,
+   "detail": "{'auto': [True, '아침카페', True, '오늘 성공! 🌅'], 'mine': {'cls': 'tbl-seat is-seated is-mine', 'aria': '룩말♡ · 06:48 좋아요', 'capText': '룩말♡나', 'capHtml': '<i class=\"tbl-dot\" aria-hidden=\"true\"></i><span class=\"tbl-nick\">룩말♡</span><em class=\"tbl-me\">나</em>', 'nick': '룩말♡', 'me': '나', 'meBg': 'rgb(62, 107, 69)', 'hasDot': True, 'dotBg': 'rgb(62, 107, 69)', 'dotShadow': 'none', 'timeCount': 0, 'capHasTimeEl': False, 'capKids': ['tbl-dot', 'tbl-nick', 'tbl-me'], 'capH': 24, 'capW': 148, 'capOffsetH': 24, 'capOverflow': 0, 'nickOverflow': 0, 'centerDelta': 0, 'foto': {'src': 'data:image/jpeg;base64', 'len': 18675, 'nat': [480, 480]}, 'stamped': '1', 'wmDisplay': 'none', 'wmText': '아침나무MORNING TREE'}, 'other': {'cls': 'tbl-seat is-seated', 'aria': '아침햇살 · 06:42 좋아요', 'capText': '아침햇살', 'capHtml': '<span class=\"tbl-nick\">아침햇살</span>', 'nick': '아침햇살', 'me': None, 'meBg': None, 'hasDot': False, 'dotBg': None, 'dotShadow': None, 'timeCount': 0, 'capHasTimeEl': False, 'capKids': ['tbl-nick'], 'capH': 24, 'capW': 148, 'capOffsetH': 24, 'capOverflow': 0, 'nickOverflow': 0, 'centerDelta': -0.01, 'foto': None, 'stamped': None, 'wmDisplay': 'block', 'wmText': '아침나무MORNING TREE'}, 'timeElsTotal': 0, 'capTimeMatches': [], 'capMiddleDots': [], 'grid': '164px 164px', 'tableBg': 'rgb(226, 206, 174)', 'board': ['none', 'none', 2], 'checkin': {'id': '701', 'stamped': 1, 'photoLen': 18675, 'offtime': False, 'taken_at': '2026-12-27T21:48:24.222Z', 'reward': '따뜻한 물 한 잔', 'date': '2026-12-28'}, 'sw': 360, 'docH': 780, 'innerH': 780}"
+  },
+  {
+   "name": "B1 360×780 v78 회귀 — 66일 도장판 6일(1→6단계) 6색 그라데이션(피치→포레스트) 유지 · 범례 0 · '6 / 66일' · 스크롤 0 · 카드↔탭바 14px · 카드 넘침 0",
+   "ok": true,
+   "detail": "{'tones': ['0', '1', '2', '3', '4', '5'], 'colors': ['rgb(231, 177, 143)', 'rgb(232, 207, 130)', 'rgb(187, 211, 143)', 'rgb(139, 195, 160)', 'rgb(91, 158, 117)', 'rgb(46, 107, 71)'], 'next': 6, 'count': '6 / 66일', 'course': ['wc-count', 'wc-grid', 'wc-labels'], 'labels': ['6일', '30일', '30일'], 'layout': [780, 0, 360, 14, 0, 65]}"
+  },
+  {
+   "name": "A2 390×844 통제 사진(720×960) 업로드 인증 → 저장본 1:1 정사각 720×720 · 우상단 '아침나무' 워터마크·좌하단 날짜·시간 흰 픽셀 그대로(각인 유지) · 카드 3장(본인+다른 사람 2명, 긴 닉네임 '아침햇살처럼…'→'아침햇살' 말줄임) 캡션 시간 0 · 모두 가운데 정렬 · 넘침 0",
+   "ok": true,
+   "detail": "{'has_file': True, 'seats': [{'cls': 'tbl-seat is-seated is-mine', 'aria': '룩말♡ · 06:47 좋아요', 'capText': '룩말♡나', 'capHtml': '<i class=\"tbl-dot\" aria-hidden=\"true\"></i><span class=\"tbl-nick\">룩말♡</span><em class=\"tbl-me\">나</em>', 'nick': '룩말♡', 'me': '나', 'meBg': 'rgb(62, 107, 69)', 'hasDot': True, 'dotBg': 'rgb(62, 107, 69)', 'dotShadow': 'none', 'timeCount': 0, 'capHasTimeEl': False, 'capKids': ['tbl-dot', 'tbl-nick', 'tbl-me'], 'capH': 24, 'capW': 158, 'capOffsetH': 24, 'capOverflow': 0, 'nickOverflow': 0, 'centerDelta': 0, 'foto': {'src': 'data:image/jpeg;base64', 'len': 21195, 'nat': [720, 720]}, 'stamped': '1', 'wmDisplay': 'none', 'wmText': '아침나무MORNING TREE'}, {'cls': 'tbl-seat is-seated', 'aria': '커피콩 · 06:41 좋아요', 'capText': '커피콩', 'capHtml': '<span class=\"tbl-nick\">커피콩</span>', 'nick': '커피콩', 'me': None, 'meBg': None, 'hasDot': False, 'dotBg': None, 'dotShadow': None, 'timeCount': 0, 'capHasTimeEl': False, 'capKids': ['tbl-nick'], 'capH': 24, 'capW': 158, 'capOffsetH': 24, 'capOverflow': 0, 'nickOverflow': 0, 'centerDelta': 0, 'foto': None, 'stamped': None, 'wmDisplay': 'block', 'wmText': '아침나무MORNING TREE'}, {'cls': 'tbl-seat is-seated', 'aria': '아침햇살 · 06:40 좋아요', 'capText': '아침햇살', 'capHtml': '<span class=\"tbl-nick\">아침햇살</span>', 'nick': '아침햇살', 'me': None, 'meBg': None, 'hasDot': False, 'dotBg': None, 'dotShadow': None, 'timeCount': 0, 'capHasTimeEl': False, 'capKids': ['tbl-nick'], 'capH': 24, 'capW': 158, 'capOffsetH': 24, 'capOverflow': 0, 'nickOverflow': 0, 'centerDelta': -0.01, 'foto': None, 'stamped': None, 'wmDisplay': 'block', 'wmText': '아침나무MORNING TREE'}], 'timeEls': 0, 'stats': {'W': 720, 'H': 720, 'wm_n': 481, 'wm_minY': 66, 'wm_maxY': 140, 'wm_minX': 380, 'wm_maxX': 670, 'dt_n': 726, 'dt_minY': 658, 'dt_maxY': 688, 'dt_minX': 34, 'dt_maxX': 352}, 'sw': 390}"
+  },
+  {
+   "name": "A3 360×780 시간 외(10:24) 사진 저장 → 아침카페 자동 이동 · 시간 외 토스트 · 본인 카드 '○ 룩말♡ [나]'(빈 링 점 · 옅은 '나' 배지 #A9BCA6) · 캡션 '· HH:MM' 0개 · 가운데 정렬 · 스와이프 넘침 0",
+   "ok": true,
+   "detail": "{'auto': [True, '아침카페', '시간 외라 도장 없이 아침카페에 올렸어요.'], 'mine': {'cls': 'tbl-seat is-seated is-mine is-offtime', 'aria': '룩말♡ · 10:24 · 시간 외 좋아요', 'capText': '룩말♡나', 'capHtml': '<i class=\"tbl-dot is-off\" aria-hidden=\"true\"></i><span class=\"tbl-nick\">룩말♡</span><em class=\"tbl-me\">나</em>', 'nick': '룩말♡', 'me': '나', 'meBg': 'rgb(169, 188, 166)', 'hasDot': True, 'dotBg': 'rgba(0, 0, 0, 0)', 'dotShadow': 'rgb(62, 107, 69) 0px 0px 0px 1.3px inset', 'timeCount': 0, 'capHasTimeEl': False, 'capKids': ['tbl-dot is-off', 'tbl-nick', 'tbl-me'], 'capH': 24, 'capW': 148, 'capOffsetH': 24, 'capOverflow': 0, 'nickOverflow': 0, 'centerDelta': 0, 'foto': {'src': 'data:image/jpeg;base64', 'len': 18519, 'nat': [480, 480]}, 'stamped': '1', 'wmDisplay': 'none', 'wmText': '아침나무MORNING TREE'}, 'timeEls': 0, 'checkin': {'id': '701', 'stamped': 1, 'photoLen': 18519, 'offtime': True, 'taken_at': '2026-12-28T01:24:24.008Z', 'reward': '따뜻한 물 한 잔', 'date': '2026-12-28'}}"
+  },
+  {
+   "name": "H1 버전 20261228-79 — index.html ?v=20261228-79 · manifest.json ?v=20261228-79 · data.js version '20261228-79' · sw.js CACHE 'habitgarden-20261228-79'(이전 78 캐시 아님)",
+   "ok": true,
+   "detail": "[('idx79', True), ('man79', True), ('data', True), [\"var CACHE = 'habitgarden-20261228-79';\"]]"
+  },
+  {
+   "name": "H2 app.js 캡션 — 폴라로이드 하단 캡션에서 .tbl-time('· HH:MM') 삭제(닉네임 + '나' 배지만) · 확대 시트 '닉네임 · HH:MM · 연속 N일째'·각인 캡션 유지 · 접근성 라벨(aria-label)엔 시각 유지 · CSS .tbl-time 규칙 삭제",
+   "ok": true,
+   "detail": "{'cap': True, 'modal': True, 'aria': True, 'cap_body': '<span class=\"tbl-cap\">\\' +\\n          (it.mine ? \\'<i class=\"tbl-dot\\' + (isOff ? \\' is-off\\' : \\'\\') + \\'\" aria-hidden=\"true\"></i>\\' : \\'\\') +\\n          \\'<span class=\"tbl-nick\">\\' + esc(nm) + \\'</span>\\' +\\n          (it.mine ? \\'<em class=\"tbl-me\">나</em>\\' : \\'\\') +\\n        \\'</'}"
+  },
+  {
+   "name": "H3 v78 회귀 코드 유지 — 도장 6색 data-tone 0~5 + 진한 안쪽 링 · 밝은 오크 #E2CEAE · 탭 '아침카페' · 저장 후 아침카페 자동 이동(2회) · 오늘 메인 47/14·26·18.5 · 새싹 202~276 · 위저드·설정 글씨 · 전광판 테이프 제거 · 사진 1:1 크롭 각인(날짜·시간 + '아침나무/MORNING TREE' 워터마크)",
+   "ok": true,
+   "detail": "{'tones': True, 'rings': True, 'v77': True, 'stamp': True}"
+  },
+  {
+   "name": "Z1 JS 오류·콘솔 에러 0건 (abacus·API 모두 로컬 모의 응답)",
+   "ok": true,
+   "detail": "[]"
+  }
+ ]
+}
