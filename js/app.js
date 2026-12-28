@@ -1238,7 +1238,7 @@
      이 기기 localStorage(tinyme.board.v1)에 최근 6일 · 최대 30개를 보관합니다. */
   var BOARD_LOCAL = 'tinyme.board.v1';
   var BOARD_MAX = 30;
-  var BOARD_PLACEHOLDER = '여기를 눌러 오늘 아침 한마디 남기기 · 서로 다른 공간, 같은 아침';
+  var BOARD_PLACEHOLDER = '여기를 눌러 오늘 아침 한마디 남기기';
   function boardSays() {
     try {
       var o = JSON.parse(localStorage.getItem(BOARD_LOCAL) || '{}') || {};
@@ -1302,7 +1302,8 @@
        인증자 전부를 2열로 끌어 내리고, 맨 끝에 빈 커피잔을 1잔(홀수) 또는 2잔(짝수) 두어
        행을 깔끔하게 채웁니다(0~4명은 최소 6자리까지). 상단 우측은 'N명 함께' / '빈 테이블'.
      기존 habit_group_cheers(cheers 정수) · habit_group_comments(post_id) 스키마를 그대로 씁니다. */
-  var TBL_ROTS = [-2.4, 2.2, -1.6, 2.6, -2.0, 1.4, -1.2, 2.0, -2.6, 1.6];
+  /* v20261228-69: 2열 큰 폴라로이드 — 미세한 기울기(±1.9° 안팎)로 옆 카드와 겹치지 않게 */
+  var TBL_ROTS = [-1.8, 1.6, -1.4, 1.9, -1.6, 1.2, -1.2, 1.7, -1.9, 1.4];
   function tblSeatPlan(n) {
     /* v20261227-63: 사용자 요청('가로세줄 / 끝에 커피잔한개만보이게') — 가로 3열 롱테이블.
        인증자 전원 + 빈 커피잔 딱 1개 (0명이면 커피잔 1개, 1명이면 폴라로이드 1 + 커피잔 1, 8명이면 8 + 1)
@@ -1379,17 +1380,19 @@
     if (liked && likeCnt < 1) likeCnt = 1;
     var badge = likeCnt > 0 ? '<span class="tbl-like num' + (liked ? ' is-on' : '') + '" aria-label="좋아요 ' + likeCnt + '"><span class="tbl-like-ic" aria-hidden="true">♥</span> ' + likeCnt + '</span>' : '';
     var pop = ui.team.justLiked === id ? '<span class="tbl-like-pop" aria-hidden="true">❤️</span>' : '';
-    /* v20261228-67 → 68: 시간 외(도장 없이 올라온) 사진은 점만 빈 링으로, 시각을 한 톤 옅게.
-       캡션 글자는 기본 카드와 똑같이 '• 닉네임 · HH:MM 나'이고, 사진 바로 아래 한 줄로 붙습니다. */
+    /* v20261228-69: 사진 카드를 다시 폴라로이드로 — 흰 테두리 + 상단 마스킹 테이프 + 미세한 기울기 + 그림자,
+       하단 흰 여백에 '• 닉네임 · HH:MM 나' 캡션. 3열 작은 폴라로이드가 아니라 2열 큰 폭 그대로입니다.
+       시간 외(도장 없이 올라온) 사진은 점만 빈 링으로, 시각을 한 톤 옅게. */
     return '<button type="button" class="tbl-seat is-seated' + (it.mine ? ' is-mine' : '') + (liked ? ' is-liked' : '') + (isOff ? ' is-offtime' : '') + '" data-action="likeTeamPost" data-id="' + esc(id) + '"' + (isOff ? ' data-offtime="1"' : '') +
         ' aria-label="' + esc(nm) + ' · ' + esc(tLabel) + (isOff ? ' · 시간 외' : '') + (liked ? ' 좋아요 취소' : ' 좋아요') + '" aria-pressed="' + (liked ? 'true' : 'false') + '">' +
-      '<span class="tbl-card">' +
+      '<span class="tbl-pola" style="--rot:' + (o.rot || 0) + 'deg">' +
+        '<span class="tbl-tape" aria-hidden="true"></span>' +
         shot + badge + pop +
-      '</span>' +
-      '<span class="tbl-cap">' +
-        (it.mine ? '<i class="tbl-dot' + (isOff ? ' is-off' : '') + '" aria-hidden="true"></i>' : '') +
-        '<span class="tbl-nick">' + esc(nm) + '</span> <span class="tbl-time num">· ' + esc(tLabel) + '</span>' +
-        (it.mine ? '<em class="tbl-me">나</em>' : '') +
+        '<span class="tbl-cap">' +
+          (it.mine ? '<i class="tbl-dot' + (isOff ? ' is-off' : '') + '" aria-hidden="true"></i>' : '') +
+          '<span class="tbl-nick">' + esc(nm) + '</span> <span class="tbl-time num">· ' + esc(tLabel) + '</span>' +
+          (it.mine ? '<em class="tbl-me">나</em>' : '') +
+        '</span>' +
       '</span>' +
     '</button>';
   }
@@ -1424,8 +1427,8 @@
         '</div>' +
       '</div>';
   }
-  /* v20261228-68: 모임 상단바 내용 — '6:50 테이블' 제목 + '서로 다른 공간, 같은 아침.' + 'N명 함께'.
-     제목은 해(설정) 아이콘과 같은 줄, 부제와 인원은 그 바로 아래 한 줄에 놓입니다(#teamHead). */
+  /* v20261228-69: 모임 상단바 — 오늘 탭과 같은 왼쪽 위 '아침나무' 로고 옆에 '6:50 테이블' 제목을 나란히.
+     부제('서로 다른 공간, 같은 아침.')는 없앴고, 'N명 함께'는 오른쪽 해(설정) 아이콘 아래에 작게. */
   function teamHeadHtml() {
     var myKey = ui.team.filter || myTeamKey();
     var time = teamTimeLabel(myKey);
@@ -1433,14 +1436,13 @@
     var countHtml = n > 0 ? '<b class="num">' + n + '</b><span>명 함께</span>' : '<span>빈 테이블</span>';
     var countAria = n > 0 ? (n + '명 함께') : '빈 테이블';
     return '<h1 class="tbl-title"><b class="num">' + esc(time) + '</b> 테이블</h1>' +
-      '<p class="tbl-sub">서로 다른 공간, 같은 아침.</p>' +
       '<span class="tbl-count num" aria-label="' + countAria + '">' + countHtml + '</span>';
   }
   function viewTeamHtml() {
     /* v20261227-58 유지: 시간대 선택 칩 없이 내 현재 활성 단계 기상 시간 모임으로 자동 입장.
        v20261227-60: 위에서 내려다보는 우드 카페 테이블.
        v20261227-61: 끝없이 이어지는 롱테이블 — 인증자 전부 + 우하단 빈 커피잔 1개, 펼침 버튼 없음.
-       v20261228-68: 2열 큰 사진 카드 + 아침 전광판은 우드 테이블 밖 바로 위로. */
+       v20261228-69: 2열 큰 폴라로이드 + 아침 전광판은 우드 테이블 안 맨 위로 복원. */
     var myKey = myTeamKey();
     ui.team.filter = myKey;
     var time = teamTimeLabel(myKey);
@@ -1451,15 +1453,16 @@
     var plan = tblSeatPlan(ordered.length);
     var seatsHtml = '';
     var cupHtml = '';
-    ordered.forEach(function (x) {
-      seatsHtml += tblSeatHtml({ kind: 'seated', item: x });
+    ordered.forEach(function (x, i) {
+      seatsHtml += tblSeatHtml({ kind: 'seated', item: x, rot: TBL_ROTS[i % TBL_ROTS.length] });
     });
     for (var k = 0; k < plan.empties; k++) cupHtml += tblSeatHtml({ kind: 'empty', n: ordered.length + k });
     var countAria = plan.seated > 0 ? (plan.seated + '명 함께') : '빈 테이블';
     var note = ui.team.offline ? '<p class="group-offline tbl-offline">지금은 서버에 연결하지 못해 이 기기에만 표시되고 있어요.</p>' : '';
     return '<div class="tbl-wrap">' +
-      boardHtml() +
       '<div class="tbl-table">' +
+        /* v20261228-69: 아침 전광판을 다시 우드 테이블 안 맨 위(상단 패딩 안쪽)로 */
+        boardHtml() +
         '<div class="tbl-grid" role="group" aria-label="' + esc(time) + ' 롱테이블 · ' + countAria + '">' + seatsHtml + '</div>' +
         /* v20261228-65 → 68: 빈 커피잔 1개는 그리드 흐름이 아니라 테이블 우하단 모서리(.tbl-cup-zone)에 고정 */
         (cupHtml ? '<div class="tbl-cup-zone">' + cupHtml + '</div>' : '') +
