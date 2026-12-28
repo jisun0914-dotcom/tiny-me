@@ -1802,3 +1802,17 @@ label.sheet-link{position:relative;display:block;cursor:pointer}
   .road66-col .road66-note{font-size:12px}
   .alarm-notice{padding:10px 6px 10px 8px;font-size:14px}
 }
+
+
+/* ---------- v20261228-78: 66일 도장판 시간별 6색 그라데이션 ('아침 햇살 → 숲') ----------
+   사용자 요청: "시간별로도장색깔다르게하자" → 1. 아침 햇살 → 숲 그라데이션.
+   1단계(가장 늦은 시각, 예 6:50) 피치 살구 #E7B18F → 6단계(목표 시각, 예 6:00) 포레스트 그린 #2E6B47.
+   도장 색은 찍힌 날의 단계(시간대)로 고정되고(app.js wakeStampToneOfLog), 밝은 피치·버터·연두 칸도
+   흰 카드 위에서 흐릿해지지 않도록 같은 계열의 진한 안쪽 링 + 위 하이라이트 + 아래 음영으로
+   도장처럼 또렷하게 보이게 합니다. 도장판 아래 범례 줄은 새로 넣지 않습니다. */
+.wc-cell.is-done[data-tone="0"]{background:#E7B18F;box-shadow:inset 0 0 0 1.2px #B5744F,inset 0 1px 0 rgba(255,255,255,.40),inset 0 -1px 0 rgba(120,66,30,.14)}
+.wc-cell.is-done[data-tone="1"]{background:#E8CF82;box-shadow:inset 0 0 0 1.2px #B08E33,inset 0 1px 0 rgba(255,255,255,.40),inset 0 -1px 0 rgba(120,92,20,.14)}
+.wc-cell.is-done[data-tone="2"]{background:#BBD38F;box-shadow:inset 0 0 0 1.2px #7B9A48,inset 0 1px 0 rgba(255,255,255,.36),inset 0 -1px 0 rgba(70,96,30,.14)}
+.wc-cell.is-done[data-tone="3"]{background:#8BC3A0;box-shadow:inset 0 0 0 1px #4C8A67,inset 0 1px 0 rgba(255,255,255,.34),inset 0 -1px 0 rgba(30,80,50,.14)}
+.wc-cell.is-done[data-tone="4"]{background:#5B9E75;box-shadow:inset 0 0 0 1px #2F6E4B,inset 0 1px 0 rgba(255,255,255,.28),inset 0 -1px 0 rgba(16,52,30,.18)}
+.wc-cell.is-done[data-tone="5"]{background:#2E6B47;box-shadow:inset 0 0 0 1px #17402A,inset 0 1px 0 rgba(255,255,255,.22),inset 0 -1px 0 rgba(8,28,16,.22)}

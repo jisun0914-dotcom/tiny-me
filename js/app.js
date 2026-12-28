@@ -605,14 +605,85 @@
      완료한 날만큼 칸을 채웁니다(완료 = 진한 세이지, 오늘 채울 차례 = 연한 세이지 테두리, 나머지 = 크림그레이).
      단계 수가 '지금 → 목표' 차이에 따라 달라지므로(2~11단계) 칸 수도 동적으로 그립니다.
      예) 6단계(6:50→6:00) 6+30+30 / 4단계(6:30→6:00) 6+20+40 */
-  function wakeCellsGroupHtml(n, offset, doneTotal) {
+  /* v20261228-78: 66일 도장판 시간별 6색 그라데이션 — '아침 햇살 → 숲'
+     1단계(가장 늦은 시각, 예 6:50) 피치 살구 → 6단계(목표 시각, 예 6:00) 포레스트 그린.
+     도장은 찍힌 날의 단계(시간대) 색으로 고정 — 나중에 단계가 올라가도 예전 도장은 그대로입니다.
+     저장할 때 그날의 단계 스냅샷(stampTone · stageIdx · stageLevel · stageTotal · stageClock · stageGoal)을
+     기록(logs[date])에 함께 남기고, 단계 수가 6이 아니어도(2~11단계) 6색 사이에 자연스럽게 매핑합니다. */
+  var WAKE_STAMP_TONES = ['#E7B18F', '#E8CF82', '#BBD38F', '#8BC3A0', '#5B9E75', '#2E6B47'];
+  function wakeStampToneFromStage(stageIdx, stageTotal) {
+    var n = Math.max(1, parseInt(stageTotal, 10) || 1);
+    var i = Math.max(0, Math.min(n - 1, parseInt(stageIdx, 10) || 0));
+    if (n <= 1) return 5;
+    return Math.round((i / (n - 1)) * (WAKE_STAMP_TONES.length - 1));
+  }
+  /* 오늘 기상 인증을 저장할 때 기록에 함께 남길 단계 스냅샷 (목표 위치·시각 포함) */
+  function wakeStageStampMeta(h) {
+    var levels = (h && Array.isArray(h.levels)) ? h.levels : [];
+    var total = Math.max(1, levels.length || 6);
+    var level = Math.max(1, Math.min(total, parseInt(h && h.currentLevel, 10) || 1));
+    var plan = null;
+    try { plan = S.wakePlanOf(h); } catch (e) { plan = null; }
+    var clock = '';
+    try { clock = S.wakeLevelTime(h, level) || ''; } catch (e2) { clock = ''; }
+    var start = plan ? S.wakeClockShort(plan.start) : '';
+    var goal = plan ? S.wakeClockShort(plan.goal) : '';
+    var tone = wakeStampToneFromStage(level - 1, total);
+    /* 시간 위치(지금 → 목표)가 읽히면 그 비율로 한 번 더 맞춥니다(귀납적으로 같은 결과). */
+    if (plan && plan.times && plan.times.length === total && plan.diff > 0) {
+      var tm = plan.times[level - 1];
+      var pos = ((plan.start - tm) % 1440 + 1440) % 1440;
+      if (pos <= plan.diff) tone = Math.round((pos / plan.diff) * (WAKE_STAMP_TONES.length - 1));
+    }
+    tone = Math.max(0, Math.min(WAKE_STAMP_TONES.length - 1, tone));
+    return {
+      stampTone: tone, stageIdx: level - 1, stageLevel: level, stageTotal: total,
+      stageClock: clock, stageStart: start, stageGoal: goal,
+      targetMin: plan ? plan.goal : -1
+    };
+  }
+  /* 기록 하나의 도장 색 인덱스(0~5) — 저장 당시의 색(stampTone)이 우선,
+     예전 기록은 남아 있는 단계 정보(stageIdx/stageLevel/level)로 매핑하고, 아무것도 없으면 1단계 색(피치)으로 폴백. */
+  function wakeStampToneOfLog(h, log) {
+    if (!log) return 0;
+    if (log.stampTone !== undefined && log.stampTone !== null && log.stampTone !== '') {
+      var t = parseInt(log.stampTone, 10);
+      if (isFinite(t) && t >= 0 && t <= 5) return t;
+    }
+    var total = (h && Array.isArray(h.levels) && h.levels.length) || 6;
+    if (log.stageIdx !== undefined && log.stageIdx !== null && log.stageIdx !== '') {
+      return wakeStampToneFromStage(log.stageIdx, log.stageTotal || total);
+    }
+    if (log.stageLevel !== undefined && log.stageLevel !== null && log.stageLevel !== '') {
+      return wakeStampToneFromStage((parseInt(log.stageLevel, 10) || 1) - 1, log.stageTotal || total);
+    }
+    if (log.level !== undefined && log.level !== null && log.level !== '') {
+      return wakeStampToneFromStage((parseInt(log.level, 10) || 1) - 1, total);
+    }
+    return 0;
+  }
+  /* 완료한 날(도장판에 채워진 칸)의 날짜순 색 인덱스 목록 */
+  function wakeStampTones(h, count) {
+    var logs = (h && h.logs) || {};
+    var keys = Object.keys(logs).sort();
+    var out = [];
+    for (var i = 0; i < keys.length && out.length < count; i++) {
+      var l = logs[keys[i]];
+      if (S.isSuccess(l)) out.push(wakeStampToneOfLog(h, l));
+    }
+    while (out.length < count) out.push(0);
+    return out;
+  }
+  function wakeCellsGroupHtml(n, offset, doneTotal, tones) {
     n = Math.max(1, parseInt(n, 10) || 1);
     var cols = Math.ceil(n / 3);
     var cells = '';
     for (var i = 0; i < n; i++) {
       var g = offset + i;
       var cls = g < doneTotal ? ' is-done' : (g === doneTotal ? ' is-next' : '');
-      cells += '<i class="wc-cell' + cls + '"></i>';
+      var tone = (g < doneTotal && tones && tones[g] != null) ? tones[g] : 0;
+      var toneAttr = g < doneTotal ? ' data-tone="' + tone + '"' : '';
+      cells += '<i class="wc-cell' + cls + '"' + toneAttr + '></i>';
     }
     return '<div class="wc-grp" data-cells="' + n + '" data-cols="' + cols + '" style="grid-template-columns:repeat(' + cols + ',minmax(0,1fr))">' + cells + '</div>';
   }
@@ -628,12 +699,13 @@
     var nowSeg = d < adapt ? 0 : (d < adapt + climb ? 1 : 2);
     var gridCols = 'grid-template-columns:' + colsA + 'fr ' + colsC + 'fr ' + colsS + 'fr';
     var grpGap = 'column-gap:' + (colsA + colsC + colsS > 26 ? 4 : 6) + 'px';
+    var tones = wakeStampTones(h, dayN);
     return '<div class="wake-course" data-day="' + dayN + '" data-total="' + total + '" aria-label="기상 성장 코스 ' + adapt + ' + ' + climb + ' + ' + settle + ' = ' + total + '일 중 ' + dayN + '일 완료">' +
       '<div class="wc-count"><b class="num">' + dayN + '</b> / 66일</div>' +
       '<div class="wc-grid" style="' + gridCols + ';' + grpGap + '">' +
-        wakeCellsGroupHtml(adapt, 0, dayN) +
-        wakeCellsGroupHtml(climb, adapt, dayN) +
-        wakeCellsGroupHtml(settle, adapt + climb, dayN) +
+        wakeCellsGroupHtml(adapt, 0, dayN, tones) +
+        wakeCellsGroupHtml(climb, adapt, dayN, tones) +
+        wakeCellsGroupHtml(settle, adapt + climb, dayN, tones) +
       '</div>' +
       '<div class="wc-labels" style="' + gridCols + ';' + grpGap + '">' +
         '<span class="' + (nowSeg === 0 ? 'is-now' : '') + '">' + adapt + '일</span>' +
@@ -3870,6 +3942,7 @@
       var photo = wm.photo;
       var takenIso = wm.takenAt || takenAt.toISOString();
       var todayK = todayKey();
+      var stageMeta = wakeStageStampMeta(h);
       if (!wm.alarmStopped) { wm.alarmStopped = true; notifyWakeAlarmStop(); }
       /* 이미 오늘 성공 인증을 마쳤으면 뒤에 찍은 시간 외 사진으로 성공 기록을 덮지 않습니다. */
       if (S.isSuccess(S.logOf(h.id, todayK))) {
@@ -3882,7 +3955,7 @@
         /* v20261228-66 → 67: 목표 시각(±10분) 밖 — 시간 외 기상 기록.
            도장·연속일·선물상자는 없지만 사진은 모임 테이블에 올라갑니다(offtime=1). */
         closeSheet();
-        S.setLog(h.id, todayK, { status: 'offtime', met: false, minutes: 0, level: h.currentLevel, mission: 'reward_photo', reward: reward, photoAt: takenIso, photo: photo });
+        S.setLog(h.id, todayK, Object.assign({ status: 'offtime', met: false, minutes: 0, level: h.currentLevel, mission: 'reward_photo', reward: reward, photoAt: takenIso, photo: photo }, stageMeta));
         addWakeTeamCheckin(h, 'photo', { reward: reward, photo: photo, takenAt: takenIso, hhmm: hhmm, stamped: true, offtime: true });
         /* v20261228-71: 시간 외 토스트도 카메라/미리보기 안내와 같은 짧은 한 줄로 통일 */
         toast('시간 외라 도장 없이 아침카페에 올렸어요.');
@@ -3892,7 +3965,8 @@
       }
       var before = S.xpOf(h);
       closeSheet();
-      S.setLog(h.id, todayK, { status: 'done', met: true, minutes: lv.minutes, level: h.currentLevel, mission: 'reward_photo', reward: reward, photoAt: takenIso, photo: '' });
+      /* v20261228-78: 그날 찍힌 도장의 시간대 색을 고정하기 위해 단계 스냅샷을 기록에 함께 남깁니다. */
+      S.setLog(h.id, todayK, Object.assign({ status: 'done', met: true, minutes: lv.minutes, level: h.currentLevel, mission: 'reward_photo', reward: reward, photoAt: takenIso, photo: '' }, stageMeta));
       addWakeTeamCheckin(h, 'photo', { reward: reward, photo: photo, takenAt: takenIso, hhmm: hhmm, stamped: true });
       playClearFx(h, before, { giftFollow: true, toast: '오늘 성공! 🌅' });
       /* v20261228-77: 저장이 끝나면 바로 아침카페 탭(6:50 테이블)으로 이동 — 성공 선물상자는 그 위에 620ms 뒤에 떠요 */

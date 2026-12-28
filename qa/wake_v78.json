@@ -1,0 +1,113 @@
+{
+ "version": "20261228-78",
+ "passed": 21,
+ "total": 21,
+ "at": "2026-12-28T17:02:44+09:00",
+ "results": [
+  {
+   "name": "A1 360×780 기본(0/66) — 66칸(6·30·30) · 완료 0 · 첫 칸 연한 세이지 테두리 그대로 · 완료 칸 data-tone 없음 · 도장판 자식 3개뿐(범례 0, 색 이름 0) · 라벨 6일/30일/30일 · 스크롤 0 · 카드↔탭바 14px",
+   "ok": true,
+   "detail": "{'cells': 66, 'groups': [6, 30, 30], 'doneCount': 0, 'nextIndex': 0, 'samples': [{'tone': None, 'cls': 'wc-cell is-next', 'bg': 'rgb(244, 248, 241)', 'shadow': 'rgb(127, 160, 131) 0px 0px 0px 1.4px inset', 'w': 11.45, 'h': 11.45, 'l': 37, 't': 558.6}, {'tone': None, 'cls': 'wc-cell', 'bg': 'rgb(231, 234, 228)', 'shadow': 'rgba(46, 74, 50, 0.04) 0px 0px 0px 1px inset', 'w': 11.45, 'h': 11.45, 'l': 50.5, 't': 558.6}, {'tone': None, 'cls': 'wc-cell', 'bg': 'rgb(231, 234, 228)', 'shadow': 'rgba(46, 74, 50, 0.04) 0px 0px 0px 1px inset', 'w': 11.45, 'h': 11.45, 'l': 37, 't': 572.1}, {'tone': None, 'cls': 'wc-cell', 'bg': 'rgb(231, 234, 228)', 'shadow': 'rgba(46, 74, 50, 0.04) 0px 0px 0px 1px inset', 'w': 11.45, 'h': 11.45, 'l': 50.5, 't': 572.1}, {'tone': None, 'cls': 'wc-cell', 'bg': 'rgb(231, 234, 228)', 'shadow': 'rgba(46, 74, 50, 0.04) 0px 0px 0px 1px inset', 'w': 11.45, 'h': 11.45, 'l': 37, 't': 585.5}, {'tone': None, 'cls': 'wc-cell', 'bg': 'rgb(231, 234, 228)', 'shadow': 'rgba(46, 74, 50, 0.04) 0px 0px 0px 1px inset', 'w': 11.45, 'h': 11.45, 'l': 50.5, 't': 585.5}, {'tone': None, 'cls': 'wc-cell', 'bg': 'rgb(231, 234, 228)', 'shadow': 'rgba(46, 74, 50, 0.04) 0px 0px 0px 1px inset', 'w': 10.64, 'h': 10.64, 'l': 67.9, 't': 558.6}, {'tone': None, 'cls': 'wc-cell', 'bg': 'rgb(231, 234, 228)', 'shadow': 'rgba(46, 74, 50, 0.04) 0px 0px 0px 1px inset', 'w': 10.66, 'h': 10.66, 'l': 80"
+  },
+  {
+   "name": "A2 360×780 도장 6일(1→6단계) — 6칸이 피치→버터→연두→민트→세이지→포레스트 6색 그라데이션(서로 다른 6색) · 7번째 칸 '다음' 그대로 · 밝은 피치/버터도 링+대비(채움 1.51↑ · 링 3.06↑)로 또렷 · 범례 0 · 스크롤 0 · 카드↔탭바 14px",
+   "ok": true,
+   "detail": "{'tones': ['0', '1', '2', '3', '4', '5'], 'colors': ['rgb(231, 177, 143)', 'rgb(232, 207, 130)', 'rgb(187, 211, 143)', 'rgb(139, 195, 160)', 'rgb(91, 158, 117)', 'rgb(46, 107, 71)'], 'minFill': 1.51, 'minRing': 3.06, 'rings': ['rgb(181, 116, 79) 0px 0px 0px 1.2px inset, rgba(255, 255, 255, 0.4) 0px 1px 0px 0px inset, rgba(120, 66, 30, 0.14) 0px -1px 0px 0px inset', 'rgb(176, 142, 51) 0px 0px 0px 1.2px inset, rgba(255, 255, 255, 0.4) 0px 1px 0px 0px inset, rgba(120, 92, 20, 0.14) 0px -1px 0px 0px inset'], 'next': {'tone': None, 'cls': 'wc-cell is-next', 'bg': 'rgb(244, 248, 241)', 'shadow': 'rgb(127, 160, 131) 0px 0px 0px 1.4px inset', 'w': 10.64, 'h': 10.64, 'l': 67.9, 't': 558.6}, 'count': '6 / 66일', 'layout': [780, 0, 360, 14, 0], 'legend': ['wc-count', 'wc-grid', 'wc-labels']}"
+  },
+  {
+   "name": "A3 360×780 오늘 성공 포함 7칸 — 1→6단계 6색 뒤 오늘(1단계) 도장은 피치 · '7 / 66일' · '오늘도 성공했어요!' · 범례 0 · 스크롤 0(7일째부터 카드 아래 '새 습관 시작하기' 버튼은 기존 규칙 그대로)",
+   "ok": true,
+   "detail": "{'doneCount': 7, 'doneTones': ['0', '1', '2', '3', '4', '5', '0'], 'doneColors': ['rgb(231, 177, 143)', 'rgb(232, 207, 130)', 'rgb(187, 211, 143)', 'rgb(139, 195, 160)', 'rgb(91, 158, 117)', 'rgb(46, 107, 71)', 'rgb(231, 177, 143)'], 'rpTitle': '오늘도 성공했어요!', 'wcCount': '7 / 66일', 'docH': 780, 'scrollY': 0, 'gapCardTab': 72, 'cardOverflow': 0, 'courseChildren': ['wc-count', 'wc-grid', 'wc-labels']}"
+  },
+  {
+   "name": "A4 360×780 예전 기록 폴백 — 단계 정보 없는 기록은 1단계 색(피치) · level=3 만 있으면 연두(인덱스 2) · stageIdx=4/6 이면 세이지(인덱스 4) · 저장된 stampTone=5 는 level 과 무관하게 포레스트",
+   "ok": true,
+   "detail": "{'tones': ['0', '2', '4', '5'], 'colors': ['rgb(231, 177, 143)', 'rgb(187, 211, 143)', 'rgb(91, 158, 117)', 'rgb(46, 107, 71)'], 'count': '4 / 66일'}"
+  },
+  {
+   "name": "A1 390×844 기본(0/66) — 66칸(6·30·30) · 완료 0 · 첫 칸 연한 세이지 테두리 그대로 · 완료 칸 data-tone 없음 · 도장판 자식 3개뿐(범례 0, 색 이름 0) · 라벨 6일/30일/30일 · 스크롤 0 · 카드↔탭바 14px",
+   "ok": true,
+   "detail": "{'cells': 66, 'groups': [6, 30, 30], 'doneCount': 0, 'nextIndex': 0, 'samples': [{'tone': None, 'cls': 'wc-cell is-next', 'bg': 'rgb(244, 248, 241)', 'shadow': 'rgb(127, 160, 131) 0px 0px 0px 1.4px inset', 'w': 12.63, 'h': 12.63, 'l': 39, 't': 619.1}, {'tone': None, 'cls': 'wc-cell', 'bg': 'rgb(231, 234, 228)', 'shadow': 'rgba(46, 74, 50, 0.04) 0px 0px 0px 1px inset', 'w': 12.64, 'h': 12.64, 'l': 53.6, 't': 619.1}, {'tone': None, 'cls': 'wc-cell', 'bg': 'rgb(231, 234, 228)', 'shadow': 'rgba(46, 74, 50, 0.04) 0px 0px 0px 1px inset', 'w': 12.63, 'h': 12.63, 'l': 39, 't': 633.7}, {'tone': None, 'cls': 'wc-cell', 'bg': 'rgb(231, 234, 228)', 'shadow': 'rgba(46, 74, 50, 0.04) 0px 0px 0px 1px inset', 'w': 12.64, 'h': 12.64, 'l': 53.6, 't': 633.7}, {'tone': None, 'cls': 'wc-cell', 'bg': 'rgb(231, 234, 228)', 'shadow': 'rgba(46, 74, 50, 0.04) 0px 0px 0px 1px inset', 'w': 12.63, 'h': 12.63, 'l': 39, 't': 648.4}, {'tone': None, 'cls': 'wc-cell', 'bg': 'rgb(231, 234, 228)', 'shadow': 'rgba(46, 74, 50, 0.04) 0px 0px 0px 1px inset', 'w': 12.64, 'h': 12.64, 'l': 53.6, 't': 648.4}, {'tone': None, 'cls': 'wc-cell', 'bg': 'rgb(231, 234, 228)', 'shadow': 'rgba(46, 74, 50, 0.04) 0px 0px 0px 1px inset', 'w': 11.83, 'h': 11.83, 'l': 72.3, 't': 619.1}, {'tone': None, 'cls': 'wc-cell', 'bg': 'rgb(231, 234, 228)', 'shadow': 'rgba(46, 74, 50, 0.04) 0px 0px 0px 1px inset', 'w': 11.84, 'h': 11.84, 'l': 86"
+  },
+  {
+   "name": "A2 390×844 도장 6일(1→6단계) — 6칸이 피치→버터→연두→민트→세이지→포레스트 6색 그라데이션(서로 다른 6색) · 7번째 칸 '다음' 그대로 · 밝은 피치/버터도 링+대비(채움 1.51↑ · 링 3.06↑)로 또렷 · 범례 0 · 스크롤 0 · 카드↔탭바 14px",
+   "ok": true,
+   "detail": "{'tones': ['0', '1', '2', '3', '4', '5'], 'colors': ['rgb(231, 177, 143)', 'rgb(232, 207, 130)', 'rgb(187, 211, 143)', 'rgb(139, 195, 160)', 'rgb(91, 158, 117)', 'rgb(46, 107, 71)'], 'minFill': 1.51, 'minRing': 3.06, 'rings': ['rgb(181, 116, 79) 0px 0px 0px 1.2px inset, rgba(255, 255, 255, 0.4) 0px 1px 0px 0px inset, rgba(120, 66, 30, 0.14) 0px -1px 0px 0px inset', 'rgb(176, 142, 51) 0px 0px 0px 1.2px inset, rgba(255, 255, 255, 0.4) 0px 1px 0px 0px inset, rgba(120, 92, 20, 0.14) 0px -1px 0px 0px inset'], 'next': {'tone': None, 'cls': 'wc-cell is-next', 'bg': 'rgb(244, 248, 241)', 'shadow': 'rgb(127, 160, 131) 0px 0px 0px 1.4px inset', 'w': 11.83, 'h': 11.83, 'l': 72.3, 't': 619.1}, 'count': '6 / 66일', 'layout': [844, 0, 390, 14, 0], 'legend': ['wc-count', 'wc-grid', 'wc-labels']}"
+  },
+  {
+   "name": "A1 412×915 기본(0/66) — 66칸(6·30·30) · 완료 0 · 첫 칸 연한 세이지 테두리 그대로 · 완료 칸 data-tone 없음 · 도장판 자식 3개뿐(범례 0, 색 이름 0) · 라벨 6일/30일/30일 · 스크롤 0 · 카드↔탭바 14px",
+   "ok": true,
+   "detail": "{'cells': 66, 'groups': [6, 30, 30], 'doneCount': 0, 'nextIndex': 0, 'samples': [{'tone': None, 'cls': 'wc-cell is-next', 'bg': 'rgb(244, 248, 241)', 'shadow': 'rgb(127, 160, 131) 0px 0px 0px 1.4px inset', 'w': 13.63, 'h': 13.63, 'l': 39, 't': 687.1}, {'tone': None, 'cls': 'wc-cell', 'bg': 'rgb(231, 234, 228)', 'shadow': 'rgba(46, 74, 50, 0.04) 0px 0px 0px 1px inset', 'w': 13.64, 'h': 13.64, 'l': 54.6, 't': 687.1}, {'tone': None, 'cls': 'wc-cell', 'bg': 'rgb(231, 234, 228)', 'shadow': 'rgba(46, 74, 50, 0.04) 0px 0px 0px 1px inset', 'w': 13.63, 'h': 13.63, 'l': 39, 't': 702.7}, {'tone': None, 'cls': 'wc-cell', 'bg': 'rgb(231, 234, 228)', 'shadow': 'rgba(46, 74, 50, 0.04) 0px 0px 0px 1px inset', 'w': 13.64, 'h': 13.64, 'l': 54.6, 't': 702.7}, {'tone': None, 'cls': 'wc-cell', 'bg': 'rgb(231, 234, 228)', 'shadow': 'rgba(46, 74, 50, 0.04) 0px 0px 0px 1px inset', 'w': 13.63, 'h': 13.63, 'l': 39, 't': 718.4}, {'tone': None, 'cls': 'wc-cell', 'bg': 'rgb(231, 234, 228)', 'shadow': 'rgba(46, 74, 50, 0.04) 0px 0px 0px 1px inset', 'w': 13.64, 'h': 13.64, 'l': 54.6, 't': 718.4}, {'tone': None, 'cls': 'wc-cell', 'bg': 'rgb(231, 234, 228)', 'shadow': 'rgba(46, 74, 50, 0.04) 0px 0px 0px 1px inset', 'w': 12.83, 'h': 12.83, 'l': 74.3, 't': 687.1}, {'tone': None, 'cls': 'wc-cell', 'bg': 'rgb(231, 234, 228)', 'shadow': 'rgba(46, 74, 50, 0.04) 0px 0px 0px 1px inset', 'w': 12.84, 'h': 12.84, 'l': 89"
+  },
+  {
+   "name": "A2 412×915 도장 6일(1→6단계) — 6칸이 피치→버터→연두→민트→세이지→포레스트 6색 그라데이션(서로 다른 6색) · 7번째 칸 '다음' 그대로 · 밝은 피치/버터도 링+대비(채움 1.51↑ · 링 3.06↑)로 또렷 · 범례 0 · 스크롤 0 · 카드↔탭바 14px",
+   "ok": true,
+   "detail": "{'tones': ['0', '1', '2', '3', '4', '5'], 'colors': ['rgb(231, 177, 143)', 'rgb(232, 207, 130)', 'rgb(187, 211, 143)', 'rgb(139, 195, 160)', 'rgb(91, 158, 117)', 'rgb(46, 107, 71)'], 'minFill': 1.51, 'minRing': 3.06, 'rings': ['rgb(181, 116, 79) 0px 0px 0px 1.2px inset, rgba(255, 255, 255, 0.4) 0px 1px 0px 0px inset, rgba(120, 66, 30, 0.14) 0px -1px 0px 0px inset', 'rgb(176, 142, 51) 0px 0px 0px 1.2px inset, rgba(255, 255, 255, 0.4) 0px 1px 0px 0px inset, rgba(120, 92, 20, 0.14) 0px -1px 0px 0px inset'], 'next': {'tone': None, 'cls': 'wc-cell is-next', 'bg': 'rgb(244, 248, 241)', 'shadow': 'rgb(127, 160, 131) 0px 0px 0px 1.4px inset', 'w': 12.83, 'h': 12.83, 'l': 74.3, 't': 687.1}, 'count': '6 / 66일', 'layout': [915, 0, 412, 14, 0], 'legend': ['wc-count', 'wc-grid', 'wc-labels']}"
+  },
+  {
+   "name": "B1 360×780 1단계 5일 성공 — 5칸 모두 피치(#E7B18F) · '5 / 66일' · 스크롤 0 · 카드↔탭바 14px",
+   "ok": true,
+   "detail": "{'doneCount': 5, 'doneTones': ['0', '0', '0', '0', '0'], 'doneColors': ['rgb(231, 177, 143)', 'rgb(231, 177, 143)', 'rgb(231, 177, 143)', 'rgb(231, 177, 143)', 'rgb(231, 177, 143)'], 'wcCount': '5 / 66일', 'docH': 780, 'scrollY': 0, 'gapCardTab': 14, 'cardOverflow': 0}"
+  },
+  {
+   "name": "B2 360×780 2단계로 올림 — 오늘 헤더 '[2단계] 6:40 기상' · 예전 1단계 도장 5칸은 그대로 피치(색 바뀜 0) · 스크롤 0 · 카드↔탭바 14px",
+   "ok": true,
+   "detail": "{'levelPill': '2단계', 'hero': '6:40기상', 'doneCount': 5, 'doneTones': ['0', '0', '0', '0', '0'], 'doneColors': ['rgb(231, 177, 143)', 'rgb(231, 177, 143)', 'rgb(231, 177, 143)', 'rgb(231, 177, 143)', 'rgb(231, 177, 143)'], 'docH': 780, 'scrollY': 0, 'gapCardTab': 14}"
+  },
+  {
+   "name": "B3 360×780 2단계(6:40)로 오늘 인증 저장 → 기록에 stampTone 1 · stageIdx 1 · stageLevel 2 · stageTotal 6 · stageClock 6:40 · stageStart 6:50 · stageGoal 6:00 · targetMin 360 저장 · 앞 5칸 피치 그대로 + 오늘 6번째 칸만 버터(#E8CF82) · 저장 후 아침카페 자동 이동(v77) · 스크롤 0 · 범례 0",
+   "ok": true,
+   "detail": "{'toast': '오늘 성공! 🌅', 'cafe': ['아침카페', True], 'log': {'status': 'done', 'met': True, 'minutes': 5, 'level': 2, 'mission': 'reward_photo', 'reward': '따뜻한 물 한 잔', 'photoAt': '2026-12-27T21:38:26.747Z', 'photo': '', 'stampTone': 1, 'stageIdx': 1, 'stageLevel': 2, 'stageTotal': 6, 'stageClock': '6:40', 'stageStart': '6:50', 'stageGoal': '6:00', 'targetMin': 360, 'at': 1798407508267, 'reason': '', 'reasonKey': '', 'difficulty': ''}, 'tones': ['0', '0', '0', '0', '0', '1'], 'colors': ['rgb(231, 177, 143)', 'rgb(231, 177, 143)', 'rgb(231, 177, 143)', 'rgb(231, 177, 143)', 'rgb(231, 177, 143)', 'rgb(232, 207, 130)'], 'layout': [780, 0, 360, 14, 0]}"
+  },
+  {
+   "name": "C1 360×780 6:48 첫 기상 인증(6:50 ±10분) → 오늘 기록에 stampTone 0 · stageIdx 0 · stageLevel 1 · stageTotal 6 · stageClock 6:50 · stageStart/Goal 저장 · 도장 1칸 피치(#E7B18F) · 2번째 칸 '다음' · 스크롤 0 · 카드↔탭바 14px · 범례 0 · 저장 후 아침카페 자동 이동",
+   "ok": true,
+   "detail": "{'cafe': ['아침카페', True, '오늘 성공! 🌅'], 'log': {'status': 'done', 'met': True, 'minutes': 2, 'level': 1, 'mission': 'reward_photo', 'reward': '따뜻한 물 한 잔', 'photoAt': '2026-12-27T21:48:24.070Z', 'photo': '', 'stampTone': 0, 'stageIdx': 0, 'stageLevel': 1, 'stageTotal': 6, 'stageClock': '6:50', 'stageStart': '6:50', 'stageGoal': '6:00', 'targetMin': 360, 'at': 1798408105586, 'reason': '', 'reasonKey': '', 'difficulty': ''}, 'tones': ['0'], 'colors': ['rgb(231, 177, 143)'], 'rp': '오늘도 성공했어요!', 'layout': [780, 0, 360, 14, 0], 'tabs': ['오늘', '아침카페']}"
+  },
+  {
+   "name": "C2 390×844 시간 외(10:24) 저장 → 도장 0칸 그대로('0 / 66일') · '늦었지만 함께한 아침' · 시간 외 토스트 + 아침카페 자동 이동(v77) · 범례 0 · 스크롤 0 · 카드↔탭바 14px",
+   "ok": true,
+   "detail": "{'cafe': ['아침카페', '시간 외라 도장 없이 아침카페에 올렸어요.'], 'log': {'status': 'offtime', 'met': False, 'minutes': 0, 'level': 1, 'mission': 'reward_photo', 'reward': '따뜻한 물 한 잔', 'photoAt': '2026-12-28T01:24:24.123Z', 'photo': 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/4gHYSUNDX1BST0ZJTEUAAQEAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADb/2wBDAAkGBwgHBgkIBwgKCgkLDRYPDQwMDRsUFRAWIB0iIiAdHx8kKDQsJCYxJx8fLT0tMTU3Ojo6Iys/RD84QzQ5Ojf/2wBDAQoKCg0MDRoPDxo3JR8lNzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzf/wAARCAHgAeADASIAAhEBAxEB/8QAGwABAQACAwEAAAAAAAAAAAAAAAIFBgEDBAf/xABOEAABBAECBAMFAwULCQgDAAAAAQIDEQQFEgYhMVETQWEHFCJxgTKRoRUjdLGyFhcmM0JScnOSk9I1NlWCoqSzwdEIJFNUVmLT8CXD4f/EABoBAQADAQEBAAAAAAAAAAAAAAABAgMEBQb/xAAuEQEAAwACAQMCBQMEAwAAAAAAAQIRAxIhBDFBE2EiMlFxgbHB8BQ0kaFCUlP/2gAMAwEAAhEDEQA/ANTAB82+RAAAAAAAAAAAAAAAAAAAAAA"
+  },
+  {
+   "name": "D1 360×780 4단계(6:30→6:00) 습관 만들기 — 1/4 '6:30 → 6:00 · 4단계' · 도장판 66칸(6·20·40 · 라벨 6일/20일/40일) · 오늘 '[1단계] 6:30 기상' · 스크롤 0 · 범례 0",
+   "ok": true,
+   "detail": "{'flow': '6:30→6:00·4단계', 'habit': {'currentLevel': 1, 'levels': 4, 'wakeStart': '아침 6시 30분', 'goal': '아침 6시', 'created': '2026-12-28', 'logKeys': []}, 'groups': [6, 20, 40], 'labels': ['6일', '20일', '40일'], 'hero': '6:30기상', 'layout': [780, 0, 14, 0]}"
+  },
+  {
+   "name": "D2 360×780 4단계 기록 매핑 — 1단계 피치(0) · 2단계 연두(2) · 3단계 민트(3) · 4단계 포레스트(5) — 6색 사이에 자연스럽게 매핑 · 스크롤 0",
+   "ok": true,
+   "detail": "{'tones': ['0', '2', '3', '5'], 'colors': ['rgb(231, 177, 143)', 'rgb(187, 211, 143)', 'rgb(139, 195, 160)', 'rgb(46, 107, 71)'], 'count': '4 / 66일', 'layout': [780, 0, 14]}"
+  },
+  {
+   "name": "D3 360×780 4단계 6:28 인증 저장 — 기록에 stampTone 0 · stageTotal 4 · stageClock 6:30 · stageStart 6:30 · stageGoal 6:00 · targetMin 360 저장 · 5번째 칸 피치 · 스크롤 0 · 카드↔탭바 14px",
+   "ok": true,
+   "detail": "{'log': {'status': 'done', 'met': True, 'minutes': 2, 'level': 1, 'mission': 'reward_photo', 'reward': '따뜻한 물 한 잔', 'photoAt': '2026-12-27T21:28:26.607Z', 'photo': '', 'stampTone': 0, 'stageIdx': 0, 'stageLevel': 1, 'stageTotal': 4, 'stageClock': '6:30', 'stageStart': '6:30', 'stageGoal': '6:00', 'targetMin': 360, 'at': 1798406908126, 'reason': '', 'reasonKey': '', 'difficulty': ''}, 'tones': ['0', '2', '3', '5', '0'], 'colors': ['rgb(231, 177, 143)', 'rgb(187, 211, 143)', 'rgb(139, 195, 160)', 'rgb(46, 107, 71)', 'rgb(231, 177, 143)'], 'layout': [780, 0, 14, 0]}"
+  },
+  {
+   "name": "H1 버전 20261228-78 — index.html ?v=20261228-78 · manifest.json ?v=20261228-78 · data.js version '20261228-78' · sw.js CACHE 'habitgarden-20261228-78'(이전 77 캐시 아님)",
+   "ok": true,
+   "detail": "[('idx78', True), ('man78', True), ('data', True), [\"var CACHE = 'habitgarden-20261228-78';\"]]"
+  },
+  {
+   "name": "H2 6색 코드 — WAKE_STAMP_TONES 6색 선언 · wakeStageStampMeta(저장 스냅샷) · wakeStampToneOfLog(저장 색 우선→단계 매핑→폴백) · 도장 칸 data-tone · wakeMissionDone 시간 내/외 모두 stageMeta 저장 · wakeCourseHtml 에 범례 없음",
+   "ok": true,
+   "detail": "{'tones': True, 'meta': 213159, 'done': 214383, 'off': 213703, 'toneAttr': 36123, 'course': 36436}"
+  },
+  {
+   "name": "H3 CSS v20261228-78 블록 — data-tone 0~5 각각 지정색(#E7B18F·#E8CF82·#BBD38F·#8BC3A0·#5B9E75·#2E6B47) + 같은 계열 진한 안쪽 링(밝은 칸 대비) · 기존 is-next 규칙 유지",
+   "ok": true,
+   "detail": "{'css_ok': True, 'ring_ok': True, 'missing': []}"
+  },
+  {
+   "name": "H4 v77 회귀 코드 유지 — 저장 후 아침카페 자동 이동(goCafeAfterWakeSave 2회) · 오늘 메인 글씨(47/14·26·18.5) · 새싹 202~276 · 밝은 오크 #E2CEAE · 탭 '아침카페' · 미리보기 캡션 0 · 위저드·설정 글씨 확대 · 전광판 테이프 제거",
+   "ok": true,
+   "detail": "{'todayHero': True, 'oak': True, 'tab': True, 'goCafe': 2, 'ob': True}"
+  },
+  {
+   "name": "Z1 JS 오류·콘솔 에러 0건 (abacus·API 모두 로컬 모의 응답)",
+   "ok": true,
+   "detail": "[]"
+  }
+ ]
+}
