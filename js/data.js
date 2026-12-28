@@ -360,7 +360,7 @@ window.TM_DATA = (function () {
 
   var I18N = {
     ko: {
-      today: '오늘', growth: '성장', coach: 'AI 코치', group: '모임',
+      today: '오늘', growth: '성장', coach: 'AI 코치', group: '아침카페',
       settings: '설정', close: '닫기', save: '저장', cancel: '취소',
       todayLabel: '오늘의 작은 행동', expected: '예상', days: '일', thisWeek: '이번 주',
       done: '완료했어요!', partial: '조금만 했어요.', missed: '오늘은 못 했어요.',
@@ -386,7 +386,7 @@ window.TM_DATA = (function () {
   };
 
   return {
-    APP: { name: '아침나무', slogan: '작은 행동이 만드는 새로운 나.', motto: '66일간 아침나무 키우기', version: '20261228-74' },
+    APP: { name: '아침나무', slogan: '작은 행동이 만드는 새로운 나.', motto: '66일간 아침나무 키우기', version: '20261228-75' },
     TYPES: TYPES,
     THEMES: THEMES,
     CHIPS: CHIPS,

@@ -66,7 +66,7 @@
   ];
   function groupLabel(key) {
     for (var i = 0; i < GROUPS.length; i++) if (GROUPS[i].key === key) return GROUPS[i].label;
-    return '모임';
+    return '아침카페';
   }
   /* v20261228-67 → 72: 모임 닉네임 저장소(tinyme.nick.v1) — 온보딩(수정 포함) 3/4 이름 칸이 읽고 씁니다. */
   function storedNick() {
@@ -543,12 +543,12 @@
       /* v20261228-70: 오늘 카드 '시간 외 기상 기록' 안내를 한 줄로 정리 —
          두 줄로 접혀 '올렸어요.'만 외톨이로 남던 문구를 짧게 줄이고, 구분선·버튼과의 여백은 CSS에서 정돈합니다. */
       return '<div class="record-panel is-offtime">' +
-          '<div class="rp-head"><span class="mark" aria-hidden="true">·</span><span class="rp-line">시간 외 기상 기록</span></div>' +
-          '<p class="record-sub">도장 없이 모임 테이블에 올라갔어요</p>' +
+          '<div class="rp-head"><span class="mark" aria-hidden="true">·</span><span class="rp-line">늦었지만 함께한 아침</span></div>' +
+          '<p class="record-sub">도장 없이 아침카페에 올라갔어요</p>' +
         '</div>' + questActionsHtml(h);
     }
     if (log.status === 'done') {
-      line = '오늘도 해냈어요!';
+      line = '오늘도 성공했어요!';
       /* 완료 카드의 'LEVEL n · m분 실천 완료' 요약 줄은 중복이라 없앴습니다(v20261218-23). */
     } else if (log.status === 'partial' && log.met) {
       line = '최소 습관 달성';
@@ -1678,7 +1678,7 @@
       /* v20261228-71: 시간 외 안내를 짧은 한 줄로 정리(카메라 뷰). */
       var camNote = ws.inWindow
         ? '촬영 시각이 사진 아래에 자동으로 찍혀요.'
-        : '시간 외라 도장 없이 모임 테이블에 올라가요';
+        : '시간 외라 도장 없이 아침카페에 올라가요';
       /* v20261228-64: 사용자 요청('카메라닫기지워줘') — '찰칵' 아래 중복 '카메라 닫기' 링크를 삭제.
          라이브 카메라는 오른쪽 위 ✕ 닫기·배경 탭(closeSheet → stopWakeCamera)이나 촬영 완료(wakeCamSnap) 때 정상 종료됩니다. */
       return head + '<div class="wake-cam">' +
@@ -1704,7 +1704,7 @@
       /* 목표 시각 밖 — 도장은 없지만 사진은 모임 테이블에 올라가는 시간 외 기상 기록
          v20261228-71: 카메라 뷰와 같은 짧은 한 줄 안내로 통일 */
       return head + photoHtml +
-        '<p class="wake-offtime-note">시간 외라 도장 없이 모임 테이블에 올라가요</p>' +
+        '<p class="wake-offtime-note">시간 외라 도장 없이 아침카페에 올라가요</p>' +
         '<div class="sheet-foot"><button type="button" class="btn btn-primary" data-action="wakeMissionDone">기록 저장하기</button></div>' +
         retakeBtn;
     }
@@ -1714,8 +1714,8 @@
   function nickSheetHtml() {
     /* v20261227-63: 오른쪽 위 ✕ 가 이미 있어 왼쪽 아래 중복 '닫기' 링크를 삭제했습니다. */
     return '<div class="sheet-grip"></div><button type="button" class="icon-btn sheet-close" data-action="closeSheet" aria-label="닫기">✕</button>' +
-      '<p class="sheet-kicker">모임 닉네임</p><h3>어떤 닉네임으로 남길까요?</h3>' +
-      '<p class="sheet-desc">모임 테이블 사진과 한마디에 보이는 이름이에요. 이 기기에 저장되고 다음 글부터 바로 쓰여요.</p>' +
+      '<p class="sheet-kicker">아침카페 닉네임</p><h3>어떤 닉네임으로 남길까요?</h3>' +
+      '<p class="sheet-desc">아침카페 테이블 사진과 한마디에 보이는 이름이에요. 이 기기에 저장되고 다음 글부터 바로 쓰여요.</p>' +
       '<input type="text" class="field nick-input" id="nickInput" value="' + esc(anonNick()) + '" maxlength="16" placeholder="예: 햇살맘" autocomplete="off">' +
       '<div class="sheet-foot"><button type="button" class="btn btn-primary" data-action="saveNick">닉네임 저장</button></div>';
   }
@@ -3216,12 +3216,12 @@
     return '<div class="sheet-grip"></div><button type="button" class="icon-btn sheet-close" data-action="closeSheet" aria-label="닫기">✕</button>' +
       '<p class="sheet-kicker">오늘 기록</p><h3>' + dateLabel(S.today()) + '</h3>' +
       '<div class="record-table">' +
-      '<div class="record-row"><span class="rk">상태</span><span class="rv">' + (log.status === 'done' ? '완료' : log.status === 'partial' ? (log.met ? '최소 습관 달성' : '조금 함') : log.status === 'rest' ? '휴식' : log.status === 'offtime' ? '시간 외 기상 기록' : '미실천') + '</span></div>' +
+      '<div class="record-row"><span class="rk">상태</span><span class="rv">' + (log.status === 'done' ? '완료' : log.status === 'partial' ? (log.met ? '최소 습관 달성' : '조금 함') : log.status === 'rest' ? '휴식' : log.status === 'offtime' ? '늦었지만 함께한 아침' : '미실천') + '</span></div>' +
       '<div class="record-row"><span class="rk">단계</span><span class="rv">' + (log.level || h.currentLevel) + '단계</span></div>' +
-      (log.status === 'offtime' ? '<div class="record-row"><span class="rk">안내</span><span class="rv">시간 외라 도장 없이 모임 테이블에 올렸어요</span></div>' : '') +
+      (log.status === 'offtime' ? '<div class="record-row"><span class="rk">안내</span><span class="rv">시간 외라 도장 없이 아침카페에 올렸어요</span></div>' : '') +
       (log.status === 'missed' && log.reason ? '<div class="record-row"><span class="rk">이유</span><span class="rv">' + esc(log.reason) + '</span></div>' : '') +
       '</div>' +
-      (log.status === 'offtime' && log.photo ? '<div class="wake-prev wake-rec-photo"><img src="' + esc(log.photo) + '" alt="시간 외 기상 기록 사진"></div>' : '') +
+      (log.status === 'offtime' && log.photo ? '<div class="wake-prev wake-rec-photo"><img src="' + esc(log.photo) + '" alt="늦었지만 함께한 아침 사진"></div>' : '') +
       '<div class="sheet-foot"><button type="button" class="btn btn-primary" data-action="openRecord">다시 기록하기</button></div>';
   }
   /* 레벨 업 시 다음 레벨(LV.2~5)의 행동을 정하는 시트.
@@ -3886,7 +3886,7 @@
         addWakeTeamCheckin(h, 'photo', { reward: reward, photo: photo, takenAt: takenIso, hhmm: hhmm, stamped: true, offtime: true });
         render();
         /* v20261228-71: 시간 외 토스트도 카메라/미리보기 안내와 같은 짧은 한 줄로 통일 */
-        toast('시간 외라 도장 없이 모임 테이블에 올렸어요.');
+        toast('시간 외라 도장 없이 아침카페에 올렸어요.');
         return;
       }
       var before = S.xpOf(h);
