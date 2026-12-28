@@ -1,0 +1,73 @@
+{
+ "version": "20261228-70",
+ "passed": 13,
+ "total": 13,
+ "at": "2026-12-28T12:46:34+09:00",
+ "results": [
+  {
+   "name": "A1 360 기본 오늘(기록 없음) 유지 — 66칸(6·30·30) · '기상 인증하기' 하나 · record-panel 없음 · 한 화면(docH ≤ 780) · 상단 '아침나무' · 가로 넘침 0",
+   "ok": true,
+   "detail": "[66, 780, ['기상 인증하기']]"
+  },
+  {
+   "name": "A2 360 시간 외 카드 — 제목 '시간 외 기상 기록' · 설명 정확히 '도장 없이 모임 테이블에 올라갔어요' · 예전 긴 문구/외톨이 '올렸어요' 없음 · 도장 0 · '기상 인증하기' 유지",
+   "ok": true,
+   "detail": "[{'gap_div_head': 13.0, 'gap_head_sub': 7.0, 'gap_sub_btn': 16.0, 'gap_rp_act': 16.0, 'subLines': 1, 'sub': {'t': 604.8, 'b': 622.2, 'l': 100.7, 'r': 259.3, 'w': 158.6, 'h': 17.4, 'sh': 17, 'ch': 17, 'sw': 159, 'cw': 159, 'fs': '12px', 'lh': '17.4px', 'ws': 'nowrap', 'mt': '0px', 'pt': '0px', 'pb': '0px', 'bt': '0px', 'ta': 'center'}, 'card_b': 709.2, 'tabTop': 715, 'sw': 360}, '도장 없이 모임 테이블에 올라갔어요', 24]"
+  },
+  {
+   "name": "A3 360 설명 한 줄 — white-space nowrap · height == line-height(17.4px) · 줄 수 1.0 · scrollWidth ≤ clientWidth · 카드 안쪽 폭 안(넘침 0)",
+   "ok": true,
+   "detail": "[{'t': 604.8, 'b': 622.2, 'l': 100.7, 'r': 259.3, 'w': 158.6, 'h': 17.4, 'sh': 17, 'ch': 17, 'sw': 159, 'cw': 159, 'fs': '12px', 'lh': '17.4px', 'ws': 'nowrap', 'mt': '0px', 'pt': '0px', 'pb': '0px', 'bt': '0px', 'ta': 'center'}, {'t': 74, 'b': 709.2, 'l': 20, 'r': 340, 'w': 320, 'h': 635.2, 'sh': 633, 'ch': 633, 'sw': 364, 'cw': 318, 'fs': '16px', 'lh': '25.6px', 'ws': 'normal', 'mt': '10px', 'pt': '14px', 'pb': '12px', 'bt': '1px', 'ta': 'start'}]"
+  },
+  {
+   "name": "A4 360 여백·구분선 정돈 — 구분선→제목 12px(padding-top) · 제목→설명 7px · 설명→버튼 16px · 겹침 0 · 카드 하단 ≤ 탭바 상단",
+   "ok": true,
+   "detail": "{'gap_div_head': 13.0, 'gap_head_sub': 7.0, 'gap_sub_btn': 16.0, 'gap_rp_act': 16.0, 'subLines': 1, 'sub': {'t': 604.8, 'b': 622.2, 'l': 100.7, 'r': 259.3, 'w': 158.6, 'h': 17.4, 'sh': 17, 'ch': 17, 'sw': 159, 'cw': 159, 'fs': '12px', 'lh': '17.4px', 'ws': 'nowrap', 'mt': '0px', 'pt': '0px', 'pb': '0px', 'bt': '0px', 'ta': 'center'}, 'card_b': 709.2, 'tabTop': 715, 'sw': 360}"
+  },
+  {
+   "name": "A5 360 점 배지 균형 — 21px 원(#F6E7BE) 안 가운데 정렬된 5px 도트(#A67C24 · radius 50% · absolute 50%/50% · margin −2.5px) · 글자 '·'는 font-size 0으로 숨김",
+   "ok": true,
+   "detail": "[{'bg': 'rgb(246, 231, 190)', 'fs': '0px', 'pos': 'relative', 'w': '21px', 'h': '21px'}, {'content': '\"\"', 'w': '5px', 'h': '5px', 'bg': 'rgb(166, 124, 36)', 'radius': '50%', 'left': '10.5px', 'top': '10.5px', 'pos': 'absolute', 'ml': '-2.5px', 'mt': '-2.5px'}]"
+  },
+  {
+   "name": "B1 390 시간 외 카드 — 한 줄 설명(nowrap · 17.4px) · 제목/설명/버튼 여백(13/7/16px) · 겹침 0 · 도트 배지 · 카드 하단 ≤ 탭바 상단 · 가로 넘침 0",
+   "ok": true,
+   "detail": "{'gap_div_head': 13.0, 'gap_head_sub': 7.0, 'gap_sub_btn': 16.0, 'gap_rp_act': 16.0, 'subLines': 1, 'sub': {'t': 612.4, 'b': 629.8, 'l': 115.7, 'r': 274.3, 'w': 158.6, 'h': 17.4, 'sh': 17, 'ch': 17, 'sw': 159, 'cw': 159, 'fs': '12px', 'lh': '17.4px', 'ws': 'nowrap', 'mt': '0px', 'pt': '0px', 'pb': '0px', 'bt': '0px', 'ta': 'center'}, 'card_b': 718.8, 'tabTop': 779, 'sw': 390}"
+  },
+  {
+   "name": "B2 v69 모임 기능 유지 — 2열 큰 폴라로이드(.tbl-pola 1장 이상 · grid 2트랙) · 아침 전광판 테이블 안 맨 위 · 사진 object-fit:cover 꽉 채움 · 가로 넘침 0",
+   "ok": true,
+   "detail": "{'view': 'group', 'hasTable': True, 'hasBoard': True, 'hasGrid': True, 'boardInTable': True, 'boardFirst': True, 'polaCount': 1, 'gridCols': '179px 179px', 'coverOk': True, 'sw': 390}"
+  },
+  {
+   "name": "C1 시간 밖(10:24) 미리보기 — '기상 시각(6:40~7:00) 밖이에요 · 저장하면 도장 없이 모임 테이블에 올라가요.' · 버튼 '기록 저장하기' (기존 문구 그대로)",
+   "ok": true,
+   "detail": "{'note': '기상 시각(6:40~7:00) 밖이에요 · 저장하면 도장 없이 모임 테이블에 올라가요.', 'done': '기록 저장하기'}"
+  },
+  {
+   "name": "C2 '기록 저장하기' 직후 오늘 카드 — 새 한 줄 문구 · 토스트 기존 문구 유지 · 도장 0 · 0 / 66일 · '기상 인증하기' 유지",
+   "ok": true,
+   "detail": "[{'gap_div_head': 13.0, 'gap_head_sub': 7.0, 'gap_sub_btn': 16.0, 'gap_rp_act': 16.0, 'subLines': 1, 'sub': {'t': 604.8, 'b': 622.2, 'l': 100.7, 'r': 259.3, 'w': 158.6, 'h': 17.4, 'sh': 17, 'ch': 17, 'sw': 159, 'cw': 159, 'fs': '12px', 'lh': '17.4px', 'ws': 'nowrap', 'mt': '0px', 'pt': '0px', 'pb': '0px', 'bt': '0px', 'ta': 'center'}, 'card_b': 709.2, 'tabTop': 715, 'sw': 360}, '기상 시각(6:40~7:00) 밖이라 도장은 안 찍혔지만 모임 테이블에 올렸어요.', '수정1단계6:50기상11시 50분 전에 자기·주말에도 비슷하게 일어나기·핸드폰 멀리 두기0 / 66일6일30일30일·시간 외"
+  },
+  {
+   "name": "D1 성공(done) 패널 스타일 그대로 — is-cleared · 제목 '✓ 오늘도 해냈어요!' · record-panel margin-top 9px · padding-top 8px · 설명 없음 · 카드 안에 들어옴 · 가로 넘침 0",
+   "ok": true,
+   "detail": "['✓오늘도 해냈어요!', '9px', '8px', 589.8, 602.8]"
+  },
+  {
+   "name": "H1 버전 20261228-70 — index.html ?v=20261228-70 · manifest.json ?v=20261228-70 · data.js version '20261228-70' · sw.js CACHE 'habitgarden-20261228-70'(이전 69 캐시 아님)",
+   "ok": true,
+   "detail": "[True, True, True, [\"var CACHE = 'habitgarden-20261228-70';\"]]"
+  },
+  {
+   "name": "H2 새 문구·스타일 반영 — app.js 에 '도장 없이 모임 테이블에 올라갔어요' 존재 · 예전 '밖이라 도장은 안 찍혔지만 모임 테이블에 올렸어요.'(오늘 카드) 제거 · styles.css 에 .record-panel.is-offtime 한 줄(nowrap) 규칙 존재",
+   "ok": true,
+   "detail": "[True, True]"
+  },
+  {
+   "name": "Z1 JS 오류·콘솔 에러 0건 (abacus·API 모두 로컬 모의 응답)",
+   "ok": true,
+   "detail": "[]"
+  }
+ ]
+}

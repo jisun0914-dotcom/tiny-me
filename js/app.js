@@ -536,10 +536,11 @@
        성공 도장·연속일·선물상자는 그대로 없고, 사진은 모임 테이블에만 올라갑니다.
        기상 시각 안에 다시 찍으면 성공으로 바뀔 수 있게 '기상 인증하기' 버튼을 함께 둠니다. */
     if (log.status === 'offtime') {
-      var ow = h.type === 'wake' ? wakeWindowOf(h) : null;
+      /* v20261228-70: 오늘 카드 '시간 외 기상 기록' 안내를 한 줄로 정리 —
+         두 줄로 접혀 '올렸어요.'만 외톨이로 남던 문구를 짧게 줄이고, 구분선·버튼과의 여백은 CSS에서 정돈합니다. */
       return '<div class="record-panel is-offtime">' +
           '<div class="rp-head"><span class="mark" aria-hidden="true">·</span><span class="rp-line">시간 외 기상 기록</span></div>' +
-          '<p class="record-sub">기상 시각(' + esc(ow ? ow.label : '') + ') 밖이라 도장은 안 찍혔지만 모임 테이블에 올렸어요.</p>' +
+          '<p class="record-sub">도장 없이 모임 테이블에 올라갔어요</p>' +
         '</div>' + questActionsHtml(h);
     }
     if (log.status === 'done') {

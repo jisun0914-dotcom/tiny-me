@@ -1578,8 +1578,14 @@ label.sheet-link{position:relative;display:block;cursor:pointer}
 .alarm-play.is-playing{background:var(--sage);border-color:var(--sage);color:#fff}
 /* 시간 외 기상 기록(목표 시각 ±10분 밖) — 성공 도장 없이 본인 기록에만 */
 .wake-offtime-note{margin-top:10px;text-align:center;font-size:12px;line-height:1.5;color:#8A6B1F;letter-spacing:-.01em;word-break:keep-all}
+/* v20261228-70: 오늘 카드 시간 외 안내 한 줄 정리 — 구분선·제목·설명·버튼 사이 여백을 시원하게,
+   설명은 어떤 폰 폭(360·390)에서도 한 줄(nowrap)로 유지하고 점 배지는 가운데 정렬된 도트로 그립니다. */
+.record-panel.is-offtime{margin-top:13px;padding-top:12px;gap:7px}
 .record-panel.is-offtime .rp-head{color:#8A6B1F}
-.record-panel.is-offtime .rp-head .mark{background:#F6E7BE;color:#8A6B1F}
+.record-panel.is-offtime .rp-head .mark{position:relative;background:#F6E7BE;color:#8A6B1F;font-size:0;line-height:0}
+.record-panel.is-offtime .rp-head .mark::before{content:"";position:absolute;left:50%;top:50%;width:5px;height:5px;margin:-2.5px 0 0 -2.5px;border-radius:50%;background:#A67C24}
+.record-panel.is-offtime .record-sub{margin-top:0;font-size:12px;line-height:1.45;letter-spacing:-.015em;white-space:nowrap}
+.record-panel.is-offtime + .actions{margin-top:16px}
 .wake-rec-photo{margin-top:12px}
 
 /* ---------- v20261228-66 → 69 모임: 아침 전광판(우드 테이블 안 맨 위 크림색 종이 띠 · 작은 테이프 두 쪽) · 폴라로이드 원터치 좋아요(♥) ---------- */
