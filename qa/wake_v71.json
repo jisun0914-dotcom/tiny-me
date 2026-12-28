@@ -1,0 +1,113 @@
+{
+ "version": "20261228-71",
+ "passed": 21,
+ "total": 21,
+ "at": "2026-12-28T13:07:03+09:00",
+ "results": [
+  {
+   "name": "A1 3/4 온보딩 '닉네임' 유지 — 라벨 '닉네임' · aria '닉네임' · placeholder '예: 룩말♡' · maxlength 16 · 기상송 6곡 · 4칸 '3 / 4' · '모임 이름' 없음",
+   "ok": true,
+   "detail": "['닉네임', '3 / 4']"
+  },
+  {
+   "name": "A2 360 기본 오늘(기록 없음) 유지 — 66칸(6·30·30) · '기상 인증하기' 하나 · record-panel 없음 · 한 화면(docH ≤ 780) · 상단 '아침나무' · 가로 넘침 0",
+   "ok": true,
+   "detail": "[66, 780, ['기상 인증하기']]"
+  },
+  {
+   "name": "A3 360 시트 열기(카메라 전) — 제목 '보상 사진 찍기' · 캡션 '기상 인증 · 6:40~7:00' · 보상 '커피한잔' · '📷 보상 사진 찍기'(wakeCameraOpen) · 잠금/연습 없음 · 시간 외 안내 없음",
+   "ok": true,
+   "detail": "['보상 사진 찍기', {'tag': 'BUTTON', 'action': 'wakeCameraOpen', 'txt': '📷 보상 사진 찍기', 'rect': {'t': 700, 'b': 758, 'l': 20, 'r': 340, 'w': 320, 'h': 58, 'sw': 318, 'cw': 318, 'sh': 56, 'ch': 56, 'fs': '16px', 'lh': 'normal', 'ws': 'normal', 'mt': '16px', 'mb': '0px', 'pb': '0px', 'pt': '0px', 'ta': 'center'}}, None, None]"
+  },
+  {
+   "name": "A4 360 라이브 카메라 뷰(시간 밖 10:24) — #wakeCamVideo live · '📸 찰칵' · 하단 안내 정확히 '시간 외라 도장 없이 모임 테이블에 올라가요' · 예전 긴 문구 제거 · ✕ 1개 · '연습' 0",
+   "ok": true,
+   "detail": "{'note': {'txt': '시간 외라 도장 없이 모임 테이블에 올라가요', 'ws': 'nowrap', 'fs': '11px', 'lh': '16.5px', 'h': 16.5, 'lines': 1, 'textW': 196.7, 'l': 20, 'r': 340, 'b': 758, 'mt': '9px'}, 'sheet': {'b': 780, 'w': 360, 'padB': 22}, 'innerH': 780, 'sw': 360, 'gap_snap_note': 9.0, 'tracks': ['live']}"
+  },
+  {
+   "name": "A5 360 카메라 뷰 안내 한 줄 — nowrap · 11px/16.5px · height == line-height(1줄) · 글자 폭 ≤ 시트 안쪽(320px) · 찰칵과 9px 간격 · 시트 하단 22px 여백 위(뷰포트 바닥과 겹침 0)",
+   "ok": true,
+   "detail": "{'note': {'txt': '시간 외라 도장 없이 모임 테이블에 올라가요', 'ws': 'nowrap', 'fs': '11px', 'lh': '16.5px', 'h': 16.5, 'lines': 1, 'textW': 196.7, 'l': 20, 'r': 340, 'b': 758, 'mt': '9px'}, 'sheet': {'b': 780, 'w': 360, 'padB': 22}, 'innerH': 780, 'sw': 360, 'gap_snap_note': 9.0, 'tracks': ['live']}"
+  },
+  {
+   "name": "A6 360 시간 밖 미리보기 — '기록 저장하기' · '사진 다시 찍기' · 캡션 '2026.12.28 10:24' · 하단 안내 정확히 '시간 외라 도장 없이 모임 테이블에 올라가요' · 예전 긴 문구 제거 · '기상 인증 완료' 0",
+   "ok": true,
+   "detail": "{'note': {'txt': '시간 외라 도장 없이 모임 테이블에 올라가요', 'ws': 'nowrap', 'fs': '12px', 'lh': '18px', 'h': 18, 'lines': 1, 'textW': 195.1, 'l': 20, 'r': 340, 'b': 656, 'mt': '10px'}, 'sheet': {'b': 780, 'w': 360, 'padB': 22}, 'innerH': 780, 'sw': 360, 'gap_cap_note': 10, 'gap_note_foot': 18, 'doneBtn': '기록 저장하기', 'prevCap': '2026.12.28 10:24'}"
+  },
+  {
+   "name": "A7 360 미리보기 안내 한 줄 — nowrap · 12px/18px · height == line-height(1줄) · 글자 폭 ≤ 시트 안쪽(320px) · 캡션과 10px·버튼과 18px 간격 · 시트 하단 22px 여백 위(겹침 0)",
+   "ok": true,
+   "detail": "{'note': {'txt': '시간 외라 도장 없이 모임 테이블에 올라가요', 'ws': 'nowrap', 'fs': '12px', 'lh': '18px', 'h': 18, 'lines': 1, 'textW': 195.1, 'l': 20, 'r': 340, 'b': 656, 'mt': '10px'}, 'sheet': {'b': 780, 'w': 360, 'padB': 22}, 'innerH': 780, 'sw': 360, 'gap_cap_note': 10, 'gap_note_foot': 18, 'doneBtn': '기록 저장하기', 'prevCap': '2026.12.28 10:24'}"
+  },
+  {
+   "name": "A8 '기록 저장하기' 직후 — 토스트 '시간 외라 도장 없이 모임 테이블에 올렸어요.' · 오늘 카드 v70 문구 '도장 없이 모임 테이블에 올라갔어요' 한 줄 유지 · 도장 0 · 0 / 66일 · '기상 인증하기' 유지",
+   "ok": true,
+   "detail": "[{'gap_div_head': 13.0, 'gap_head_sub': 7.0, 'gap_sub_btn': 16.0, 'gap_rp_act': 16.0, 'subLines': 1, 'sub': {'t': 604.8, 'b': 622.2, 'l': 100.7, 'r': 259.3, 'w': 158.6, 'h': 17.4, 'sh': 17, 'ch': 17, 'sw': 159, 'cw': 159, 'fs': '12px', 'lh': '17.4px', 'ws': 'nowrap', 'mt': '0px', 'pt': '0px', 'pb': '0px', 'bt': '0px', 'ta': 'center'}, 'card_b': 709.2, 'tabTop': 715, 'sw': 360}, '시간 외라 도장 없이 모임 테이블에 올렸어요.', '수정1단계6:50기상11시 50분 전에 자기·주말에도 비슷하게 일어나기·핸드폰 멀리 두기0 / 66일6일30일30일·시간 외 기상 기록도장 없이 모임 테이블에 올라갔어요기상 인증하기']"
+  },
+  {
+   "name": "A9 오늘 기록 시트 — 상태 '시간 외 기상 기록' · 안내 '시간 외라 도장 없이 모임 테이블에 올렸어요' · 예전 '기상 시각 밖이라...' 없음 · 시간 외 사진 표시 · '다시 기록하기' · 가로 넘침 0",
+   "ok": true,
+   "detail": "[[{'k': '상태', 'v': '시간 외 기상 기록'}, {'k': '단계', 'v': '1단계'}, {'k': '안내', 'v': '시간 외라 도장 없이 모임 테이블에 올렸어요'}], True, '다시 기록하기']"
+  },
+  {
+   "name": "B1 390 라이브 카메라 뷰(10:24) — 안내 '시간 외라 도장 없이 모임 테이블에 올라가요' 한 줄(nowrap · 16.5px · 글자 폭 ≤ 350px) · 찰칵과 9px · 시트 하단 22px 여백 위 · 가로 넘침 0",
+   "ok": true,
+   "detail": "{'note': {'txt': '시간 외라 도장 없이 모임 테이블에 올라가요', 'ws': 'nowrap', 'fs': '11px', 'lh': '16.5px', 'h': 16.5, 'lines': 1, 'textW': 196.7, 'l': 20, 'r': 370, 'b': 822, 'mt': '9px'}, 'sheet': {'b': 844, 'w': 390, 'padB': 22}, 'innerH': 844, 'sw': 390, 'gap_snap_note': 9.0, 'tracks': ['live']}"
+  },
+  {
+   "name": "B2 390 시간 밖 미리보기 — 안내 '시간 외라 도장 없이 모임 테이블에 올라가요' 한 줄(nowrap · 18px · 글자 폭 ≤ 350px) · 캡션/버튼 간격 · 시트 하단 22px 여백 위 · '기록 저장하기' · 가로 넘침 0",
+   "ok": true,
+   "detail": "{'note': {'txt': '시간 외라 도장 없이 모임 테이블에 올라가요', 'ws': 'nowrap', 'fs': '12px', 'lh': '18px', 'h': 18, 'lines': 1, 'textW': 195.1, 'l': 20, 'r': 370, 'b': 720, 'mt': '10px'}, 'sheet': {'b': 844, 'w': 390, 'padB': 22}, 'innerH': 844, 'sw': 390, 'gap_cap_note': 10, 'gap_note_foot': 18, 'doneBtn': '기록 저장하기', 'prevCap': '2026.12.28 10:24'}"
+  },
+  {
+   "name": "B3 v70 오늘 카드 회귀(390) — 제목 '시간 외 기상 기록' · 설명 '도장 없이 모임 테이블에 올라갔어요' 한 줄(nowrap · 17.4px) · 여백 13/7/16 · 카드 하단 ≤ 탭바 · 가로 넘침 0",
+   "ok": true,
+   "detail": "{'gap_div_head': 13.0, 'gap_head_sub': 7.0, 'gap_sub_btn': 16.0, 'gap_rp_act': 16.0, 'subLines': 1, 'sub': {'t': 612.4, 'b': 629.8, 'l': 115.7, 'r': 274.3, 'w': 158.6, 'h': 17.4, 'sh': 17, 'ch': 17, 'sw': 159, 'cw': 159, 'fs': '12px', 'lh': '17.4px', 'ws': 'nowrap', 'mt': '0px', 'pt': '0px', 'pb': '0px', 'bt': '0px', 'ta': 'center'}, 'card_b': 718.8, 'tabTop': 779, 'sw': 390}"
+  },
+  {
+   "name": "B4 v69 모임 기능 유지 — 2열 큰 폴라로이드(.tbl-pola 1장 이상 · grid 2트랙) · 아침 전광판 테이블 안 맨 위 · 사진 object-fit:cover 꽉 채움 · 가로 넘침 0",
+   "ok": true,
+   "detail": "{'view': 'group', 'hasTable': True, 'hasBoard': True, 'hasGrid': True, 'boardInTable': True, 'boardFirst': True, 'polaCount': 1, 'gridCols': '179px 179px', 'coverOk': True, 'sw': 390}"
+  },
+  {
+   "name": "B5 설정·방문자 통계(3712) 유지 — '닉네임 변경'(룩말♡) · 방문자 통계 맨 아래 · 비밀번호 시트 → 3712 → 오늘 56명 · 누적 1,234명 · 앱 실행 7명 · abacus 요청 전부 모의(실제 카운터 0)",
+   "ok": true,
+   "detail": "[{'nickVal': '룩말♡', 'statsInLast': True, 'noVisitorMain': True, 'sw': 390}, {'h3': '방문자 통계', 'today': '56명', 'total': '1,234명', 'install': '7명'}, ['visitors-total', 'visitors-20261228', 'app-installs-total'], []]"
+  },
+  {
+   "name": "C1 시간 안(6:48) 라이브 카메라 뷰 — 안내 '촬영 시각이 사진 아래에 자동으로 찍혀요.' 한 줄(nowrap · 16.5px) · 시간 외 안내 없음 · 찰칵 · ✕ 1개",
+   "ok": true,
+   "detail": "[{'note': {'txt': '촬영 시각이 사진 아래에 자동으로 찍혀요.', 'ws': 'nowrap', 'fs': '11px', 'lh': '16.5px', 'h': 16.5, 'lines': 1, 'textW': 186.8, 'l': 20, 'r': 340, 'b': 758, 'mt': '9px'}, 'sheet': {'b': 780, 'w': 360, 'padB': 22}, 'innerH': 780, 'sw': 360}, '촬영 시각이 사진 아래에 자동으로 찍혀요.']"
+  },
+  {
+   "name": "C2 시간 안(6:48) 미리보기 — '기상 인증 완료' 버튼 · 시간 외 안내(.wake-offtime-note) 없음 · 캡션 '2026.12.28 06:48' · '기록 저장하기' 0",
+   "ok": true,
+   "detail": "[{'t': 674, 'b': 728, 'l': 20, 'r': 340, 'w': 320, 'h': 54, 'sw': 318, 'cw': 318, 'sh': 52, 'ch': 52, 'fs': '15.5px', 'lh': 'normal', 'ws': 'normal', 'mt': '0px', 'mb': '0px', 'pb': '0px', 'pt': '0px', 'ta': 'center', 'txt': '기상 인증 완료'}, None, {'t': 637.6, 'b': 656, 'l': 20, 'r': 340, 'w': 320, 'h': 18.4, 'sw': 320, 'cw': 320, 'sh': 18, 'ch': 18, 'fs': '11.5px', 'lh': '18.4px', 'ws': 'normal', 'mt': '7px', 'mb': '0px', 'pb': '0px', 'pt': '0px', 'ta': 'center', 'txt': '2026.12.28 06:48'}]"
+  },
+  {
+   "name": "D1 성공(done) 패널 스타일 그대로 — is-cleared · 제목 '✓ 오늘도 해냈어요!' · record-panel margin-top 9px · padding-top 8px · 설명 없음 · 카드 안에 들어옴 · 가로 넘침 0",
+   "ok": true,
+   "detail": "['✓오늘도 해냈어요!', '9px', '8px', 589.8, 602.8]"
+  },
+  {
+   "name": "H1 버전 20261228-71 — index.html ?v=20261228-71 · manifest.json ?v=20261228-71 · data.js version '20261228-71' · sw.js CACHE 'habitgarden-20261228-71'(이전 70 캐시 아님)",
+   "ok": true,
+   "detail": "[True, True, True, [\"var CACHE = 'habitgarden-20261228-71';\"]]"
+  },
+  {
+   "name": "H2 새 시간 외 문구 반영 — app.js 카메라/미리보기 '시간 외라 도장 없이 모임 테이블에 올라가요' 2곳 · 토스트/오늘 기록 시트 '시간 외라 도장 없이 모임 테이블에 올렸어요' 2곳 · 예전 긴 문구 4종 제거",
+   "ok": true,
+   "detail": "[2, 2, False, False]"
+  },
+  {
+   "name": "H3 시트 하단 안내 한 줄 스타일 — .wake-shot-note · .wake-offtime-note 둘 다 white-space:nowrap · v69 워터마크(wake-wm · logo.webp) 유지",
+   "ok": true,
+   "detail": "['margin-top:9px;text-align:center;font-size:11px;line-height:1.5;color:var(--faint);letter-spacing:-.005em;white-space:no', 'margin-top:10px;text-align:center;font-size:12px;line-height:1.5;color:#8A6B1F;letter-spacing:-.01em;white-space:nowrap}']"
+  },
+  {
+   "name": "Z1 JS 오류·콘솔 에러 0건 (abacus·API 모두 로컬 모의 응답)",
+   "ok": true,
+   "detail": "[]"
+  }
+ ]
+}

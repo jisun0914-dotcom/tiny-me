@@ -1564,9 +1564,10 @@
       return head + '<p class="wake-preparing">사진을 준비하는 중…</p>';
     }
     if (wm.camera === 'live') {
+      /* v20261228-71: 시간 외 안내를 짧은 한 줄로 정리(카메라 뷰). */
       var camNote = ws.inWindow
         ? '촬영 시각이 사진 아래에 자동으로 찍혀요.'
-        : '지금은 기상 시각(' + ws.label + ') 밖이에요. 찍은 사진은 도장 없이 모임 테이블에 올라가요.';
+        : '시간 외라 도장 없이 모임 테이블에 올라가요';
       /* v20261228-64: 사용자 요청('카메라닫기지워줘') — '찰칵' 아래 중복 '카메라 닫기' 링크를 삭제.
          라이브 카메라는 오른쪽 위 ✕ 닫기·배경 탭(closeSheet → stopWakeCamera)이나 촬영 완료(wakeCamSnap) 때 정상 종료됩니다. */
       return head + '<div class="wake-cam">' +
@@ -1589,9 +1590,10 @@
           '<div class="sheet-foot"><button type="button" class="btn btn-primary" data-action="wakeMissionDone">기상 인증 완료</button></div>' +
           retakeBtn;
       }
-      /* 목표 시각 밖 — 도장은 없지만 사진은 모임 테이블에 올라가는 시간 외 기상 기록 */
+      /* 목표 시각 밖 — 도장은 없지만 사진은 모임 테이블에 올라가는 시간 외 기상 기록
+         v20261228-71: 카메라 뷰와 같은 짧은 한 줄 안내로 통일 */
       return head + photoHtml +
-        '<p class="wake-offtime-note">기상 시각(' + esc(ws.label) + ') 밖이에요 · 저장하면 도장 없이 모임 테이블에 올라가요.</p>' +
+        '<p class="wake-offtime-note">시간 외라 도장 없이 모임 테이블에 올라가요</p>' +
         '<div class="sheet-foot"><button type="button" class="btn btn-primary" data-action="wakeMissionDone">기록 저장하기</button></div>' +
         retakeBtn;
     }
@@ -3112,7 +3114,7 @@
       '<div class="record-table">' +
       '<div class="record-row"><span class="rk">상태</span><span class="rv">' + (log.status === 'done' ? '완료' : log.status === 'partial' ? (log.met ? '최소 습관 달성' : '조금 함') : log.status === 'rest' ? '휴식' : log.status === 'offtime' ? '시간 외 기상 기록' : '미실천') + '</span></div>' +
       '<div class="record-row"><span class="rk">단계</span><span class="rv">' + (log.level || h.currentLevel) + '단계</span></div>' +
-      (log.status === 'offtime' ? '<div class="record-row"><span class="rk">안내</span><span class="rv">기상 시각 밖이라 도장은 안 찍혔지만 모임 테이블에 올렸어요</span></div>' : '') +
+      (log.status === 'offtime' ? '<div class="record-row"><span class="rk">안내</span><span class="rv">시간 외라 도장 없이 모임 테이블에 올렸어요</span></div>' : '') +
       (log.status === 'missed' && log.reason ? '<div class="record-row"><span class="rk">이유</span><span class="rv">' + esc(log.reason) + '</span></div>' : '') +
       '</div>' +
       (log.status === 'offtime' && log.photo ? '<div class="wake-prev wake-rec-photo"><img src="' + esc(log.photo) + '" alt="시간 외 기상 기록 사진"></div>' : '') +
@@ -3764,7 +3766,6 @@
       var photo = wm.photo;
       var takenIso = wm.takenAt || takenAt.toISOString();
       var todayK = todayKey();
-      var ws = wakeWindowState(h, takenAt);
       if (!wm.alarmStopped) { wm.alarmStopped = true; notifyWakeAlarmStop(); }
       /* 이미 오늘 성공 인증을 마쳤으면 뒤에 찍은 시간 외 사진으로 성공 기록을 덮지 않습니다. */
       if (S.isSuccess(S.logOf(h.id, todayK))) {
@@ -3780,7 +3781,8 @@
         S.setLog(h.id, todayK, { status: 'offtime', met: false, minutes: 0, level: h.currentLevel, mission: 'reward_photo', reward: reward, photoAt: takenIso, photo: photo });
         addWakeTeamCheckin(h, 'photo', { reward: reward, photo: photo, takenAt: takenIso, hhmm: hhmm, stamped: true, offtime: true });
         render();
-        toast('기상 시각(' + ws.label + ') 밖이라 도장은 안 찍혔지만 모임 테이블에 올렸어요.');
+        /* v20261228-71: 시간 외 토스트도 카메라/미리보기 안내와 같은 짧은 한 줄로 통일 */
+        toast('시간 외라 도장 없이 모임 테이블에 올렸어요.');
         return;
       }
       var before = S.xpOf(h);
