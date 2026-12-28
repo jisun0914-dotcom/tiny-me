@@ -2,7 +2,7 @@
  "version": "20261228-66",
  "passed": 57,
  "total": 57,
- "at": "2026-12-28T10:17:56+09:00",
+ "at": "2026-12-28T10:21:41+09:00",
  "results": [
   {
    "name": "A1 설정 '기상송' 섹션 — '모임'(닉네임 변경) 바로 아래 · 6곡(acoustic·energetic·instrumental·comic·hiphop·classic) 각각 곡명·한 줄 설명·미리듣기 버튼 · 기본 선택 acoustic 1개 · 알람 사용 기본 ON · 가로 넘침 0",
@@ -22,12 +22,12 @@
   {
    "name": "A3 미리듣기 ▶ 탭 → acoustic 곡(audio/morning-tree-alarm-v1-acoustic.mp3) 요청 200(audio) · 그 버튼만 '■ 정지'·is-playing·aria-pressed=true · 나머지 4곡은 '▶ 미리듣기'",
    "ok": true,
-   "detail": "[[('■ 정지', True), ('▶ 미리듣기', False), ('▶ 미리듣기', False), ('▶ 미리듣기', False), ('▶ 미리듣기', False), ('▶ 미리듣기', False)], [{'tag': 'A:', 'url': 'morning-tree-alarm-v1-acoustic.mp3', 'status': 200, 'ct': 'audio/mpeg'}]]"
+   "detail": "[[('■ 정지', True), ('▶ 미리듣기', False), ('▶ 미리듣기', False), ('▶ 미리듣기', False), ('▶ 미리듣기', False), ('▶ 미리듣기', False)], [{'tag': 'A:', 'url': 'morning-tree-alarm-v1-acoustic.mp3', 'status': 206, 'ct': 'audio/mp3'}]]"
   },
   {
    "name": "A4 재생 중 다른 곡(comic) ▶ 탭 → acoustic 정지('▶ 미리듣기'·is-playing 0) · comic만 '■ 정지' · comic 요청 200 · 한 번에 한 곡만 재생",
    "ok": true,
-   "detail": "[[('▶ 미리듣기', False), ('▶ 미리듣기', False), ('▶ 미리듣기', False), ('■ 정지', True), ('▶ 미리듣기', False), ('▶ 미리듣기', False)], [{'tag': 'A:', 'url': 'morning-tree-alarm-v4-comic.mp3', 'status': 200, 'ct': 'audio/mpeg'}]]"
+   "detail": "[[('▶ 미리듣기', False), ('▶ 미리듣기', False), ('▶ 미리듣기', False), ('■ 정지', True), ('▶ 미리듣기', False), ('▶ 미리듣기', False)], [{'tag': 'A:', 'url': 'morning-tree-alarm-v4-comic.mp3', 'status': 206, 'ct': 'audio/mp3'}]]"
   },
   {
    "name": "A5 재생 중인 곡(comic)을 다시 탭 → 정지 — 6곡 모두 '▶ 미리듣기' · is-playing 0 · aria-pressed=false",
@@ -67,7 +67,7 @@
   {
    "name": "A11b '은은한 모닝 클래식'(classic) 미리듣기 ▶ → audio/morning-tree-alarm-v7-classic-v2.mp3 요청 200(audio) · classic만 '■ 정지'·is-playing · 나머지 5곡 정지",
    "ok": true,
-   "detail": "[[('acoustic', '▶ 미리듣기', False), ('energetic', '▶ 미리듣기', False), ('instrumental', '▶ 미리듣기', False), ('comic', '▶ 미리듣기', False), ('hiphop', '▶ 미리듣기', False), ('classic', '■ 정지', True)], [{'tag': 'A:', 'url': 'morning-tree-alarm-v7-classic-v2.mp3', 'status': 200, 'ct': 'audio/mpeg'}]]"
+   "detail": "[[('acoustic', '▶ 미리듣기', False), ('energetic', '▶ 미리듣기', False), ('instrumental', '▶ 미리듣기', False), ('comic', '▶ 미리듣기', False), ('hiphop', '▶ 미리듣기', False), ('classic', '■ 정지', True)], [{'tag': 'A:', 'url': 'morning-tree-alarm-v7-classic-v2.mp3', 'status': 206, 'ct': 'audio/mp3'}]]"
   },
   {
    "name": "A11c '은은한 모닝 클래식' 선택 → is-on·aria-checked 이동 · tinyme.alarm.v1 soundId 'classic' · syncAlarmConfig {enabled:true, soundId:'classic', targetTime:'6:50', wakeWindowMin:10} · 안내 토스트",
@@ -77,7 +77,7 @@
   {
    "name": "A12 기상송 6곡 MP3 정적 서빙 — audio/morning-tree-alarm-v{1..5}-*.mp3 · v7-classic 모두 200 · audio/mpeg · 1MB 내외 · sw.js 캐시 habitgarden-20261228-66 · 프리캐시(ASSETS)에 audio 없음",
    "ok": true,
-   "detail": "[[('morning-tree-alarm-v1-acoustic.mp3', 200, 'audio/mpeg', 1077440), ('morning-tree-alarm-v2-energetic.mp3', 200, 'audio/mpeg', 1102784), ('morning-tree-alarm-v3-instrumental.mp3', 200, 'audio/mpeg', 1213952), ('morning-tree-alarm-v4-comic.mp3', 200, 'audio/mpeg', 1090112), ('morning-tree-alarm-v5-hiphop.mp3', 200, 'audio/mpeg', 1094144), ('morning-tree-alarm-v7-classic-v2.mp3', 200, 'audio/mpeg'"
+   "detail": "[[('morning-tree-alarm-v1-acoustic.mp3', 200, 'audio/mp3', 1077440), ('morning-tree-alarm-v2-energetic.mp3', 200, 'audio/mp3', 1102784), ('morning-tree-alarm-v3-instrumental.mp3', 200, 'audio/mp3', 1213952), ('morning-tree-alarm-v4-comic.mp3', 200, 'audio/mp3', 1090112), ('morning-tree-alarm-v5-hiphop.mp3', 200, 'audio/mp3', 1094144), ('morning-tree-alarm-v7-classic-v2.mp3', 200, 'audio/mp3', 1160"
   },
   {
    "name": "A13 390×844 — 기상송 6곡 모두 표시 · 한 줄 설명 유지 · 가로 넘침 0 · 미리듣기 버튼 곡 줄 안",
@@ -152,7 +152,7 @@
   {
    "name": "C11 모임 테이블에 내 폴라로이드 — 사진(.cafe-photo) · '나' 라벨 · 우상단 '아침나무' 로고(data-stamped=1) · 빈 커피잔은 우하단 1개",
    "ok": true,
-   "detail": "[{'cls': 'tbl-seat is-seated is-mine', 'rect': {'top': 173, 'bottom': 296, 'left': 16, 'right': 125, 'w': 109, 'h': 123}, 'pola': {'top': 175, 'bottom': 294, 'left': 20, 'right': 121, 'w': 101, 'h': 119}, 'spot': None, 'dataId': '701', 'action': 'likeTeamPost', 'pressed': 'false', 'aria': '꾸준한 · 06:48 좋아요', 'like': None, 'likeOn': False, 'likeAria': None, 'likeRect': None, 'pop': False, 'liked': F"
+   "detail": "[{'cls': 'tbl-seat is-seated is-mine', 'rect': {'top': 173, 'bottom': 296, 'left': 16, 'right': 125, 'w': 109, 'h': 123}, 'pola': {'top': 175, 'bottom': 294, 'left': 20, 'right': 121, 'w': 101, 'h': 119}, 'spot': None, 'dataId': '701', 'action': 'likeTeamPost', 'pressed': 'false', 'aria': '용기있는 · 06:48 좋아요', 'like': None, 'likeOn': False, 'likeAria': None, 'likeRect': None, 'pop': False, 'liked': "
   },
   {
    "name": "C12 시간 밖 기록(08:05·offtime·도장 0) 뒤 시간 안(06:48)에 다시 찍으면 '기상 인증 완료'로 성공 — 도장 1칸 · log 'done' · checkins 1 · habit_group_cheers POST 1회",
@@ -207,17 +207,17 @@
   {
    "name": "F2 전광판 탭 → 한마디 입력 시트(아침 전광판 · 오늘 아침 한마디 · maxlength 30 · '올리기') → 등록 즉시 전광판에 반영 · localStorage 저장 · '전광판에 올렸어요.'",
    "ok": true,
-   "detail": "[{'h3': '오늘 아침 한마디', 'kicker': '아침 전광판', 'input': {'maxlength': 30, 'placeholder': '예: 오늘도 힘내요!', 'type': 'text'}, 'btn': '올리기', 'closeBtns': 1}, '8 / 30', {'rect': {'top': 133, 'bottom': 167, 'left': 20, 'right': 340, 'w': 320, 'h': 34}, 'cls': 'tbl-board', 'empty': False, 'action': 'openBoardSay', 'aria': '아침 전광판 · 차분한: 오늘도 힘내요! · 눌러서 한마디 남기기', 'txt': '차분한: 오늘도 힘내요!·차분한: 오늘도 힘내요!·차분한: 오늘도 힘내요!·차"
+   "detail": "[{'h3': '오늘 아침 한마디', 'kicker': '아침 전광판', 'input': {'maxlength': 30, 'placeholder': '예: 오늘도 힘내요!', 'type': 'text'}, 'btn': '올리기', 'closeBtns': 1}, '8 / 30', {'rect': {'top': 133, 'bottom': 167, 'left': 20, 'right': 340, 'w': 320, 'h': 34}, 'cls': 'tbl-board', 'empty': False, 'action': 'openBoardSay', 'aria': '아침 전광판 · 반짝이는: 오늘도 힘내요! · 눌러서 한마디 남기기', 'txt': '반짝이는: 오늘도 힘내요!·반짝이는: 오늘도 힘내요!·반짝이는: 오늘도 힘내"
   },
   {
    "name": "F3 전광판이 왼쪽으로 천천히 무한 흐름 — CSS animation tblBoardScroll · linear · infinite · 16~48초 · 한 벌이 창 폭보다 길어 빈칸 없이 이어짐(2벌 복제) · 크림색 반투명 띠 · 가로 넘침 0",
    "ok": true,
-   "detail": "['tblBoardScroll', '24s', [460, 300], 'linear-gradient(rgba(255, 250, 236, 0.92) 0%, rgba(250, 240, 219, 0.86) 100%)']"
+   "detail": "['tblBoardScroll', '25s', [500, 300], 'linear-gradient(rgba(255, 250, 236, 0.92) 0%, rgba(250, 240, 219, 0.86) 100%)']"
   },
   {
    "name": "F4 두 번째 한마디 등록 — 최신이 앞에 오고 '·'로 이어 흐름 · 새로고침 후에도 두 한마디 그대로·로컬 유지",
    "ok": true,
-   "detail": "['차분한: 따뜻한 라떼 한 잔·차분한: 오늘도 힘내요!·차분한: 따뜻한 라떼 한 잔·차분한: 오늘도 힘내요!', '차분한: 따뜻한 라떼 한 잔·차분한: 오늘도 힘내요!·차분한: 따뜻한 라떼 한 잔·차분한: 오늘도 힘내요!']"
+   "detail": "['반짝이는: 따뜻한 라떼 한 잔·반짝이는: 오늘도 힘내요!·반짝이는: 따뜻한 라떼 한 잔·반짝이는: 오늘도 힘내요!', '반짝이는: 따뜻한 라떼 한 잔·반짝이는: 오늘도 힘내요!·반짝이는: 따뜻한 라떼 한 잔·반짝이는: 오늘도 힘내요!']"
   },
   {
    "name": "F5 폴라로이드 사진 탭 → 댓글창·확대 시트가 열리지 않고 좋아요(♥) 숫자만 올라감 — ♥ 2 → ♥ 3 · is-on · ❤️ 팝 애니메이션 · aria-pressed=true · 로컬 likes[501] · habit_group_cheers PATCH cheers=3",
