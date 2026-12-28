@@ -68,8 +68,25 @@
     for (var i = 0; i < GROUPS.length; i++) if (GROUPS[i].key === key) return GROUPS[i].label;
     return '모임';
   }
+  /* v20261228-67: 모임 닉네임 저장소(tinyme.nick.v1) — 설정 '닉네임 변경'과 온보딩 3/4 이름 칸이 같은 값을 씁니다. */
+  function storedNick() {
+    try { return String(localStorage.getItem('tinyme.nick.v1') || '').replace(/\s+/g, ' ').trim().slice(0, 16); } catch (e) { return ''; }
+  }
+  function applyNickname(v) {
+    var nv = String(v || '').replace(/\s+/g, ' ').trim().slice(0, 16);
+    if (!nv) return '';
+    try { localStorage.setItem('tinyme.nick.v1', nv); } catch (e) {}
+    /* 이 기기에 남긴 내 인증의 닉네임도 함께 바꿔 내 폴라로이드에 바로 반영합니다. */
+    try {
+      var nst = wakeTeamsLocal(), nch = false;
+      (nst.checkins || []).forEach(function (x) { if (x && x.nickname !== nv) { x.nickname = nv; nch = true; } });
+      if (nch) wakeTeamsSave(nst);
+    } catch (e1) {}
+    return nv;
+  }
   function anonNick() {
-    try { var v = localStorage.getItem('tinyme.nick.v1'); if (v) return v; } catch (e) {}
+    var v = storedNick();
+    if (v) return v;
     var A = ['용기있는', '따뜻한', '꾸준한', '반짝이는', '차분한', '씩씩한', '다정한', '성실한'];
     var B = ['새싹', '나무', '산들바람', '햇살', '열매', '물방울', '잎사귀', '별'];
     var n = A[Math.floor(Math.random() * A.length)] + ' ' + B[Math.floor(Math.random() * B.length)] + ' ' + (10 + Math.floor(Math.random() * 90));
@@ -507,14 +524,14 @@
   function questRecordHtml(h, log) {
     var cleared = S.isSuccess(log);
     var line = '', sub = '', missed = false, mark = '✓';
-    /* v20261228-66: 목표 시각(±10분) 밖에 찍은 사진은 '시간 외 기상 기록' —
-       성공 도장·연속일은 그대로이고 본인 기록에만 남깁니다.
+    /* v20261228-66 → 67: 목표 시각(±10분) 밖에 찍은 사진은 '시간 외 기상 기록' —
+       성공 도장·연속일·선물상자는 그대로 없고, 사진은 모임 테이블에만 올라갑니다.
        기상 시각 안에 다시 찍으면 성공으로 바뀔 수 있게 '기상 인증하기' 버튼을 함께 둠니다. */
     if (log.status === 'offtime') {
       var ow = h.type === 'wake' ? wakeWindowOf(h) : null;
       return '<div class="record-panel is-offtime">' +
           '<div class="rp-head"><span class="mark" aria-hidden="true">·</span><span class="rp-line">시간 외 기상 기록</span></div>' +
-          '<p class="record-sub">기상 시각(' + esc(ow ? ow.label : '') + ') 밖이라 본인 기록에만 남겼어요</p>' +
+          '<p class="record-sub">기상 시각(' + esc(ow ? ow.label : '') + ') 밖이라 도장은 안 찍혔지만 모임 테이블에 올렸어요.</p>' +
         '</div>' + questActionsHtml(h);
     }
     if (log.status === 'done') {
@@ -1058,10 +1075,12 @@
       /* v20261227-62: 내 인증은 이 기기의 최신 닉네임을 우선 표시(닉네임 변경 직후 내 폴라로이드에도 바로 반영) */
       out.push({
         id: id, nickname: (L && L.nickname) ? L.nickname : (r.nickname || '익명'), cheers: parseInt(r.cheers, 10) || 0,
-        created_at: (L && L.created_at) || r.created_at || '', streak: parseInt(r.streak, 10) || 0,
-        days: parseInt(r.days, 10) || 0, mine: !!L,
-        message: String(r.message || (L && L.message) || ''),
+        created_at: (L && L.created_at) || r.created_at || '',
+        streak: parseInt((L && L.streak != null) ? L.streak : r.streak, 10) || 0,
+        days: parseInt((L && L.days != null) ? L.days : r.days, 10) || 0, mine: !!L,
+        message: String((L && L.message) || r.message || ''),
         photo: (L && L.photo) || '', stamped: !!(L && L.stamped), reward: (L && L.reward) || '',
+        offtime: !!(L && L.offtime),
         taken_at: (L && L.taken_at) || '', target: (L && L.target) || '',
         comments: teamCommentsOf(id, r)
       });
@@ -1102,16 +1121,21 @@
   }
   /* v20261227-57: 보상 사진 인증 완료 → 내 시간대 팀 오늘 기상 인증 (로컬 즉시 + 서버 비동기)
      사진(타임스탬프 각인)은 이 기기 localStorage에 보관하고, 서버 row에는 시각·보상 텍스트만 남깁니다
-     (habit_group_cheers에 사진 컬럼/Storage 버킷이 아직 없음). */
+     (habit_group_cheers에 사진 컬럼/Storage 버킷이 아직 없음).
+     v20261228-67: 목표 시각(±10분) 밖 사진(offtime)도 모임 테이블에 올립니다(도장·연속일은 그대로 없음).
+     하루 한 자리 업서트 — 이미 오늘 자리가 있으면 새 카드를 만들지 않고 그 자리를 갱신합니다:
+       · 시간 외 자리 위에 시간 안 사진이 오면 → 같은 자리를 최신 성공 사진으로 갱신(offtime 해제 · 좋아요 유지)
+       · 시간 외 자리 위에 시간 외 사진이 다시 오면 → 사진·시각만 교체
+       · 성공 자리 위에 시간 외 사진은 올리지 않음(null) */
   function addWakeTeamCheckin(h, method, extra) {
     if (!h || h.type !== 'wake') return null;
     extra = extra || {};
     var time = S.wakeLevelTime(h) || '6:50';
     var key = wakeTeamOfTime(time);
     var store = wakeTeamsLocal();
-    var exists = store.checkins.some(function (x) { return x && x.group_key === key && x.date === todayKey(); });
-    if (exists) return null;
-    var m = S.metrics(h);
+    var today = todayKey();
+    var exists = store.checkins.filter(function (x) { return x && x.group_key === key && x.date === today; })[0] || null;
+    var isOff = !!extra.offtime;
     var takenAt = extra.takenAt || new Date().toISOString();
     var photo = extra.photo || '';
     var reward = extra.reward || '';
@@ -1119,16 +1143,38 @@
     var msg = method === 'photo'
       ? ('기상 인증 · ' + hhmm + (reward ? ' · ' + reward : ''))
       : '물 한 잔 마시고 기상 인증';
+    var m = S.metrics(h);
+    if (exists) {
+      if (!exists.offtime) return null;
+      exists.nickname = anonNick();
+      exists.message = msg;
+      exists.days = m.successDays || 0; exists.streak = S.comboOf(h);
+      exists.created_at = takenAt; exists.taken_at = takenAt;
+      exists.reward = reward; exists.target = time; exists.level = h.currentLevel;
+      exists.method = method || 'tap';
+      if (photo) { exists.photo = photo; if (extra.stamped) exists.stamped = 1; }
+      if (isOff) exists.offtime = 1; else { try { delete exists.offtime; } catch (eDel) {} }
+      wakeTeamsSave(store);
+      if (/^\d+$/.test(String(exists.id))) {
+        fetch(GROUP_URL + '?id=eq.' + encodeURIComponent(exists.id), {
+          method: 'PATCH',
+          headers: { apikey: GROUP_KEY, Authorization: 'Bearer ' + GROUP_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+          body: JSON.stringify({ message: exists.message, days: exists.days, streak: exists.streak })
+        }).catch(function () {});
+      }
+      return exists;
+    }
     var rec = {
       id: 'lw' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
       group_key: key, nickname: anonNick(), message: msg,
       cheers: 0, days: m.successDays || 0, streak: S.comboOf(h),
-      created_at: takenAt, date: todayKey(), mine: true, method: method || 'tap',
+      created_at: takenAt, date: today, mine: true, method: method || 'tap',
       reward: reward, taken_at: takenAt, target: time, level: h.currentLevel
     };
     if (photo) rec.photo = photo;
     /* v20261228-65: 새로 합성한 사진에는 오른쪽 위 '아침나무' 로고가 이미 들어 있음(canvas) — CSS 워터마크는 옅게만 겹칩니다 */
     if (photo && extra.stamped) rec.stamped = 1;
+    if (isOff) rec.offtime = 1;
     store.checkins.push(rec);
     wakeTeamsSave(store);
     var payload = {
@@ -1147,7 +1193,7 @@
       if (!srec || srec.id == null) return;
       var st = wakeTeamsLocal();
       st.checkins.forEach(function (x) {
-        if (x && String(x.id) === String(rec.id)) { x.id = String(srec.id); x.remote = true; x.created_at = srec.created_at || x.created_at; }
+        if (x && String(x.id) === String(rec.id)) { x.id = String(srec.id); x.remote = true; if (!x.created_at) x.created_at = srec.created_at || ''; }
       });
       wakeTeamsSave(st);
       migrateTeamKey(rec.id, srec.id);
@@ -1155,6 +1201,29 @@
       if (ui.view === 'group') render();
     }).catch(function () { /* 오프라인이어도 이 기기 로컬 인증은 남습니다 */ });
     return rec;
+  }
+  /* v20261228-67: v66에서 이미 시간 외(offtime)로 찍어 둔 오늘 사진을 모임 테이블 자리에 올립니다.
+     앱을 열거나 모임 탭을 그릴 때 확인하며, 이미 자리가 있으면(성공 포함) 아무 일도 하지 않습니다. */
+  function syncOfftimeTeamCheckins() {
+    var today = todayKey();
+    var list = (S.habits ? S.habits() : []);
+    list.forEach(function (h) {
+      if (!h || h.type !== 'wake') return;
+      var log = S.logOf(h.id, today);
+      if (!log || log.status !== 'offtime' || !log.photo) return;
+      var key = S.wakeTeamKey(h);
+      var store = wakeTeamsLocal();
+      var cur = store.checkins.filter(function (x) { return x && x.group_key === key && x.date === today; })[0] || null;
+      if (cur && !cur.offtime) return;
+      var rawAt = log.photoAt || (log.at ? new Date(log.at).toISOString() : new Date().toISOString());
+      var dAt = new Date(rawAt);
+      var takenAt = isNaN(dAt.getTime()) ? new Date().toISOString() : dAt.toISOString();
+      if (cur && cur.photo === log.photo && cur.taken_at === takenAt) return;
+      addWakeTeamCheckin(h, 'photo', {
+        reward: log.reward || wakeRewardOf(h), photo: log.photo, takenAt: takenAt,
+        hhmm: teamClock(takenAt), stamped: true, offtime: true
+      });
+    });
   }
   /* v20261228-66: 아침 전광판 — 모임 테이블 맨 위 반투명 크림색 종이 띠.
      사람들이 남긴 한마디를 왼쪽으로 천천히 흘리고, 띠를 탭하면 한 줄 입력 시트가 열립니다.
@@ -1291,6 +1360,7 @@
     var id = String(it.id);
     var nm = teamFirstName(it.nickname);
     var tLabel = teamClock(it.taken_at || it.created_at);
+    var isOff = !!it.offtime;
     var shot = it.photo
       ? '<span class="tbl-shot"><span class="ph-fit"' + (it.stamped ? ' data-stamped="1"' : '') + '><img class="cafe-photo" src="' + esc(it.photo) + '" alt="" loading="lazy">' + wakeWmHtml() + '</span></span>'
       : '<span class="tbl-shot"><span class="ph-fit is-illus">' + cafeIllusHtml() + wakeWmHtml() + '</span></span>';
@@ -1301,13 +1371,15 @@
     if (liked && likeCnt < 1) likeCnt = 1;
     var badge = likeCnt > 0 ? '<span class="tbl-like num' + (liked ? ' is-on' : '') + '" aria-label="좋아요 ' + likeCnt + '"><span class="tbl-like-ic" aria-hidden="true">♥</span> ' + likeCnt + '</span>' : '';
     var pop = ui.team.justLiked === id ? '<span class="tbl-like-pop" aria-hidden="true">❤️</span>' : '';
-    return '<button type="button" class="tbl-seat is-seated' + (it.mine ? ' is-mine' : '') + (liked ? ' is-liked' : '') + '" data-action="likeTeamPost" data-id="' + esc(id) + '"' +
-        ' aria-label="' + esc(nm) + ' · ' + esc(tLabel) + (liked ? ' 좋아요 취소' : ' 좋아요') + '" aria-pressed="' + (liked ? 'true' : 'false') + '">' +
+    /* v20261228-67: 시간 외(도장 없이 올라온) 사진은 과한 배지 없이 — 점만 빈 링으로, 시각을 한 톤 옅게.
+       캡션 글자는 기본 카드와 똑같이 '• 닉네임 · HH:MM 나'입니다. */
+    return '<button type="button" class="tbl-seat is-seated' + (it.mine ? ' is-mine' : '') + (liked ? ' is-liked' : '') + (isOff ? ' is-offtime' : '') + '" data-action="likeTeamPost" data-id="' + esc(id) + '"' + (isOff ? ' data-offtime="1"' : '') +
+        ' aria-label="' + esc(nm) + ' · ' + esc(tLabel) + (isOff ? ' · 시간 외' : '') + (liked ? ' 좋아요 취소' : ' 좋아요') + '" aria-pressed="' + (liked ? 'true' : 'false') + '">' +
       '<span class="tbl-pola" style="--rot:' + (o.rot || 0) + 'deg">' +
         '<span class="tbl-tape" aria-hidden="true"></span>' +
         shot +
         '<span class="tbl-cap">' +
-          (it.mine ? '<i class="tbl-dot" aria-hidden="true"></i>' : '') +
+          (it.mine ? '<i class="tbl-dot' + (isOff ? ' is-off' : '') + '" aria-hidden="true"></i>' : '') +
           '<span class="tbl-nick">' + esc(nm) + '</span> <span class="tbl-time num">· ' + esc(tLabel) + '</span>' +
           (it.mine ? '<em class="tbl-me">나</em>' : '') +
         '</span>' +
@@ -1482,7 +1554,7 @@
     if (wm.camera === 'live') {
       var camNote = ws.inWindow
         ? '촬영 시각이 사진 아래에 자동으로 찍혀요.'
-        : '지금은 기상 시각(' + ws.label + ') 밖이에요. 찍은 사진은 본인 기록에만 남아요.';
+        : '지금은 기상 시각(' + ws.label + ') 밖이에요. 찍은 사진은 도장 없이 모임 테이블에 올라가요.';
       /* v20261228-64: 사용자 요청('카메라닫기지워줘') — '찰칵' 아래 중복 '카메라 닫기' 링크를 삭제.
          라이브 카메라는 오른쪽 위 ✕ 닫기·배경 탭(closeSheet → stopWakeCamera)이나 촬영 완료(wakeCamSnap) 때 정상 종료됩니다. */
       return head + '<div class="wake-cam">' +
@@ -1505,9 +1577,9 @@
           '<div class="sheet-foot"><button type="button" class="btn btn-primary" data-action="wakeMissionDone">기상 인증 완료</button></div>' +
           retakeBtn;
       }
-      /* 목표 시각 밖 — 저장하면 본인 기록에만 남는 시간 외 기상 기록 */
+      /* 목표 시각 밖 — 도장은 없지만 사진은 모임 테이블에 올라가는 시간 외 기상 기록 */
       return head + photoHtml +
-        '<p class="wake-offtime-note">기상 시각(' + esc(ws.label) + ') 밖이에요 · 저장하면 본인 기록에만 남아요.</p>' +
+        '<p class="wake-offtime-note">기상 시각(' + esc(ws.label) + ') 밖이에요 · 저장하면 도장 없이 모임 테이블에 올라가요.</p>' +
         '<div class="sheet-foot"><button type="button" class="btn btn-primary" data-action="wakeMissionDone">기록 저장하기</button></div>' +
         retakeBtn;
     }
@@ -1973,23 +2045,25 @@
     });
   }
 
-  /* ---------------- onboarding / editor (3단계 습관 설계) ---------------- */
+  /* ---------------- onboarding / editor (4단계 습관 설계, v20261228-67) ----------------
+     1/4 기상 시각 · 2/4 66일 사다리 · 3/4 이름과 기상송 · 4/4 환경과 보상(인증사진) */
   function scrollObTop() {
     var ov = overlayRoot.querySelector('.page-overlay');
     if (ov) ov.scrollTop = 0;
   }
   function obStepsHtml() {
     var o = ui.ob;
-    var segs = [1, 2, 3].map(function (n) {
+    var segs = [1, 2, 3, 4].map(function (n) {
       var cls = n < o.step ? 'done' : (n === o.step ? 'on' : '');
       return '<span class="ob-step-seg ' + cls + '"></span>';
     }).join('');
     /* v20261227-63: 상단 오른쪽 작은 '다음' 버튼을 없애고, 2/3 '다음'은 맨 아래
-       큰 초록 버튼(1/3·3/3 주 버튼과 같은 .btn.btn-primary.btn-game)으로 옮겼습니다. */
+       큰 초록 버튼(1/3·3/3 주 버튼과 같은 .btn.btn-primary.btn-game)으로 옮겼습니다.
+       v20261228-67: 4단계로 늘려 진행 막대 4칸 · 'N / 4'. */
     return '<div class="ob-steps">' +
       '<button type="button" class="ob-step-btn" data-action="obPrev"' + (o.step === 1 ? ' hidden' : '') + '>이전</button>' +
       '<div class="ob-step-mid"><div class="ob-step-track">' + segs + '</div>' +
-      '<div class="ob-step-meta"><b class="num">' + o.step + ' / 3</b></div></div>' +
+      '<div class="ob-step-meta"><b class="num">' + o.step + ' / 4</b></div></div>' +
       '</div>';
   }
   /* v20261226-54: 온보딩 1/3 — 메모장 입력칸·삐뚤한 칩을 걷어 내고
@@ -2499,9 +2573,9 @@
         '<input type="text" class="env-input" id="fEnv' + (i + 1) + '" value="' + esc(c.text) + '" maxlength="60" placeholder="' + esc(ph) + '" aria-label="환경 세팅 직접 추가 ' + (i + 1) + '" autocomplete="off">' +
         '<button type="button" class="env-del" data-action="removeEnvRow" data-idx="' + i + '" aria-label="환경 세팅 직접 추가 ' + (i + 1) + ' 삭제">×</button></div>';
     }).join('');
+    /* v20261228-67: 사용자 요청('세팅예시빼자') — '세팅 예시' 소제목을 빼고 항목 줄과 '+ 추가'만 둡니다. */
     return '<div class="t3-card env-block"><h2 class="t3-title env-head-title">환경 세팅</h2>' +
       '<p class="fhint env-guide">' + ENV_GUIDE + '</p>' +
-      (exVisible ? '<p class="env-ex-label">세팅 예시</p>' : '') +
       (exVisible ? '<div class="env-list env-ex-list">' + exHtml + '</div>' : '') +
       (cusHtml ? '<div class="env-list env-custom-list">' + cusHtml + '</div>' : '') +
       '<button type="button" class="env-add" data-action="addEnvRow">+ 추가</button></div>';
@@ -2530,19 +2604,36 @@
       '<div class="env-list">' + rows + '</div>' +
       '<button type="button" class="env-add" data-action="addEnvRow">+ 추가</button></div>';
   }
-  /* v20261226-54: ‘일어나서 하고 싶은 일 (즉시적 보상)’ — 환경 세팅과 같은 둥근 카드 + 같은 석션 제목. */
+  /* v20261226-54: ‘일어나서 하고 싶은 일’ — 환경 세팅과 같은 둥근 카드 + 같은 석션 제목.
+     v20261228-67: 사용자 문구 수정('일어나서하고싶은일(인증사진찍기)') — 제목을 '(인증사진 찍기)'로 바꿉니다. */
   function wakePurposeBlockHtml(d) {
     return '<div class="t3-card wake-purpose">' +
-      '<h2 class="t3-title wake-purpose-title">일어나서 하고 싶은 일 (즉시적 보상)</h2>' +
+      '<h2 class="t3-title wake-purpose-title">일어나서 하고 싶은 일 (인증사진 찍기)</h2>' +
       '<input type="text" class="field" id="fWakePurpose" value="' + esc(d.wakePurpose || '') + '" maxlength="40" placeholder="조용히 커피 한 잔" autocomplete="off">' +
       '</div>';
   }
+  /* v20261228-67: 3/4 신설 — '이름과 기상송을 정해요'.
+     모임 닉네임(tinyme.nick.v1) + 설정 → 기상송과 같은 6곡 · 알람 사용 토글 · 안내 띠 · 미리듣기.
+     기상송·알람 토글은 설정과 같은 저장소(tinyme.alarm.v1)를 바로 공유하고,
+     닉네임은 다음/저장 때 ui.ob.wakeNick → saveOb에서 tinyme.nick.v1로 확정합니다. */
   function obStep3Html() {
     var o = ui.ob, d = o.draft;
     if (!d) return obStep1Html();
-    /* v20261226-54: 3/3 재배치 —
-       제목 아래 2줄 안내 삭제 · 환경 세팅 헤드 강조 · 취침/주말 위로 이동 ·
-       ‘일어나서 하고 싶은 일 (즉시적 보상)’ · 맨 아래 ‘최종 목표’ 블록 삭제(goal 은 1/3 에서 고른 값 유지). */
+    var nickVal = (o.wakeNick != null) ? o.wakeNick : storedNick();
+    return '<div class="ob ob-step3">' +
+      '<h1 class="ob-h1-one">이름과 기상송을 정해요</h1>' +
+      '<div class="t3-card ob-nick">' +
+        '<h2 class="t3-title">모임 이름</h2>' +
+        '<input type="text" class="field" id="obNick" value="' + esc(nickVal) + '" maxlength="16" placeholder="예: 룩말♡" autocomplete="off" aria-label="모임 이름">' +
+      '</div>' +
+      alarmSettingsSectionHtml() +
+      '<div class="ob-actions"><button type="button" class="btn btn-primary btn-game" data-action="obNext">다음</button></div>' +
+      '</div>';
+  }
+  /* v20261228-67: 4/4 — 기존 3/3 '환경과 보상을 정해요'(환경 세팅 · 일어나서 하고 싶은 일 · 저장하기). */
+  function obStep4Html() {
+    var o = ui.ob, d = o.draft;
+    if (!d) return obStep1Html();
     return '<div class="ob ob-step3">' +
       '<h1 class="ob-h1-one">환경과 보상을 정해요</h1>' +
       envBlockHtml(d, '') +
@@ -2663,7 +2754,15 @@
     fillDraftLevels(o.draft);
     return true;
   }
+  /* v20261228-67: 3/4 이름 입력값을 ob에 보관합니다(저장 때 tinyme.nick.v1로 확정). */
   function collectStep3() {
+    var o = ui.ob;
+    if (!o) return;
+    var el = document.getElementById('obNick');
+    if (el) o.wakeNick = String(el.value || '').replace(/\s+/g, ' ').trim().slice(0, 16);
+  }
+  /* v20261228-67: 기존 3/3(환경 세팅 · 일어나서 하고 싶은 일) 입력을 모읍니다 — 이제 4/4. */
+  function collectStep4() {
     var o = ui.ob;
     if (!o || !o.draft) return;
     var g = val('fGoal');
@@ -2732,7 +2831,8 @@
     if (!o) return false;
     if (o.step === 1) return collectStep1();
     if (o.step === 2) return collectStep2(strict);
-    collectStep3();
+    if (o.step === 3) { collectStep3(); return true; }
+    collectStep4();
     return true;
   }
   function obHtml() {
@@ -2743,7 +2843,7 @@
       '<div class="ov-head"><span></span>' +
       (canClose ? '<button type="button" class="ov-close" data-action="closeOb" aria-label="닫기">✕</button>' : '') + '</div>' +
       obStepsHtml() +
-      (o.step === 1 ? obStep1Html() : (o.step === 2 ? obStep2Html() : obStep3Html())) +
+      (o.step === 1 ? obStep1Html() : (o.step === 2 ? obStep2Html() : (o.step === 3 ? obStep3Html() : obStep4Html()))) +
       '</div>';
   }
 
@@ -3000,7 +3100,7 @@
       '<div class="record-table">' +
       '<div class="record-row"><span class="rk">상태</span><span class="rv">' + (log.status === 'done' ? '완료' : log.status === 'partial' ? (log.met ? '최소 습관 달성' : '조금 함') : log.status === 'rest' ? '휴식' : log.status === 'offtime' ? '시간 외 기상 기록' : '미실천') + '</span></div>' +
       '<div class="record-row"><span class="rk">단계</span><span class="rv">' + (log.level || h.currentLevel) + '단계</span></div>' +
-      (log.status === 'offtime' ? '<div class="record-row"><span class="rk">안내</span><span class="rv">기상 시각 밖이라 본인 기록에만 남겼어요</span></div>' : '') +
+      (log.status === 'offtime' ? '<div class="record-row"><span class="rk">안내</span><span class="rv">기상 시각 밖이라 도장은 안 찍혔지만 모임 테이블에 올렸어요</span></div>' : '') +
       (log.status === 'missed' && log.reason ? '<div class="record-row"><span class="rk">이유</span><span class="rv">' + esc(log.reason) + '</span></div>' : '') +
       '</div>' +
       (log.status === 'offtime' && log.photo ? '<div class="wake-prev wake-rec-photo"><img src="' + esc(log.photo) + '" alt="시간 외 기상 기록 사진"></div>' : '') +
@@ -3299,13 +3399,7 @@
       var el = document.getElementById('nickInput');
       var v = String(el ? el.value : '').replace(/\s+/g, ' ').trim().slice(0, 16);
       if (!v) { toast('닉네임을 적어 주세요.'); if (el) el.focus(); return; }
-      try { localStorage.setItem('tinyme.nick.v1', v); } catch (e) {}
-      /* v20261227-62: 이 기기에 남긴 내 인증의 닉네임도 함께 바꿔 내 폴라로이드에 바로 반영합니다. */
-      try {
-        var nst = wakeTeamsLocal(), nch = false;
-        (nst.checkins || []).forEach(function (x) { if (x && x.nickname !== v) { x.nickname = v; nch = true; } });
-        if (nch) wakeTeamsSave(nst);
-      } catch (e1) {}
+      applyNickname(v);
       closeSheet();
       render();
       toast('닉네임을 "' + v + '"로 바꿨어요.');
@@ -3668,11 +3762,13 @@
         return;
       }
       if (!wm.official) {
-        /* v20261228-66: 목표 시각(±10분) 밖 — 시간 외 기상 기록(본인 기록에만 저장 · 모임 미등록 · 도장·연속일 변화 없음) */
+        /* v20261228-66 → 67: 목표 시각(±10분) 밖 — 시간 외 기상 기록.
+           도장·연속일·선물상자는 없지만 사진은 모임 테이블에 올라갑니다(offtime=1). */
         closeSheet();
         S.setLog(h.id, todayK, { status: 'offtime', met: false, minutes: 0, level: h.currentLevel, mission: 'reward_photo', reward: reward, photoAt: takenIso, photo: photo });
+        addWakeTeamCheckin(h, 'photo', { reward: reward, photo: photo, takenAt: takenIso, hhmm: hhmm, stamped: true, offtime: true });
         render();
-        toast('기상 시각(' + ws.label + ') 밖이라 본인 기록에만 남겼어요');
+        toast('기상 시각(' + ws.label + ') 밖이라 도장은 안 찍혔지만 모임 테이블에 올렸어요.');
         return;
       }
       var before = S.xpOf(h);
@@ -3737,7 +3833,7 @@
     addEnvRow: function () {
       var o = ui.ob;
       if (!o || !o.draft) return;
-      collectStep3();
+      collectStep4();
       if (o.draft.type === 'wake') {
         if (!Array.isArray(o.draft.wakeEnvCustom)) o.draft.wakeEnvCustom = [];
         var hints = envHintsOf(o, o.draft);
@@ -3763,7 +3859,7 @@
     removeEnvExRow: function (el) {
       var o = ui.ob;
       if (!o || !o.draft) return;
-      collectStep3();
+      collectStep4();
       var exs = wakeEnvExamples(o.draft);
       var idx = parseInt(el.dataset.idx, 10);
       if (!(idx >= 0 && idx < exs.length)) return;
@@ -3777,7 +3873,7 @@
     removeEnvRow: function (el) {
       var o = ui.ob;
       if (!o || !o.draft) return;
-      collectStep3();
+      collectStep4();
       if (o.draft.type === 'wake') {
         var cus = Array.isArray(o.draft.wakeEnvCustom) ? o.draft.wakeEnvCustom : [];
         var wi = parseInt(el.dataset.idx, 10);
@@ -3866,6 +3962,14 @@
       if (o.step === 2) {
         if (!collectStep2(true)) return;
         o.step = 3;
+        render();
+        scrollObTop();
+        return;
+      }
+      /* v20261228-67: 3/4 이름·기상송 → 4/4 환경·보상(인증사진) */
+      if (o.step === 3) {
+        collectStep3();
+        o.step = 4;
         render();
         scrollObTop();
       }
@@ -4257,14 +4361,14 @@
   }
   function startOb() {
     ui.settings = false;
-    ui.ob = { step: 1, goalText: '', wakeMin: OB_TIME_DEFAULT, wakeStartMin: OB_WAKE_START_DEFAULT, wakeField: 'goal', draft: null, editingId: null, themeTouched: false, busy: false, theme: S.nextTheme(S.habits()), stageLevel: 1, maxStage: 1, hints: null, envRows: 1, envHints: null };
+    ui.ob = { step: 1, goalText: '', wakeMin: OB_TIME_DEFAULT, wakeStartMin: OB_WAKE_START_DEFAULT, wakeField: 'goal', draft: null, editingId: null, themeTouched: false, busy: false, theme: S.nextTheme(S.habits()), stageLevel: 1, maxStage: 1, hints: null, envRows: 1, envHints: null, wakeNick: storedNick() };
     render();
   }
   function stepForField(focusId) {
     if (!focusId) return 1;
     if (focusId === 'fIdentity') return 1;
     if (/^f(Size|Act|When|Where|Reward)/.test(focusId)) return 2;
-    return 3;
+    return 4;
   }
   function startEdit(id, focusId) {
     var h = S.habit(id);
@@ -4282,7 +4386,8 @@
       editingId: h.id, themeTouched: false, busy: false, theme: h.theme || S.nextTheme(S.habits(), h.id),
       stageLevel: stLv, maxStage: h.levels.length || 5, hints: null,
       envRows: Math.max(1, (Array.isArray(h.envs) && h.envs.length) ? h.envs.length : 1),
-      envHints: ((D.TYPES[h.type] || D.TYPES.growth).envs || []).slice()
+      envHints: ((D.TYPES[h.type] || D.TYPES.growth).envs || []).slice(),
+      wakeNick: storedNick()
     };
     if (h.type === 'wake') {
       /* v20261227-55: 저장된 환경 항목 → '세팅 예시' 체크 상태 + 직접 추가 목록으로 나눔. */
@@ -4319,7 +4424,7 @@
     var need = [
       { step: 1, ok: !!String(d.identity || '').trim(), msg: '습관을 다시 설계해 주세요.', focus: 'obGoal' },
       { step: 2, ok: levelsOk, msg: '언제·어디서·행동 칸을 채워 주세요.' },
-      { step: 3, ok: !!String(d.goal || '').trim(), msg: '최종 목표를 적어 주세요.', focus: 'fGoal' }
+      { step: 4, ok: !!String(d.goal || '').trim(), msg: '최종 목표를 적어 주세요.', focus: 'fGoal' }
     ];
     var miss = need.filter(function (n) { return !n.ok; })[0];
     if (miss) {
@@ -4396,6 +4501,9 @@
       var wt = wakeActionText(started || draft);
       toast(wt ? ('습관을 시작했어요. 오늘 ' + wt + '부터 해볼까요?') : '습관을 시작했어요. 오늘 2분부터 해볼까요?');
     }
+    /* v20261228-67: 3/4에서 정한 모임 이름을 이 기기 닉네임(tinyme.nick.v1)으로 확정합니다. 비워 두면 기존/자동 이름 유지. */
+    var nickNew = String(ob.wakeNick != null ? ob.wakeNick : storedNick()).replace(/\s+/g, ' ').trim().slice(0, 16);
+    if (nickNew) applyNickname(nickNew);
     ui.ob = null;
     ui.view = 'today';
     ui.team.filter = null; ui.team.loadedKey = null; ui.team.loaded = false;
@@ -4412,7 +4520,7 @@
     var groupSec = document.getElementById('view-group');
     var tabbar = document.getElementById('tabbar');
     if (tabbar) tabbar.hidden = !has || !!ui.ob;
-    if (!has && !ui.ob) ui.ob = { step: 1, goalText: '', wakeMin: OB_TIME_DEFAULT, wakeStartMin: OB_WAKE_START_DEFAULT, wakeField: 'goal', draft: null, editingId: null, themeTouched: false, busy: false, theme: S.nextTheme(S.habits()), stageLevel: 1, maxStage: 1, hints: null, envRows: 1, envHints: null };
+    if (!has && !ui.ob) ui.ob = { step: 1, goalText: '', wakeMin: OB_TIME_DEFAULT, wakeStartMin: OB_WAKE_START_DEFAULT, wakeField: 'goal', draft: null, editingId: null, themeTouched: false, busy: false, theme: S.nextTheme(S.habits()), stageLevel: 1, maxStage: 1, hints: null, envRows: 1, envHints: null, wakeNick: storedNick() };
     overlayRoot.innerHTML = ui.ob ? obHtml() : (ui.coachOpen && has ? coachOverlayHtml() : (ui.settings && has ? settingsHtml() : ''));
     if (ui.view !== 'group') ui.view = 'today';
     todaySec.hidden = ui.view !== 'today';
@@ -4421,6 +4529,8 @@
     if (ui.view === 'today') fitIdentityLines();
     if (ui.view === 'group') {
       ui.team.filter = myTeamKey();
+      /* v20261228-67: v66에서 시간 외로만 저장해 둔 오늘 사진도 모임 테이블에 바로 보이게 */
+      syncOfftimeTeamCheckins();
       ensureTeamLoad();
       groupSec.innerHTML = viewTeamHtml();
       refreshTeamCardModal();
@@ -4811,6 +4921,8 @@
     if (!S.habits().length) {
       startOb();
     } else {
+      /* v20261228-67: 앱을 열면 v66에서 시간 외로 찍어 둔 오늘 사진도 모임 자리에 올려 둡니다. */
+      syncOfftimeTeamCheckins();
       render();
     }
     /* v20261227-60: 안드로이드 위젯(v1.6.0) '기상 인증하기' 딥링크 — #verify 또는 ?action=verify 로 오면
