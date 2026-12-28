@@ -407,7 +407,18 @@
     d = d || new Date();
     return d.getFullYear() + '.' + pad2n(d.getMonth() + 1) + '.' + pad2n(d.getDate()) + ' ' + pad2n(d.getHours()) + ':' + pad2n(d.getMinutes());
   }
-  /* 보상 사진을 최대 720px JPEG(quality 0.72)로 줄이고, 아래 딥그린 스크림 위에 촬영 시각·단계를 각인 */
+  /* v20261228-65: '아침나무' 로고 스탬프 — 보상 사진 Canvas 합성과 폴라로이드 CSS(.wake-wm)가 같은 도형·비율을 씁니다.
+     참고 TIME STAMP 워터마크처럼 사진 오른쪽 위에 얇고 반듯한 반투명 흰색 나무 심볼 + '아침나무'. */
+  var WAKE_WM_PATH = 'M12 2.4c-3.9 0-6.8 2.6-6.8 6 0 2.4 1.5 4.4 3.7 5.3v1.2h6.2v-1.2c2.2-.9 3.7-2.9 3.7-5.3 0-3.4-2.9-6-6.8-6ZM10.8 14.9h2.4v4.6c0 1.2-.5 1.9-1.2 1.9s-1.2-.7-1.2-1.9v-4.6Z';
+  function wakeWmHtml() {
+    return '<span class="wake-wm" aria-hidden="true"><svg viewBox="0 0 138 32" focusable="false">' +
+      '<path transform="translate(1 2) scale(1.2)" d="' + WAKE_WM_PATH + '"/>' +
+      '<text x="35" y="25" font-size="26" font-weight="600" letter-spacing="-.5">아침나무</text>' +
+    '</svg></span>';
+  }
+  /* 보상 사진을 최대 720px JPEG(quality 0.72)로 줄이고, 아래 딥그린 스크림 위에 촬영 시각을 각인
+     v20261228-65: 좌하단 보조 라벨('아침나무 · 1단계 6:50 · 연습')을 빼고 날짜·시간만 남깁니다.
+     오른쪽 위에는 '아침나무' 로고 스탬프를 합성합니다. */
   function stampWakePhoto(src, meta, cb) {
     var img = new Image();
     img.onload = function () {
@@ -431,7 +442,6 @@
         var big = Math.max(18, Math.round(cw * 0.062));
         var small = Math.max(11, Math.round(cw * 0.032));
         var bigBase = ch - pad;
-        var smallBase = bigBase - Math.round(big * 1.22);
         ctx.textAlign = 'left';
         ctx.textBaseline = 'alphabetic';
         ctx.shadowColor = 'rgba(0,0,0,0.5)';
@@ -440,15 +450,31 @@
         ctx.fillStyle = '#FFFFFF';
         ctx.font = '700 ' + big + 'px Pretendard, "Noto Sans KR", system-ui, -apple-system, sans-serif';
         ctx.fillText(meta.stamp || '', pad, bigBase);
-        ctx.font = '500 ' + small + 'px Pretendard, "Noto Sans KR", system-ui, -apple-system, sans-serif';
-        ctx.globalAlpha = 0.94;
-        ctx.fillText(meta.sub || '', pad, smallBase);
-        ctx.globalAlpha = 1;
         if (meta.badge) {
           ctx.textAlign = 'right';
           ctx.font = '700 ' + small + 'px Pretendard, "Noto Sans KR", system-ui, -apple-system, sans-serif';
           ctx.fillText(meta.badge, cw - pad, bigBase);
         }
+        /* v20261228-65: 오른쪽 위 '아침나무' 로고 스탬프 — CSS(.wake-wm)와 같은 비율(폭 26% · 오른쪽 4.8% · 위 4.2%) */
+        var wmW = Math.max(64, Math.round(cw * 0.26));
+        var wmS = wmW / 138;
+        ctx.save();
+        ctx.shadowColor = 'rgba(0,0,0,0.45)';
+        ctx.shadowBlur = Math.max(2, Math.round(wmW * 0.035));
+        ctx.shadowOffsetY = Math.max(1, Math.round(wmW * 0.012));
+        ctx.fillStyle = 'rgba(255,255,255,0.88)';
+        ctx.translate(cw - Math.round(cw * 0.048) - wmW, Math.round(ch * 0.042));
+        ctx.scale(wmS, wmS);
+        ctx.save();
+        ctx.translate(1, 2); ctx.scale(1.2, 1.2);
+        ctx.fill(new Path2D(WAKE_WM_PATH));
+        ctx.restore();
+        ctx.font = '600 26px Pretendard, "Noto Sans KR", system-ui, -apple-system, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'alphabetic';
+        try { ctx.letterSpacing = '-0.5px'; } catch (eLs) {}
+        ctx.fillText('아침나무', 35, 25);
+        ctx.restore();
         var out = cv.toDataURL('image/jpeg', 0.72);
         var b64 = out.replace(/^data:image\/jpeg;base64,/, '');
         var bytes = Math.round(b64.length * 3 / 4);
@@ -1010,7 +1036,7 @@
         created_at: (L && L.created_at) || r.created_at || '', streak: parseInt(r.streak, 10) || 0,
         days: parseInt(r.days, 10) || 0, mine: !!L,
         message: String(r.message || (L && L.message) || ''),
-        photo: (L && L.photo) || '', reward: (L && L.reward) || '',
+        photo: (L && L.photo) || '', stamped: !!(L && L.stamped), reward: (L && L.reward) || '',
         taken_at: (L && L.taken_at) || '', target: (L && L.target) || '',
         comments: teamCommentsOf(id, r)
       });
@@ -1076,6 +1102,8 @@
       reward: reward, taken_at: takenAt, target: time, level: h.currentLevel
     };
     if (photo) rec.photo = photo;
+    /* v20261228-65: 새로 합성한 사진에는 오른쪽 위 '아침나무' 로고가 이미 들어 있음(canvas) — CSS 워터마크는 옅게만 겹칩니다 */
+    if (photo && extra.stamped) rec.stamped = 1;
     store.checkins.push(rec);
     wakeTeamsSave(store);
     var payload = {
@@ -1120,7 +1148,8 @@
   var TBL_ROTS = [-2.4, 2.2, -1.6, 2.6, -2.0, 1.4, -1.2, 2.0, -2.6, 1.6];
   function tblSeatPlan(n) {
     /* v20261227-63: 사용자 요청('가로세줄 / 끝에 커피잔한개만보이게') — 가로 3열 롱테이블.
-       인증자 전원 + 맨 끝에 빈 커피잔 딱 1개 (0명이면 커피잔 1개, 1명이면 폴라로이드 1 + 커피잔 1, 8명이면 8 + 1) */
+       인증자 전원 + 빈 커피잔 딱 1개 (0명이면 커피잔 1개, 1명이면 폴라로이드 1 + 커피잔 1, 8명이면 8 + 1)
+       v20261228-65: 그 빈 커피잔은 그리드가 아니라 테이블 우하단 모서리(.tbl-cup-zone)에 놓입니다. */
     return { seated: n, empties: 1, total: n + 1 };
   }
   function cafeIllusHtml() {
@@ -1183,9 +1212,10 @@
     var nm = teamFirstName(it.nickname);
     var tLabel = teamClock(it.taken_at || it.created_at);
     var shot = it.photo
-      ? '<span class="tbl-shot"><img class="cafe-photo" src="' + esc(it.photo) + '" alt="" loading="lazy"></span>'
-      : '<span class="tbl-shot">' + cafeIllusHtml() + '</span>';
-    /* v20261227-62: 우상단 배지 — 응원(☕ N) 대신 한마디(댓글)가 있을 때만 '💬 N'(0개면 배지 없음) */
+      ? '<span class="tbl-shot"><span class="ph-fit"' + (it.stamped ? ' data-stamped="1"' : '') + '><img class="cafe-photo" src="' + esc(it.photo) + '" alt="" loading="lazy">' + wakeWmHtml() + '</span></span>'
+      : '<span class="tbl-shot"><span class="ph-fit is-illus">' + cafeIllusHtml() + wakeWmHtml() + '</span></span>';
+    /* v20261227-62: 배지 — 응원(☕ N) 대신 한마디(댓글)가 있을 때만 '💬 N'(0개면 배지 없음)
+       v20261228-65: 우상단은 '아침나무' 로고 자리라 배지는 왼쪽 위 모서리(.tbl-cheer)로 옮겼습니다. */
     var sayCount = (it.comments || []).length;
     var badge = sayCount > 0 ? '<span class="tbl-cheer num" aria-label="한마디 ' + sayCount + '">💬 ' + sayCount + '</span>' : '';
     return '<button type="button" class="tbl-seat is-seated' + (it.mine ? ' is-mine' : '') + '" data-action="openTeamCard" data-id="' + esc(id) + '"' +
@@ -1210,8 +1240,8 @@
     var rewardTxt = String(it.reward || rewardFromMessage(it.message) || '').trim();
     if (!rewardTxt) rewardTxt = it.mine ? wakeRewardOf(S.active()) : '기상 인증';
     var shot = it.photo
-      ? '<span class="cm-shot"><img class="cafe-photo" src="' + esc(it.photo) + '" alt="기상 인증 보상 사진' + (rewardTxt ? ' · ' + esc(rewardTxt) : '') + '"></span>'
-      : '<span class="cm-shot">' + cafeIllusHtml() + '</span>';
+      ? '<span class="cm-shot"><span class="ph-fit"' + (it.stamped ? ' data-stamped="1"' : '') + '><img class="cafe-photo" src="' + esc(it.photo) + '" alt="기상 인증 보상 사진' + (rewardTxt ? ' · ' + esc(rewardTxt) : '') + '">' + wakeWmHtml() + '</span></span>'
+      : '<span class="cm-shot"><span class="ph-fit is-illus">' + cafeIllusHtml() + wakeWmHtml() + '</span></span>';
     var says = it.comments || [];
     var saysHtml = says.length ? '<div class="cm-says">' + says.map(function (c) {
       return '<p class="cafe-say-item"><b>' + esc(teamFirstName(c.nickname || '익명')) + '</b>' + esc(c.message || '') + '</p>';
@@ -1245,10 +1275,11 @@
     var ordered = mineItem ? [mineItem].concat(others) : others.slice();
     var plan = tblSeatPlan(ordered.length);
     var seatsHtml = '';
+    var cupHtml = '';
     ordered.forEach(function (x, i) {
       seatsHtml += tblSeatHtml({ kind: 'seated', item: x, rot: TBL_ROTS[i % TBL_ROTS.length] });
     });
-    for (var k = 0; k < plan.empties; k++) seatsHtml += tblSeatHtml({ kind: 'empty', n: ordered.length + k });
+    for (var k = 0; k < plan.empties; k++) cupHtml += tblSeatHtml({ kind: 'empty', n: ordered.length + k });
     var countHtml = plan.seated > 0
       ? '<b class="num">' + plan.seated + '</b><span>명 함께</span>'
       : '<span>빈 테이블</span>';
@@ -1266,6 +1297,8 @@
       '</header>' +
       '<div class="tbl-table">' +
         '<div class="tbl-grid" role="group" aria-label="' + esc(time) + ' 롱테이블 · ' + countAria + '">' + seatsHtml + '</div>' +
+        /* v20261228-65: 빈 커피잔 1개는 그리드 흐름이 아니라 테이블 우하단 모서리(.tbl-cup-zone)에 놓습니다 — 인증자가 1~3명일 때도 1행 2열이 아니라 우하단 */
+        (cupHtml ? '<div class="tbl-cup-zone">' + cupHtml + '</div>' : '') +
       '</div>' +
       note +
     '</div>';
@@ -2988,11 +3021,9 @@
       var takenAt = new Date();
       var ws = wakeWindowState(h, takenAt);
       var official = !practice && ws.inWindow;
-      var lvl = h.currentLevel || 1;
-      var w = wakeWindowOf(h);
+      /* v20261228-65: 좌하단 각인은 날짜·시간만 — '아침나무 · 1단계 6:50 · 연습' 보조 줄은 합성하지 않습니다. */
       var meta = {
         stamp: wakeStampLabel(takenAt),
-        sub: '아침나무 · ' + lvl + '단계' + (w ? ' ' + w.targetText : '') + (official ? '' : ' · 연습'),
         badge: official ? '' : '연습'
       };
       stampWakePhoto(src, meta, function (res) {
@@ -3374,7 +3405,7 @@
       var takenIso = wm.takenAt || takenAt.toISOString();
       closeSheet();
       S.setLog(h.id, todayKey(), { status: 'done', met: true, minutes: lv.minutes, level: h.currentLevel, mission: 'reward_photo', reward: reward, photoAt: takenIso });
-      addWakeTeamCheckin(h, 'photo', { reward: reward, photo: photo, takenAt: takenIso, hhmm: hhmm });
+      addWakeTeamCheckin(h, 'photo', { reward: reward, photo: photo, takenAt: takenIso, hhmm: hhmm, stamped: true });
       playClearFx(h, before, { giftFollow: true, toast: '오늘 성공! 🌅' });
       setTimeout(function () { showGift(S.active()); }, 620);
     },
@@ -4365,6 +4396,54 @@
       }
     });
     scrim.addEventListener('click', closeSheet);
+
+    /* ---------------- v20261228-65: 오늘 ↔ 모임 좌우 스와이프 ----------------
+       오늘에서 왼쪽(-) → 모임, 모임에서 오른쪽(+) → 오늘.
+       수평 이동 55px 이상 + |dx| > |dy| × 1.4 일 때만 전환해 세로 스크롤을 방해하지 않습니다.
+       시트·확인창·설정·온보딩이 열려 있거나, 입력칸·버튼·가로 스크롤 영역·탭바를 만질 때는 동작하지 않습니다. */
+    (function initTabSwipe() {
+      var sx = 0, sy = 0, st = 0, tracking = false;
+      function swipeBlockedByLayer() {
+        if (ui.ob || ui.settings || ui.coachOpen) return true;
+        if (sheetRoot && sheetRoot.querySelector('.sheet')) return true;
+        if (document.body.classList.contains('gift-open')) return true;
+        return false;
+      }
+      function swipeBlockedTarget(t) {
+        if (!t || !t.closest) return true;
+        if (t.closest('input, textarea, select, [contenteditable], [contenteditable="true"], button, a, label, .tabbar, .sheet-root, .overlay-root')) return true;
+        var el = t;
+        while (el && el !== document.body && el !== document.documentElement) {
+          if (el.scrollWidth > el.clientWidth + 8) {
+            var ov = getComputedStyle(el).overflowX;
+            if (ov === 'auto' || ov === 'scroll') return true;
+          }
+          el = el.parentElement;
+        }
+        return false;
+      }
+      document.addEventListener('touchstart', function (e) {
+        tracking = false;
+        if (!e.touches || e.touches.length !== 1) return;
+        if (swipeBlockedByLayer() || swipeBlockedTarget(e.target)) return;
+        sx = e.touches[0].clientX; sy = e.touches[0].clientY; st = Date.now();
+        tracking = true;
+      }, { passive: true });
+      document.addEventListener('touchend', function (e) {
+        if (!tracking) return;
+        tracking = false;
+        if (swipeBlockedByLayer()) return;
+        var t = e.changedTouches && e.changedTouches[0];
+        if (!t) return;
+        var dx = t.clientX - sx, dy = t.clientY - sy;
+        if (Date.now() - st > 900) return;
+        if (Math.abs(dx) < 55) return;
+        if (Math.abs(dx) <= Math.abs(dy) * 1.4) return;
+        if (dx < 0 && ui.view === 'today') { ui.view = 'group'; render(); window.scrollTo(0, 0); }
+        else if (dx > 0 && ui.view === 'group') { ui.view = 'today'; render(); window.scrollTo(0, 0); }
+      }, { passive: true });
+      document.addEventListener('touchcancel', function () { tracking = false; }, { passive: true });
+    })();
   }
 
   /* ---------------- init ---------------- */

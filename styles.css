@@ -1417,9 +1417,11 @@ label.sheet-link{position:relative;display:block;cursor:pointer}
    v20261227-61: 행이 늘어나는 롱테이블에서도 나뭇결·원목 톤이 끊기지 않고 아래까지 이어집니다.
    나뭇결은 세로 결(가로 반복), 원목 톤은 같은 색으로 시작·끝나는 620px 주기를 세로 반복(이음매 없음),
    햇살 사선은 테이블 맨 위 고정 높이에서 아래로 투명하게 사라져 긴 테이블 아래쪽과 이어집니다. */
+/* v20261228-65: 1~2명만 인증해도 하단 탭바 바로 위까지 길게 채워지는 롱테이블 — min-height를 뷰포트에 맞춰 잡고(360×780→569px),
+   맨 아래 한 줄(빈 커피잔 86px + 여유 18px)은 비워 둬서 커피잔이 항상 우하단에 폴라로이드와 겹치지 않게 놓입니다. */
 .tbl-table{
-  position:relative;border-radius:26px;padding:8px 6px 9px;overflow:hidden;
-  display:flex;align-items:center;min-height:226px;
+  position:relative;border-radius:26px;padding:8px 6px calc(9px + 86px + 18px);overflow:hidden;
+  min-height:max(320px, calc(100dvh - 211px - var(--safe-bottom, 0px)));
   background-color:#C49161;
   background-image:
     repeating-linear-gradient(91deg, rgba(72,42,16,.085) 0 1.5px, rgba(72,42,16,0) 1.5px 9px, rgba(84,50,20,.05) 9px 10.5px, rgba(84,50,20,0) 10.5px 23px),
@@ -1436,8 +1438,10 @@ label.sheet-link{position:relative;display:block;cursor:pointer}
   mask-image:linear-gradient(180deg, #000 0%, #000 30%, transparent 100%)}
 .tbl-table::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;box-shadow:inset 0 0 34px 5px rgba(62,34,10,.3)}
 /* v20261227-63: 가로 3열 — 360px에서도 폴라로이드·커피잔이 앙증맞고 또렷한 비율로 */
-.tbl-grid{position:relative;z-index:1;width:100%;display:grid;grid-template-columns:repeat(3, minmax(0,1fr));grid-auto-rows:clamp(122px, 15.8dvh, 152px);align-items:center;justify-items:center}
+.tbl-grid{position:relative;z-index:1;width:100%;display:grid;grid-template-columns:repeat(3, minmax(0,1fr));grid-auto-rows:clamp(122px, 15.8dvh, 152px);align-content:start;align-items:center;justify-items:center}
 .tbl-seat{position:relative;width:100%;height:100%;display:grid;place-items:center;padding:0;border-radius:20px;transition:transform .12s ease}
+/* v20261228-65: 빈 커피잔 1개는 테이블 우하단 모서리(셋째 열) 자리에 고정 — 인증자가 적어도 길게 뻗은 테이블의 우하단에 놓입니다 */
+.tbl-cup-zone{position:absolute;z-index:1;right:6px;bottom:9px;width:calc((100% - 12px) / 3);height:86px;display:grid;place-items:center}
 .tbl-seat:active{transform:scale(.98)}
 
 /* 빈 자리 — 린넨 코스터 위 탑뷰 커피잔 */
@@ -1446,6 +1450,7 @@ label.sheet-link{position:relative;display:block;cursor:pointer}
 
 /* 인증한 자리 — 살짝 기울어진 폴라로이드 (3열 비율: 폭 96px) */
 .tbl-pola{
+  --shot:86px;
   position:relative;display:flex;flex-direction:column;width:96px;padding:5px 5px 0;border-radius:3px;
   background:linear-gradient(180deg,#FFFEFB 0%,#FBF6EA 100%);
   box-shadow:0 13px 18px -10px rgba(40,22,8,.58), 0 2px 4px rgba(40,22,8,.28);
@@ -1454,16 +1459,26 @@ label.sheet-link{position:relative;display:block;cursor:pointer}
 }
 .tbl-seat:active .tbl-pola{transform:rotate(var(--rot,0deg)) scale(.97);box-shadow:0 6px 10px -6px rgba(40,22,8,.52)}
 .tbl-tape{position:absolute;left:50%;top:-5px;z-index:3;width:30px;height:10px;transform:translateX(-50%) rotate(-2deg);border-radius:1px;background:linear-gradient(180deg, rgba(247,236,208,.92), rgba(232,214,176,.82));box-shadow:0 1px 1px rgba(60,40,16,.18)}
-.tbl-shot{position:relative;display:block;width:100%;aspect-ratio:1/1;border-radius:2px;overflow:hidden;background:#EADBC4}
+.tbl-shot{position:relative;display:block;width:100%;aspect-ratio:1/1;border-radius:2px;overflow:hidden;background:#EFE3D1}
 .tbl-shot .tbl-illus{display:block;width:100%;height:100%}
 .tbl-shot .tbl-illus svg{display:block;width:100%;height:100%}
-.tbl-shot .cafe-photo{display:block;width:100%;height:100%;object-fit:contain;background:#EFE3D1}
+.tbl-shot .cafe-photo{display:block;width:auto;height:auto;max-width:var(--shot);max-height:var(--shot)}
+/* v20261228-65: 사진 영역(.ph-fit)은 실제 사진이 차지하는 사각형에 딱 맞게 줄어들고(레터박스 위가 아니라 사진 위 오른쪽에 워터마크),
+   기본 일러스트(.is-illus)는 정사각형 그대로입니다. */
+.ph-fit{position:absolute;inset:0;margin:auto;display:block;width:max-content;height:max-content;max-width:100%;max-height:100%;line-height:0}
+.ph-fit.is-illus{width:100%;height:100%}
+/* v20261228-65: '아침나무' 로고 스탬프 — TIME STAMP 워터마크처럼 사진 오른쪽 위에 얇고 반듯한 반투명 흰색.
+   Canvas 합성본과 같은 비율(폭 26% · 오른쪽 4.8% · 위 4.2%)이라 겹쳐도 한 자리에서 또렷하게 보입니다. */
+.wake-wm{position:absolute;right:4.8%;top:4.2%;z-index:2;display:block;width:26%;color:#fff;opacity:.92;pointer-events:none;line-height:0;filter:drop-shadow(0 1px 1.6px rgba(0,0,0,.5))}
+.wake-wm svg{display:block;width:100%;height:auto;fill:currentColor;font-family:var(--sans)}
+.ph-fit[data-stamped="1"] .wake-wm{opacity:.42}
 .tbl-cap{display:flex;align-items:center;justify-content:center;gap:2px;height:24px;padding:0 1px;white-space:nowrap;overflow:hidden}
 .tbl-dot{flex:0 0 auto;width:4px;height:4px;margin-right:0;border-radius:50%;background:var(--sage)}
 .tbl-nick{min-width:0;font-size:9.5px;font-weight:700;line-height:1;color:#3B3126;letter-spacing:-.03em;overflow:hidden;text-overflow:ellipsis}
 .tbl-time{flex:0 0 auto;font-size:8.5px;font-weight:600;line-height:1;color:#8A7457;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .tbl-me{flex:0 0 auto;margin-left:0;padding:1.5px 3px;border-radius:999px;background:var(--sage);color:#FFFDF8;font-style:normal;font-size:7px;font-weight:800;line-height:1}
-.tbl-cheer{position:absolute;right:1px;top:-1px;z-index:4;padding:1.5px 5px;border-radius:999px;background:rgba(255,252,244,.97);border:1px solid #E6D2B0;font-size:8.5px;font-weight:700;line-height:1.35;color:#7A4F1E;box-shadow:0 2px 5px rgba(60,36,12,.25)}
+/* v20261228-65: 우상단은 '아침나무' 워터마크 자리이므로 한마디(💬 N) 배지는 왼쪽 위 모서리로 옮깁니다(겹침 0) */
+.tbl-cheer{position:absolute;left:1px;top:-1px;z-index:4;padding:1.5px 5px;border-radius:999px;background:rgba(255,252,244,.97);border:1px solid #E6D2B0;font-size:8.5px;font-weight:700;line-height:1.35;color:#7A4F1E;box-shadow:0 2px 5px rgba(60,36,12,.25)}
 .tbl-offline{margin:0 6px}
 
 /* 3/3 환경 세팅 예시 줄 — 문구 직접 편집(입력칸을 누르면 바로 고쳐 씀) · v20261227-63: ✎ 아이콘을 빼고 × 삭제 버튼으로 통일 */
@@ -1471,11 +1486,11 @@ label.sheet-link{position:relative;display:block;cursor:pointer}
 
 /* 폴라로이드 확대 시트 */
 .cafe-modal{display:flex;flex-direction:column}
-.cm-pola{position:relative;width:min(236px, 66vw);margin:4px auto 0;padding:8px 8px 0;border-radius:4px;background:#FFFEFB;box-shadow:0 18px 28px -16px rgba(40,22,8,.5), 0 2px 5px rgba(40,22,8,.2);transform:rotate(-1.4deg)}
-.cm-shot{position:relative;display:block;width:100%;aspect-ratio:1/1;border-radius:2px;overflow:hidden;background:#EADBC4}
+.cm-pola{--shot:calc(min(236px, 66vw) - 16px);position:relative;width:min(236px, 66vw);margin:4px auto 0;padding:8px 8px 0;border-radius:4px;background:#FFFEFB;box-shadow:0 18px 28px -16px rgba(40,22,8,.5), 0 2px 5px rgba(40,22,8,.2);transform:rotate(-1.4deg)}
+.cm-shot{position:relative;display:block;width:100%;aspect-ratio:1/1;border-radius:2px;overflow:hidden;background:#EFE3D1}
 .cm-shot .tbl-illus{display:block;width:100%;height:100%}
 .cm-shot .tbl-illus svg{display:block;width:100%;height:100%}
-.cm-shot .cafe-photo{display:block;width:100%;height:100%;object-fit:contain;background:#EFE3D1}
+.cm-shot .cafe-photo{display:block;width:auto;height:auto;max-width:var(--shot);max-height:var(--shot)}
 .cm-cap{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:9px 3px 10px}
 .cm-reward{min-width:0;font-family:var(--serif);font-size:14px;font-weight:600;line-height:1.3;color:#3B3126;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cm-stamp{flex:0 0 auto;font-size:10px;font-weight:600;line-height:1.3;color:#A8947A;letter-spacing:.01em;font-variant-numeric:tabular-nums}
