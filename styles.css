@@ -1377,10 +1377,11 @@ label.sheet-link{position:relative;display:block;cursor:pointer}
 /* v20261228-64: '카메라 닫기' 링크 삭제(.wake-cam-close 규칙 제거) */
 .wake-cam-hint{margin-top:4px}
 .sheet .wake-practice-link{display:block;background:none;border:0;width:100%;cursor:pointer}
-.wake-prev{position:relative;margin-top:14px;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#0f1f16;display:flex;justify-content:center}
-.wake-prev img{display:block;width:auto;height:auto;max-width:100%;max-height:320px;margin:0 auto}
+/* v20261228-76: 미리보기 사진 좌우 어두운 배경 띠 제거 — 1:1 정사각 컨테이너에 이미지를 꽉 채웁니다(object-fit:cover). */
+.wake-prev{position:relative;margin-top:14px;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#0f1f16;display:block;aspect-ratio:1/1}
+.wake-prev img{display:block;width:100%;height:100%;object-fit:cover;object-position:center;margin:0}
 .wake-prev-badge{position:absolute;left:10px;top:10px;padding:2px 8px;border-radius:999px;background:rgba(255,247,230,.95);color:#8A6B1F;font-size:11.5px;font-weight:800;letter-spacing:.02em;z-index:1}
-.wake-prev-cap{margin-top:7px;text-align:center;font-size:12.5px;color:var(--muted);letter-spacing:-.005em;font-variant-numeric:tabular-nums}
+/* v20261228-76: 미리보기 사진 아래 중복 캡션·시간 외 안내 두 줄 삭제 */
 .wake-practice-note{margin-top:10px;text-align:center;font-size:12.5px;line-height:1.5;color:#8A6B1F;word-break:keep-all}
 
 /* 모임 → 기상 인증 피드: 타임스탬프 박힌 보상 사진 + 보상 한 줄 */
@@ -1594,8 +1595,7 @@ label.sheet-link{position:relative;display:block;cursor:pointer}
 .alarm-play:active{background:var(--sage-soft)}
 .alarm-play.is-playing{background:var(--sage);border-color:var(--sage);color:#fff}
 /* 시간 외 기상 기록(목표 시각 ±10분 밖) — 성공 도장 없이 본인 기록에만 */
-/* v20261228-71: 미리보기 시간 외 안내도 한 줄(nowrap) — 카메라 뷰와 같은 문구 */
-.wake-offtime-note{margin-top:10px;text-align:center;font-size:13px;line-height:1.5;color:#8A6B1F;letter-spacing:-.01em;white-space:nowrap}
+/* v20261228-76: 미리보기 시간 외 안내 한 줄 삭제 — 카메라 뷰의 .wake-shot-note 한 줄은 유지 */
 /* v20261228-70: 오늘 카드 시간 외 안내 한 줄 정리 — 구분선·제목·설명·버튼 사이 여백을 시원하게,
    설명은 어떤 폰 폭(360·390)에서도 한 줄(nowrap)로 유지하고 점 배지는 가운데 정렬된 도트로 그립니다. */
 .record-panel.is-offtime{margin-top:13px;padding-top:12px;gap:7px}
@@ -1702,3 +1702,29 @@ label.sheet-link{position:relative;display:block;cursor:pointer}
 /* v20261228-75 추가 지시(사용자 캡처 1000015139): 아침 전광판 종이 띠 위 양쪽 마스킹 테이프 2개 제거.
    폴라로이드 사진 카드 위쪽 테이프(.tbl-tape)는 그대로 둡니다. */
 .tbl-board::before,.tbl-board::after{display:none;content:none}
+
+/* ---------- v20261228-76: 오늘 메인 화면 핵심 글씨 한 단계 더 확대 (사용자 요청 '메인화면글씨만좀더키워볼까') ----------
+   오늘 탭 카드 안의 핵심 글씨만 +1.5~3px: 큰 기상 시각(6:50) · '기상' 단위 · '1단계' 알약 ·
+   환경 캡션 2줄 · '0 / 66일' · '6일/30일/30일' 도장판 라벨 · 인증 문구 제목/설명 · '기상 인증하기' 버튼 · 우상단 '수정'. */
+.quest-edit{font-size:14px}
+.today-level{height:26px;padding:0 12px;font-size:14px}
+.today-hero.today-hero-clock{font-size:47px}
+.today-hero.today-hero-clock .today-hero-unit{font-size:18.5px}
+@media (max-width:380px){
+  .today-hero.today-hero-clock{font-size:45px}
+}
+.quest-card .today-env-cap{font-size:14.5px}
+/* 글씨가 커진 만큼 환경 캡션 줄의 세로 패딩만 1px씩 줄여 줄 높이는 v75(26px)와 비슷하게 유지합니다(360×780 시간 외 스크롤 0). */
+.quest-card .today-env-cap .tec-item{padding:2px 10px;line-height:1.4}
+.tec-item::before{font-size:11.5px}
+.tec-item.is-on::before{font-size:12.5px}
+.wc-count{font-size:13.5px}
+.wc-labels span{font-size:12.5px}
+.rp-head{font-size:18px}
+.rp-head .mark{width:22px;height:22px;font-size:13px}
+.record-sub,.record-panel.is-offtime .record-sub{font-size:14.5px}
+/* 글씨 확대분만큼 시간 외 패널 안쪽 여백을 1~2px씩 되돌려 390×844 시간 외에서도 새싹 264px·스크롤 0을 유지합니다. */
+.record-panel.is-offtime{margin-top:12px;padding-top:11px;gap:6px}
+.record-panel.is-offtime + .actions{margin-top:14px}
+.quest-card .actions .btn{font-size:18.5px}
+

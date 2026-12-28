@@ -1690,10 +1690,12 @@
         '</div>';
     }
     if (wm.photo) {
-      /* v20261228-66: 사진에는 우상단 '아침나무' 로고 + 좌하단 날짜·시간만 — '연습' 배지 없음 */
+      /* v20261228-66: 사진에는 우상단 '아침나무' 로고 + 좌하단 날짜·시간만 — '연습' 배지 없음
+         v20261228-76: 사용자 캡처(1000015146) — 사진 안에 날짜·시간이 이미 찍혀 있어 중복인
+         사진 아래 날짜·시간 캡션과 시간 외 안내 두 줄을 삭제.
+         미리보기에는 큰 버튼과 '사진 다시 찍기' 링크만 남깁니다. */
       var photoHtml = '<div class="wake-prev">' +
-        '<img src="' + esc(wm.photo) + '" alt="보상 사진 미리보기">' + '</div>' +
-        '<p class="wake-prev-cap">' + esc(wm.takenLabel || '') + '</p>';
+        '<img src="' + esc(wm.photo) + '" alt="보상 사진 미리보기">' + '</div>';
       /* v20261227-63: '사진 다시 찍기'도 앨범이 아니라 카메라 호출 우선(capture="environment") */
       var retakeBtn = wakeFileButtonHtml({ id: 'wakeCaptureRetake', capture: 'environment', cls: 'sheet-link wake-retake', inner: '사진 다시 찍기' });
       if (official) {
@@ -1701,10 +1703,8 @@
           '<div class="sheet-foot"><button type="button" class="btn btn-primary" data-action="wakeMissionDone">기상 인증 완료</button></div>' +
           retakeBtn;
       }
-      /* 목표 시각 밖 — 도장은 없지만 사진은 모임 테이블에 올라가는 시간 외 기상 기록
-         v20261228-71: 카메라 뷰와 같은 짧은 한 줄 안내로 통일 */
+      /* 목표 시각 밖 — 도장은 없지만 사진은 아침카페에 올라가는 시간 외 기상 기록 */
       return head + photoHtml +
-        '<p class="wake-offtime-note">시간 외라 도장 없이 아침카페에 올라가요</p>' +
         '<div class="sheet-foot"><button type="button" class="btn btn-primary" data-action="wakeMissionDone">기록 저장하기</button></div>' +
         retakeBtn;
     }
