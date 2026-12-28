@@ -2,7 +2,7 @@
  "version": "20261228-68",
  "passed": 33,
  "total": 33,
- "at": "2026-12-28T11:57:46+09:00",
+ "at": "2026-12-28T12:00:29+09:00",
  "results": [
   {
    "name": "A1 오늘 탭 — 상단 '아침나무' 로고 그대로 보임(display flex) · 모임용 제목/부제 없음(#teamHead 숨김) · topbar 60px 그대로 · 66칸 카드 한 화면 · 가로 넘침 0",
@@ -82,7 +82,7 @@
   {
    "name": "C1 성공 인증(06:48) 미리보기 — '기상 인증 완료' · Canvas 합성 사진(JPEG 640×480) 우상단 새 '아침나무' 워터마크(오른쪽 위 47%×21% 영역 밝은 픽셀 다수 · 'MORNING TREE' 띠에도 흰 픽셀) · 좌하단 날짜·시간 크게 · 오른쪽 위가 아닌 왼쪽 중앙(0.30~0.48W)은 워터마크 없음",
    "ok": true,
-   "detail": "[{'done': '기상 인증 완료', 'imgSrc': 'data:image/jpeg;base64,', 'prevCap': '2026.12.28 06:48'}, {'wmBand': {'mean': 99.1, 'bright': 4724, 'vb': 3504, 'n': 30401}, 'wmInner': {'mean': 102.2, 'bright': 2444, 'vb': 2136, 'n': 14760}, 'topMidLeft': {'mean': 87.1, 'bright': 854, 'vb': 2, 'n': 11615}, 'botLeft': {'mean': 64.9, 'bright': 3028, 'vb': 2647, 'n': 29568}}]"
+   "detail": "[{'done': '기상 인증 완료', 'imgSrc': 'data:image/jpeg;base64,', 'prevCap': '2026.12.28 06:48'}, {'wmBand': {'mean': 99.1, 'bright': 4724, 'vb': 3504, 'n': 30401}, 'wmInner': {'mean': 102.2, 'bright': 2444, 'vb': 2136, 'n': 14760}, 'topMidLeft': {'mean': 86, 'bright': 724, 'vb': 4, 'n': 11615}, 'botLeft': {'mean': 64.9, 'bright': 3028, 'vb': 2647, 'n': 29568}}]"
   },
   {
    "name": "C2 모임 내 카드 — 내 사진(.cafe-photo JPEG) · data-stamped=1 · 화면 오버레이 워터마크 display none(합성본과 이중 겹침 0) · '나' 라벨 · 점(채운 크림) · 4명 함께 · 커피잔과 겹침 0",
