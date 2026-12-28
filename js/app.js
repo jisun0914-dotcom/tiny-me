@@ -35,7 +35,7 @@
   var WAKE_WINDOW_MIN = 10;
   var WAKE_PRACTICE_LOCAL = 'tinyme.wakePractice.v1';
   var WAKE_DEFAULT_REWARD = '나만의 아침 보상';
-  /* v20261228-66: 기상송 6곡 — 설정 → 기상송 선택 · 미리듣기 · Android 알람 앱(v1.7.0) 연동
+  /* v20261228-66 → 72: 기상송 6곡 — 온보딩 3/4 '이름과 기상송을 정해요'에서만 선택 · 미리듣기 · Android 알람 앱(v1.7.0) 연동
      (v66 추가 요청: K-트로트 제외, '은은한 모닝 클래식'(classic) 1곱 추가 — 총 6곱)
      localStorage tinyme.alarm.v1 = { enabled: true, soundId: 'acoustic' } (기본 acoustic 추천 · 알람 사용 ON) */
   var ALARM_LOCAL = 'tinyme.alarm.v1';
@@ -68,7 +68,7 @@
     for (var i = 0; i < GROUPS.length; i++) if (GROUPS[i].key === key) return GROUPS[i].label;
     return '모임';
   }
-  /* v20261228-67: 모임 닉네임 저장소(tinyme.nick.v1) — 설정 '닉네임 변경'과 온보딩 3/4 이름 칸이 같은 값을 씁니다. */
+  /* v20261228-67 → 72: 모임 닉네임 저장소(tinyme.nick.v1) — 온보딩(수정 포함) 3/4 이름 칸이 읽고 씁니다. */
   function storedNick() {
     try { return String(localStorage.getItem('tinyme.nick.v1') || '').replace(/\s+/g, ' ').trim().slice(0, 16); } catch (e) { return ''; }
   }
@@ -1428,16 +1428,17 @@
         '</div>' +
       '</div>';
   }
-  /* v20261228-69: 모임 상단바 — 오늘 탭과 같은 왼쪽 위 '아침나무' 로고 옆에 '6:50 테이블' 제목을 나란히.
-     부제('서로 다른 공간, 같은 아침.')는 없앴고, 'N명 함께'는 오른쪽 해(설정) 아이콘 아래에 작게. */
+  /* v20261228-69 → v20261228-72: 모임 상단바 — 오늘 탭과 같은 왼쪽 위 '아침나무' 로고 옆에 '6:50 테이블' 제목,
+     그 바로 오른쪽 같은 줄에 작고 은은한 'N명 함께 / 빈 테이블'(해 아이콘 아래에서 이 줄로 옮겼습니다).
+     부제('서로 다른 공간, 같은 아침.')는 없고, 우드 테이블 안에는 인원을 넣지 않아 전광판 아래 바로 폴라로이드가 시작합니다. */
   function teamHeadHtml() {
     var myKey = ui.team.filter || myTeamKey();
     var time = teamTimeLabel(myKey);
     var n = teamTodayItems().length;
     var countHtml = n > 0 ? '<b class="num">' + n + '</b><span>명 함께</span>' : '<span>빈 테이블</span>';
     var countAria = n > 0 ? (n + '명 함께') : '빈 테이블';
-    return '<h1 class="tbl-title"><b class="num">' + esc(time) + '</b> 테이블</h1>' +
-      '<span class="tbl-count num" aria-label="' + countAria + '">' + countHtml + '</span>';
+    return '<div class="tbl-headline"><h1 class="tbl-title"><b class="num">' + esc(time) + '</b> 테이블</h1>' +
+      '<span class="tbl-count num" aria-label="' + countAria + '">' + countHtml + '</span></div>';
   }
   function viewTeamHtml() {
     /* v20261227-58 유지: 시간대 선택 칩 없이 내 현재 활성 단계 기상 시간 모임으로 자동 입장.
@@ -2627,8 +2628,8 @@
       '</div>';
   }
   /* v20261228-67: 3/4 신설 — '이름과 기상송을 정해요'.
-     모임 닉네임(tinyme.nick.v1) + 설정 → 기상송과 같은 6곡 · 알람 사용 토글 · 안내 띠 · 미리듣기.
-     기상송·알람 토글은 설정과 같은 저장소(tinyme.alarm.v1)를 바로 공유하고,
+     모임 닉네임(tinyme.nick.v1) + 기상송 6곡 · 알람 사용 토글 · 안내 띠 · 미리듣기.
+     기상송·알람 토글은 같은 저장소(tinyme.alarm.v1)를 바로 쓰고(v20261228-72 설정 화면에서는 제거),
      닉네임은 다음/저장 때 ui.ob.wakeNick → saveOb에서 tinyme.nick.v1로 확정합니다. */
   function obStep3Html() {
     var o = ui.ob, d = o.draft;
@@ -2876,7 +2877,8 @@
       '<label class="set-row row-toggle" for="setWakeWeekend"><span class="rk">주말에도 비슷하게 일어나기</span>' +
       '<span class="rv"><span class="switch"><input type="checkbox" id="setWakeWeekend"' + (h.wakeWeekend !== false ? ' checked' : '') + ' aria-label="주말에도 비슷하게 일어나기"><span class="track"></span><span class="knob"></span></span></span></label>';
   }
-  /* v20261228-66: 설정 → 기상송 — 알람 사용 ON/OFF + 5곡 선택 + 미리듣기 */
+  /* v20261228-66 → 72: 기상송 — 닉네임과 함께 온보딩 3/4 '이름과 기상송을 정해요' 안에서만 보여 줍니다.
+     (설정 화면에서는 v20261228-72에 닉네임 변경 · 기상송 섹션을 모두 뺐고, 저장소·미리듣기·알람 설정은 그대로예요.) */
   function alarmSettingsSectionHtml() {
     var cfg = alarmConfig();
     var rows = ALARM_SOUNDS.map(function (s) {
@@ -2905,20 +2907,12 @@
     /* v20261227-56: 사용자 피드백('설정에서이거다빼기') — 설정 화면에서
        '습관' 섹션(습관 목록·목표 취침·주말 토글·기상 미션 미리보기·초기화)과
        '전날 밤 준비' 섹션(준비 체크리스트·알림 시간·알림 권한·지금 체크리스트 열기)을 통째로 뺐습니다.
-       남기는 것은 데이터 · 지원 현황 · 정보 섹션뿐입니다. (메인 오른쪽 위 '수정'은 그대로) */
-    /* v20261227-62: '자기 닉네임 어떻게 바꿔?' → 오늘 → 설정 화면 안에 '닉네임 변경' 행(현재 닉네임 ✎) */
-    var myNick = anonNick();
+       v20261228-72: '모임' 섹션의 '닉네임 변경'과 '기상송' 섹션(알람 사용 토글·안내 띠·6곡 리스트)도
+       설정에서 모두 뺐습니다(둘 다 온보딩 3/4 '이름과 기상송을 정해요'에 있어요).
+       남기는 것은 데이터 · 지원 현황 · 정보(방문자 통계) 섹션뿐입니다. (메인 오른쪽 위 '수정'은 그대로) */
     return '<div class="page-overlay" role="dialog" aria-label="설정">' +
       '<div class="ov-head"><h1>' + S.t('settings') + '</h1><button type="button" class="ov-close" data-action="closeSettings" aria-label="닫기">✕</button></div>' +
       '<div class="ov-brand">' + D.APP.name + ' · ' + D.APP.slogan + '</div>' +
-
-      '<div class="set-section"><div class="set-title">모임</div><div class="set-card">' +
-      '<button type="button" class="set-row set-row-btn" data-action="openNickEdit" aria-label="닉네임 변경 (현재 ' + esc(myNick) + ')">' +
-      '<span class="rk">닉네임 변경<small>모임 테이블 사진과 한마디에 보이는 내 이름</small></span>' +
-      '<span class="rv"><b class="set-nick-val">' + esc(myNick) + '</b><span class="set-arrow" aria-hidden="true">✎</span></span></button>' +
-      '</div></div>' +
-
-      alarmSettingsSectionHtml() +
 
       '<div class="set-section"><div class="set-title">데이터</div><div class="set-card">' +
       '<button type="button" class="set-btn" data-action="exportData">JSON으로 백업하기 <span class="arrow">↓</span></button>' +
