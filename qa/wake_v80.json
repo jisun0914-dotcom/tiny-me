@@ -1,0 +1,48 @@
+{
+ "version": "20261228-80",
+ "passed": 8,
+ "total": 8,
+ "at": "2026-12-28T20:24:13+09:00",
+ "results": [
+  {
+   "name": "A1 360×780 카메라 인증 저장 → 아침카페 자동 이동 · 전광판 '룩말♡  2027년도 아자!' — 콜론 0개(텍스트·HTML·aria) · <b>닉네임</b>+<span.tbl-board-msg>문구</span> · 간격 6px(±0.6) · 닉네임 #8A5A2B 800 · 문구 #6E5638 600 · 한 문장씩 오른쪽→왼쪽 흐름(선형 · 8~16초 · 자동 이동 후 측정한 남은 시간 7.72s) · 테이프 0 · v79 폴라로이드 캡션 시간 0·가운데 정렬·밝은 오크 유지",
+   "ok": true,
+   "detail": "{'auto': [True, '아침카페', True, '오늘 성공! 🌅'], 'cap': True, 'board': True, 'b0': {'n': '1', 'seqs': 1, 'kids': ['B', 'SPAN.tbl-board-msg'], 'nickTxt': '룩말♡', 'msgTxt': '2027년도 아자!', 'seqRaw': '룩말♡2027년도 아자!', 'gap': 6, 'nickMarginR': '6px', 'nickColor': 'rgb(138, 90, 43)', 'nickWeight': '800', 'msgColor': 'rgb(110, 86, 56)', 'msgWeight': '600', 'colonBoard': 0, 'colonSeq': 0, 'colonHtml': 0, 'colonAria': 0, 'dur': '7.719s', 'timing': 'linear', 'tx': 162.51, 'seqFont': '12.5px', 'seqColor': 'rgb(110, 86, 56)', 'isRot': True}, 'b1tx': 114.512, 'capMine': '룩말♡나', 'timeEls': 0, 'tableBg': 'rgb(226, 206, 174)', 'sw': 360}"
+  },
+  {
+   "name": "B1 360×780 v78 회귀 — 66일 도장판 6일(1→6단계) 6색 그라데이션(피치→포레스트) 유지 · 범례 0 · '6 / 66일' · 스크롤 0 · 카드↔탭바 14px · 카드 넘침 0",
+   "ok": true,
+   "detail": "{'tones': ['0', '1', '2', '3', '4', '5'], 'colors': ['rgb(231, 177, 143)', 'rgb(232, 207, 130)', 'rgb(187, 211, 143)', 'rgb(139, 195, 160)', 'rgb(91, 158, 117)', 'rgb(46, 107, 71)'], 'next': 6, 'count': '6 / 66일', 'course': ['wc-count', 'wc-grid', 'wc-labels'], 'labels': ['6일', '30일', '30일'], 'layout': [780, 0, 360, 14, 0, 65]}"
+  },
+  {
+   "name": "A2 390×844 두 사람 전광판 — 옛 내 글 자동 정리(저장소 2개: y2·o2) · 첫 문장 '룩말♡  2027년도 아자!' 콜론 0·간격 6px·오른쪽 끝에서 출발해 왼쪽으로 이동 · ~10.1초 뒤 다음 문장 '아침햇살  좋은 아침이에요'(긴 닉네임 4자 말줄임)로 교체·콜론 0·간격 6px·오른쪽 끝에서 시작 · 선형 8~16초(9.37s) · 가로 넘침 0",
+   "ok": true,
+   "detail": "{'m0': {'n': '2', 'kids': ['B', 'SPAN.tbl-board-msg'], 'seqRaw': '룩말♡2027년도 아자!', 'gap': 6, 'colonBoard': 0, 'colonAria': 0, 'dur': '9.366s', 'timing': 'linear', 'tx': 327.167, 'track': {'t': 77.38, 'b': 109.38, 'l': 357.17, 'r': 477.54, 'w': 120.38, 'h': 32}, 'win': {'t': 77.38, 'b': 109.38, 'l': 30, 'r': 360, 'w': 330, 'h': 32}, 'sw': 390}, 'lsIds': ['y2', 'o2'], 'm1tx': 278.368, 'switched': True, 'sw_elapsed': 10.059543, 'sw': {'seqRaw': '아침햇살좋은 아침이에요', 'nickTxt': '아침햇살', 'msgTxt': '좋은 아침이에요', 'gap': 6, 'colonBoard': 0, 'colonAria': 0, 'seqs': 1, 'track': {'t': 75, 'b': 107, 'l': 356, 'r': 484.5, 'w': 128.5, 'h': 32}, 'win': {'t': 75, 'b': 107, 'l': 30, 'r': 360, 'w': 330, 'h': 32}}}"
+  },
+  {
+   "name": "A3 360×780 빈 전광판 안내 유지('여기를 눌러 오늘 아침 한마디 남기기'·맥박) → 입력 시트('아침 전광판 · 오늘 아침 한마디 · 테이블 위 전광판에 짧게 흘러요 · maxlength 30 · 올리기') → 올리기 '룩말♡  새 문장 등록' 콜론 0·간격 6px·오른쪽 끝에서 출발해 왼쪽 이동·토스트 '전광판에 올렸어요.' → 다시 올리기 '두번째 등록'으로 본인 글 1개만 유지(1개 · n=1)",
+   "ok": true,
+   "detail": "{'empty': [True, ['여기를 눌러 오늘 아침 한마디 남기기'], 'tblBoardPulse'], 'sheet': {'kicker': '아침 전광판', 'h3': '오늘 아침 한마디', 'desc': '테이블 위 전광판에 짧게 흘러요', 'maxlength': 30, 'save': '올리기'}, 'save': True, 's0': {'n': '1', 'seqRaw': '룩말♡새 문장 등록', 'gap': 6, 'colonBoard': 0, 'colonHtml': 0, 'colonAria': 0, 'toast': '전광판에 올렸어요.', 'track': {'t': 75, 'b': 107, 'l': 322, 'r': 420.75, 'w': 98.75, 'h': 32}, 'win': {'t': 75, 'b': 107, 'l': 30, 'r': 330, 'w': 300, 'h': 32}, 'tx': 291.998, 'dur': '8.313s'}, 's1tx': 244.003, 'overwrite': True, 'ls_s2': ['두번째 등록'], 'seq_s2': '룩말♡두번째 등록'}"
+  },
+  {
+   "name": "H1 버전 20261228-80 — index.html ?v=20261228-80 · manifest.json ?v=20261228-80 · data.js version '20261228-80' · sw.js CACHE 'habitgarden-20261228-80'(이전 79 캐시 아님)",
+   "ok": true,
+   "detail": "[('idx80', True), ('man80', True), ('data', True), [\"var CACHE = 'habitgarden-20261228-80';\"]]"
+  },
+  {
+   "name": "H2 app.js 전광판 — boardItemHtml 이 '<b>닉네임</b>: 문구'에서 콜론을 빼고 '<b>닉네임</b><span class=\"tbl-board-msg\">문구</span>'로 · aria-label 문장 이어 붙이기도 ': ' 대신 공백 · CSS .tbl-board-seq b margin-right:6px + .tbl-board-msg 색/굵기",
+   "ok": true,
+   "detail": "{'item': True, 'aria': True, 'css': True, 'body': 'function boardItemHtml(it) {\\n    \\n    return \\'<b>\\' + esc(teamFirstName(it.nickname || \\'익명\\')) + \\'</b>\\' +\\n      \\'<span class=\"tbl-board-msg\">\\' + esc(it.message) + \\'</span>\\';\\n  }\\n  function boardHtml() {\\n    var says = boardSays();\\n    if (!says.length) {\\n      r'}"
+  },
+  {
+   "name": "H3 회귀 코드 유지 — v79 폴라로이드 캡션 .tbl-time 제거·저장 후 아침카페 자동 이동(2회) · v78 도장 6색 data-tone 0~5 + 진한 안쪽 링 · 밝은 오크 #E2CEAE · 탭 '아침카페' · 오늘 메인 47/14·26·18.5 · 새싹 202~276 · 위저드·설정 글씨 · v74 전광판 한 문장씩 순차 회전(startBoardRotator)·본인 글 덮어쓰기(boardSave) · 빈 전광판 안내 · 테이프 제거 · 사진 1:1 크롭 각인(날짜·시간 + '아침나무/MORNING TREE' 워터마크)",
+   "ok": true,
+   "detail": "{'tones': True, 'rings': True, 'cap': True, 'vreg': True, 'stamp': True}"
+  },
+  {
+   "name": "Z1 JS 오류·콘솔 에러 0건 (abacus·API 모두 로컬 모의 응답)",
+   "ok": true,
+   "detail": "[]"
+  }
+ ]
+}

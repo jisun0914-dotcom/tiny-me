@@ -1614,7 +1614,9 @@ label.sheet-link{position:relative;display:block;cursor:pointer}
 .tbl-board-win{display:block;width:100%;overflow:hidden;-webkit-mask-image:linear-gradient(90deg, transparent 0, #000 6%, #000 94%, transparent 100%);mask-image:linear-gradient(90deg, transparent 0, #000 6%, #000 94%, transparent 100%)}
 .tbl-board-track{display:inline-flex;align-items:center;white-space:nowrap;will-change:transform;animation:tblBoardScroll var(--dur, 26s) linear infinite}
 .tbl-board-seq{display:inline-block;padding-right:2.2em;font-size:12.5px;font-weight:600;line-height:32px;letter-spacing:-.01em;color:#6E5638}
-.tbl-board-seq b{font-weight:800;color:#8A5A2B}
+/* v20261228-80: 아침 전광판 닉네임 뒤 콜론(':') 제거 — 굵은 갈색 닉네임과 문구 사이에는 6px 간격만 */
+.tbl-board-seq b{font-weight:800;color:#8A5A2B;margin-right:6px}
+.tbl-board-seq .tbl-board-msg{font-weight:600;color:#6E5638}
 .tbl-board-seq i{font-style:normal;color:#C08A52;padding:0 4px}
 .tbl-board.is-empty{justify-content:center}
 .tbl-board.is-empty .tbl-board-win{-webkit-mask-image:none;mask-image:none}

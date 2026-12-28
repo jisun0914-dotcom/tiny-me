@@ -1386,7 +1386,10 @@
     try { localStorage.setItem(BOARD_LOCAL, JSON.stringify({ says: cleaned.slice(0, BOARD_MAX) })); } catch (e) {}
   }
   function boardItemHtml(it) {
-    return '<b>' + esc(teamFirstName(it.nickname || '익명')) + '</b>: ' + esc(it.message);
+    /* v20261228-80: 닉네임 뒤 콜론(':')을 빼고, 굵은 갈색 닉네임과 문구 사이에
+       깔끔한 간격(.tbl-board-seq b 의 margin-right 6px)만 둡니다 — '룩말♡  2027년도 아자!' */
+    return '<b>' + esc(teamFirstName(it.nickname || '익명')) + '</b>' +
+      '<span class="tbl-board-msg">' + esc(it.message) + '</span>';
   }
   function boardHtml() {
     var says = boardSays();
@@ -1396,7 +1399,8 @@
     }
     /* v20261228-74: 두 벌 복제·'·' 이어 붙이기 없이, 처음엔 첫 문장 1개만 담아 두고 JS 회전(startBoardRotator)이
        한 문장씩 오른쪽 끝 → 왼쪽 끝으로 흘려 보냅니다. */
-    var txt = says.map(function (x) { return teamFirstName(x.nickname || '익명') + ': ' + String(x.message || ''); }).join(' · ');
+    /* v20261228-80: 접근성 라벨에서도 닉네임 뒤 콜론(':')을 없애 공백으로 이어 붙입니다. */
+    var txt = says.map(function (x) { return teamFirstName(x.nickname || '익명') + ' ' + String(x.message || ''); }).join(' · ');
     return '<button type="button" class="tbl-board" data-action="openBoardSay" data-board-n="' + says.length + '" aria-label="아침 전광판 · ' + esc(shortText(txt, 60)) + ' · 눌러서 한마디 남기기">' +
       '<span class="tbl-board-win"><span class="tbl-board-track is-rot" data-board-rot="' + says.length + '">' +
         '<span class="tbl-board-seq">' + boardItemHtml(says[0]) + '</span>' +
