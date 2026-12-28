@@ -35,6 +35,18 @@
   var WAKE_WINDOW_MIN = 10;
   var WAKE_PRACTICE_LOCAL = 'tinyme.wakePractice.v1';
   var WAKE_DEFAULT_REWARD = '나만의 아침 보상';
+  /* v20261228-66: 기상송 5곡 — 설정 → 기상송 선택 · 미리듣기 · Android 알람 앱(v1.7.0) 연동
+     localStorage tinyme.alarm.v1 = { enabled: true, soundId: 'acoustic' } (기본 acoustic 추천 · 알람 사용 ON) */
+  var ALARM_LOCAL = 'tinyme.alarm.v1';
+  var ALARM_SOUNDS = [
+    { id: 'acoustic', name: '포근한 어쿠스틱', desc: '통기타·피아노에 부드러운 보컬 · 45초', file: 'audio/morning-tree-alarm-v1-acoustic.mp3' },
+    { id: 'energetic', name: '상큼·발랄 업템포', desc: '드럼·손뼉 박자로 벌떡 일어나요 · 46초', file: 'audio/morning-tree-alarm-v2-energetic.mp3' },
+    { id: 'instrumental', name: '숲속 카페 연주곡', desc: '가사 없이 마림바·종소리 · 50초', file: 'audio/morning-tree-alarm-v3-instrumental.mp3' },
+    { id: 'comic', name: '코믹 비상경보', desc: '팡파르 → 레트로 디스코 급발진 · 45초', file: 'audio/morning-tree-alarm-v4-comic.mp3' },
+    { id: 'hiphop', name: '힙합 모닝 랩', desc: '쫀득한 비트에 리듬 타며 눈 뜨기 · 45초', file: 'audio/morning-tree-alarm-v5-hiphop.mp3' }
+  ];
+  var ALARM_DEFAULT_SOUND = 'acoustic';
+  var alarmPreview = { id: null, audio: null, state: 'idle' };
   /* v20261227-63: 비공개 방문자 통계 (지선님 전용 — 일반 화면에는 버튼·숫자를 노출하지 않음)
      abacus.jasoncameron.dev 무료 카운터. 설정 맨 아래 '방문자 통계' → 4자리 비밀번호 → 통계 시트. */
   var CNT_API = 'https://abacus.jasoncameron.dev';
@@ -85,8 +97,9 @@
     coachDraft: null,
     coachPreferAI: false,
     group: { filter: null, loadedKey: null, loading: false, items: [], offline: false, draft: '', showHabit: true, open: {}, commentDrafts: {} },
-    team: { filter: null, loadedKey: null, loading: false, loaded: false, offline: false, server: [], says: {}, openId: null },
+    team: { filter: null, loadedKey: null, loading: false, loaded: false, offline: false, server: [], says: {}, openId: null, justLiked: null },
     wakeMission: null,
+    boardDraft: '',
     cal: null,
     confirm: null,
     coachAI: { key: null, loading: false, data: null, error: null },
@@ -492,6 +505,16 @@
   function questRecordHtml(h, log) {
     var cleared = S.isSuccess(log);
     var line = '', sub = '', missed = false, mark = '✓';
+    /* v20261228-66: 목표 시각(±10분) 밖에 찍은 사진은 '시간 외 기상 기록' —
+       성공 도장·연속일은 그대로이고 본인 기록에만 남깁니다.
+       기상 시각 안에 다시 찍으면 성공으로 바뀔 수 있게 '기상 인증하기' 버튼을 함께 둠니다. */
+    if (log.status === 'offtime') {
+      var ow = h.type === 'wake' ? wakeWindowOf(h) : null;
+      return '<div class="record-panel is-offtime">' +
+          '<div class="rp-head"><span class="mark" aria-hidden="true">·</span><span class="rp-line">시간 외 기상 기록</span></div>' +
+          '<p class="record-sub">기상 시각(' + esc(ow ? ow.label : '') + ') 밖이라 본인 기록에만 남겼어요</p>' +
+        '</div>' + questActionsHtml(h);
+    }
     if (log.status === 'done') {
       line = '오늘도 해냈어요!';
       /* 완료 카드의 'LEVEL n · m분 실천 완료' 요약 줄은 중복이라 없앴습니다(v20261218-23). */
@@ -1131,6 +1154,61 @@
     }).catch(function () { /* 오프라인이어도 이 기기 로컬 인증은 남습니다 */ });
     return rec;
   }
+  /* v20261228-66: 아침 전광판 — 모임 테이블 맨 위 반투명 크림색 종이 띠.
+     사람들이 남긴 한마디를 왼쪽으로 천천히 흘리고, 띠를 탭하면 한 줄 입력 시트가 열립니다.
+     이 기기 localStorage(tinyme.board.v1)에 최근 6일 · 최대 30개를 보관합니다. */
+  var BOARD_LOCAL = 'tinyme.board.v1';
+  var BOARD_MAX = 30;
+  var BOARD_PLACEHOLDER = '여기를 눌러 오늘 아침 한마디 남기기 · 서로 다른 공간, 같은 아침';
+  function boardSays() {
+    try {
+      var o = JSON.parse(localStorage.getItem(BOARD_LOCAL) || '{}') || {};
+      var arr = Array.isArray(o.says) ? o.says : [];
+      var cut = S.dkey(S.addDays(S.today(), -6));
+      return arr.filter(function (x) { return x && String(x.message || '').trim() && String(x.date || '') >= cut; }).slice(0, BOARD_MAX);
+    } catch (e) { return []; }
+  }
+  function boardSave(message) {
+    var o = {};
+    try { o = JSON.parse(localStorage.getItem(BOARD_LOCAL) || '{}') || {}; } catch (e) { o = {}; }
+    var arr = Array.isArray(o.says) ? o.says : [];
+    arr.unshift({ id: 'b' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), nickname: anonNick(), message: message, created_at: new Date().toISOString(), date: todayKey() });
+    try { localStorage.setItem(BOARD_LOCAL, JSON.stringify({ says: arr.slice(0, BOARD_MAX) })); } catch (e) {}
+  }
+  function boardItemHtml(it) {
+    return '<b>' + esc(teamFirstName(it.nickname || '익명')) + '</b>: ' + esc(it.message);
+  }
+  function boardHtml() {
+    var says = boardSays();
+    if (!says.length) {
+      return '<button type="button" class="tbl-board is-empty" data-action="openBoardSay" aria-label="아침 전광판 · 오늘 아침 한마디 남기기">' +
+        '<span class="tbl-board-win"><span class="tbl-board-track"><span class="tbl-board-seq">' + esc(BOARD_PLACEHOLDER) + '</span></span></span></button>';
+    }
+    var sep = '<i>·</i>';
+    var inner = says.map(boardItemHtml).join(sep);
+    var plainLen = says.reduce(function (n, x) { return n + teamFirstName(x.nickname || '익명').length + String(x.message || '').length + 3; }, 0);
+    /* 한 벌이 창 폭(약 320px)보다 길도록 짧은 내용은 반복해, 두 벌을 이어 붙여도 빈칸 없이 무한히 흐릅니다. */
+    var reps = Math.max(1, Math.ceil(46 / Math.max(1, plainLen)));
+    var seqParts = [];
+    for (var i = 0; i < reps; i++) seqParts.push(inner);
+    var seqHtml = seqParts.join(sep);
+    var dur = Math.max(16, Math.min(48, Math.round(plainLen * reps * 0.42)));
+    var txt = says.map(function (x) { return teamFirstName(x.nickname || '익명') + ': ' + String(x.message || ''); }).join(' · ');
+    return '<button type="button" class="tbl-board" data-action="openBoardSay" aria-label="아침 전광판 · ' + esc(shortText(txt, 60)) + ' · 눌러서 한마디 남기기">' +
+      '<span class="tbl-board-win"><span class="tbl-board-track" style="--dur:' + dur + 's">' +
+        '<span class="tbl-board-seq">' + seqHtml + '</span>' +
+        '<span class="tbl-board-seq" aria-hidden="true">' + seqHtml + '</span>' +
+      '</span></span></button>';
+  }
+  function boardSaySheetHtml() {
+    var draft = String(ui.boardDraft || '');
+    return '<div class="sheet-grip"></div><button type="button" class="icon-btn sheet-close" data-action="closeSheet" aria-label="닫기">✕</button>' +
+      '<p class="sheet-kicker">아침 전광판</p><h3>오늘 아침 한마디</h3>' +
+      '<p class="sheet-desc">테이블 위 전광판에 천천히 흘러요. 짧고 따뜻한 인사 한 줄 남겨 주세요.</p>' +
+      '<input type="text" class="field board-input" id="boardInput" maxlength="30" placeholder="예: 오늘도 힘내요!" autocomplete="off" value="' + esc(draft) + '">' +
+      '<div class="board-count"><span id="boardCount">' + draft.length + ' / 30</span></div>' +
+      '<div class="sheet-foot"><button type="button" class="btn btn-primary" data-action="saveBoardSay">올리기</button></div>';
+  }
   /* ---------------- v20261227-60 → v20261227-61 탑뷰 우드 롱테이블 카페 ----------------
      '서로 다른 공간, 같은 아침.' — 위에서 내려다보는(Top-down) 우드 카페 테이블(2열×3행 = 기본 6자리).
      · 빈 자리 = 린넨 코스터 위 탑뷰 커피잔 SVG(크레마 · 손잡이 · 그림자 · 은은한 김)
@@ -1214,12 +1292,15 @@
     var shot = it.photo
       ? '<span class="tbl-shot"><span class="ph-fit"' + (it.stamped ? ' data-stamped="1"' : '') + '><img class="cafe-photo" src="' + esc(it.photo) + '" alt="" loading="lazy">' + wakeWmHtml() + '</span></span>'
       : '<span class="tbl-shot"><span class="ph-fit is-illus">' + cafeIllusHtml() + wakeWmHtml() + '</span></span>';
-    /* v20261227-62: 배지 — 응원(☕ N) 대신 한마디(댓글)가 있을 때만 '💬 N'(0개면 배지 없음)
-       v20261228-65: 우상단은 '아침나무' 로고 자리라 배지는 왼쪽 위 모서리(.tbl-cheer)로 옮겼습니다. */
-    var sayCount = (it.comments || []).length;
-    var badge = sayCount > 0 ? '<span class="tbl-cheer num" aria-label="한마디 ' + sayCount + '">💬 ' + sayCount + '</span>' : '';
-    return '<button type="button" class="tbl-seat is-seated' + (it.mine ? ' is-mine' : '') + '" data-action="openTeamCard" data-id="' + esc(id) + '"' +
-        ' aria-label="' + esc(nm) + ' · ' + esc(tLabel) + ' 인증 사진 크게 보기">' +
+    /* v20261228-66: 폴라로이드 탭 = 원터치 좋아요(♥) — 댓글창·확대 시트를 열지 않습니다.
+       배지는 💬 대신 하트+숫자('♥ 3')를 왼쪽 위 모서리(.tbl-like)에 둡니다(우상단 '아침나무' 로고와 겹침 0 · 0이면 숨김). */
+    var liked = !!(wakeTeamsLocal().likes || {})[id];
+    var likeCnt = parseInt(it.cheers, 10) || 0;
+    if (liked && likeCnt < 1) likeCnt = 1;
+    var badge = likeCnt > 0 ? '<span class="tbl-like num' + (liked ? ' is-on' : '') + '" aria-label="좋아요 ' + likeCnt + '"><span class="tbl-like-ic" aria-hidden="true">♥</span> ' + likeCnt + '</span>' : '';
+    var pop = ui.team.justLiked === id ? '<span class="tbl-like-pop" aria-hidden="true">❤️</span>' : '';
+    return '<button type="button" class="tbl-seat is-seated' + (it.mine ? ' is-mine' : '') + (liked ? ' is-liked' : '') + '" data-action="likeTeamPost" data-id="' + esc(id) + '"' +
+        ' aria-label="' + esc(nm) + ' · ' + esc(tLabel) + (liked ? ' 좋아요 취소' : ' 좋아요') + '" aria-pressed="' + (liked ? 'true' : 'false') + '">' +
       '<span class="tbl-pola" style="--rot:' + (o.rot || 0) + 'deg">' +
         '<span class="tbl-tape" aria-hidden="true"></span>' +
         shot +
@@ -1228,7 +1309,7 @@
           '<span class="tbl-nick">' + esc(nm) + '</span> <span class="tbl-time num">· ' + esc(tLabel) + '</span>' +
           (it.mine ? '<em class="tbl-me">나</em>' : '') +
         '</span>' +
-      '</span>' + badge +
+      '</span>' + badge + pop +
     '</button>';
   }
   function teamCardModalHtml(it) {
@@ -1296,6 +1377,7 @@
         '<span class="tbl-count num" aria-label="' + countAria + '">' + countHtml + '</span>' +
       '</header>' +
       '<div class="tbl-table">' +
+        boardHtml() +
         '<div class="tbl-grid" role="group" aria-label="' + esc(time) + ' 롱테이블 · ' + countAria + '">' + seatsHtml + '</div>' +
         /* v20261228-65: 빈 커피잔 1개는 그리드 흐름이 아니라 테이블 우하단 모서리(.tbl-cup-zone)에 놓습니다 — 인증자가 1~3명일 때도 1행 2열이 아니라 우하단 */
         (cupHtml ? '<div class="tbl-cup-zone">' + cupHtml + '</div>' : '') +
@@ -1380,11 +1462,11 @@
     var h = S.active();
     var lvl = (h && h.currentLevel) || 1;
     var reward = wakeRewardOf(h);
-    var w = wakeWindowOf(h);
     var ws = wakeWindowState(h);
-    var practice = !!(wm.practice || wm.preview);
-    var inWindow = !practice && ws.inWindow;
-    var official = !practice && !!wm.official;
+    /* v20261228-66: 상시 카메라 기상 인증 — 시간대와 무관하게 항상 실제 촬영/인증으로 엽니다.
+       성공 판정만 목표 시각 ±10분(ws.inWindow) 안에서 찍었는지(wm.official)로 가립니다.
+       목표 시각 밖에 찍은 사진은 '시간 외 기상 기록'으로 본인 기록에만 저장합니다(모임 미등록·도장 미증가). */
+    var official = !!wm.official;
     var closeBtn = '<button type="button" class="icon-btn sheet-close" data-action="closeSheet" aria-label="닫기">✕</button>';
     /* v20261227-59 초심플: 캡션은 '기상 인증 · 6:40~7:00', 제목은 '보상 사진 찍기', 본문은 보상 이름 한 줄만. */
     var kick = '기상 인증' + (ws.label ? ' · ' + ws.label : '');
@@ -1396,9 +1478,9 @@
       return head + '<p class="wake-preparing">사진을 준비하는 중…</p>';
     }
     if (wm.camera === 'live') {
-      var camNote = (practice || !inWindow)
-        ? '연습으로 찍혀요 · 모임에는 올라가지 않아요.'
-        : '촬영 시각이 사진 아래에 자동으로 찍혀요.';
+      var camNote = ws.inWindow
+        ? '촬영 시각이 사진 아래에 자동으로 찍혀요.'
+        : '지금은 기상 시각(' + ws.label + ') 밖이에요. 찍은 사진은 본인 기록에만 남아요.';
       /* v20261228-64: 사용자 요청('카메라닫기지워줘') — '찰칵' 아래 중복 '카메라 닫기' 링크를 삭제.
          라이브 카메라는 오른쪽 위 ✕ 닫기·배경 탭(closeSheet → stopWakeCamera)이나 촬영 완료(wakeCamSnap) 때 정상 종료됩니다. */
       return head + '<div class="wake-cam">' +
@@ -1406,14 +1488,14 @@
         '<div class="wake-cam-actions">' +
           '<button type="button" class="btn btn-primary btn-game wake-cam-snap" data-action="wakeCamSnap"><span aria-hidden="true">📸</span> 찰칵</button>' +
         '</div>' +
-        '<p class="wake-shot-note">' + camNote + '</p>' +
+        '<p class="wake-shot-note">' + esc(camNote) + '</p>' +
         '</div>';
     }
     if (wm.photo) {
-      var photoHtml = '<div class="wake-prev' + (official ? '' : ' is-practice') + '">' +
-        '<img src="' + esc(wm.photo) + '" alt="보상 사진 미리보기">' +
-        (official ? '' : '<span class="wake-prev-badge">연습</span>') + '</div>' +
-        '<p class="wake-prev-cap">' + esc(wm.takenLabel || '') + (official ? '' : ' · 연습') + '</p>';
+      /* v20261228-66: 사진에는 우상단 '아침나무' 로고 + 좌하단 날짜·시간만 — '연습' 배지 없음 */
+      var photoHtml = '<div class="wake-prev">' +
+        '<img src="' + esc(wm.photo) + '" alt="보상 사진 미리보기">' + '</div>' +
+        '<p class="wake-prev-cap">' + esc(wm.takenLabel || '') + '</p>';
       /* v20261227-63: '사진 다시 찍기'도 앨범이 아니라 카메라 호출 우선(capture="environment") */
       var retakeBtn = wakeFileButtonHtml({ id: 'wakeCaptureRetake', capture: 'environment', cls: 'sheet-link wake-retake', inner: '사진 다시 찍기' });
       if (official) {
@@ -1421,21 +1503,13 @@
           '<div class="sheet-foot"><button type="button" class="btn btn-primary" data-action="wakeMissionDone">기상 인증 완료</button></div>' +
           retakeBtn;
       }
+      /* 목표 시각 밖 — 저장하면 본인 기록에만 남는 시간 외 기상 기록 */
       return head + photoHtml +
-        '<p class="wake-practice-note">연습 사진이에요 · 실제 인증과 모임에는 올라가지 않아요.</p>' +
+        '<p class="wake-offtime-note">기상 시각(' + esc(ws.label) + ') 밖이에요 · 저장하면 본인 기록에만 남아요.</p>' +
+        '<div class="sheet-foot"><button type="button" class="btn btn-primary" data-action="wakeMissionDone">기록 저장하기</button></div>' +
         retakeBtn;
     }
-    if (inWindow) {
-      return head + wakeShotAreaHtml(wm);
-    }
-    if (practice) {
-      return head +
-        '<p class="wake-practice-line">연습 · 모임에는 올라가지 않아요</p>' +
-        wakeShotAreaHtml(wm);
-    }
-    return head +
-      '<button type="button" class="btn wake-shot-locked" disabled>' + esc(ws.startText + '~' + ws.endText) + '에 열려요</button>' +
-      '<button type="button" class="sheet-link wake-practice-link" data-action="practiceWakeMission">연습으로 찍어 보기</button>';
+    return head + wakeShotAreaHtml(wm);
   }
 
   function nickSheetHtml() {
@@ -1459,6 +1533,92 @@
   function lsDel(k) { try { localStorage.removeItem(k); } catch (e) {} }
   function ssGet(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }
   function ssSet(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} }
+  /* ---------- v20261228-66: 기상송 설정 · 미리듣기 ----------
+     기상송 목록(ALARM_SOUNDS)은 위쪽 상수에 있습니다. 설정은 localStorage(tinyme.alarm.v1)에
+     저장하고, 변경할 때마다 native-bridge.js(TM_NATIVE.syncAlarmConfig)로 Android 앱에 알립니다. */
+  function alarmSoundOf(id) {
+    for (var i = 0; i < ALARM_SOUNDS.length; i++) if (ALARM_SOUNDS[i].id === id) return ALARM_SOUNDS[i];
+    return null;
+  }
+  function alarmConfig() {
+    var raw = null;
+    try { raw = JSON.parse(lsGet(ALARM_LOCAL) || 'null'); } catch (e) { raw = null; }
+    var enabled = !(raw && raw.enabled === false);
+    var soundId = (raw && alarmSoundOf(raw.soundId)) ? raw.soundId : ALARM_DEFAULT_SOUND;
+    return { enabled: enabled, soundId: soundId };
+  }
+  function syncAlarmNative() {
+    try { if (window.TM_NATIVE && typeof window.TM_NATIVE.syncAlarmConfig === 'function') window.TM_NATIVE.syncAlarmConfig(); } catch (e) {}
+  }
+  function saveAlarmConfig(cfg) {
+    lsSet(ALARM_LOCAL, JSON.stringify({ enabled: !!cfg.enabled, soundId: alarmSoundOf(cfg.soundId) ? cfg.soundId : ALARM_DEFAULT_SOUND }));
+    syncAlarmNative();
+  }
+  function refreshAlarmPreviewUI() {
+    var btns = document.querySelectorAll('[data-action="toggleAlarmPreview"]');
+    for (var i = 0; i < btns.length; i++) {
+      var id = btns[i].getAttribute('data-sound');
+      var on = alarmPreview.id === id && alarmPreview.state !== 'idle';
+      btns[i].classList.toggle('is-playing', on);
+      btns[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+      btns[i].textContent = on ? '■ 정지' : '▶ 미리듣기';
+    }
+  }
+  function stopAlarmPreview() {
+    var a = alarmPreview.audio;
+    alarmPreview.audio = null; alarmPreview.id = null; alarmPreview.state = 'idle';
+    if (a) {
+      try { a.pause(); a.currentTime = 0; } catch (e) {}
+    }
+    refreshAlarmPreviewUI();
+  }
+  /* 한 번에 한 곡만 재생 — 다른 곡을 누르거나 설정을 닫으면 이전 곡은 정지합니다. */
+  function toggleAlarmPreview(id) {
+    var snd = alarmSoundOf(id) || ALARM_SOUNDS[0];
+    if (alarmPreview.id === snd.id && alarmPreview.state !== 'idle') { stopAlarmPreview(); return; }
+    stopAlarmPreview();
+    if (typeof Audio === 'undefined') { toast('이 브라우저에서는 미리듣기를 할 수 없어요.'); return; }
+    var a = new Audio('./' + snd.file);
+    a.preload = 'auto';
+    function done() {
+      if (alarmPreview.audio !== a) return;
+      alarmPreview.audio = null; alarmPreview.id = null; alarmPreview.state = 'idle';
+      refreshAlarmPreviewUI();
+    }
+    a.addEventListener('ended', done);
+    a.addEventListener('error', function () { done(); toast('기상송을 불러오지 못했어요. 연결을 확인해 주세요.'); });
+    alarmPreview.id = snd.id; alarmPreview.audio = a; alarmPreview.state = 'loading';
+    refreshAlarmPreviewUI();
+    var pr = null;
+    try { pr = a.play(); } catch (e1) { pr = null; }
+    if (pr && typeof pr.then === 'function') {
+      pr.then(function () {
+        if (alarmPreview.audio !== a) return;
+        alarmPreview.state = 'playing';
+        refreshAlarmPreviewUI();
+      }).catch(function () {
+        if (alarmPreview.audio !== a) return;
+        alarmPreview.audio = null; alarmPreview.id = null; alarmPreview.state = 'idle';
+        refreshAlarmPreviewUI();
+        toast('기상송을 재생하지 못했어요.');
+      });
+    } else {
+      alarmPreview.state = 'playing';
+      refreshAlarmPreviewUI();
+    }
+  }
+  function applyAlarmSelectionUI() {
+    var cfg = alarmConfig();
+    var rows = document.querySelectorAll('.alarm-row');
+    for (var i = 0; i < rows.length; i++) {
+      var on = rows[i].getAttribute('data-sound') === cfg.soundId;
+      rows[i].classList.toggle('is-on', on);
+      var pick = rows[i].querySelector('.alarm-pick');
+      if (pick) pick.setAttribute('aria-checked', on ? 'true' : 'false');
+      var radio = rows[i].querySelector('.alarm-radio');
+      if (radio) radio.innerHTML = on ? CHECK : '';
+    }
+  }
   function statsKstDay() {
     var d = new Date(Date.now() + 9 * 3600 * 1000);
     var mo = d.getUTCMonth() + 1, da = d.getUTCDate();
@@ -2600,6 +2760,26 @@
       '<label class="set-row row-toggle" for="setWakeWeekend"><span class="rk">주말에도 비슷하게 일어나기</span>' +
       '<span class="rv"><span class="switch"><input type="checkbox" id="setWakeWeekend"' + (h.wakeWeekend !== false ? ' checked' : '') + ' aria-label="주말에도 비슷하게 일어나기"><span class="track"></span><span class="knob"></span></span></span></label>';
   }
+  /* v20261228-66: 설정 → 기상송 — 알람 사용 ON/OFF + 5곡 선택 + 미리듣기 */
+  function alarmSettingsSectionHtml() {
+    var cfg = alarmConfig();
+    var rows = ALARM_SOUNDS.map(function (s) {
+      var on = s.id === cfg.soundId;
+      return '<div class="alarm-row' + (on ? ' is-on' : '') + '" data-sound="' + s.id + '">' +
+        '<button type="button" class="alarm-pick" data-action="pickAlarmSound" data-sound="' + s.id + '" role="radio" aria-checked="' + (on ? 'true' : 'false') + '">' +
+          '<span class="alarm-radio" aria-hidden="true">' + (on ? CHECK : '') + '</span>' +
+          '<span class="alarm-meta"><b>' + esc(s.name) + '</b><small>' + esc(s.desc) + '</small></span>' +
+        '</button>' +
+        '<button type="button" class="alarm-play" data-action="toggleAlarmPreview" data-sound="' + s.id + '" aria-label="' + esc(s.name) + ' 미리듣기" aria-pressed="false">▶ 미리듣기</button>' +
+      '</div>';
+    }).join('');
+    return '<div class="set-section"><div class="set-title">기상송</div><div class="set-card alarm-card">' +
+      '<label class="set-row row-toggle" for="setAlarmEnabled"><span class="rk">알람 사용<small>기상 시각에 고른 기상송을 울려요</small></span>' +
+      '<span class="rv"><span class="switch"><input type="checkbox" id="setAlarmEnabled"' + (cfg.enabled ? ' checked' : '') + ' aria-label="알람 사용"><span class="track"></span><span class="knob"></span></span></span></label>' +
+      '<div class="alarm-list" role="radiogroup" aria-label="기상송 선택">' + rows + '</div>' +
+      '<div class="set-note">고른 기상송은 안드로이드 앱 알람(v1.7.0)에 적용돼요. 여기서는 미리듣기만 해요.</div>' +
+      '</div></div>';
+  }
   function settingsHtml() {
     var st = S.get();
     var perm = ('Notification' in window) ? Notification.permission : 'unsupported';
@@ -2619,6 +2799,8 @@
       '<span class="rk">닉네임 변경<small>모임의 한마디·폴라로이드에 보이는 내 이름</small></span>' +
       '<span class="rv"><b class="set-nick-val">' + esc(myNick) + '</b><span class="set-arrow" aria-hidden="true">✎</span></span></button>' +
       '</div></div>' +
+
+      alarmSettingsSectionHtml() +
 
       '<div class="set-section"><div class="set-title">데이터</div><div class="set-card">' +
       '<button type="button" class="set-btn" data-action="exportData">JSON으로 백업하기 <span class="arrow">↓</span></button>' +
@@ -2647,6 +2829,7 @@
 
   /* ---------------- sheets ---------------- */
   function openSheet(inner, opts) {
+    if (alarmPreview.audio) stopAlarmPreview();
     if (ui.closeTimer) { clearTimeout(ui.closeTimer); ui.closeTimer = null; }
     sheetRoot.innerHTML = '<div class="sheet-wrap"><div class="sheet" role="dialog" aria-modal="true">' + inner + '</div></div>';
     var sheet = sheetRoot.querySelector('.sheet');
@@ -2811,10 +2994,13 @@
     return '<div class="sheet-grip"></div><button type="button" class="icon-btn sheet-close" data-action="closeSheet" aria-label="닫기">✕</button>' +
       '<p class="sheet-kicker">오늘 기록</p><h3>' + dateLabel(S.today()) + '</h3>' +
       '<div class="record-table">' +
-      '<div class="record-row"><span class="rk">상태</span><span class="rv">' + (log.status === 'done' ? '완료' : log.status === 'partial' ? (log.met ? '최소 습관 달성' : '조금 함') : log.status === 'rest' ? '휴식' : '미실천') + '</span></div>' +
+      '<div class="record-row"><span class="rk">상태</span><span class="rv">' + (log.status === 'done' ? '완료' : log.status === 'partial' ? (log.met ? '최소 습관 달성' : '조금 함') : log.status === 'rest' ? '휴식' : log.status === 'offtime' ? '시간 외 기상 기록' : '미실천') + '</span></div>' +
       '<div class="record-row"><span class="rk">단계</span><span class="rv">' + (log.level || h.currentLevel) + '단계</span></div>' +
+      (log.status === 'offtime' ? '<div class="record-row"><span class="rk">안내</span><span class="rv">기상 시각 밖이라 본인 기록에만 남겼어요</span></div>' : '') +
       (log.status === 'missed' && log.reason ? '<div class="record-row"><span class="rk">이유</span><span class="rv">' + esc(log.reason) + '</span></div>' : '') +
-      '</div><div class="sheet-foot"><button type="button" class="btn btn-primary" data-action="openRecord">다시 기록하기</button></div>';
+      '</div>' +
+      (log.status === 'offtime' && log.photo ? '<div class="wake-prev wake-rec-photo"><img src="' + esc(log.photo) + '" alt="시간 외 기상 기록 사진"></div>' : '') +
+      '<div class="sheet-foot"><button type="button" class="btn btn-primary" data-action="openRecord">다시 기록하기</button></div>';
   }
   /* 레벨 업 시 다음 레벨(LV.2~5)의 행동을 정하는 시트.
      이전 레벨의 언제·어디서와 AI/템플릿 추천 행동·보상을 미리 채워 둡니다. */
@@ -3007,12 +3193,22 @@
   /* ---------------- 기상 인증 보상 사진 처리 (v20261227-57) --------------
      카메라/앨범에서 받은 사진 파일을 Canvas로 720px JPEG(0.72)로 줄이고 촬영 시각을 각인합니다.
      현재 단계 목표 시각 ±10분(v59, 총 20분) 안에 찍었고 연습 모드가 아니면 official=true(정식 기상 인증). */
+  /* v20261228-66: 사진 촬영이 끝나는 순간(찰칵·파일 저장) Android 알람 앱에 알람을 멈추라고 알립니다.
+     window.HabitTreeNative.stopAlarm() 은 알람 앱 v1.7.0이 서비스하는 브리지입니다(일반 브라우저에서는 아무 일도 없음). */
+  function notifyWakeAlarmStop() {
+    var called = false;
+    try {
+      var N = window.HabitTreeNative;
+      if (N && typeof N.stopAlarm === 'function') { N.stopAlarm(); called = true; }
+    } catch (e) {}
+    try { window.TM_ALARM_RINGING = false; } catch (e2) {}
+    return called;
+  }
   function handleWakeCaptureFile(file) {
     var wm = ui.wakeMission;
     var h = S.active();
     if (!wm || !h || !file) return;
     if (!/^image\//.test(file.type || '')) { toast('사진 파일만 고를 수 있어요.'); return; }
-    var practice = !!(wm.practice || wm.preview);
     wm.busy = true; wm.photo = null; wm.official = false;
     openSheet(wakeMissionHtml());
     var fr = new FileReader();
@@ -3020,11 +3216,12 @@
       var src = String(fr.result || '');
       var takenAt = new Date();
       var ws = wakeWindowState(h, takenAt);
-      var official = !practice && ws.inWindow;
-      /* v20261228-65: 좌하단 각인은 날짜·시간만 — '아침나무 · 1단계 6:50 · 연습' 보조 줄은 합성하지 않습니다. */
+      /* v20261228-66: 성공 판정만 목표 시각 ±10분 안이면 official — 시간 밖이면 '시간 외 기상 기록' */
+      var official = ws.inWindow;
+      /* v20261228-65 → v66: 좌하단 각인은 날짜·시간만 — '연습' 배지 없이 같은 스탬프를 찍습니다. */
       var meta = {
         stamp: wakeStampLabel(takenAt),
-        badge: official ? '' : '연습'
+        badge: ''
       };
       stampWakePhoto(src, meta, function (res) {
         if (!ui.wakeMission) return;
@@ -3039,6 +3236,8 @@
         ui.wakeMission.takenAt = takenAt.toISOString();
         ui.wakeMission.takenLabel = wakeStampLabel(takenAt);
         ui.wakeMission.official = official;
+        /* 찰칵 촬영이 완료된 순간 알람 정지(세션당 1회) */
+        if (!ui.wakeMission.alarmStopped) { ui.wakeMission.alarmStopped = true; notifyWakeAlarmStop(); }
         openSheet(wakeMissionHtml());
       });
     };
@@ -3222,6 +3421,46 @@
         body: JSON.stringify({ cheers: next })
       }).catch(function () {});
     },
+    /* v20261228-66: 폴라로이드 탭 = 원터치 좋아요(♥) 토글 — 댓글창·확대 시트를 열지 않습니다.
+       로컬(wakeTeamsLocal.likes)에 즉시 반영하고, 서버 행(숫자 id)이면 habit_group_cheers.cheers 를 PATCH(실패해도 UI 유지). */
+    likeTeamPost: function (el) {
+      var id = el && el.dataset ? el.dataset.id : '';
+      if (!id) return;
+      var item = teamTodayItems().filter(function (x) { return String(x.id) === String(id); })[0];
+      if (!item) { toast('아직 비어 있는 자리예요'); return; }
+      var store = wakeTeamsLocal();
+      if (!store.likes) store.likes = {};
+      var on = !store.likes[id];
+      if (on) store.likes[id] = true; else delete store.likes[id];
+      var nextCheers = Math.max(0, (parseInt(item.cheers, 10) || 0) + (on ? 1 : -1));
+      store.checkins.forEach(function (x) { if (x && String(x.id) === String(id)) x.cheers = nextCheers; });
+      (ui.team.server || []).forEach(function (x) { if (x && String(x.id) === String(id)) x.cheers = nextCheers; });
+      wakeTeamsSave(store);
+      ui.team.justLiked = on ? String(id) : null;
+      render();
+      if (on) {
+        setTimeout(function () { if (ui.team.justLiked === String(id)) ui.team.justLiked = null; }, 900);
+      }
+      if (/^\d+$/.test(String(id))) {
+        fetch(GROUP_URL + '?id=eq.' + encodeURIComponent(id), {
+          method: 'PATCH',
+          headers: { apikey: GROUP_KEY, Authorization: 'Bearer ' + GROUP_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+          body: JSON.stringify({ cheers: nextCheers })
+        }).catch(function () {});
+      }
+    },
+    /* v20261228-66: 아침 전광판 · 한 줄 입력 시트 → 올리기 */
+    openBoardSay: function () { ui.boardDraft = ''; openSheet(boardSaySheetHtml()); },
+    saveBoardSay: function () {
+      var el = document.getElementById('boardInput');
+      var msg = groupNormText(el ? el.value : ui.boardDraft, 30).replace(/\s*\n+\s*/g, ' ').trim();
+      if (msg.length < 2) { toast('한마디를 적어 주세요.'); if (el) el.focus(); return; }
+      boardSave(msg);
+      ui.boardDraft = '';
+      closeSheet();
+      render();
+      toast('전광판에 올렸어요.');
+    },
     /* v20261227-59: 원터치 아침 인사 리액션 3종 토글 — ☕ 굿모닝 · 👏 대단해요 · 🌿 파이팅.
        로컬 즉시 반영(이 기기) + '👏 대단해요'는 서버 row(숫자 id)의 cheers 정수에 동기화(PATCH).
        기존 habit_group_cheers 에는 종류별 컬럼이 없어 굿모닝·파이팅은 이 기기에만 세고,
@@ -3313,23 +3552,39 @@
     },
     openWakeMission: function () {
       if (!S.active()) return;
-      ui.wakeMission = { preview: false, practice: false, photo: null, takenAt: null, takenLabel: '', official: false, busy: false, camera: 'idle' };
+      /* v20261228-66: 상시 카메라 기상 인증 — 시간대와 무관하게 항상 실제 촬영·인증 시트를 엽니다 */
+      ui.wakeMission = { photo: null, takenAt: null, takenLabel: '', official: false, busy: false, camera: 'idle', alarmStopped: false };
       openSheet(wakeMissionHtml());
     },
+    /* v20261228-66: 연습 모드 삭제 — 옛 '연습/미리보기' 진입도 같은 실제 기상 인증 시트로 엽니다. */
     previewWakeMission: function () {
       ui.settings = false;
-      ui.wakeMission = { preview: true, practice: true, photo: null, takenAt: null, takenLabel: '', official: false, busy: false, camera: 'idle' };
       if (ui.view !== 'today') { ui.view = 'today'; }
       render();
-      openSheet(wakeMissionHtml());
+      if (S.active()) actions.openWakeMission();
     },
     practiceWakeMission: function () {
       if (!ui.wakeMission) return;
       stopWakeCamera();
-      ui.wakeMission.practice = true;
       ui.wakeMission.photo = null; ui.wakeMission.takenAt = null; ui.wakeMission.takenLabel = '';
       ui.wakeMission.official = false; ui.wakeMission.busy = false; ui.wakeMission.camera = 'idle';
+      ui.wakeMission.alarmStopped = false;
       openSheet(wakeMissionHtml());
+    },
+    /* v20261228-66: 설정 → 기상송 선택 · 미리듣기 · 알람 사용 토글 */
+    pickAlarmSound: function (el) {
+      var id = el && el.getAttribute ? el.getAttribute('data-sound') : '';
+      var snd = alarmSoundOf(id);
+      if (!snd) return;
+      var cfg = alarmConfig();
+      cfg.soundId = snd.id;
+      saveAlarmConfig(cfg);
+      applyAlarmSelectionUI();
+      toast(snd.name + ' 기상송을 골랐어요.');
+    },
+    toggleAlarmPreview: function (el) {
+      var id = el && el.getAttribute ? el.getAttribute('data-sound') : '';
+      toggleAlarmPreview(id);
     },
     /* v20261227-58: 메인 '📷 보상 사진 찍기' — getUserMedia 라이브 카메라를 먼저 시도하고,
        지원하지 않거나 거부·실패하면 파일 선택 버튼(fallback)으로 넘깁니다. */
@@ -3391,20 +3646,34 @@
     wakeMissionDone: function () {
       var h = S.active();
       var wm = ui.wakeMission;
-      if (!h || !wm) return;
-      if (!wm.photo || !wm.official || wm.practice || wm.preview) {
-        toast('연습 사진이에요. 실제 인증과 모임에는 올라가지 않아요.');
-        return;
-      }
+      if (!h || !wm || !wm.photo) return;
       var lv = h.levels[h.currentLevel - 1] || {};
       var reward = wakeRewardOf(h);
       var takenAt = wm.takenAt ? new Date(wm.takenAt) : new Date();
       var hhmm = pad2n(takenAt.getHours()) + ':' + pad2n(takenAt.getMinutes());
-      var before = S.xpOf(h);
       var photo = wm.photo;
       var takenIso = wm.takenAt || takenAt.toISOString();
+      var todayK = todayKey();
+      var ws = wakeWindowState(h, takenAt);
+      if (!wm.alarmStopped) { wm.alarmStopped = true; notifyWakeAlarmStop(); }
+      /* 이미 오늘 성공 인증을 마쳤으면 뒤에 찍은 시간 외 사진으로 성공 기록을 덮지 않습니다. */
+      if (S.isSuccess(S.logOf(h.id, todayK))) {
+        closeSheet();
+        toast('오늘은 이미 기상 인증을 마쳤어요.');
+        render();
+        return;
+      }
+      if (!wm.official) {
+        /* v20261228-66: 목표 시각(±10분) 밖 — 시간 외 기상 기록(본인 기록에만 저장 · 모임 미등록 · 도장·연속일 변화 없음) */
+        closeSheet();
+        S.setLog(h.id, todayK, { status: 'offtime', met: false, minutes: 0, level: h.currentLevel, mission: 'reward_photo', reward: reward, photoAt: takenIso, photo: photo });
+        render();
+        toast('기상 시각(' + ws.label + ') 밖이라 본인 기록에만 남겼어요');
+        return;
+      }
+      var before = S.xpOf(h);
       closeSheet();
-      S.setLog(h.id, todayKey(), { status: 'done', met: true, minutes: lv.minutes, level: h.currentLevel, mission: 'reward_photo', reward: reward, photoAt: takenIso });
+      S.setLog(h.id, todayK, { status: 'done', met: true, minutes: lv.minutes, level: h.currentLevel, mission: 'reward_photo', reward: reward, photoAt: takenIso, photo: '' });
       addWakeTeamCheckin(h, 'photo', { reward: reward, photo: photo, takenAt: takenIso, hhmm: hhmm, stamped: true });
       playClearFx(h, before, { giftFollow: true, toast: '오늘 성공! 🌅' });
       setTimeout(function () { showGift(S.active()); }, 620);
@@ -3424,7 +3693,7 @@
       });
     },
     openSettings: function () { ui.settings = true; ui.coachOpen = false; render(); },
-    closeSettings: function () { ui.settings = false; render(); },
+    closeSettings: function () { stopAlarmPreview(); ui.settings = false; render(); },
     openCoach: function () { ui.coachOpen = true; ui.settings = false; ui.coachDraft = null; ui.coachPreferAI = false; render(); },
     closeCoach: function () { ui.coachOpen = false; ui.coachDraft = null; render(); },
     pickHabit: function (el) {
@@ -4170,6 +4439,10 @@
     scheduleNotify();
     /* 홈 화면 위젯 앱(안드로이드)이 있으면 현재 상태를 위젯에 넘깁니다. 일반 웹에서는 아무 일도 하지 않습니다. */
     if (window.TM_NATIVE && window.TM_NATIVE.sync) { try { window.TM_NATIVE.sync(); } catch (e) {} }
+    /* v20261228-66: 기상송 설정(알람 사용 · 고른 곡 · 목표 시각)도 Android 앱에 함께 넘깁니다. */
+    syncAlarmNative();
+    /* 설정 화면을 닫으면 미리듣기도 정지 */
+    if (!ui.settings && alarmPreview.audio) stopAlarmPreview();
   }
   function setTabbarLabels() {
     var tabs = document.querySelectorAll('.tab');
@@ -4250,6 +4523,13 @@
         if (gc) gc.textContent = t.value.length + ' / 500';
         return;
       }
+      if (t.id === 'boardInput') {
+        /* v20261228-66: 아침 전광판 한마디 입력 글자 수 · 초안 유지 */
+        ui.boardDraft = t.value;
+        var bc = document.getElementById('boardCount');
+        if (bc) bc.textContent = t.value.length + ' / 30';
+        return;
+      }
       if (t.id.indexOf('commentInput-') === 0) {
         ui.group.commentDrafts[t.id.slice('commentInput-'.length)] = t.value;
         return;
@@ -4310,6 +4590,14 @@
         var wf = t.files[0];
         t.value = '';
         handleWakeCaptureFile(wf);
+        return;
+      }
+      if (t.id === 'setAlarmEnabled') {
+        /* v20261228-66: 설정 → 기상송 '알람 사용' 토글 — tinyme.alarm.v1 저장 + Android 앱에 동기화 */
+        var acfg = alarmConfig();
+        acfg.enabled = !!t.checked;
+        saveAlarmConfig(acfg);
+        toast(acfg.enabled ? '알람을 켰어요.' : '알람을 껐어요.');
         return;
       }
       if (t.id === 'setWakeBed') {
@@ -4390,6 +4678,10 @@
         e.preventDefault();
         actions.submitTeamSay({ dataset: { id: t.id.slice('teamSay-'.length) } });
       }
+      if (t.id === 'boardInput') {
+        e.preventDefault();
+        actions.saveBoardSay();
+      }
       if (t.id === 'statsPassInput') {
         e.preventDefault();
         actions.submitStatsPass();
@@ -4455,17 +4747,31 @@
       return q.get('action') === 'verify';
     } catch (e) { return false; }
   }
+  /* v20261228-66: Android 알람 앱(v1.7.0)이 알람을 울릴 때 심어 주는 표식 —
+     window.TM_ALARM_RINGING = true 또는 true 를 돌려주는 함수. */
+  function wakeAlarmRinging() {
+    try {
+      var r = window.TM_ALARM_RINGING;
+      if (typeof r === 'function') return !!r();
+      return r === true || r === 'true' || r === 1;
+    } catch (e) { return false; }
+  }
   function maybeOpenWakeDeepLink() {
-    if (!wakeDeepLinkWanted()) return;
+    var byLink = wakeDeepLinkWanted();
+    var ringing = wakeAlarmRinging();
+    if (!byLink && !ringing) return;
     var h = S.active();
     if (!h || h.type !== 'wake') return;
     if (ui.ob) return;
     if (ui.view !== 'today') { ui.view = 'today'; render(); }
-    actions.openWakeMission();
+    /* 이미 기상 인증 시트가 열려 있으면 중복으로 다시 열지 않습니다. */
+    if (!(ui.wakeMission && document.querySelector('#sheetRoot .sheet'))) actions.openWakeMission();
+    try { window.TM_ALARM_RINGING = false; } catch (e0) {}
     try {
       var u = new URL(location.href);
       u.hash = '';
       if (u.searchParams.get('action') === 'verify') u.searchParams.delete('action');
+      if (u.searchParams.get('alarm') === '1') u.searchParams.delete('alarm');
       history.replaceState(null, '', u.pathname + (u.search || ''));
     } catch (e) {}
   }
@@ -4504,9 +4810,13 @@
       render();
     }
     /* v20261227-60: 안드로이드 위젯(v1.6.0) '기상 인증하기' 딥링크 — #verify 또는 ?action=verify 로 오면
-       오늘 탭의 보상 사진 촬영 시트를 바로 엽니다(시간 안이면 촬영, 밖이면 잠금/연습 상태 그대로). */
+       오늘 탭의 보상 사진 촬영 시트를 바로 엽니다.
+       v20261228-66: 상시 카메라 인증 — ?action=verify&alarm=1 · #verify?alarm=1 · window.TM_ALARM_RINGING 도 같은 시트를 엽니다. */
     window.addEventListener('hashchange', maybeOpenWakeDeepLink);
     if (S.habits().length) setTimeout(maybeOpenWakeDeepLink, 0);
+    /* v20261228-66: 앱 로드 시 기상송 설정(알람 사용 · 곡 · 목표 시각)을 Android 앱에 알립니다. */
+    syncAlarmNative();
+    window.addEventListener('pagehide', function () { if (alarmPreview.audio) stopAlarmPreview(); });
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function () {
         navigator.serviceWorker.register('./sw.js').catch(function () { /* file:// or unsupported */ });

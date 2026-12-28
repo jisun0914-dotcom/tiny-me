@@ -1533,3 +1533,51 @@ label.sheet-link{position:relative;display:block;cursor:pointer}
 .stat-btn{flex:1;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--paper);font:inherit;font-size:13px;font-weight:600;color:var(--muted)}
 .stat-btn.primary{background:var(--sage);border-color:var(--sage);color:#fff}
 .stat-btn:active{opacity:.85}
+
+/* ---------- v20261228-66 설정 → 기상송 5곡 선택 · 미리듣기 ---------- */
+.alarm-list{display:flex;flex-direction:column}
+.alarm-row{display:flex;align-items:center;gap:8px;padding:8px 10px 8px 15px;border-top:1px solid var(--line-soft)}
+.alarm-row:first-child{border-top:0}
+.alarm-pick{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:10px;padding:6px 0;background:none;border:0;font:inherit;color:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.alarm-radio{flex:0 0 20px;width:20px;height:20px;border-radius:50%;border:1.5px solid var(--line);background:#fff;display:grid;place-items:center;color:#fff}
+.alarm-row.is-on .alarm-radio{background:var(--sage);border-color:var(--sage)}
+.alarm-meta{min-width:0;display:flex;flex-direction:column;gap:2px}
+.alarm-meta b{font-size:13.5px;font-weight:700;color:var(--charcoal);letter-spacing:-.01em}
+.alarm-row.is-on .alarm-meta b{color:var(--sage-deep)}
+.alarm-meta small{font-size:11px;line-height:1.45;color:var(--faint);letter-spacing:-.005em;word-break:keep-all}
+.alarm-play{flex:0 0 auto;min-height:34px;padding:0 11px;border-radius:999px;border:1px solid var(--sage-line);background:#fff;color:var(--sage-deep);font-size:11.5px;font-weight:700;letter-spacing:-.01em;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;font-variant-numeric:tabular-nums}
+.alarm-play:active{background:var(--sage-soft)}
+.alarm-play.is-playing{background:var(--sage);border-color:var(--sage);color:#fff}
+/* 시간 외 기상 기록(목표 시각 ±10분 밖) — 성공 도장 없이 본인 기록에만 */
+.wake-offtime-note{margin-top:10px;text-align:center;font-size:12px;line-height:1.5;color:#8A6B1F;letter-spacing:-.01em;word-break:keep-all}
+.record-panel.is-offtime .rp-head{color:#8A6B1F}
+.record-panel.is-offtime .rp-head .mark{background:#F6E7BE;color:#8A6B1F}
+.wake-rec-photo{margin-top:12px}
+
+/* ---------- v20261228-66 모임: 아침 전광판(테이블 맨 위 크림 종이 띠) · 폴라로이드 원터치 좋아요(♥) ---------- */
+.tbl-board{position:relative;z-index:2;display:flex;align-items:center;width:calc(100% - 8px);margin:2px 4px 6px;height:34px;padding:0 10px;border:0;border-radius:6px;background:linear-gradient(180deg, rgba(255,250,236,.92) 0%, rgba(250,240,219,.86) 100%);box-shadow:0 3px 7px -3px rgba(52,28,8,.45), inset 0 0 0 1px rgba(255,255,255,.55), inset 0 -1px 0 rgba(180,150,104,.25);overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent;text-align:left}
+.tbl-board::before,.tbl-board::after{content:"";position:absolute;top:-3px;width:26px;height:9px;border-radius:1px;background:linear-gradient(180deg, rgba(247,236,208,.92), rgba(232,214,176,.78));box-shadow:0 1px 1px rgba(60,40,16,.18);pointer-events:none}
+.tbl-board::before{left:14px;transform:rotate(-3deg)}
+.tbl-board::after{right:14px;transform:rotate(2.4deg)}
+.tbl-board:active{filter:brightness(.98)}
+.tbl-board-win{display:block;width:100%;overflow:hidden;-webkit-mask-image:linear-gradient(90deg, transparent 0, #000 6%, #000 94%, transparent 100%);mask-image:linear-gradient(90deg, transparent 0, #000 6%, #000 94%, transparent 100%)}
+.tbl-board-track{display:inline-flex;align-items:center;white-space:nowrap;will-change:transform;animation:tblBoardScroll var(--dur, 26s) linear infinite}
+.tbl-board-seq{display:inline-block;padding-right:2.2em;font-size:11.5px;font-weight:600;line-height:34px;letter-spacing:-.01em;color:#6E5638}
+.tbl-board-seq b{font-weight:800;color:#8A5A2B}
+.tbl-board-seq i{font-style:normal;color:#C08A52;padding:0 4px}
+.tbl-board.is-empty{justify-content:center}
+.tbl-board.is-empty .tbl-board-win{-webkit-mask-image:none;mask-image:none}
+.tbl-board.is-empty .tbl-board-track{animation:tblBoardPulse 4.8s ease-in-out infinite}
+.tbl-board.is-empty .tbl-board-seq{padding-right:0;font-size:10.5px;font-weight:600;color:#8E7553;letter-spacing:-.015em}
+@keyframes tblBoardScroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@keyframes tblBoardPulse{0%,100%{opacity:.72}50%{opacity:1}}
+/* 폴라로이드 좋아요 — 💬 배지 자리(왼쪽 위)에 하트+숫자 · 누르면 하트가 퐁 올라오는 애니메이션 */
+.tbl-like{position:absolute;left:1px;top:-1px;z-index:4;display:inline-flex;align-items:center;gap:2px;padding:1.5px 6px 1.5px 5px;border-radius:999px;background:rgba(255,252,244,.97);border:1px solid #E6D2B0;font-size:9px;font-weight:800;line-height:1.35;color:#A8624A;box-shadow:0 2px 5px rgba(60,36,12,.25);font-variant-numeric:tabular-nums}
+.tbl-like-ic{font-size:9px;line-height:1;color:#D07862}
+.tbl-like.is-on{background:#FFF1EA;border-color:#E9B6A4;color:#B4472E}
+.tbl-like.is-on .tbl-like-ic{color:#E0533A}
+.tbl-like-pop{position:absolute;left:50%;top:42%;z-index:6;font-size:22px;line-height:1;pointer-events:none;transform:translate(-50%,-50%);animation:tblLikePop .85s ease-out forwards;filter:drop-shadow(0 2px 4px rgba(120,40,20,.35))}
+@keyframes tblLikePop{0%{opacity:0;transform:translate(-50%,-30%) scale(.5)}25%{opacity:1;transform:translate(-50%,-60%) scale(1.25)}55%{opacity:1;transform:translate(-50%,-95%) scale(1)}100%{opacity:0;transform:translate(-50%,-150%) scale(1.05)}}
+@media (prefers-reduced-motion: reduce){.tbl-board-track{animation:none}}
+.board-input{margin-top:14px;font-size:14.5px;padding:12px 14px}
+.board-count{margin-top:6px;text-align:right;font-size:11px;color:var(--faint);font-variant-numeric:tabular-nums}

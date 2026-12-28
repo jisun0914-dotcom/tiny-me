@@ -269,7 +269,27 @@ window.TM = (function () {
     }
   }
   function save() {
-    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* private mode / quota */ }
+    /* v20261228-66: 시간 외 기상 기록 사진(log.photo)은 최근 3일만 보관합니다(용량 보호). */
+    pruneLogPhotos();
+    try { localStorage.setItem(KEY, JSON.stringify(state)); }
+    catch (e) {
+      /* 용량이 꽉 차면 사진을 먼저 비우고 한 번 더 시도합니다. */
+      try {
+        state.habits.forEach(function (h) { var lg = h.logs || {}; Object.keys(lg).forEach(function (k) { if (lg[k] && lg[k].photo) delete lg[k].photo; }); });
+        localStorage.setItem(KEY, JSON.stringify(state));
+      } catch (e2) { /* private mode / quota */ }
+    }
+  }
+  function pruneLogPhotos() {
+    try {
+      var cut = dkey(addDays(today(), -3));
+      (state.habits || []).forEach(function (h) {
+        var lg = h.logs || {};
+        Object.keys(lg).forEach(function (k) {
+          if (k < cut && lg[k] && lg[k].photo) delete lg[k].photo;
+        });
+      });
+    } catch (e) {}
   }
 
   /* ---------------- habit design ---------------- */
@@ -1307,6 +1327,8 @@ window.TM = (function () {
         else if (l.status === 'partial' && l.met) status = 'partial';
         else if (l.status === 'partial') status = 'none';
         else if (l.status === 'rest') status = 'rest';
+        /* v20261228-66: 시간 외 기상 기록(offtime)은 실패가 아니라 기록 없음으로 표시 */
+        else if (l.status === 'offtime') status = 'none';
         else status = 'missed';
       }
       cells.push({ out: false, key: key, day: d, status: status, log: l || null });

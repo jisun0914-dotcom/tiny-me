@@ -1,10 +1,16 @@
-/* 아침나무 — 안드로이드 홈 화면 위젯 앱(아침나무 위젯) 브리지 (v20261227-60 · 위젯 v1.6.0 기상 인증 창)
+/* 아침나무 — 안드로이드 앱(아침나무 위젯 v1.6.0 · 알람 앱 v1.7.0) 브리지 (v20261228-66)
    WebView 가 window.HabitTreeNative 를 주입했을 때만 동작합니다.
-   일반 브라우저 방문자에게는 아무 일도 하지 않습니다. */
+   일반 브라우저 방문자에게는 아무 일도 하지 않습니다.
+   v20261228-66: 기상송 설정을 syncAlarmConfig(JSON)로 알리고, 사진 촬영이 끝나면
+   앱(app.js)이 window.HabitTreeNative.stopAlarm()을 직접 호출합니다. */
 (function () {
   'use strict';
 
   var MISS_REASON_MAX = 24;
+  var ALARM_KEY = 'tinyme.alarm.v1';
+  var ALARM_IDS = ['acoustic', 'energetic', 'instrumental', 'comic', 'hiphop'];
+  var ALARM_DEFAULT_ID = 'acoustic';
+  var WAKE_WINDOW_MIN = 10;
 
   function nativeObj() {
     var N = window.HabitTreeNative;
@@ -135,15 +141,48 @@
     try { N.syncState(JSON.stringify(payload)); } catch (e) { /* 브리지 오류는 앱 동작에 영향 없음 */ }
   }
 
-  window.TM_NATIVE = { applyPending: applyPending, sync: sync };
+  window.TM_NATIVE = { applyPending: applyPending, sync: sync, syncAlarmConfig: syncAlarmConfig, alarmConfig: readAlarmConfig };
+
+  /* v20261228-66: 기상송 설정을 Android 알람 앱(v1.7.0)에 넘깁니다.
+     payload(JSON): { enabled: boolean, soundId: 'acoustic'|'energetic'|'instrumental'|'comic'|'hiphop',
+                      targetTime: '6:50'(현재 단계 목표 시각, 없으면 ''), wakeWindowMin: 10 }
+     웹의 설정 → 기상송에서 바꿀 때마다(app.js saveAlarmConfig → TM_NATIVE.syncAlarmConfig),
+     앱 로드·화면 전환(render)·백그라운드 이동 때마다 호출됩니다.
+     window.HabitTreeNative.syncAlarmConfig 이 없으면(구버전 앱) 조용히 지나갑니다. */
+  function readAlarmConfig() {
+    var raw = null;
+    try { raw = JSON.parse(localStorage.getItem(ALARM_KEY) || 'null'); } catch (e) { raw = null; }
+    var enabled = !(raw && raw.enabled === false);
+    var soundId = (raw && ALARM_IDS.indexOf(raw.soundId) >= 0) ? raw.soundId : ALARM_DEFAULT_ID;
+    var targetTime = '';
+    var S = window.TM;
+    var h = S ? S.active() : null;
+    if (h && h.type === 'wake') {
+      try {
+        var wt = String(S.wakeLevelTime(h) || '');
+        if (/^\d{1,2}:\d{2}$/.test(wt)) targetTime = wt;
+      } catch (e2) { targetTime = ''; }
+    }
+    return { enabled: enabled, soundId: soundId, targetTime: targetTime, wakeWindowMin: WAKE_WINDOW_MIN };
+  }
+  function syncAlarmConfig() {
+    var cfg = readAlarmConfig();
+    var N = window.HabitTreeNative;
+    try {
+      if (N && typeof N.syncAlarmConfig === 'function') N.syncAlarmConfig(JSON.stringify(cfg));
+    } catch (e) { /* 브리지 오류는 앱 동작에 영향 없음 */ }
+    return cfg;
+  }
 
   /* v20261227-60: 앱이 백그라운드로 내려가 화면이 숨겨질 때도 위젯에 상태를 한 번 보낸다.
      (보상 사진 인증 직후 홈 화면으로 돌아가면 위젯이 곧바로 '오늘 인증 완료 ✓'로 바뀌게)
+     v20261228-66: 기상송 설정(syncAlarmConfig)도 함께 보낸다.
      일반 브라우저에서는 nativeObj()가 null 이라 아무 일도 하지 않는다. */
   if (typeof document !== 'undefined' && document.addEventListener) {
     document.addEventListener('visibilitychange', function () {
-      if (document.visibilityState === 'hidden' && nativeObj()) {
-        try { sync(); } catch (e) {}
+      if (document.visibilityState === 'hidden') {
+        if (nativeObj()) { try { sync(); } catch (e) {} }
+        try { syncAlarmConfig(); } catch (e2) {}
       }
     });
   }

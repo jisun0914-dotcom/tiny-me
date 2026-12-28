@@ -1,0 +1,278 @@
+{
+ "version": "20261228-66",
+ "passed": 54,
+ "total": 54,
+ "at": "2026-12-28T10:07:30+09:00",
+ "results": [
+  {
+   "name": "A1 설정 '기상송' 섹션 — '모임'(닉네임 변경) 바로 아래 · 5곡(acoustic·energetic·instrumental·comic·hiphop) 각각 곡명·한 줄 설명·미리듣기 버튼 · 기본 선택 acoustic 1개 · 알람 사용 기본 ON · 가로 넘침 0",
+   "ok": true,
+   "detail": "[['acoustic', 'energetic', 'instrumental', 'comic', 'hiphop'], [True, False, False, False, False], {'checked': True, 'aria': '알람 사용', 'rect': {'top': 307, 'bottom': 355, 'left': 272, 'right': 324, 'w': 52, 'h': 48}}, ['모임', '기상송', '데이터', '지원 현황', '정보']]"
+  },
+  {
+   "name": "A2 5곡 모두 한 줄 설명이 한 줄로 들어감 — 각 descLines 1 · 미리듣기 버튼 곡 줄 안(겹침 0) · 섹션 안내 한 줄",
+   "ok": true,
+   "detail": "[(1, {'top': 383, 'bottom': 417, 'left': 252, 'right': 329, 'w': 77, 'h': 34}), (1, {'top': 451, 'bottom': 485, 'left': 252, 'right': 329, 'w': 77, 'h': 34}), (1, {'top': 520, 'bottom': 554, 'left': 252, 'right': 329, 'w': 77, 'h': 34}), (1, {'top': 588, 'bottom': 622, 'left': 252, 'right': 329, 'w': 77, 'h': 34}), (1, {'top': 657, 'bottom': 691, 'left': 252, 'right': 329, 'w': 77, 'h': 34})]"
+  },
+  {
+   "name": "A3 미리듣기 ▶ 탭 → acoustic 곡(audio/morning-tree-alarm-v1-acoustic.mp3) 요청 200(audio) · 그 버튼만 '■ 정지'·is-playing·aria-pressed=true · 나머지 4곡은 '▶ 미리듣기'",
+   "ok": true,
+   "detail": "[[('■ 정지', True), ('▶ 미리듣기', False), ('▶ 미리듣기', False), ('▶ 미리듣기', False), ('▶ 미리듣기', False)], [{'tag': 'A:', 'url': 'morning-tree-alarm-v1-acoustic.mp3', 'status': 200, 'ct': 'audio/mpeg'}]]"
+  },
+  {
+   "name": "A4 재생 중 다른 곡(comic) ▶ 탭 → acoustic 정지('▶ 미리듣기'·is-playing 0) · comic만 '■ 정지' · comic 요청 200 · 한 번에 한 곡만 재생",
+   "ok": true,
+   "detail": "[[('▶ 미리듣기', False), ('▶ 미리듣기', False), ('▶ 미리듣기', False), ('■ 정지', True), ('▶ 미리듣기', False)], [{'tag': 'A:', 'url': 'morning-tree-alarm-v4-comic.mp3', 'status': 200, 'ct': 'audio/mpeg'}]]"
+  },
+  {
+   "name": "A5 재생 중인 곡(comic)을 다시 탭 → 정지 — 5곡 모두 '▶ 미리듣기' · is-playing 0 · aria-pressed=false",
+   "ok": true,
+   "detail": "[('▶ 미리듣기', False), ('▶ 미리듣기', False), ('▶ 미리듣기', False), ('▶ 미리듣기', False), ('▶ 미리듣기', False)]"
+  },
+  {
+   "name": "A6 재생 중 설정 ✕ 닫기 → 다시 열면 모두 '▶ 미리듣기'(정지) — 닫을 때 재생이 멈춤",
+   "ok": true,
+   "detail": "[True, '▶ 미리듣기']"
+  },
+  {
+   "name": "A7 재생 중 '닉네임 변경' 시트를 열면 미리듣기 정지 — 시트 뒤 버튼 모두 '▶ 미리듣기'·is-playing 0",
+   "ok": true,
+   "detail": "[True, ['alarm-play|▶ 미리듣기', 'alarm-play|▶ 미리듣기', 'alarm-play|▶ 미리듣기', 'alarm-play|▶ 미리듣기', 'alarm-play|▶ 미리듣기']]"
+  },
+  {
+   "name": "A8 '힙합 모닝 랩' 선택 → is-on·aria-checked 이동 · tinyme.alarm.v1 {enabled:true, soundId:'hiphop'} · 안내 토스트",
+   "ok": true,
+   "detail": "[[False, False, False, False, True], '{\"enabled\":true,\"soundId\":\"hiphop\"}', '힙합 모닝 랩 기상송을 골랐어요.']"
+  },
+  {
+   "name": "A9 '알람 사용' 토글 끄기 → tinyme.alarm.v1 enabled=false · 곡 선택(hiphop) 유지 · 토스트 '알람을 껐어요.'",
+   "ok": true,
+   "detail": "[{'checked': False, 'aria': '알람 사용', 'rect': {'top': 307, 'bottom': 355, 'left': 272, 'right': 324, 'w': 52, 'h': 48}}, '{\"enabled\":false,\"soundId\":\"hiphop\"}', '알람을 껐어요.']"
+  },
+  {
+   "name": "A10 새로고침 후에도 기상송 설정 유지 — 알람 사용 꺼짐 · '힙합 모닝 랩' 선택 그대로",
+   "ok": true,
+   "detail": "[{'checked': False, 'aria': '알람 사용', 'rect': {'top': 307, 'bottom': 355, 'left': 272, 'right': 324, 'w': 52, 'h': 48}}, [False, False, False, False, True]]"
+  },
+  {
+   "name": "A11 '알람 사용' 다시 켜기 → enabled=true · 새로고침 없이 즉시 저장",
+   "ok": true,
+   "detail": "[{'checked': True, 'aria': '알람 사용', 'rect': {'top': 307, 'bottom': 355, 'left': 272, 'right': 324, 'w': 52, 'h': 48}}, '{\"enabled\":true,\"soundId\":\"hiphop\"}']"
+  },
+  {
+   "name": "A12 기상송 5곡 MP3 정적 서빙 — audio/morning-tree-alarm-v{1..5}-*.mp3 모두 200 · audio/mpeg · 1MB 내외 · sw.js 캐시 habitgarden-20261228-66 · 프리캐시(ASSETS)에 audio 없음",
+   "ok": true,
+   "detail": "[[('morning-tree-alarm-v1-acoustic.mp3', 200, 'audio/mpeg', 1077440), ('morning-tree-alarm-v2-energetic.mp3', 200, 'audio/mpeg', 1102784), ('morning-tree-alarm-v3-instrumental.mp3', 200, 'audio/mpeg', 1213952), ('morning-tree-alarm-v4-comic.mp3', 200, 'audio/mpeg', 1090112), ('morning-tree-alarm-v5-hiphop.mp3', 200, 'audio/mpeg', 1094144)], True, False]"
+  },
+  {
+   "name": "A13 390×844 — 기상송 5곡 모두 표시 · 한 줄 설명 유지 · 가로 넘침 0 · 미리듣기 버튼 곡 줄 안",
+   "ok": true,
+   "detail": "[5, 390, [1, 1, 1, 1, 1]]"
+  },
+  {
+   "name": "B1 앱 로드(습관 있는 상태) → HabitTreeNative.syncAlarmConfig(JSON) 호출 — {enabled:true, soundId:'acoustic', targetTime:'6:50', wakeWindowMin:10} · 기존 syncState도 그대로 호출",
+   "ok": true,
+   "detail": "[{'enabled': True, 'soundId': 'acoustic', 'targetTime': '6:50', 'wakeWindowMin': 10}, 2, 1]"
+  },
+  {
+   "name": "B2 설정에서 곡 선택·알람 사용 변경 즉시 syncAlarmConfig 호출 — comic → enabled:false 반영 · targetTime '6:50' · wakeWindowMin 10",
+   "ok": true,
+   "detail": "[{'enabled': True, 'soundId': 'comic', 'targetTime': '6:50', 'wakeWindowMin': 10}, {'enabled': False, 'soundId': 'comic', 'targetTime': '6:50', 'wakeWindowMin': 10}]"
+  },
+  {
+   "name": "B3 구버전 앱(syncAlarmConfig·stopAlarm 없는 v1.6.0 브리지) — 설정 변경·찰칵·저장에도 JS 오류 0 · 시간 외 기록 정상 저장",
+   "ok": true,
+   "detail": "[[], 'offtime']"
+  },
+  {
+   "name": "C1 시간 밖(08:05) '기상 인증하기' → 잠금·연습 없이 실제 보상 사진 찍기 시트 — '📷 보상 사진 찍기' 버튼 · '6:40~7:00에 열려요' 잠금 0 · '연습으로 찍어 보기' 0 · 시트에 '연습' 문구 0",
+   "ok": true,
+   "detail": "[{'tag': 'BUTTON', 'txt': '📷 보상 사진 찍기', 'action': 'wakeCameraOpen'}, None, None, '기상 인증 · 6:40~7:00']"
+  },
+  {
+   "name": "C2 시간 밖 라이브 카메라 뷰 — #wakeCamVideo 영상(live) · 찰칵 버튼 · 안내 '지금은 기상 시각(6:40~7:00) 밖이에요...' · '연습' 0 · ✕ 1개",
+   "ok": true,
+   "detail": "[{'sheet': True, 'cam': True, 'videoW': 640, 'videoH': 480, 'txt': '✕기상 인증 · 6:40~7:00보상 사진 찍기커피한잔📸 찰칵지금은 기상 시각(6:40~7:00) 밖이에요. 찍은 사진은 본인 기록에만 남아요.', 'calls': 1, 'stops': 0, 'tracks': ['live'], 'prevImg': False, 'sw': 360, 'sheetH': 498}, '지금은 기상 시각(6:40~7:00) 밖이에요. 찍은 사진은 본인 기록에만 남아요.', False]"
+  },
+  {
+   "name": "C3 시간 밖 찰칵 → 미리보기 — '기록 저장하기' 버튼 · '기상 시각(6:40~7:00) 밖이에요 · 저장하면 본인 기록에만 남아요.' · '연습' 배지·문구 0 · 캡션 '2026.12.28 08:05' · '기상 인증 완료' 0",
+   "ok": true,
+   "detail": "['기록 저장하기', '기상 시각(6:40~7:00) 밖이에요 · 저장하면 본인 기록에만 남아요.', False, '2026.12.28 08:05', '✕기상 인증 · 6:40~7:00보상 사진 찍기커피한잔2026.12.28 08:05기상 시각(6:40~7:00) 밖이에요 · 저장하면 본인 기록에만 남아요.기록 저장하기사진 다시 찍기']"
+  },
+  {
+   "name": "C4 Canvas 스탬프(시간 외 사진) — 우상단 '아침나무' 로고 밝은 픽셀(>140) ≥200 · 왼쪽 위 0 · 좌하단 날짜·시간만(≥500) · 보조 라벨 자리 0 · 우하단 '연습' 배지 0",
+   "ok": true,
+   "detail": "[1408, 0, 4004, 0, 0]"
+  },
+  {
+   "name": "C5 '기록 저장하기' → 오늘 카드 '시간 외 기상 기록' + '기상 시각(6:40~7:00) 밖이라 본인 기록에만 남겼어요' · 토스트 동일 · 66칸 도장 is-done 0 · 0/66 · '기상 인증하기' 버튼 유지",
+   "ok": true,
+   "detail": "['·시간 외 기상 기록기상 시각(6:40~7:00) 밖이라 본인 기록에만 남겼어요', '기상 시각(6:40~7:00) 밖이라 본인 기록에만 남겼어요', 0, ['기상 인증하기']]"
+  },
+  {
+   "name": "C6 시간 외 기록 저장값 — log.status='offtime' · 본인 기록 사진(data:image/jpeg) 저장 · 모임 checkins 0 · habit_group_cheers POST 0 · mission reward_photo",
+   "ok": true,
+   "detail": "[{'key': '2026-12-28', 'status': 'offtime', 'photo': 'data:image/jpeg;base64,', 'photoLen': 12807, 'mission': 'reward_photo', 'level': 1, 'checkins': 0, 'c0': None, 'alarm': None}, 0]"
+  },
+  {
+   "name": "C7 새로고침 후에도 시간 외 기록 유지(도장 0 · 문구 그대로) · 모임 탭은 빈 테이블(폴라로이드 0 · 빈 커피잔 1) — 모임에 올라가지 않음",
+   "ok": true,
+   "detail": "['·시간 외 기상 기록기상 시각(6:40~7:00) 밖이라 본인 기록에만 남겼어요', 0, '빈 테이블']"
+  },
+  {
+   "name": "C8 시간 안(06:48) — 시트 바로 촬영 가능 · 카메라 안내 '촬영 시각이 사진 아래에 자동으로 찍혀요.' · 찰칵 미리보기는 '기상 인증 완료' 버튼(기록 저장하기 0) · 캡션 '2026.12.28 06:48' · '연습' 0",
+   "ok": true,
+   "detail": "[{'tag': 'BUTTON', 'txt': '📷 보상 사진 찍기', 'action': 'wakeCameraOpen'}, '촬영 시각이 사진 아래에 자동으로 찍혀요.', ['기상 인증 완료', '2026.12.28 06:48', None]]"
+  },
+  {
+   "name": "C9 '기상 인증 완료' → 선물상자 → 카드 '오늘도 해냈어요!' · 66칸 중 1칸 도장 · 1 / 66일 · log.status='done'",
+   "ok": true,
+   "detail": "['✓오늘도 해냈어요!', 1, {'key': '2026-12-28', 'status': 'done', 'photo': '', 'photoLen': 0, 'mission': 'reward_photo', 'level': 1, 'checkins': 1, 'c0': {'stamped': 1, 'msg': '기상 인증 · 06:48 · 커피한잔', 'pl': 18939, 'photoHead': 'data:image/jpeg;base64,'}, 'alarm': None}]"
+  },
+  {
+   "name": "C10 성공 인증 → 모임 인증에 등록 — checkins 1 · stamped=1 · message '기상 인증 · 06:48 · 커피한잔' · photo data:image/jpeg >5000 · habit_group_cheers POST 1회",
+   "ok": true,
+   "detail": "[{'stamped': 1, 'msg': '기상 인증 · 06:48 · 커피한잔', 'pl': 18939, 'photoHead': 'data:image/jpeg;base64,'}, 1]"
+  },
+  {
+   "name": "C11 모임 테이블에 내 폴라로이드 — 사진(.cafe-photo) · '나' 라벨 · 우상단 '아침나무' 로고(data-stamped=1) · 빈 커피잔은 우하단 1개",
+   "ok": true,
+   "detail": "[{'cls': 'tbl-seat is-seated is-mine', 'rect': {'top': 173, 'bottom': 296, 'left': 16, 'right': 125, 'w': 109, 'h': 123}, 'pola': {'top': 175, 'bottom': 294, 'left': 20, 'right': 121, 'w': 101, 'h': 119}, 'spot': None, 'dataId': '701', 'action': 'likeTeamPost', 'pressed': 'false', 'aria': '씩씩한 · 06:48 좋아요', 'like': None, 'likeOn': False, 'likeAria': None, 'likeRect': None, 'pop': False, 'liked': F"
+  },
+  {
+   "name": "C12 시간 밖 기록(08:05·offtime·도장 0) 뒤 시간 안(06:48)에 다시 찍으면 '기상 인증 완료'로 성공 — 도장 1칸 · log 'done' · checkins 1 · habit_group_cheers POST 1회",
+   "ok": true,
+   "detail": "['offtime', '기상 인증 완료', '✓오늘도 해냈어요!', {'key': '2026-12-28', 'status': 'done', 'photo': '', 'photoLen': 0, 'mission': 'reward_photo', 'level': 1, 'checkins': 1, 'c0': {'stamped': 1, 'msg': '기상 인증 · 06:48 · 커피한잔', 'pl': 19759, 'photoHead': 'data:image/jpeg;base64,'}, 'alarm': None}, 1]"
+  },
+  {
+   "name": "C13 이미 성공한 날(06:48 성공) 시간 밖(08:05)에서 다시 찍으면 미리보기는 '기록 저장하기' · 저장해도 '오늘은 이미 기상 인증을 마쳤어요.' — 성공 기록·도장 1칸·checkins 1 그대로",
+   "ok": true,
+   "detail": "['기록 저장하기', '오늘은 이미 기상 인증을 마쳤어요.', '✓오늘도 해냈어요!', 'done']"
+  },
+  {
+   "name": "C14 카메라를 열 수 없는 기기 + 시간 밖(08:05) — 파일 입력(label · capture='environment') 폴백도 잠금 없이 열림 → 저장은 시간 외 기록(도장 0 · '본인 기록에만 남겼어요')",
+   "ok": true,
+   "detail": "[{'tag': 'LABEL', 'txt': '📷 보상 사진 찍기', 'action': None}, [{'id': 'wakeCapture', 'capture': 'environment', 'accept': 'image/*', 'inLabel': True}], '기록 저장하기', 'offtime']"
+  },
+  {
+   "name": "C15 390×844 시간 밖 — 라이브 카메라 찰칵 버튼 폭(좌≥12·우≤378) · 미리보기 '기록 저장하기' 폭(좌≥12·우≤378) · 가로 넘침 0 · 시트 높이 ≤844",
+   "ok": true,
+   "detail": "[{'top': 739, 'bottom': 797, 'left': 20, 'right': 370, 'w': 350, 'h': 58}, {'top': 738, 'bottom': 792, 'left': 20, 'right': 370, 'w': 350, 'h': 54}, 390, 570]"
+  },
+  {
+   "name": "D1 #verify 딥링크(시간 밖 08:05) → 시트 즉시 열림 · 잠금 없이 📷 보상 사진 찍기 · 해시 정리 · ?v= 유지",
+   "ok": true,
+   "detail": "[{'tag': 'BUTTON', 'txt': '📷 보상 사진 찍기', 'action': 'wakeCameraOpen'}, None, {'hash': '', 'search': '?v=20261228-66'}]"
+  },
+  {
+   "name": "D2 #verify?alarm=1 → 보상 사진 찍기 시트 즉시 열림 · 해시 정리 · ?v= 유지",
+   "ok": true,
+   "detail": "['보상 사진 찍기', {'hash': '', 'search': '?v=20261228-66'}]"
+  },
+  {
+   "name": "D3 ?action=verify&alarm=1 → 시트 즉시 열림 · action·alarm 파라미터 정리(?v=만 남음) · 해시 없음",
+   "ok": true,
+   "detail": "['보상 사진 찍기', {'hash': '', 'search': '?v=20261228-66'}]"
+  },
+  {
+   "name": "D4 window.TM_ALARM_RINGING=true로 앱 로드 → 보상 사진 찍기 시트 즉시 열림 · 플래그 false로 정리 · 주소 ?v= 유지",
+   "ok": true,
+   "detail": "{'sheet': True, 'h3': '보상 사진 찍기', 'ring': False, 'search': '?v=20261228-66', 'hash': ''}"
+  },
+  {
+   "name": "D5 HabitTreeNative.stopAlarm() — 찰칵 전 0회 · 찰칵 완료 직후 1회 · '기록 저장하기' 후에도 1회(중복 호출 0)",
+   "ok": true,
+   "detail": "[0, 1, 1]"
+  },
+  {
+   "name": "F1 빈 테이블(0명) — 우드 테이블 맨 위 안쪽에 아침 전광판 크림색 반투명 종이 띠(.tbl-board.is-empty) · 그리드(폴라로이드)보다 위 · 안내 문구 띠 안에 들어감 · 가로 넘침 0",
+   "ok": true,
+   "detail": "[{'rect': {'top': 133, 'bottom': 167, 'left': 20, 'right': 340, 'w': 320, 'h': 34}, 'cls': 'tbl-board is-empty', 'empty': True, 'action': 'openBoardSay', 'aria': '아침 전광판 · 오늘 아침 한마디 남기기', 'txt': '여기를 눌러 오늘 아침 한마디 남기기 · 서로 다른 공간, 같은 아침', 'seqs': 1, 'secondAria': None, 'anim': 'tblBoardPulse', 'dur': '4.8s', 'iter': 'infinite', 'timing': 'ease-in-out', 'durVar': '', 'seqW': 258, 'winW': 300, 'bg': '"
+  },
+  {
+   "name": "F2 전광판 탭 → 한마디 입력 시트(아침 전광판 · 오늘 아침 한마디 · maxlength 30 · '올리기') → 등록 즉시 전광판에 반영 · localStorage 저장 · '전광판에 올렸어요.'",
+   "ok": true,
+   "detail": "[{'h3': '오늘 아침 한마디', 'kicker': '아침 전광판', 'input': {'maxlength': 30, 'placeholder': '예: 오늘도 힘내요!', 'type': 'text'}, 'btn': '올리기', 'closeBtns': 1}, '8 / 30', {'rect': {'top': 133, 'bottom': 167, 'left': 20, 'right': 340, 'w': 320, 'h': 34}, 'cls': 'tbl-board', 'empty': False, 'action': 'openBoardSay', 'aria': '아침 전광판 · 반짝이는: 오늘도 힘내요! · 눌러서 한마디 남기기', 'txt': '반짝이는: 오늘도 힘내요!·반짝이는: 오늘도 힘내요!·반짝이는: 오늘도 힘내"
+  },
+  {
+   "name": "F3 전광판이 왼쪽으로 천천히 무한 흐름 — CSS animation tblBoardScroll · linear · infinite · 16~48초 · 한 벌이 창 폭보다 길어 빈칸 없이 이어짐(2벌 복제) · 크림색 반투명 띠 · 가로 넘침 0",
+   "ok": true,
+   "detail": "['tblBoardScroll', '25s', [500, 300], 'linear-gradient(rgba(255, 250, 236, 0.92) 0%, rgba(250, 240, 219, 0.86) 100%)']"
+  },
+  {
+   "name": "F4 두 번째 한마디 등록 — 최신이 앞에 오고 '·'로 이어 흐름 · 새로고침 후에도 두 한마디 그대로·로컬 유지",
+   "ok": true,
+   "detail": "['반짝이는: 따뜻한 라떼 한 잔·반짝이는: 오늘도 힘내요!·반짝이는: 따뜻한 라떼 한 잔·반짝이는: 오늘도 힘내요!', '반짝이는: 따뜻한 라떼 한 잔·반짝이는: 오늘도 힘내요!·반짝이는: 따뜻한 라떼 한 잔·반짝이는: 오늘도 힘내요!']"
+  },
+  {
+   "name": "F5 폴라로이드 사진 탭 → 댓글창·확대 시트가 열리지 않고 좋아요(♥) 숫자만 올라감 — ♥ 2 → ♥ 3 · is-on · ❤️ 팝 애니메이션 · aria-pressed=true · 로컬 likes[501] · habit_group_cheers PATCH cheers=3",
+   "ok": true,
+   "detail": "[{'cls': 'tbl-seat is-seated', 'rect': {'top': 173, 'bottom': 296, 'left': 16, 'right': 125, 'w': 109, 'h': 123}, 'pola': {'top': 175, 'bottom': 294, 'left': 20, 'right': 121, 'w': 101, 'h': 119}, 'spot': None, 'dataId': '501', 'action': 'likeTeamPost', 'pressed': 'false', 'aria': '룩말 · 06:47 좋아요', 'like': '♥ 2', 'likeOn': False, 'likeAria': '좋아요 2', 'likeRect': {'top': 172, 'bottom': 189, 'left':"
+  },
+  {
+   "name": "F6 같은 폴라로이드를 다시 탭 → 좋아요 취소 — ♥ 2로 돌아오고 is-on·팝 없음 · 시트 0 · 로컬 likes[501] 삭제 · PATCH cheers=2",
+   "ok": true,
+   "detail": "[{'cls': 'tbl-seat is-seated', 'rect': {'top': 173, 'bottom': 296, 'left': 16, 'right': 125, 'w': 109, 'h': 123}, 'pola': {'top': 175, 'bottom': 294, 'left': 20, 'right': 121, 'w': 101, 'h': 119}, 'spot': None, 'dataId': '501', 'action': 'likeTeamPost', 'pressed': 'false', 'aria': '룩말 · 06:47 좋아요', 'like': '♥ 2', 'likeOn': False, 'likeAria': '좋아요 2', 'likeRect': {'top': 172, 'bottom': 189, 'left':"
+  },
+  {
+   "name": "F7 좋아요 0(배지 숨김)인 폴라로이드 탭 → ♥ 1 배지가 나타남 · 팝 · PATCH cheers=1 · 새로고침 후에도 ♥1·is-on 유지",
+   "ok": true,
+   "detail": "[{'cls': 'tbl-seat is-seated is-liked', 'rect': {'top': 173, 'bottom': 296, 'left': 125, 'right': 235, 'w': 109, 'h': 123}, 'pola': {'top': 175, 'bottom': 294, 'left': 130, 'right': 230, 'w': 100, 'h': 119}, 'spot': None, 'dataId': '502', 'action': 'likeTeamPost', 'pressed': 'true', 'aria': '성실한 · 06:44 좋아요 취소', 'like': '♥ 1', 'likeOn': True, 'likeAria': '좋아요 1', 'likeRect': {'top': 172, 'bottom':"
+  },
+  {
+   "name": "F8 내 폴라로이드(로컬 인증 lw…) 탭 → 댓글창 없이 ♥1 로컬 즉시 좋아요 · 숫자 id가 아니라 서버 PATCH 0 · 새로고침 후에도 ♥1·is-on 유지",
+   "ok": true,
+   "detail": "[{'cls': 'tbl-seat is-seated is-mine', 'rect': {'top': 173, 'bottom': 296, 'left': 16, 'right': 125, 'w': 109, 'h': 123}, 'pola': {'top': 175, 'bottom': 294, 'left': 20, 'right': 121, 'w': 101, 'h': 119}, 'spot': None, 'dataId': 'lwmine1', 'action': 'likeTeamPost', 'pressed': 'false', 'aria': '차분한 · 06:48 좋아요', 'like': None, 'likeOn': False, 'likeAria': None, 'likeRect': None, 'pop': False, 'liked"
+  },
+  {
+   "name": "F9 390×844 — 아침 전광판 크림 띠가 테이블 안 맨 위 · 흐름 애니메이션 · 좋아요 ♥ 3(사진 로고와 겹침 0) · 테이블 탭바 바로 위 · 가로 넘침 0",
+   "ok": true,
+   "detail": "[[{'top': 133, 'bottom': 167, 'left': 20, 'right': 370, 'w': 350, 'h': 34}, 'tblBoardScroll'], ['♥ 3', {'top': 172, 'bottom': 189, 'left': 17, 'right': 47, 'w': 30, 'h': 17}], {'top': 123, 'bottom': 756, 'left': 10, 'right': 380, 'w': 370, 'h': 633}, 23, 844, 390]"
+  },
+  {
+   "name": "E1 오늘 카드 — 66칸(6·30·30) · 환경 캡션 3개 · 한 화면(스크롤 0) · 가로 넘침 0 · '기상 인증하기' 버튼",
+   "ok": true,
+   "detail": "[66, [6, 30, 30], 780, ['기상 인증하기']]"
+  },
+  {
+   "name": "E2 모임 롱테이블(2명) — 3열 · 폴라로이드 2 + 빈 커피잔 1 우하단 · '6:50 테이블'/'서로 다른 공간, 같은 아침.'/'2명 함께' · 테이블 569px로 탭바 바로 위(여백 16~40) · 한 화면",
+   "ok": true,
+   "detail": "['109.328px 109.328px 109.344px', 2, 1, {'top': 123, 'bottom': 692, 'left': 10, 'right': 350, 'w': 340, 'h': 569}, 23, 780]"
+  },
+  {
+   "name": "E3 폴라로이드 우상단 '아침나무' 로고 워터마크 · 좋아요(♥ N) 배지 왼쪽 위 · 겹침 0 · 0인 자리는 숨김 · 커피잔 우하단(테이블 오른쪽 1/3·아래쪽 1/3)",
+   "ok": true,
+   "detail": "[{'rect': {'top': 184, 'bottom': 190, 'left': 85, 'right': 108, 'w': 23, 'h': 6}, 'fit': {'top': 180, 'bottom': 270, 'left': 25, 'right': 115, 'w': 90, 'h': 90}, 'text': '아침나무', 'svg': True, 'stamped': None, 'inside': True, 'inTopRight': True}, '♥ 2', {'top': 172, 'bottom': 189, 'left': 17, 'right': 47, 'w': 30, 'h': 17}, None, {'top': 597, 'bottom': 683, 'left': 246, 'right': 332, 'w': 86, 'h': 8"
+  },
+  {
+   "name": "E4 오늘↔모임 좌우 스와이프 — 왼쪽: 오늘→모임 · 오른쪽: 모임→오늘 · 세로 스와이프는 그대로 오늘",
+   "ok": true,
+   "detail": "[{'view': 'group', 'activeTab': 'group', 'sheet': False, 'hasTable': True, 'scrollY': 0, 'sw': 360}, {'view': 'today', 'activeTab': 'today', 'sheet': False, 'hasTable': True, 'scrollY': 0, 'sw': 360}, {'view': 'today', 'activeTab': 'today', 'sheet': False, 'hasTable': True, 'scrollY': 0, 'sw': 360}]"
+  },
+  {
+   "name": "E5 방문자 hit — visitors-total · visitors-20261228(모의 응답 · 실제 카운터 요청 0) + HabitTreeNative 모의 주입으로 app-installs-total 1회 · 일반 화면에 '방문자 통계' 없음",
+   "ok": true,
+   "detail": "[['visitors-total', 'visitors-20261228', 'app-installs-total'], [{'ns': 'habittree-github-io', 'key': 'visitors-total'}, {'ns': 'habittree-github-io', 'key': 'visitors-20261228'}, {'ns': 'habittree-github-io', 'key': 'app-installs-total'}]]"
+  },
+  {
+   "name": "E6 설정 맨 아래 '방문자 통계' → 비밀번호 시트 → 3712 → 통계 시트 — 오늘 56명 · 누적 1,234명 · 앱 실행(위젯) 7명 · Get 요청도 모의 응답",
+   "ok": true,
+   "detail": "[True, '비밀번호', ['56명', '1,234명', '7명'], [{'ns': 'habittree-github-io', 'key': 'visitors-20261228'}, {'ns': 'habittree-github-io', 'key': 'visitors-total'}, {'ns': 'habittree-github-io', 'key': 'app-installs-total'}]]"
+  },
+  {
+   "name": "E7 설정 '닉네임 변경' 행(모임 섹션) → 닉네임 시트(입력칸 · '닉네임 저장') 그대로",
+   "ok": true,
+   "detail": "{'hasInput': True, 'btn': '닉네임 저장'}"
+  },
+  {
+   "name": "E8 390×844 — 오늘 한 화면(스크롤 0 · 가로 넘침 0) · 모임 3열 2명+커피잔 1 · 테이블 탭바 바로 위(높이 ≥600 · 여백 16~40 · 한 화면)",
+   "ok": true,
+   "detail": "[844, {'top': 123, 'bottom': 756, 'left': 10, 'right': 380, 'w': 370, 'h': 633}, 23, 844]"
+  },
+  {
+   "name": "Z1 JS 오류·콘솔 에러 0건 (abacus·API 모두 로컬 모의 응답)",
+   "ok": true,
+   "detail": "[]"
+  }
+ ]
+}
