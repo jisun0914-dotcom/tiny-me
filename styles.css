@@ -1593,6 +1593,12 @@ label.sheet-link{position:relative;display:block;cursor:pointer}
 .alarm-play{flex:0 0 auto;min-height:34px;padding:0 11px;border-radius:999px;border:1px solid var(--sage-line);background:#fff;color:var(--sage-deep);font-size:12.5px;font-weight:700;letter-spacing:-.01em;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;font-variant-numeric:tabular-nums}
 .alarm-play:active{background:var(--sage-soft)}
 .alarm-play.is-playing{background:var(--sage);border-color:var(--sage);color:#fff}
+/* v20261229-82: '📖 오늘의 룩말영어' 행 — 설명 아래에 룩말영어 앱 바로 가기 링크 버튼(라디오 글자 시작점 30px에 맞춤) */
+.alarm-row.has-link{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"pick play" "link link";align-items:center;column-gap:8px}
+.alarm-row.has-link .alarm-pick{grid-area:pick}
+.alarm-row.has-link .alarm-play{grid-area:play}
+.alarm-link{grid-area:link;justify-self:start;display:inline-flex;align-items:center;margin:1px 0 5px 30px;min-height:30px;padding:0 11px;border-radius:999px;border:1px solid var(--sage-line);background:#fff;color:var(--sage-deep);font-size:13px;font-weight:700;letter-spacing:-.01em;white-space:nowrap;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.alarm-link:active{background:var(--sage-soft)}
 /* 시간 외 기상 기록(목표 시각 ±10분 밖) — 성공 도장 없이 본인 기록에만 */
 /* v20261228-76: 미리보기 시간 외 안내 한 줄 삭제 — 카메라 뷰의 .wake-shot-note 한 줄은 유지 */
 /* v20261228-70: 오늘 카드 시간 외 안내 한 줄 정리 — 구분선·제목·설명·버튼 사이 여백을 시원하게,

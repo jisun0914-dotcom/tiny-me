@@ -39,6 +39,7 @@
      (v66 추가 요청: K-트로트 제외, '은은한 모닝 클래식'(classic) 1곱 추가 — 총 6곱)
      v20261229-81: lookmal_english — 매일 새벽 바뀌는 룩말영어 오늘의 독해 MP3를
      today.json(audioUrl|audio)에서 cache:'no-store'로 찾아 미리듣기·알람으로 재생합니다(file 없음).
+     v20261229-82: lookmal_english 행에 '룩말영어 보기 ↗' 링크 버튼 — 글과 단어 뜻을 함께 보는 룩말영어 앱(LOOKMAL_EN_BASE) · 설명 '매일 새벽 업데이트 · 글·단어는 룩말영어에서'.
      localStorage tinyme.alarm.v1 = { enabled: true, soundId: 'acoustic' } (기본 acoustic 추천 · 알람 사용 ON) */
   var ALARM_LOCAL = 'tinyme.alarm.v1';
   var LOOKMAL_EN_META = 'https://jisun0914-dotcom.github.io/daily-english-reading/today.json';
@@ -50,7 +51,7 @@
     { id: 'comic', name: '코믹 비상경보', desc: '팡파르 → 레트로 디스코 급발진 · 45초', file: 'audio/morning-tree-alarm-v4-comic.mp3' },
     { id: 'hiphop', name: '힙합 모닝 랩', desc: '쫀득한 비트에 리듬 타며 눈 뜨기 · 45초', file: 'audio/morning-tree-alarm-v5-hiphop.mp3' },
     { id: 'classic', name: '은은한 모닝 클래식', desc: '펠트 피아노 미니멀 연주 · 48초', file: 'audio/morning-tree-alarm-v7-classic-v2.mp3' },
-    { id: 'lookmal_english', name: '📖 오늘의 룩말영어', desc: '매일 새벽 업데이트되는 영어 독해 음원', file: null, dynamic: true }
+    { id: 'lookmal_english', name: '📖 오늘의 룩말영어', desc: '매일 새벽 업데이트 · 글·단어는 룩말영어에서', file: null, dynamic: true }
   ];
   var ALARM_DEFAULT_SOUND = 'acoustic';
   var alarmPreview = { id: null, audio: null, state: 'idle', token: null };
@@ -3137,12 +3138,18 @@
     var cfg = alarmConfig();
     var rows = ALARM_SOUNDS.map(function (s) {
       var on = s.id === cfg.soundId;
-      return '<div class="alarm-row' + (on ? ' is-on' : '') + '" data-sound="' + s.id + '">' +
+      /* v20261229-82: '📖 오늘의 룩말영어' 행 — 설명 아래에 룩말영어 앱 바로 가기 링크 버튼(새 탭 · 이벤트 전파 차단) */
+      var looks = (s.id === 'lookmal_english');
+      var link = looks
+        ? '<a class="alarm-link" href="' + LOOKMAL_EN_BASE + '" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">룩말영어 보기 ↗</a>'
+        : '';
+      return '<div class="alarm-row' + (on ? ' is-on' : '') + (looks ? ' has-link' : '') + '" data-sound="' + s.id + '">' +
         '<button type="button" class="alarm-pick" data-action="pickAlarmSound" data-sound="' + s.id + '" role="radio" aria-checked="' + (on ? 'true' : 'false') + '">' +
           '<span class="alarm-radio" aria-hidden="true">' + (on ? CHECK : '') + '</span>' +
           '<span class="alarm-meta"><b>' + esc(s.name) + '</b><small>' + esc(s.desc) + '</small></span>' +
         '</button>' +
         '<button type="button" class="alarm-play" data-action="toggleAlarmPreview" data-sound="' + s.id + '" aria-label="' + esc(s.name) + ' 미리듣기" aria-pressed="false">▶ 미리듣기</button>' +
+        link +
       '</div>';
     }).join('');
     return '<div class="set-section"><div class="set-title">기상송</div><div class="set-card alarm-card">' +
