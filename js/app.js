@@ -43,6 +43,8 @@
      v20261229-83: 8번째 기상송 '📰 오늘의 아침뉴스'(morning_news) — 날씨·경제·미국증시·금리 1~2분 브리핑 MP3를
      아침뉴스 today.json(audioUrl|audio)에서 cache:'no-store'로 찾아 미리듣기·알람으로 재생합니다(file 없음) ·
      같은 행 아래 '아침뉴스 보기 ↗' 링크 버튼(MORNING_NEWS_BASE) · Android 알람 앱 v1.9.0 연동.
+     v20261229-84: 아침카페 시간대 통합 — 6:50/7:20 테이블로 쪼개지 않고 하나의 '아침 테이블'로 모읍니다.
+     서버 조회·오늘 목록에서 group_key 필터를 빼고, 인증 저장/전송의 group_key 기록은 나중에 다시 나눌 수 있게 그대로 둡니다.
      localStorage tinyme.alarm.v1 = { enabled: true, soundId: 'acoustic' } (기본 acoustic 추천 · 알람 사용 ON) */
   var ALARM_LOCAL = 'tinyme.alarm.v1';
   var LOOKMAL_EN_META = 'https://jisun0914-dotcom.github.io/daily-english-reading/today.json';
@@ -1174,9 +1176,10 @@
   }
   /* 오늘 인증 목록 = 서버 오늘 행 + 이 기기 로컬 인증(서버에 없거나 오프라인인 것)
      v20261227-57: 로컬 인증에는 타임스탬프 보상 사진(photo)·보상(reward)·촬영 시각(taken_at)이 붙습니다.
-     서버 row와 같은 id라도 로컬 record가 있으면 그 사진 정보를 합쳐서 보여 줍니다. */
+     서버 row와 같은 id라도 로컬 record가 있으면 그 사진 정보를 합쳐서 보여 줍니다.
+     v20261229-84: 아침 테이블 통합 — group_key(기상 시간대)와 상관없이 오늘 인증을 모두 한 테이블에 모읍니다.
+     저장·전송할 때 group_key 는 그대로 남겨 두어, 나중에 사람이 많아지면 시간대별로 다시 나눌 수 있습니다. */
   function teamTodayItems() {
-    var key = ui.team.filter || myTeamKey();
     var today = todayKey();
     var local = wakeTeamsLocal();
     var localById = {};
@@ -1201,24 +1204,27 @@
       });
     }
     (ui.team.server || []).forEach(function (r) {
-      if (!r || String(r.group_key) !== key) return;
+      if (!r) return;
       var dt = r.created_at ? new Date(r.created_at) : null;
       if (!dt || isNaN(dt.getTime()) || S.dkey(dt) !== today) return;
       push(r, null);
     });
     local.checkins.forEach(function (r) {
-      if (!r || String(r.group_key) !== key || r.date !== today) return;
+      if (!r || r.date !== today) return;
       push(r, r);
     });
     out.sort(function (a, b) { return String(b.created_at).localeCompare(String(a.created_at)); });
     return out;
   }
+  /* v20261229-84: 아침 테이블 통합 — 모든 시간대의 최근 인증 60건을 한 번에 불러옵니다.
+     group_key 조건 없이, 단일 키 'all' 로 한 번만 요청합니다. */
+  var TEAM_ALL_KEY = 'all';
   function ensureTeamLoad() {
-    var key = ui.team.filter || myTeamKey();
+    var key = TEAM_ALL_KEY;
     if (ui.team.loadedKey === key && (ui.team.loading || ui.team.loaded)) return;
     ui.team.loadedKey = key; ui.team.loading = true; ui.team.loaded = false;
     ui.team.offline = false; ui.team.server = [];
-    var url = GROUP_URL + '?select=id,group_key,nickname,message,cheers,days,streak,created_at,habit_group_comments(id,nickname,message,created_at)&group_key=eq.' + encodeURIComponent(key) + '&order=created_at.desc&limit=60';
+    var url = GROUP_URL + '?select=id,group_key,nickname,message,cheers,days,streak,created_at,habit_group_comments(id,nickname,message,created_at)&order=created_at.desc&limit=60';
     fetch(url, { headers: { apikey: GROUP_KEY, Authorization: 'Bearer ' + GROUP_KEY } }).then(function (r) {
       if (!r.ok) throw new Error('http ' + r.status);
       return r.json();
@@ -1249,7 +1255,8 @@
     var key = wakeTeamOfTime(time);
     var store = wakeTeamsLocal();
     var today = todayKey();
-    var exists = store.checkins.filter(function (x) { return x && x.group_key === key && x.date === today; })[0] || null;
+    /* v20261229-84: 한 테이블에 하루 한 자리 — 시간대가 바뀌어도 같은 날 자리는 하나만 갱신합니다. */
+    var exists = store.checkins.filter(function (x) { return x && x.date === today; })[0] || null;
     var isOff = !!extra.offtime;
     var takenAt = extra.takenAt || new Date().toISOString();
     var photo = extra.photo || '';
@@ -1312,7 +1319,7 @@
       });
       wakeTeamsSave(st);
       migrateTeamKey(rec.id, srec.id);
-      if (ui.team.filter === rec.group_key) { ui.team.loadedKey = null; ui.team.loaded = false; ui.team.loading = false; }
+      ui.team.loadedKey = null; ui.team.loaded = false; ui.team.loading = false;
       if (ui.view === 'group') render();
     }).catch(function () { /* 오프라인이어도 이 기기 로컬 인증은 남습니다 */ });
     return rec;
@@ -1326,9 +1333,8 @@
       if (!h || h.type !== 'wake') return;
       var log = S.logOf(h.id, today);
       if (!log || log.status !== 'offtime' || !log.photo) return;
-      var key = S.wakeTeamKey(h);
       var store = wakeTeamsLocal();
-      var cur = store.checkins.filter(function (x) { return x && x.group_key === key && x.date === today; })[0] || null;
+      var cur = store.checkins.filter(function (x) { return x && x.date === today; })[0] || null;
       if (cur && !cur.offtime) return;
       var rawAt = log.photoAt || (log.at ? new Date(log.at).toISOString() : new Date().toISOString());
       var dAt = new Date(rawAt);
@@ -1628,30 +1634,27 @@
         '</div>' +
       '</div>';
   }
-  /* v20261228-69 → v20261228-72: 모임 상단바 — 오늘 탭과 같은 왼쪽 위 '아침나무' 로고 옆에 '6:50 테이블' 제목,
+  /* v20261228-69 → v20261228-72 → v20261229-84: 모임 상단바 — 오늘 탭과 같은 왼쪽 위 '아침나무' 로고 옆에 '아침 테이블' 제목,
      그 바로 오른쪽 같은 줄에 작고 은은한 'N명 함께 / 빈 테이블'(해 아이콘 아래에서 이 줄로 옮겼습니다).
+     v20261229-84: 기상 시간별 6:50/7:20 테이블 구분을 없애고 시간과 상관없이 '아침 테이블' 하나로 모읍니다.
      부제('서로 다른 공간, 같은 아침.')는 없고, 우드 테이블 안에는 인원을 넣지 않아 전광판 아래 바로 폴라로이드가 시작합니다. */
   function teamHeadHtml() {
-    var myKey = ui.team.filter || myTeamKey();
-    var time = teamTimeLabel(myKey);
     var n = teamTodayItems().length;
     var countHtml = n > 0 ? '<b class="num">' + n + '</b><span>명 함께</span>' : '<span>빈 테이블</span>';
     var countAria = n > 0 ? (n + '명 함께') : '빈 테이블';
-    return '<div class="tbl-headline"><h1 class="tbl-title"><b class="num">' + esc(time) + '</b> 테이블</h1>' +
+    return '<div class="tbl-headline"><h1 class="tbl-title">아침 테이블</h1>' +
       '<span class="tbl-count num" aria-label="' + countAria + '">' + countHtml + '</span></div>';
   }
   function viewTeamHtml() {
-    /* v20261227-58 유지: 시간대 선택 칩 없이 내 현재 활성 단계 기상 시간 모임으로 자동 입장.
+    /* v20261227-58 유지: 시간대 선택 칩 없이 아침 테이블 하나에 자동 입장.
        v20261227-60: 위에서 내려다보는 우드 카페 테이블.
        v20261227-61: 끝없이 이어지는 롱테이블 — 인증자 전부 + 우하단 빈 커피잔 1개, 펼침 버튼 없음.
-       v20261228-69: 2열 큰 폴라로이드 + 아침 전광판은 우드 테이블 안 맨 위로 복원. */
-    var myKey = myTeamKey();
-    ui.team.filter = myKey;
-    var time = teamTimeLabel(myKey);
+       v20261228-69: 2열 큰 폴라로이드 + 아침 전광판은 우드 테이블 안 맨 위로 복원.
+       v20261229-84: 기상 시간대와 무관하게 오늘 인증한 모두가 한 테이블에 앉습니다. */
     var items = teamTodayItems();
     var mineItem = items.filter(function (x) { return x.mine; })[0] || null;
-    var others = items.filter(function (x) { return !x.mine; });
-    var ordered = mineItem ? [mineItem].concat(others) : others.slice();
+    /* v20261229-84: 통합 테이블에서는 오늘 인증을 하나도 빠뜨리지 않습니다(옛 시간대 키로 남은 내 기록 포함). 내 카드만 맨 앞에 둡니다. */
+    var ordered = mineItem ? [mineItem].concat(items.filter(function (x) { return x !== mineItem; })) : items.slice();
     var plan = tblSeatPlan(ordered.length);
     var seatsHtml = '';
     var cupHtml = '';
@@ -1665,7 +1668,7 @@
       '<div class="tbl-table">' +
         /* v20261228-69: 아침 전광판을 다시 우드 테이블 안 맨 위(상단 패딩 안쪽)로 */
         boardHtml() +
-        '<div class="tbl-grid" role="group" aria-label="' + esc(time) + ' 롱테이블 · ' + countAria + '">' + seatsHtml + '</div>' +
+        '<div class="tbl-grid" role="group" aria-label="아침 테이블 · ' + countAria + '">' + seatsHtml + '</div>' +
         /* v20261228-65 → 68: 빈 커피잔 1개는 그리드 흐름이 아니라 테이블 우하단 모서리(.tbl-cup-zone)에 고정 */
         (cupHtml ? '<div class="tbl-cup-zone">' + cupHtml + '</div>' : '') +
       '</div>' +
@@ -4109,7 +4112,7 @@
         addWakeTeamCheckin(h, 'photo', { reward: reward, photo: photo, takenAt: takenIso, hhmm: hhmm, stamped: true, offtime: true });
         /* v20261228-71: 시간 외 토스트도 카메라/미리보기 안내와 같은 짧은 한 줄로 통일 */
         toast('시간 외라 도장 없이 아침카페에 올렸어요.');
-        /* v20261228-77: 저장이 끝나면 바로 아침카페 탭(6:50 테이블)으로 이동 */
+        /* v20261228-77 → 84: 저장이 끝나면 바로 아침카페(아침 테이블) 탭으로 이동 */
         goCafeAfterWakeSave();
         return;
       }
@@ -4119,7 +4122,7 @@
       S.setLog(h.id, todayK, Object.assign({ status: 'done', met: true, minutes: lv.minutes, level: h.currentLevel, mission: 'reward_photo', reward: reward, photoAt: takenIso, photo: '' }, stageMeta));
       addWakeTeamCheckin(h, 'photo', { reward: reward, photo: photo, takenAt: takenIso, hhmm: hhmm, stamped: true });
       playClearFx(h, before, { giftFollow: true, toast: '오늘 성공! 🌅' });
-      /* v20261228-77: 저장이 끝나면 바로 아침카페 탭(6:50 테이블)으로 이동 — 성공 선물상자는 그 위에 620ms 뒤에 떠요 */
+      /* v20261228-77 → 84: 저장이 끝나면 바로 아침카페(아침 테이블) 탭으로 이동 — 성공 선물상자는 그 위에 620ms 뒤에 떠요 */
       goCafeAfterWakeSave();
       setTimeout(function () { showGift(S.active()); }, 620);
     },

@@ -1,0 +1,58 @@
+{
+ "version": "20261229-84",
+ "passed": 10,
+ "total": 10,
+ "at": "2026-12-29T16:56:10+09:00",
+ "results": [
+  {
+   "name": "H360 360×780 아침카페 헤더 — '아침 테이블' 한 줄(시간·콜론 0) · 로고↔제목↔'4명 함께'↔해 아이콘 배치 그대로(겹침/줄바꿈/잘림 0) · wake-650·wake-720 오늘 로컬 사진 2장 + 서버 인증 2건이 한 테이블에 함께(4자리) · 어제 서버·로컬 4건은 안 보임 · 로컬 group_key 기록 보존 · 요청 1회(group_key=eq. 없음 · limit=60)",
+   "ok": true,
+   "detail": "{'title': '아침 테이블', 'headText': '아침 테이블4명 함께', 'count': ['4명 함께', '4명 함께', '4'], 'gridAria': '아침 테이블 · 4명 함께', 'nicks': ['일곱시', '소나무', '룩말♡', '아침햇살'], 'ids': ['lwT720', '502', 'lwT650', '501'], 'photoIds': ['lwT650', 'lwT720'], 'illusIds': ['501', '502'], 'seats': [{'id': 'lwT720', 'cls': 'tbl-seat is-seated is-mine', 'aria': '일곱시 · 07:22 좋아요', 'nick': '일곱시', 'me': True, 'dot': True, 'hasPhoto': True, 'photoLen': 49955, 'isIllus': False, 'illus': False}, {'id': '502', 'cls': 'tbl-seat is-seated', 'aria': '소나무 · 07:21 좋아요', 'nick': '소나무', 'me': False, 'dot': False, 'hasPhoto': False, 'photoLen': 0, 'isIllus': True, 'illus': True}, {'id': 'lwT650', 'cls': 'tbl-seat is-seated is-mine', 'aria': '룩말♡ · 06:45 좋아요', 'nick': '룩말♡', 'me': True, 'dot': True, 'hasPhoto': True, 'photoLen': 53887, 'isIllus': False, 'illus': False}, {'id': '501', 'cls': 'tbl-seat is-seated', 'aria': '아침햇살 · 06:42 좋아요', 'nick': '아침햇살', 'me': False, 'dot': False, 'hasPhoto': False, 'photoLen': 0, 'isIllus': True, 'illus': True}], 'localKeys': ['wake-650', 'wake-720', 'wake-650', 'wake-720'], 'lay': {'gapBrand': 6.0, 'gapTitle': 5.0, 'gapCount': 33.73, 'cy': [30, 30, 30], 'baselineDelta': 0.86, 'sameLine': True, 'titleRect': {'t': 16.88, 'b': 43.13, 'l': 113.36, 'r': 217.84, 'w': 104.48, 'h': 26.25, 'cy': 30}, 'countRect': {'t': 27.88, 'b': 42.27, 'l': 222.84, 'r': 264.27, 'w': 41.42, 'h': 14.39, 'cy': 35.07}, 'brandRect': {'t': 15, 'b': 45, 'l': 22, 'r': 107.36, 'w': 85.36, 'h': 30, 'cy': 30}, 'settingsRect': {'t': 10, 'b': 50, 'l': 298, 'r': 338, 'w': 40, 'h': 40, 'cy': 30}, 'titleLines': 1, 'titleOverflow': 0, 'sw': 360, 'vw': 360}, 'fonts': ['21px', '12px'], 'gets': ['https://ppiidimdbncxfkdbivzc.supabase.co/rest/v1/habit_group_cheers?select=id,group_key,nickname,message,cheers,days,streak,created_at,habit_group_comments(id,nickname,message,created_at)&order=created_at.desc&limit=60'], 'first_get_ok': True, 'viewText': '여기를 눌러 오늘 아침 한마디 남기기 일곱시 나 아침나무 MORNING TREE 소나무 룩말♡ 나 아침나무 MORNING TREE ♥ 2 아침햇살'}"
+  },
+  {
+   "name": "H360b 탭 왕복(오늘 ↔ 아침카페) — 테이블 재요청 0(loadedKey 'all' 유지) · 4자리·'아침 테이블'·'4명 함께' 그대로 · GET 1회",
+   "ok": true,
+   "detail": "{'gets': ['https://ppiidimdbncxfkdbivzc.supabase.co/rest/v1/habit_group_cheers?select=id,group_key,nickname,message,cheers,days,streak,created_at,habit_group_comments(id,nickname,message,created_at)&order=created_at.desc&limit=60'], 'seats': 4, 'title': '아침 테이블', 'count': '4명 함께'}"
+  },
+  {
+   "name": "H360c 기상 단계를 2단계(6:40)로 바꿔 시간대 키가 달라져도 — 헤더는 그대로 '아침 테이블'(6:40/6:50 표시 0) · wake-650 오늘 본인 사진 포함 4자리 그대로 · '4명 함께'",
+   "ok": true,
+   "detail": "{'habit': [2, {'currentLevel': 2, 'levels': ['6시 50분 기상', '6시 40분 기상', '6시 30분 기상', '6시 20분 기상', '6시 10분 기상', '6시 기상']}], 'title': '아침 테이블', 'head': '아침 테이블4명 함께', 'nicks': ['일곱시', '소나무', '룩말♡', '아침햇살'], 'count': '4명 함께', 'gets': ['https://ppiidimdbncxfkdbivzc.supabase.co/rest/v1/habit_group_cheers?select=id,group_key,nickname,message,cheers,days,streak,created_at,habit_group_comments(id,nickname,message,created_at)&order=created_at.desc&limit=60']}"
+  },
+  {
+   "name": "H390a 390×844 빈 테이블 — 헤더 '아침 테이블' · '빈 테이블'(aria 포함) · 시간 표시 0 · 로고↔제목↔카운트↔해 아이콘 한 줄(겹침/넘침 0)",
+   "ok": true,
+   "detail": "{'title': '아침 테이블', 'headText': '아침 테이블빈 테이블', 'count': ['빈 테이블', '빈 테이블'], 'gridAria': '아침 테이블 · 빈 테이블', 'seats': 0, 'lay': {'gapBrand': 8.0, 'gapTitle': 7.0, 'gapCount': 49.89, 'cy': [30, 30, 30], 'baselineDelta': 1.5, 'sameLine': True, 'titleRect': {'t': 16.25, 'b': 43.75, 'l': 115.36, 'r': 224.73, 'w': 109.38, 'h': 27.5, 'cy': 30}, 'countRect': {'t': 27.25, 'b': 42.25, 'l': 231.73, 'r': 278.11, 'w': 46.38, 'h': 15, 'cy': 34.75}, 'brandRect': {'t': 15, 'b': 45, 'l': 22, 'r': 107.36, 'w': 85.36, 'h': 30, 'cy': 30}, 'settingsRect': {'t': 10, 'b': 50, 'l': 328, 'r': 368, 'w': 40, 'h': 40, 'cy': 30}, 'titleLines': 1, 'titleOverflow': 0, 'sw': 390, 'vw': 390}}"
+  },
+  {
+   "name": "H390b 390×844 1명 함께 — wake-720 서버 인증 1건만으로 '1명 함께' · '아침 테이블' 한 줄 배치/넘침 0 · 요청 URL group_key=eq. 없음",
+   "ok": true,
+   "detail": "{'title': '아침 테이블', 'count': ['1명 함께', '1명 함께'], 'nicks': ['소나무'], 'gridAria': '아침 테이블 · 1명 함께', 'lay': {'gapBrand': 8.0, 'gapTitle': 7.0, 'gapCount': 52.89, 'cy': [30, 30, 30], 'baselineDelta': 1.5, 'sameLine': True, 'titleRect': {'t': 16.25, 'b': 43.75, 'l': 115.36, 'r': 224.73, 'w': 109.38, 'h': 27.5, 'cy': 30}, 'countRect': {'t': 27.25, 'b': 42.25, 'l': 231.73, 'r': 275.11, 'w': 43.38, 'h': 15, 'cy': 34.75}, 'brandRect': {'t': 15, 'b': 45, 'l': 22, 'r': 107.36, 'w': 85.36, 'h': 30, 'cy': 30}, 'settingsRect': {'t': 10, 'b': 50, 'l': 328, 'r': 368, 'w': 40, 'h': 40, 'cy': 30}, 'titleLines': 1, 'titleOverflow': 0, 'sw': 390, 'vw': 390}, 'gets': ['https://ppiidimdbncxfkdbivzc.supabase.co/rest/v1/habit_group_cheers?select=id,group_key,nickname,message,cheers,days,streak,created_at,habit_group_comments(id,nickname,message,created_at)&order=created_at.desc&limit=60']}"
+  },
+  {
+   "name": "R83 v83 회귀 360×780 — 온보딩 3/4 기상송 8곡(…lookmal_english·morning_news) · 룩말영어/아침뉴스 링크 버튼 그대로 · '아침뉴스 보기 ↗' 클릭 → 새 탭만(선택·요청 변화 0) · ▶ 미리듣기 → today.json 1회 → news-2026-12-29.mp3 1회 → '■ 정지'",
+   "ok": true,
+   "detail": "{'list': True, 'link': True, 'play': True, 'ids': ['acoustic', 'energetic', 'instrumental', 'comic', 'hiphop', 'classic', 'lookmal_english', 'morning_news'], 'lay': {'lay6': {'link': {'tag': 'A', 'text': '룩말영어 보기 ↗', 'href': 'https://jisun0914-dotcom.github.io/daily-english-reading/', 'hrefProp': 'https://jisun0914-dotcom.github.io/daily-english-reading/', 'target': '_blank', 'rel': 'noopener noreferrer', 'onclick': 'event.stopPropagation()', 'inButton': False, 'inAction': False, 'rect': {'t': 1133.5, 'b': 1163.5, 'l': 68, 'r': 174.8, 'w': 106.8, 'h': 30}}, 'row': {'id': 'lookmal_english', 'on': False, 'hasLinkCls': True, 'name': '📖 오늘의 룩말영어', 'desc': '매일 새벽 업데이트 · 글·단어는 룩말영어에서', 'play': '▶ 미리듣기', 'playing': False, 'pressed': 'false', 'checked': 'false', 'role': 'radio', 'rect': {'t': 1036.8, 'b': 1176.5, 'l': 23, 'r': 337, 'w': 314, 'h': 139.7}, 'pickRect': {'t': 1045.8, 'b': 1124.5, 'l': 38, 'r': 229.8, 'w': 191.8, 'h': 78.7}, 'playRect': {'t': 1067.1, 'b': 1103.1, 'l': 237.8, 'r': 327, 'w': 89.2, 'h': 36}, 'metaRect': {'t': 1051.8, 'b': 1118.5, 'l': 68, 'r': 229.8, 'w': 161.8, 'h': 66.7}, 'descRect': {'t': 1079.4, 'b': 1118.5, 'l': 68, 'r': 229.8, 'w': 161.8, 'h': 39.1}, 'descScroll': [162, 162], 'descLH': 19.575, 'linkCount': 1, 'link': {'tag': 'A', 'text': '룩말영어 보기 ↗', 'href': 'https://jisun0914-dotcom.github.io/daily-english-reading/', 'hrefProp': 'https://jisun0914-dotcom.github.io/daily-english-reading/', 'target': '_blank', 'rel': 'noopener noreferrer', 'onclick': 'event.stopPropagation()', 'inButton': False, 'inAction': False, 'rect': {'t': 1133.5, 'b': 1163.5, 'l': 68, 'r': 174.8, 'w': 106.8, 'h': 30}}}, 'lines': 2.0}, 'lay7': {'link': {'tag': 'A', 'text': '아침뉴스 보기 ↗', 'href': 'https://jisun0914-dotcom.github.io/morning-news/', 'hrefProp': 'https://jisun0914-dotcom.github.io/morning-news/', 'target': '_blank', 'rel': 'noopener noreferrer', 'onclick': 'event.stopPropagation()', 'inButton': False, 'inAction': False, 'rect': {'t': 1273.2, 'b': 1303.2, 'l': 68, 'r': 174.8, 'w': 106.8, 'h': 30}}, 'row': {'id': 'morning_news', 'on': False, 'hasLinkCls': True, 'name': '📰 오늘의 아침뉴스', 'desc': '매일 새벽 업데이트 · 날씨·경제·미국증시·금리', 'play': '▶ 미리듣기', 'playing': False, 'pressed': 'false', 'checked': 'false', 'role': 'radio', 'rect': {'t': 1176.5, 'b': 1316.2, 'l': 23, 'r': 337, 'w': 314, 'h': 139.7}, 'pickRect': {'t': 1185.5, 'b': 1264.2, 'l': 38, 'r': 229.8, 'w': 191.8, 'h': 78.7}, 'playRect': {'t': 1206.9, 'b': 1242.9, 'l': 237.8, 'r': 327, 'w': 89.2, 'h': 36}, 'metaRect': {'t': 1191.5, 'b': 1258.2, 'l': 68, 'r': 229.8, 'w': 161.8, 'h': 66.7}, 'descRect': {'t': 1219.1, 'b': 1258.2, 'l': 68, 'r': 229.8, 'w': 161.8, 'h': 39.1}, 'descScroll': [162, 162], 'descLH': 19.575, 'linkCount': 1, 'link': {'tag': 'A', 'text': '아침뉴스 보기 ↗', 'href': 'https://jisun0914-dotcom.github.io/morning-news/', 'hrefProp': 'https://jisun0914-dotcom.github.io/morning-news/', 'target': '_blank', 'rel': 'noopener noreferrer', 'onclick': 'event.stopPropagation()', 'inButton': False, 'inAction': False, 'rect': {'t': 1273.2, 'b': 1303.2, 'l': 68, 'r': 174.8, 'w': 106.8, 'h': 30}}}, 'lines': 2.0}, 'othersOk': True, 'widthsOk': True}, 'linkUrl': 'https://jisun0914-dotcom.github.io/morning-news/', 'meta': 1, 'mp3': ['https://jisun0914-dotcom.github.io/morning-news/news-2026-12-29.mp3']}"
+  },
+  {
+   "name": "Z0 abacus.jasoncameron.dev 전 요청 로컬 모의 응답 — 360 3건 · 390·r83 컨텍스트 포함 모든 요청이 mock 처리(실제 카운터 요청 0) · mock 응답 9회 · other 0",
+   "ok": true,
+   "detail": "{'360_logs': 3, 'total_logs': 6, 'mock_hits': 9, 'others': []}"
+  },
+  {
+   "name": "H1 버전 20261229-84 — index.html ?v=20261229-84 · manifest.json ?v=20261229-84 · data.js version '20261229-84' · sw.js CACHE 'habitgarden-20261229-84' · native-bridge.js (v20261229-84) · 이전 83 버전 쿼리 없음",
+   "ok": true,
+   "detail": "{'idx84': True, 'man84': True, 'data': True, 'sw': [\"var CACHE = 'habitgarden-20261229-84';\"], 'bridge': True}"
+  },
+  {
+   "name": "H2 코드 반영 — teamTodayItems·ensureTeamLoad 에서 group_key 필터 제거(서버 조회 URL 에 group_key=eq. 없음 · limit=60 · loadedKey 'all') · teamHeadHtml '아침 테이블' · viewTeamHtml aria '아침 테이블 · N명 함께' · 인증 저장/전송 group_key 기록 유지 · v83 8곡·룩말영어/아침뉴스 링크·syncAlarmConfig 그대로",
+   "ok": true,
+   "detail": "{'team_slice_has_group': False, 'load_has_filter': False, 'allkey': True, 'head': True, 'aria': True, 'rec': True, 'payload': True, 'news': True, 'bridge8': True}"
+  },
+  {
+   "name": "Z1 JS 오류·콘솔 에러 0건 (abacus·API 모두 로컬 모의 응답)",
+   "ok": true,
+   "detail": "[]"
+  }
+ ]
+}
