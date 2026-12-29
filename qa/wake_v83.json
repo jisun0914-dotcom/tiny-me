@@ -1,0 +1,93 @@
+{
+ "version": "20261229-83",
+ "passed": 15,
+ "total": 17,
+ "at": "2026-12-29T15:59:45+09:00",
+ "results": [
+  {
+   "name": "D1 360×780 온보딩 3/4 — 기상송 8곡 · 8번째 '📰 오늘의 아침뉴스' 설명 '매일 새벽 업데이트 · 날씨·경제·미국증시·금리'(2줄 이하·넘침 0) · 같은 행 아래 링크 '아침뉴스 보기 ↗'(href 아침뉴스 주소 · target=_blank · rel=noopener noreferrer · onclick stopPropagation · 버튼/라디오 밖 · 설명 글자 시작점 정렬 · 겹침 0 · 행/화면 안) · 7번째 룩말영어 행·링크 그대로 · 가로 넘침 0",
+   "ok": true,
+   "detail": "{'meta': '3 / 4', 'h1': '이름과 기상송을 정해요', 'ids': ['acoustic', 'energetic', 'instrumental', 'comic', 'hiphop', 'classic', 'lookmal_english', 'morning_news'], 'layoutOk': True, 'lay': {'lay6': {'link': {'tag': 'A', 'text': '룩말영어 보기 ↗', 'href': 'https://jisun0914-dotcom.github.io/daily-english-reading/', 'hrefProp': 'https://jisun0914-dotcom.github.io/daily-english-reading/', 'target': '_blank', 'rel': 'noopener noreferrer', 'onclick': 'event.stopPropagation()', 'inButton': False, 'inAction': False, 'rect': {'t': 1133.6, 'b': 1163.6, 'l': 68, 'r': 174.8, 'w': 106.8, 'h': 30}}, 'row': {'id': 'lookmal_english', 'on': False, 'hasLinkCls': True, 'name': '📖 오늘의 룩말영어', 'desc': '매일 새벽 업데이트 · 글·단어는 룩말영어에서', 'play': '▶ 미리듣기', 'playing': False, 'pressed': 'false', 'checked': 'false', 'role': 'radio', 'rect': {'t': 1036.9, 'b': 1176.6, 'l': 23, 'r': 337, 'w': 314, 'h': 139.7}, 'pickRect': {'t': 1045.9, 'b': 1124.6, 'l': 38, 'r': 229.8, 'w': 191.8, 'h': 78.7}, 'playRect': {'t': 1067.2, 'b': 1103.2, 'l': 237.8, 'r': 327, 'w': 89.2, 'h': 36}, 'metaRect': {'t': 1051.9, 'b': 1118.6, 'l': 68, 'r': 229.8, 'w': 161.8, 'h': 66.7}, 'descRect': {'t': 1079.5, 'b': 1118.6, 'l': 68, 'r': 229.8, 'w': 161.8, 'h': 39.1}, 'descScroll': [162, 162], 'descLH': 19.575, 'linkCount': 1, 'link': {'tag': 'A', 'text': '룩말영어 보기 ↗', 'href': 'https://jisun0914-dotcom.github.io/daily-english-reading/', 'hrefProp': 'https://jisun0914-dotcom.github.io/daily-english-reading/', 'target': '_blank', 'rel': 'noopener noreferrer', 'onclick': 'event.stopPropagation()', 'inButton': False, 'inAction': False, 'rect': {'t': 1133.6, 'b': 1163.6, 'l': 68, 'r': 174.8, 'w': 106.8, 'h': 30}}}, 'lines': 2.0}, 'lay7': {'link': {'tag': 'A', 'text': '아침뉴스 보기 ↗', 'href': 'https://jisun0914-dotcom.github.io/morning-news/', 'hrefProp': 'https://jisun0914-dotcom.github.io/morning-news/', 'target': '_blank', 'rel': 'noopener noreferrer', 'onclick': 'event.stopPropagation()', 'inButton': False, 'inAction': False, 'rect': {'t': 1273.3, 'b': 1303.3, 'l': 68, 'r': 174.8, 'w': 106.8, 'h': 30}}, 'row': {'id': 'morning_news', 'on': False, 'hasLinkCls': True, 'name': '📰 오늘의 아침뉴스', 'desc': '매일 새벽 업데이트 · 날씨·경제·미국증시·금리', 'play': '▶ 미리듣기', 'playing': False, 'pressed': 'false', 'checked': 'false', 'role': 'radio', 'rect': {'t': 1176.6, 'b': 1316.3, 'l': 23, 'r': 337, 'w': 314, 'h': 139.7}, 'pickRect': {'t': 1185.6, 'b': 1264.3, 'l': 38, 'r': 229.8, 'w': 191.8, 'h': 78.7}, 'playRect': {'t': 1207, 'b': 1243, 'l': 237.8, 'r': 327, 'w': 89.2, 'h': 36}, 'metaRect': {'t': 1191.6, 'b': 1258.3, 'l': 68, 'r': 229.8, 'w': 161.8, 'h': 66.7}, 'descRect': {'t': 1219.2, 'b': 1258.3, 'l': 68, 'r': 229.8, 'w': 161.8, 'h': 39.1}, 'descScroll': [162, 162], 'descLH': 19.575, 'linkCount': 1, 'link': {'tag': 'A', 'text': '아침뉴스 보기 ↗', 'href': 'https://jisun0914-dotcom.github.io/morning-news/', 'hrefProp': 'https://jisun0914-dotcom.github.io/morning-news/', 'target': '_blank', 'rel': 'noopener noreferrer', 'onclick': 'event.stopPropagation()', 'inButton': False, 'inAction': False, 'rect': {'t': 1273.3, 'b': 1303.3, 'l': 68, 'r': 174.8, 'w': 106.8, 'h': 30}}}, 'lines': 2.0}, 'othersOk': True, 'widthsOk': True}, 'names': ['포근한 어쿠스틱', '상큼·발랄 업템포', '숲속 카페 연주곡', '코믹 비상경보', '힙합 모닝 랩', '은은한 모닝 클래식', '📖 오늘의 룩말영어', '📰 오늘의 아침뉴스'], 'descs': ['통기타·피아노에 부드러운 보컬 · 45초', '드럼·손뼉 박자로 벌떡 일어나요 · 46초', '가사 없이 마림바·종소리 · 50초', '팡파르 → 레트로 디스코 급발진 · 45초', '쫀득한 비트에 리듬 타며 눈 뜨기 · 45초', '펠트 피아노 미니멀 연주 · 48초', '매일 새벽 업데이트 · 글·단어는 룩말영어에서', '매일 새벽 업데이트 · 날씨·경제·미국증시·금리'], 'sw': 360}"
+  },
+  {
+   "name": "D2 360×780 '아침뉴스 보기 ↗' 클릭 → 새 탭이 아침뉴스 주소로 열림 · 라디오 선택(acoustic) 그대로 · aria-checked 그대로 · tinyme.alarm.v1 그대로(null) · 토스트 없음 · 8곡 모두 '▶ 미리듣기' 유지 · today.json/MP3 요청 0 · syncAlarmConfig 호출 0 · 3/4 화면 그대로",
+   "ok": true,
+   "detail": "{'opened': True, 'url': 'https://jisun0914-dotcom.github.io/morning-news/', 'on': ['acoustic'], 'checked': ['true', 'false', 'false', 'false', 'false', 'false', 'false', 'false'], 'ls': None, 'toast': '', 'metaReqs': 0, 'mp3Reqs': 0, 'nativeBefore': 4, 'nativeAfter': 4, 'obOpen': True, 'meta': '3 / 4'}"
+  },
+  {
+   "name": "D2b 링크 클릭 뒤 morning_news ▶ 미리듣기 — today.json 요청 1회 → audioUrl 절대 URL news-2026-12-29.mp3 요청 1회 → 그 버튼만 '■ 정지'·is-playing·aria-pressed=true · 나머지 7곡 '▶ 미리듣기' · 토스트 없음",
+   "ok": true,
+   "detail": "{'metaReqs': [{'url': 'https://jisun0914-dotcom.github.io/morning-news/today.json', 'headers': {'accept': '*/*', 'accept-language': 'ko-KR', 'origin': 'http://127.0.0.1:44879', 'referer': 'http://127.0.0.1:44879/', 'user-agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36', 'sec-ch-ua': '\"HeadlessChrome\";v=\"159\", \"Not/A)Brand\";v=\"8\", \"Chromium\";v=\"159\"', 'sec-ch-ua-mobile': '?0', 'sec-ch-ua-platform': '\"Linux\"'}}], 'mp3Reqs': [{'url': 'https://jisun0914-dotcom.github.io/morning-news/news-2026-12-29.mp3', 'range': 'bytes=0-'}], 'rows': [('acoustic', '▶ 미리듣기', False, 'false'), ('energetic', '▶ 미리듣기', False, 'false'), ('instrumental', '▶ 미리듣기', False, 'false'), ('comic', '▶ 미리듣기', False, 'false'), ('hiphop', '▶ 미리듣기', False, 'false'), ('classic', '▶ 미리듣기', False, 'false'), ('lookmal_english', '▶ 미리듣기', False, 'false'), ('morning_news', '■ 정지', True, 'true')], 'toast': ''}"
+  },
+  {
+   "name": "D2c 재생 중 다시 탭 → 정지(8곡 모두 '▶ 미리듣기'·aria-pressed=false) · 다시 탭 → today.json을 또 요청(1회)하고 news-2026-12-29.mp3 다시 요청(1회) 후 재생 — 매번 새로 읽음(cache:'no-store')",
+   "ok": true,
+   "detail": "{'stopOk': True, 'meta': 1, 'mp3': 1, 'rows': [('acoustic', '▶ 미리듣기', False), ('energetic', '▶ 미리듣기', False), ('instrumental', '▶ 미리듣기', False), ('comic', '▶ 미리듣기', False), ('hiphop', '▶ 미리듣기', False), ('classic', '▶ 미리듣기', False), ('lookmal_english', '▶ 미리듣기', False), ('morning_news', '■ 정지', True)]}"
+  },
+  {
+   "name": "D3 아침뉴스 today.json에 상대경로(audio: 'news-2026-12-30.mp3') → https://jisun0914-dotcom.github.io/morning-news/news-2026-12-30.mp3 로 절대 URL 해석해 재생",
+   "ok": true,
+   "detail": "{'mp3Reqs': [{'url': 'https://jisun0914-dotcom.github.io/morning-news/news-2026-12-30.mp3', 'range': 'bytes=0-'}], 'row8': {'id': 'morning_news', 'on': False, 'hasLinkCls': True, 'name': '📰 오늘의 아침뉴스', 'desc': '매일 새벽 업데이트 · 날씨·경제·미국증시·금리', 'play': '■ 정지', 'playing': True, 'pressed': 'true', 'checked': 'false', 'role': 'radio', 'rect': {'t': 445.4, 'b': 585.1, 'l': 23, 'r': 337, 'w': 314, 'h': 139.7}, 'pickRect': {'t': 454.4, 'b': 533.1, 'l': 38, 'r': 253.5, 'w': 215.5, 'h': 78.7}, 'playRect': {'t': 475.7, 'b': 511.7, 'l': 261.5, 'r': 327, 'w': 65.5, 'h': 36}, 'metaRect': {'t': 460.4, 'b': 527.1, 'l': 68, 'r': 253.5, 'w': 185.5, 'h': 66.7}, 'descRect': {'t': 488, 'b': 527.1, 'l': 68, 'r': 253.5, 'w': 185.5, 'h': 39.1}, 'descScroll': [186, 186], 'descLH': 19.575, 'linkCount': 1, 'link': {'tag': 'A', 'text': '아침뉴스 보기 ↗', 'href': 'https://jisun0914-dotcom.github.io/morning-news/', 'hrefProp': 'https://jisun0914-dotcom.github.io/morning-news/', 'target': '_blank', 'rel': 'noopener noreferrer', 'onclick': 'event.stopPropagation()', 'inButton': False, 'inAction': False, 'rect': {'t': 542.1, 'b': 572.1, 'l': 68, 'r': 174.8, 'w': 106.8, 'h': 30}}}}"
+  },
+  {
+   "name": "D4 아침뉴스 today.json 실패(503) → 안내 토스트 '아침뉴스 음원을 불러오지 못했어요. 연결을 확인해 주세요.' · 버튼 '▶ 미리듣기'·aria-pressed=false 복구 · MP3 요청 0",
+   "ok": true,
+   "detail": "{'toast': '아침뉴스 음원을 불러오지 못했어요. 연결을 확인해 주세요.', 'row8': {'id': 'morning_news', 'on': False, 'hasLinkCls': True, 'name': '📰 오늘의 아침뉴스', 'desc': '매일 새벽 업데이트 · 날씨·경제·미국증시·금리', 'play': '▶ 미리듣기', 'playing': False, 'pressed': 'false', 'checked': 'false', 'role': 'radio', 'rect': {'t': 445.4, 'b': 585.1, 'l': 23, 'r': 337, 'w': 314, 'h': 139.7}, 'pickRect': {'t': 454.4, 'b': 533.1, 'l': 38, 'r': 229.8, 'w': 191.8, 'h': 78.7}, 'playRect': {'t': 475.7, 'b': 511.7, 'l': 237.8, 'r': 327, 'w': 89.2, 'h': 36}, 'metaRect': {'t': 460.4, 'b': 527.1, 'l': 68, 'r': 229.8, 'w': 161.8, 'h': 66.7}, 'descRect': {'t': 488, 'b': 527.1, 'l': 68, 'r': 229.8, 'w': 161.8, 'h': 39.1}, 'descScroll': [162, 162], 'descLH': 19.575, 'linkCount': 1, 'link': {'tag': 'A', 'text': '아침뉴스 보기 ↗', 'href': 'https://jisun0914-dotcom.github.io/morning-news/', 'hrefProp': 'https://jisun0914-dotcom.github.io/morning-news/', 'target': '_blank', 'rel': 'noopener noreferrer', 'onclick': 'event.stopPropagation()', 'inButton': False, 'inAction': False, 'rect': {'t': 542.1, 'b': 572.1, 'l': 68, 'r': 174.8, 'w': 106.8, 'h': 30}}}, 'meta': 1, 'mp3': 0}"
+  },
+  {
+   "name": "D4b 7번째 룩말영어 회귀 — ▶ 미리듣기 → 룩말영어 today.json 1회 → day7.mp3 재생('■ 정지') · 503이면 '룩말영어 음원을 불러오지 못했어요. 연결을 확인해 주세요.' 토스트 · 요청·재생 그대로",
+   "ok": true,
+   "detail": "{'play': True, 'fail': True, 'toast': '룩말영어 음원을 불러오지 못했어요. 연결을 확인해 주세요.', 'row7': {'id': 'lookmal_english', 'on': False, 'hasLinkCls': True, 'name': '📖 오늘의 룩말영어', 'desc': '매일 새벽 업데이트 · 글·단어는 룩말영어에서', 'play': '▶ 미리듣기', 'playing': False, 'pressed': 'false', 'checked': 'false', 'role': 'radio', 'rect': {'t': 305.6, 'b': 445.4, 'l': 23, 'r': 337, 'w': 314, 'h': 139.7}, 'pickRect': {'t': 314.6, 'b': 393.4, 'l': 38, 'r': 229.8, 'w': 191.8, 'h': 78.7}, 'playRect': {'t': 336, 'b': 372, 'l': 237.8, 'r': 327, 'w': 89.2, 'h': 36}, 'metaRect': {'t': 320.6, 'b': 387.4, 'l': 68, 'r': 229.8, 'w': 161.8, 'h': 66.7}, 'descRect': {'t': 348.2, 'b': 387.4, 'l': 68, 'r': 229.8, 'w': 161.8, 'h': 39.1}, 'descScroll': [162, 162], 'descLH': 19.575, 'linkCount': 1, 'link': {'tag': 'A', 'text': '룩말영어 보기 ↗', 'href': 'https://jisun0914-dotcom.github.io/daily-english-reading/', 'hrefProp': 'https://jisun0914-dotcom.github.io/daily-english-reading/', 'target': '_blank', 'rel': 'noopener noreferrer', 'onclick': 'event.stopPropagation()', 'inButton': False, 'inAction': False, 'rect': {'t': 402.4, 'b': 432.4, 'l': 68, 'r': 174.8, 'w': 106.8, 'h': 30}}}, 'enMeta': 1, 'enMp3': 0}"
+  },
+  {
+   "name": "D5 한 번에 한 곡 — acoustic 재생 중 morning_news ▶ → acoustic 정지·아침뉴스 '■ 정지' · 이어서 lookmal ▶ → 아침뉴스 정지·룩말영어 '■ 정지' · 이어서 acoustic ▶ → 룩말영어 정지·acoustic '■ 정지'",
+   "ok": true,
+   "detail": "{'a': [True, False], 'b': ['▶ 미리듣기', '■ 정지'], 'c': ['■ 정지', '▶ 미리듣기'], 'd': ['■ 정지', '▶ 미리듣기']}"
+  },
+  {
+   "name": "D6 '📰 오늘의 아침뉴스' 선택(라디오 버튼) → 그 행만 is-on·aria-checked=true · tinyme.alarm.v1 {enabled:true, soundId:'morning_news'} · 토스트 '📰 오늘의 아침뉴스 기상송을 골랐어요.' · HabitTreeNative.syncAlarmConfig {enabled:true, soundId:'morning_news', targetTime:'', wakeWindowMin:10} · 두 링크 그대로",
+   "ok": true,
+   "detail": "{'on': ['morning_news'], 'ls': '{\"enabled\":true,\"soundId\":\"morning_news\"}', 'toast': '📰 오늘의 아침뉴스 기상송을 골랐어요.', 'cfg': {'enabled': True, 'soundId': 'morning_news', 'targetTime': '', 'wakeWindowMin': 10}}"
+  },
+  {
+   "name": "D7 4/4 저장 → syncAlarmConfig {enabled:true, soundId:'morning_news', targetTime:'6:50', wakeWindowMin:10} · 새로고침 후에도 알람 설정·로드 시 syncAlarmConfig 그대로 · '수정' 3/4에서 '📰 오늘의 아침뉴스' 선택(aria-checked=true)·닉네임 '룩말♡'·두 링크 유지",
+   "ok": true,
+   "detail": "{'afterSave': ['{\"enabled\":true,\"soundId\":\"morning_news\"}', {'enabled': True, 'soundId': 'morning_news', 'targetTime': '6:50', 'wakeWindowMin': 10}], 'afterReload': ['{\"enabled\":true,\"soundId\":\"morning_news\"}', {'enabled': True, 'soundId': 'morning_news', 'targetTime': '6:50', 'wakeWindowMin': 10}], 'editStep3': {'meta': '3 / 4', 'on': ['morning_news'], 'nick': '룩말♡', 'checked8': 'true', 'link8': {'tag': 'A', 'text': '아침뉴스 보기 ↗', 'href': 'https://jisun0914-dotcom.github.io/morning-news/', 'hrefProp': 'https://jisun0914-dotcom.github.io/morning-news/', 'target': '_blank', 'rel': 'noopener noreferrer', 'onclick': 'event.stopPropagation()', 'inButton': False, 'inAction': False, 'rect': {'t': 1273.3, 'b': 1303.3, 'l': 68, 'r': 174.8, 'w': 106.8, 'h': 30}}, 'link7': {'tag': 'A', 'text': '룩말영어 보기 ↗', 'href': 'https://jisun0914-dotcom.github.io/daily-english-reading/', 'hrefProp': 'https://jisun0914-dotcom.github.io/daily-english-reading/', 'target': '_blank', 'rel': 'noopener noreferrer', 'onclick': 'event.stopPropagation()', 'inButton': False, 'inAction': False, 'rect': {'t': 1133.6, 'b': 1163.6, 'l': 68, 'r': 174.8, 'w': 106.8, 'h': 30}}}}"
+  },
+  {
+   "name": "D8 390×844 — 온보딩 3/4 8곡·'📰 오늘의 아침뉴스' 설명·링크 '아침뉴스 보기 ↗'(href·target=_blank·rel·stopPropagation·설명 아래 정렬·겹침 0·가로 넘침 0) · 두 링크 클릭 → 새 탭만 열리고 선택·미리듣기 변화 0 · 미리듣기 today.json→news-2026-12-29.mp3 재생('■ 정지')",
+   "ok": true,
+   "detail": "{'sw': 390, 'layoutOk': True, 'lay': {'lay6': {'link': {'tag': 'A', 'text': '룩말영어 보기 ↗', 'href': 'https://jisun0914-dotcom.github.io/daily-english-reading/', 'hrefProp': 'https://jisun0914-dotcom.github.io/daily-english-reading/', 'target': '_blank', 'rel': 'noopener noreferrer', 'onclick': 'event.stopPropagation()', 'inButton': False, 'inAction': False, 'rect': {'t': 1096.5, 'b': 1126.5, 'l': 68, 'r': 174.8, 'w': 106.8, 'h': 30}}, 'row': {'id': 'lookmal_english', 'on': False, 'hasLinkCls': True, 'name': '📖 오늘의 룩말영어', 'desc': '매일 새벽 업데이트 · 글·단어는 룩말영어에서', 'play': '▶ 미리듣기', 'playing': False, 'pressed': 'false', 'checked': 'false', 'role': 'radio', 'rect': {'t': 999.8, 'b': 1139.5, 'l': 23, 'r': 367, 'w': 344, 'h': 139.7}, 'pickRect': {'t': 1008.8, 'b': 1087.5, 'l': 38, 'r': 259.8, 'w': 221.8, 'h': 78.7}, 'playRect': {'t': 1030.1, 'b': 1066.1, 'l': 267.8, 'r': 357, 'w': 89.2, 'h': 36}, 'metaRect': {'t': 1014.8, 'b': 1081.5, 'l': 68, 'r': 259.8, 'w': 191.8, 'h': 66.7}, 'descRect': {'t': 1042.4, 'b': 1081.5, 'l': 68, 'r': 259.8, 'w': 191.8, 'h': 39.1}, 'descScroll': [192, 192], 'descLH': 19.575, 'linkCount': 1, 'link': {'tag': 'A', 'text': '룩말영어 보기 ↗', 'href': 'https://jisun0914-dotcom.github.io/daily-english-reading/', 'hrefProp': 'https://jisun0914-dotcom.github.io/daily-english-reading/', 'target': '_blank', 'rel': 'noopener noreferrer', 'onclick': 'event.stopPropagation()', 'inButton': False, 'inAction': False, 'rect': {'t': 1096.5, 'b': 1126.5, 'l': 68, 'r': 174.8, 'w': 106.8, 'h': 30}}}, 'lines': 2.0}, 'lay7': {'link': {'tag': 'A', 'text': '아침뉴스 보기 ↗', 'href': 'https://jisun0914-dotcom.github.io/morning-news/', 'hrefProp': 'https://jisun0914-dotcom.github.io/morning-news/', 'target': '_blank', 'rel': 'noopener noreferrer', 'onclick': 'event.stopPropagation()', 'inButton': False, 'inAction': False, 'rect': {'t': 1236.2, 'b': 1266.2, 'l': 68, 'r': 174.8, 'w': 106.8, 'h': 30}}, 'row': {'id': 'morning_news', 'on': False, 'hasLinkCls': True, 'name': '📰 오늘의 아침뉴스', 'desc': '매일 새벽 업데이트 · 날씨·경제·미국증시·금리', 'play': '▶ 미리듣기', 'playing': False, 'pressed': 'false', 'checked': 'false', 'role': 'radio', 'rect': {'t': 1139.5, 'b': 1279.2, 'l': 23, 'r': 367, 'w': 344, 'h': 139.7}, 'pickRect': {'t': 1148.5, 'b': 1227.2, 'l': 38, 'r': 259.8, 'w': 221.8, 'h': 78.7}, 'playRect': {'t': 1169.9, 'b': 1205.9, 'l': 267.8, 'r': 357, 'w': 89.2, 'h': 36}, 'metaRect': {'t': 1154.5, 'b': 1221.2, 'l': 68, 'r': 259.8, 'w': 191.8, 'h': 66.7}, 'descRect': {'t': 1182.1, 'b': 1221.2, 'l': 68, 'r': 259.8, 'w': 191.8, 'h': 39.1}, 'descScroll': [192, 192], 'descLH': 19.575, 'linkCount': 1, 'link': {'tag': 'A', 'text': '아침뉴스 보기 ↗', 'href': 'https://jisun0914-dotcom.github.io/morning-news/', 'hrefProp': 'https://jisun0914-dotcom.github.io/morning-news/', 'target': '_blank', 'rel': 'noopener noreferrer', 'onclick': 'event.stopPropagation()', 'inButton': False, 'inAction': False, 'rect': {'t': 1236.2, 'b': 1266.2, 'l': 68, 'r': 174.8, 'w': 106.8, 'h': 30}}}, 'lines': 2.0}, 'othersOk': True, 'widthsOk': True}, 'url8': 'https://jisun0914-dotcom.github.io/morning-news/', 'linkClk': True, 'linkClk2': True, 'meta': 1, 'mp3': ['https://jisun0914-dotcom.github.io/morning-news/news-2026-12-29.mp3'], 'row8': {'id': 'morning_news', 'on': False, 'hasLinkCls': True, 'name': '📰 오늘의 아침뉴스', 'desc': '매일 새벽 업데이트 · 날씨·경제·미국증시·금리', 'play': '▶ 미리듣기', 'playing': False, 'pressed': 'false', 'checked': 'false', 'role': 'radio', 'rect': {'t': 1139.5, 'b': 1279.2, 'l': 23, 'r': 367, 'w': 344, 'h': 139.7}, 'pickRect': {'t': 1148.5, 'b': 1227.2, 'l': 38, 'r': 259.8, 'w': 221.8, 'h': 78.7}, 'playRect': {'t': 1169.9, 'b': 1205.9, 'l': 267.8, 'r': 357, 'w': 89.2, 'h': 36}, 'metaRect': {'t': 1154.5, 'b': 1221.2, 'l': 68, 'r': 259.8, 'w': 191.8, 'h': 66.7}, 'descRect': {'t': 1182.1, 'b': 1221.2, 'l': 68, 'r': 259.8, 'w': 191.8, 'h': 39.1}, 'descScroll': [192, 192], 'descLH': 19.575, 'linkCount': 1, 'link': {'tag': 'A', 'text': '아침뉴스 보기 ↗', 'href': 'https://jisun0914-dotcom.github.io/morning-news/', 'hre"
+  },
+  {
+   "name": "L1 실제 아침뉴스 today.json 확인",
+   "ok": false,
+   "detail": "HTTP Error 404: Not Found"
+  },
+  {
+   "name": "L2 아침뉴스 페이지 확인",
+   "ok": false,
+   "detail": "HTTP Error 404: Not Found"
+  },
+  {
+   "name": "Z0 abacus.jasoncameron.dev 차단 — 360 컨텍스트 3건·390 컨텍스트 3건 모두 로컬 모의 응답으로만 처리(실제 카운터 요청 0)",
+   "ok": true,
+   "detail": "{'360': {'logs': 3, 'hits': 3, 'gets': 0, 'creates': 0, 'other': []}, '390': {'logs': 3, 'other': []}}"
+  },
+  {
+   "name": "H1 버전 20261229-83 — index.html ?v=20261229-83 · manifest.json ?v=20261229-83 · data.js version '20261229-83' · sw.js CACHE 'habitgarden-20261229-83' · native-bridge.js (v20261229-83) · 이전 82 버전 쿼리 없음",
+   "ok": true,
+   "detail": "[('idx83', True), ('man83', True), ('data', True), ('bridge', True), [\"var CACHE = 'habitgarden-20261229-83';\"]]"
+  },
+  {
+   "name": "H2 코드 반영 — app.js ALARM_SOUNDS 8번째 morning_news '📰 오늘의 아침뉴스' · desc '매일 새벽 업데이트 · 날씨·경제·미국증시·금리' · has-link 그리드(pick/play 윗줄 · link 아랫줄) · morning_news 행에만 '아침뉴스 보기 ↗'(MORNING_NEWS_BASE · target=_blank · rel=noopener noreferrer · stopPropagation) · today.json cache:no-store · audioUrl||audio · 상대경로 절대화 · startMorningNewsPreview/startLookmalEnPreview · native-bridge ALARM_IDS 8곡 · v82 기능(룩말영어+링크·7곡·알람(v1.9.0) 안내) 유지",
+   "ok": true,
+   "detail": "{'news': True, 'reg': True, 'desc': True, 'anchor': True, 'stop': True, 'grid': True, 'alink': True}"
+  },
+  {
+   "name": "Z1 JS 오류·콘솔 에러 0건 (abacus·API 모두 로컬 모의 응답)",
+   "ok": true,
+   "detail": "[]"
+  }
+ ]
+}
