@@ -259,7 +259,7 @@ def main():
         page.screenshot(path=str(SHOTS / name))
 
     def new_ctx(browser, vw=360, vh=780, rows=None, tag="", clock=None):
-        ctx = browser.new_context(viewport={"width": vw, "height": vh}, device_scale_factor=1, has_touch=True, is_mobile=True, locale="ko-KR", timezone_id="Asia/Seoul")
+        ctx = browser.new_context(viewport={"width": vw, "height": vh}, device_scale_factor=1, has_touch=True, is_mobile=True, locale="ko-KR", timezone_id="Asia/Seoul", service_workers="block")
         ctx.add_init_script(CAM_INIT + NATIVE_INIT)
         page = ctx.new_page()
         page.on("pageerror", lambda e: js_errors.append(tag + str(e)))
