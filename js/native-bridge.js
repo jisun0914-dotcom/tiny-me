@@ -1,4 +1,4 @@
-/* 아침나무 — 안드로이드 앱(아침나무 위젯 v1.6.0 · 알람 앱 v1.7.0) 브리지 (v20261228-66)
+/* 아침나무 — 안드로이드 앱(아침나무 위젯 v1.6.0 · 알람 앱 v1.8.0) 브리지 (v20261229-81)
    WebView 가 window.HabitTreeNative 를 주입했을 때만 동작합니다.
    일반 브라우저 방문자에게는 아무 일도 하지 않습니다.
    v20261228-66: 기상송 설정을 syncAlarmConfig(JSON)로 알리고, 사진 촬영이 끝나면
@@ -8,7 +8,8 @@
 
   var MISS_REASON_MAX = 24;
   var ALARM_KEY = 'tinyme.alarm.v1';
-  var ALARM_IDS = ['acoustic', 'energetic', 'instrumental', 'comic', 'hiphop', 'classic'];
+  /* v20261229-81: lookmal_english — 매일 바뀌는 룩말영어 오늘의 독해 MP3를 알람 앱이 today.json으로 받아 재생 */
+  var ALARM_IDS = ['acoustic', 'energetic', 'instrumental', 'comic', 'hiphop', 'classic', 'lookmal_english'];
   var ALARM_DEFAULT_ID = 'acoustic';
   var WAKE_WINDOW_MIN = 10;
 
@@ -143,8 +144,8 @@
 
   window.TM_NATIVE = { applyPending: applyPending, sync: sync, syncAlarmConfig: syncAlarmConfig, alarmConfig: readAlarmConfig };
 
-  /* v20261228-66: 기상송 설정을 Android 알람 앱(v1.7.0)에 넘깁니다.
-     payload(JSON): { enabled: boolean, soundId: 'acoustic'|'energetic'|'instrumental'|'comic'|'hiphop'|'classic',
+  /* v20261228-66 → 81: 기상송 설정을 Android 알람 앱(v1.8.0)에 넘깁니다.
+     payload(JSON): { enabled: boolean, soundId: 'acoustic'|'energetic'|'instrumental'|'comic'|'hiphop'|'classic'|'lookmal_english',
                       targetTime: '6:50'(현재 단계 목표 시각, 없으면 ''), wakeWindowMin: 10 }
      웹의 설정 → 기상송에서 바꿀 때마다(app.js saveAlarmConfig → TM_NATIVE.syncAlarmConfig),
      앱 로드·화면 전환(render)·백그라운드 이동 때마다 호출됩니다.

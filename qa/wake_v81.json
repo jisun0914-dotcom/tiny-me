@@ -1,0 +1,103 @@
+{
+ "version": "20261229-81",
+ "passed": 19,
+ "total": 19,
+ "at": "2026-12-29T11:10:16+09:00",
+ "results": [
+  {
+   "name": "A1 360×780 카메라 인증 저장 → 아침카페 자동 이동 · 전광판 '룩말♡  2027년도 아자!' — 콜론 0개(텍스트·HTML·aria) · <b>닉네임</b>+<span.tbl-board-msg>문구</span> · 간격 6px(±0.6) · 닉네임 #8A5A2B 800 · 문구 #6E5638 600 · 한 문장씩 오른쪽→왼쪽 흐름(선형 · 8~16초 · 자동 이동 후 측정한 남은 시간 7.72s) · 테이프 0 · v79 폴라로이드 캡션 시간 0·가운데 정렬·밝은 오크 유지",
+   "ok": true,
+   "detail": "{'auto': [True, '아침카페', True, '오늘 성공! 🌅'], 'cap': True, 'board': True, 'b0': {'n': '1', 'seqs': 1, 'kids': ['B', 'SPAN.tbl-board-msg'], 'nickTxt': '룩말♡', 'msgTxt': '2027년도 아자!', 'seqRaw': '룩말♡2027년도 아자!', 'gap': 6, 'nickMarginR': '6px', 'nickColor': 'rgb(138, 90, 43)', 'nickWeight': '800', 'msgColor': 'rgb(110, 86, 56)', 'msgWeight': '600', 'colonBoard': 0, 'colonSeq': 0, 'colonHtml': 0, 'colonAria': 0, 'dur': '7.721s', 'timing': 'linear', 'tx': 162.609, 'seqFont': '12.5px', 'seqColor': 'rgb(110, 86, 56)', 'isRot': True}, 'b1tx': 113.81, 'capMine': '룩말♡나', 'timeEls': 0, 'tableBg': 'rgb(226, 206, 174)', 'sw': 360}"
+  },
+  {
+   "name": "B1 360×780 v78 회귀 — 66일 도장판 6일(1→6단계) 6색 그라데이션(피치→포레스트) 유지 · 범례 0 · '6 / 66일' · 스크롤 0 · 카드↔탭바 14px · 카드 넘침 0",
+   "ok": true,
+   "detail": "{'tones': ['0', '1', '2', '3', '4', '5'], 'colors': ['rgb(231, 177, 143)', 'rgb(232, 207, 130)', 'rgb(187, 211, 143)', 'rgb(139, 195, 160)', 'rgb(91, 158, 117)', 'rgb(46, 107, 71)'], 'next': 6, 'count': '6 / 66일', 'course': ['wc-count', 'wc-grid', 'wc-labels'], 'labels': ['6일', '30일', '30일'], 'layout': [780, 0, 360, 14, 0, 65]}"
+  },
+  {
+   "name": "A2 390×844 두 사람 전광판 — 옛 내 글 자동 정리(저장소 2개: y2·o2) · 첫 문장 '룩말♡  2027년도 아자!' 콜론 0·간격 6px·오른쪽 끝에서 출발해 왼쪽으로 이동 · ~10.1초 뒤 다음 문장 '아침햇살  좋은 아침이에요'(긴 닉네임 4자 말줄임)로 교체·콜론 0·간격 6px·오른쪽 끝에서 시작 · 선형 8~16초(9.37s) · 가로 넘침 0",
+   "ok": true,
+   "detail": "{'m0': {'n': '2', 'kids': ['B', 'SPAN.tbl-board-msg'], 'seqRaw': '룩말♡2027년도 아자!', 'gap': 6, 'colonBoard': 0, 'colonAria': 0, 'dur': '9.367s', 'timing': 'linear', 'tx': 328.016, 'track': {'t': 78.07, 'b': 110.07, 'l': 358.02, 'r': 478.39, 'w': 120.38, 'h': 32}, 'win': {'t': 78.07, 'b': 110.07, 'l': 30, 'r': 360, 'w': 330, 'h': 32}, 'sw': 390}, 'lsIds': ['y2', 'o2'], 'm1tx': 279.217, 'switched': True, 'sw_elapsed': 10.074626, 'sw': {'seqRaw': '아침햇살좋은 아침이에요', 'nickTxt': '아침햇살', 'msgTxt': '좋은 아침이에요', 'gap': 6, 'colonBoard': 0, 'colonAria': 0, 'seqs': 1, 'track': {'t': 75, 'b': 107, 'l': 355.2, 'r': 483.7, 'w': 128.5, 'h': 32}, 'win': {'t': 75, 'b': 107, 'l': 30, 'r': 360, 'w': 330, 'h': 32}}}"
+  },
+  {
+   "name": "A3 360×780 빈 전광판 안내 유지('여기를 눌러 오늘 아침 한마디 남기기'·맥박) → 입력 시트('아침 전광판 · 오늘 아침 한마디 · 테이블 위 전광판에 짧게 흘러요 · maxlength 30 · 올리기') → 올리기 '룩말♡  새 문장 등록' 콜론 0·간격 6px·오른쪽 끝에서 출발해 왼쪽 이동·토스트 '전광판에 올렸어요.' → 다시 올리기 '두번째 등록'으로 본인 글 1개만 유지(1개 · n=1)",
+   "ok": true,
+   "detail": "{'empty': [True, ['여기를 눌러 오늘 아침 한마디 남기기'], 'tblBoardPulse'], 'sheet': {'kicker': '아침 전광판', 'h3': '오늘 아침 한마디', 'desc': '테이블 위 전광판에 짧게 흘러요', 'maxlength': 30, 'save': '올리기'}, 'save': True, 's0': {'n': '1', 'seqRaw': '룩말♡새 문장 등록', 'gap': 6, 'colonBoard': 0, 'colonHtml': 0, 'colonAria': 0, 'toast': '전광판에 올렸어요.', 'track': {'t': 75, 'b': 107, 'l': 322, 'r': 420.75, 'w': 98.75, 'h': 32}, 'win': {'t': 75, 'b': 107, 'l': 30, 'r': 330, 'w': 300, 'h': 32}, 'tx': 291.998, 'dur': '8.313s'}, 's1tx': 244.003, 'overwrite': True, 'ls_s2': ['두번째 등록'], 'seq_s2': '룩말♡두번째 등록'}"
+  },
+  {
+   "name": "D1 360×780 온보딩 3/4 — 기상송 7번째 '📖 오늘의 룩말영어'(설명 '매일 새벽 업데이트되는 영어 독해 음원' · ▶ 미리듣기 · role=radio · 기본 선택 아님) · 기존 6곡 그대로 · 가로 넘침 0",
+   "ok": true,
+   "detail": "{'meta': '3 / 4', 'ids': ['acoustic', 'energetic', 'instrumental', 'comic', 'hiphop', 'classic', 'lookmal_english'], 'row7': {'id': 'lookmal_english', 'on': False, 'name': '📖 오늘의 룩말영어', 'desc': '매일 새벽 업데이트되는 영어 독해 음원', 'play': '▶ 미리듣기', 'playing': False, 'pressed': 'false', 'checked': 'false', 'role': 'radio', 'rect': {'t': 1036.9, 'b': 1132.6, 'l': 23, 'r': 337, 'w': 314, 'h': 95.7}, 'playRect': {'t': 1067.2, 'b': 1103.2, 'l': 237.8, 'r': 327, 'w': 89.2, 'h': 36}}, 'sw': 360, 'names': ['포근한 어쿠스틱', '상큼·발랄 업템포', '숲속 카페 연주곡', '코믹 비상경보', '힙합 모닝 랩', '은은한 모닝 클래식', '📖 오늘의 룩말영어']}"
+  },
+  {
+   "name": "D2 lookmal_english ▶ 미리듣기 — today.json 요청 1회 → audioUrl 절대 URL day7.mp3 요청 1회 → 그 버튼만 '■ 정지'·is-playing·aria-pressed=true · 나머지 6곡 '▶ 미리듣기' · 토스트 없음",
+   "ok": true,
+   "detail": "{'metaReqs': [{'url': 'https://jisun0914-dotcom.github.io/daily-english-reading/today.json', 'headers': {'accept': '*/*', 'accept-language': 'ko-KR', 'origin': 'http://127.0.0.1:44501', 'referer': 'http://127.0.0.1:44501/', 'user-agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36', 'sec-ch-ua': '\"HeadlessChrome\";v=\"159\", \"Not/A)Brand\";v=\"8\", \"Chromium\";v=\"159\"', 'sec-ch-ua-mobile': '?0', 'sec-ch-ua-platform': '\"Linux\"'}}], 'mp3Reqs': [{'url': 'https://jisun0914-dotcom.github.io/daily-english-reading/day7.mp3', 'range': 'bytes=0-'}], 'rows': [('acoustic', '▶ 미리듣기', False, 'false'), ('energetic', '▶ 미리듣기', False, 'false'), ('instrumental', '▶ 미리듣기', False, 'false'), ('comic', '▶ 미리듣기', False, 'false'), ('hiphop', '▶ 미리듣기', False, 'false'), ('classic', '▶ 미리듣기', False, 'false'), ('lookmal_english', '■ 정지', True, 'true')], 'toast': ''}"
+  },
+  {
+   "name": "D2b 재생 중 다시 탭 → 정지(7곡 모두 '▶ 미리듣기'·aria-pressed=false) · 다시 탭 → today.json을 또 요청(1회)하고 day7.mp3 다시 요청(1회) 후 재생 — 매번 새로 읽음(cache:'no-store')",
+   "ok": true,
+   "detail": "{'stopOk': True, 'meta': 1, 'mp3': 1, 'rows': [('acoustic', '▶ 미리듣기', False), ('energetic', '▶ 미리듣기', False), ('instrumental', '▶ 미리듣기', False), ('comic', '▶ 미리듣기', False), ('hiphop', '▶ 미리듣기', False), ('classic', '▶ 미리듣기', False), ('lookmal_english', '■ 정지', True)], 'metaHeaders': {'accept': '*/*', 'accept-language': 'ko-KR', 'origin': 'http://127.0.0.1:44501', 'referer': 'http://127.0.0.1:44501/', 'user-agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36', 'sec-ch-ua': '\"HeadlessChrome\";v=\"159\", \"Not/A)Brand\";v=\"8\", \"Chromium\";v=\"159\"', 'sec-ch-ua-mobile': '?0', 'sec-ch-ua-platform': '\"Linux\"'}}"
+  },
+  {
+   "name": "D3 today.json에 상대경로(audio: 'day8.mp3') → https://jisun0914-dotcom.github.io/daily-english-reading/day8.mp3 로 절대 URL 해석해 재생",
+   "ok": true,
+   "detail": "{'mp3Reqs': [{'url': 'https://jisun0914-dotcom.github.io/daily-english-reading/day8.mp3', 'range': 'bytes=0-'}], 'row7': {'id': 'lookmal_english', 'on': False, 'name': '📖 오늘의 룩말영어', 'desc': '매일 새벽 업데이트되는 영어 독해 음원', 'play': '■ 정지', 'playing': True, 'pressed': 'true', 'checked': 'false', 'role': 'radio', 'rect': {'t': 489.6, 'b': 585.4, 'l': 23, 'r': 337, 'w': 314, 'h': 95.7}, 'playRect': {'t': 520, 'b': 556, 'l': 261.5, 'r': 327, 'w': 65.5, 'h': 36}}}"
+  },
+  {
+   "name": "D4 today.json 실패(503) → 안내 토스트 '룩말영어 음원을 불러오지 못했어요. 연결을 확인해 주세요.' · 버튼 '▶ 미리듣기'·aria-pressed=false 복구 · MP3 요청 0",
+   "ok": true,
+   "detail": "{'toast': '룩말영어 음원을 불러오지 못했어요. 연결을 확인해 주세요.', 'row7': {'id': 'lookmal_english', 'on': False, 'name': '📖 오늘의 룩말영어', 'desc': '매일 새벽 업데이트되는 영어 독해 음원', 'play': '▶ 미리듣기', 'playing': False, 'pressed': 'false', 'checked': 'false', 'role': 'radio', 'rect': {'t': 489.6, 'b': 585.4, 'l': 23, 'r': 337, 'w': 314, 'h': 95.7}, 'playRect': {'t': 520, 'b': 556, 'l': 237.8, 'r': 327, 'w': 89.2, 'h': 36}}, 'meta': 1, 'mp3': 0}"
+  },
+  {
+   "name": "D5 한 번에 한 곡 — acoustic 재생 중 lookmal ▶ → acoustic 정지·lookmal '■ 정지' · 이어서 acoustic ▶ → lookmal 정지·acoustic '■ 정지'",
+   "ok": true,
+   "detail": "{'a': [True, False], 'b': ['▶ 미리듣기', '■ 정지'], 'c': ['■ 정지', '▶ 미리듣기']}"
+  },
+  {
+   "name": "D6 '📖 오늘의 룩말영어' 선택 → 그 행만 is-on·aria-checked=true · tinyme.alarm.v1 {enabled:true, soundId:'lookmal_english'} · 토스트 '📖 오늘의 룩말영어 기상송을 골랐어요.' · HabitTreeNative.syncAlarmConfig {enabled:true, soundId:'lookmal_english', targetTime:'', wakeWindowMin:10}",
+   "ok": true,
+   "detail": "{'on': ['lookmal_english'], 'ls': '{\"enabled\":true,\"soundId\":\"lookmal_english\"}', 'toast': '📖 오늘의 룩말영어 기상송을 골랐어요.', 'cfg': {'enabled': True, 'soundId': 'lookmal_english', 'targetTime': '', 'wakeWindowMin': 10}}"
+  },
+  {
+   "name": "D7 4/4 저장 → syncAlarmConfig {enabled:true, soundId:'lookmal_english', targetTime:'6:50', wakeWindowMin:10} · 새로고침 후에도 알람 설정·로드 시 syncAlarmConfig 그대로 · '수정' 3/4에서 '📖 오늘의 룩말영어' 선택(aria-checked=true)·닉네임 '룩말♡' 유지",
+   "ok": true,
+   "detail": "{'afterSave': ['{\"enabled\":true,\"soundId\":\"lookmal_english\"}', {'enabled': True, 'soundId': 'lookmal_english', 'targetTime': '6:50', 'wakeWindowMin': 10}], 'afterReload': ['{\"enabled\":true,\"soundId\":\"lookmal_english\"}', {'enabled': True, 'soundId': 'lookmal_english', 'targetTime': '6:50', 'wakeWindowMin': 10}], 'editStep3': {'meta': '3 / 4', 'on': ['lookmal_english'], 'nick': '룩말♡', 'checked7': 'true'}}"
+  },
+  {
+   "name": "D8 390×844 — 온보딩 3/4 7곡 목록·'📖 오늘의 룩말영어' 표시 · 가로 넘침 0 · 미리듣기 today.json→day7.mp3 재생('■ 정지')",
+   "ok": true,
+   "detail": "{'sw': 390, 'row7': {'id': 'lookmal_english', 'on': False, 'name': '📖 오늘의 룩말영어', 'desc': '매일 새벽 업데이트되는 영어 독해 음원', 'play': '▶ 미리듣기', 'playing': False, 'pressed': 'false', 'checked': 'false', 'role': 'radio', 'rect': {'t': 999.8, 'b': 1095.5, 'l': 23, 'r': 367, 'w': 344, 'h': 95.7}, 'playRect': {'t': 1030.1, 'b': 1066.1, 'l': 267.8, 'r': 357, 'w': 89.2, 'h': 36}}, 'meta': 1, 'mp3': ['https://jisun0914-dotcom.github.io/daily-english-reading/day7.mp3']}"
+  },
+  {
+   "name": "L1 실제 룩말영어 today.json — day 7 · 2026-12-29 · 비즈니스·라이프스타일 · audioUrl/audio 'https://jisun0914-dotcom.github.io/daily-english-reading/day7.mp3' → https://jisun0914-dotcom.github.io/daily-english-reading/day7.mp3 (HEAD 200 · audio/mp3 · 1042412 bytes)",
+   "ok": true,
+   "detail": "{'meta': {'day': 7, 'date': '2026-12-29', 'category': '비즈니스·라이프스타일', 'level': 'A2~B1', 'title': 'Why Ikea Wants You to Build Your Own Furniture', 'audioUrl': 'https://jisun0914-dotcom.github.io/daily-english-reading/day7.mp3', 'durationSeconds': 130}, 'status': 200, 'ct': 'audio/mp3', 'len': '1042412'}"
+  },
+  {
+   "name": "H1 버전 20261229-81 — index.html ?v=20261229-81 · manifest.json ?v=20261229-81 · data.js version '20261229-81' · sw.js CACHE 'habitgarden-20261229-81'(이전 80 캐시 아님)",
+   "ok": true,
+   "detail": "[('idx81', True), ('man81', True), ('data', True), [\"var CACHE = 'habitgarden-20261229-81';\"]]"
+  },
+  {
+   "name": "H2 app.js 전광판 — boardItemHtml 이 '<b>닉네임</b>: 문구'에서 콜론을 빼고 '<b>닉네임</b><span class=\"tbl-board-msg\">문구</span>'로 · aria-label 문장 이어 붙이기도 ': ' 대신 공백 · CSS .tbl-board-seq b margin-right:6px + .tbl-board-msg 색/굵기",
+   "ok": true,
+   "detail": "{'item': True, 'aria': True, 'css': True, 'body': 'function boardItemHtml(it) {\\n    \\n    return \\'<b>\\' + esc(teamFirstName(it.nickname || \\'익명\\')) + \\'</b>\\' +\\n      \\'<span class=\"tbl-board-msg\">\\' + esc(it.message) + \\'</span>\\';\\n  }\\n  function boardHtml() {\\n    var says = boardSays();\\n    if (!says.length) {\\n      r'}"
+  },
+  {
+   "name": "H2b 룩말영어 코드 — app.js ALARM_SOUNDS 7번째 lookmal_english('📖 오늘의 룩말영어' · '매일 새벽 업데이트되는 영어 독해 음원') · today.json fetch cache:'no-store' · audioUrl||audio 상대경로 절대화 · native-bridge ALARM_IDS에 lookmal_english · 안내 문구 v1.8.0",
+   "ok": true,
+   "detail": "{'meta': True, 'nostore': True, 'fallback': True, 'bridge': True}"
+  },
+  {
+   "name": "H3 회귀 코드 유지 — v79 폴라로이드 캡션 .tbl-time 제거·저장 후 아침카페 자동 이동(2회) · v78 도장 6색 data-tone 0~5 + 진한 안쪽 링 · 밝은 오크 #E2CEAE · 탭 '아침카페' · 오늘 메인 47/14·26·18.5 · 새싹 202~276 · 위저드·설정 글씨 · v74 전광판 한 문장씩 순차 회전(startBoardRotator)·본인 글 덮어쓰기(boardSave) · 빈 전광판 안내 · 테이프 제거 · 사진 1:1 크롭 각인(날짜·시간 + '아침나무/MORNING TREE' 워터마크)",
+   "ok": true,
+   "detail": "{'tones': True, 'rings': True, 'cap': True, 'vreg': True, 'stamp': True}"
+  },
+  {
+   "name": "Z1 JS 오류·콘솔 에러 0건 (abacus·API 모두 로컬 모의 응답)",
+   "ok": true,
+   "detail": "[]"
+  }
+ ]
+}

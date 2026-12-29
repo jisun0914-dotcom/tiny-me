@@ -35,20 +35,25 @@
   var WAKE_WINDOW_MIN = 10;
   var WAKE_PRACTICE_LOCAL = 'tinyme.wakePractice.v1';
   var WAKE_DEFAULT_REWARD = '나만의 아침 보상';
-  /* v20261228-66 → 72: 기상송 6곡 — 온보딩 3/4 '이름과 기상송을 정해요'에서만 선택 · 미리듣기 · Android 알람 앱(v1.7.0) 연동
+  /* v20261228-66 → 72 → 81: 기상송 6곡 + '📖 오늘의 룩말영어' — 온보딩 3/4 '이름과 기상송을 정해요'에서만 선택 · 미리듣기 · Android 알람 앱(v1.8.0) 연동
      (v66 추가 요청: K-트로트 제외, '은은한 모닝 클래식'(classic) 1곱 추가 — 총 6곱)
+     v20261229-81: lookmal_english — 매일 새벽 바뀌는 룩말영어 오늘의 독해 MP3를
+     today.json(audioUrl|audio)에서 cache:'no-store'로 찾아 미리듣기·알람으로 재생합니다(file 없음).
      localStorage tinyme.alarm.v1 = { enabled: true, soundId: 'acoustic' } (기본 acoustic 추천 · 알람 사용 ON) */
   var ALARM_LOCAL = 'tinyme.alarm.v1';
+  var LOOKMAL_EN_META = 'https://jisun0914-dotcom.github.io/daily-english-reading/today.json';
+  var LOOKMAL_EN_BASE = 'https://jisun0914-dotcom.github.io/daily-english-reading/';
   var ALARM_SOUNDS = [
     { id: 'acoustic', name: '포근한 어쿠스틱', desc: '통기타·피아노에 부드러운 보컬 · 45초', file: 'audio/morning-tree-alarm-v1-acoustic.mp3' },
     { id: 'energetic', name: '상큼·발랄 업템포', desc: '드럼·손뼉 박자로 벌떡 일어나요 · 46초', file: 'audio/morning-tree-alarm-v2-energetic.mp3' },
     { id: 'instrumental', name: '숲속 카페 연주곡', desc: '가사 없이 마림바·종소리 · 50초', file: 'audio/morning-tree-alarm-v3-instrumental.mp3' },
     { id: 'comic', name: '코믹 비상경보', desc: '팡파르 → 레트로 디스코 급발진 · 45초', file: 'audio/morning-tree-alarm-v4-comic.mp3' },
     { id: 'hiphop', name: '힙합 모닝 랩', desc: '쫀득한 비트에 리듬 타며 눈 뜨기 · 45초', file: 'audio/morning-tree-alarm-v5-hiphop.mp3' },
-    { id: 'classic', name: '은은한 모닝 클래식', desc: '펠트 피아노 미니멀 연주 · 48초', file: 'audio/morning-tree-alarm-v7-classic-v2.mp3' }
+    { id: 'classic', name: '은은한 모닝 클래식', desc: '펠트 피아노 미니멀 연주 · 48초', file: 'audio/morning-tree-alarm-v7-classic-v2.mp3' },
+    { id: 'lookmal_english', name: '📖 오늘의 룩말영어', desc: '매일 새벽 업데이트되는 영어 독해 음원', file: null, dynamic: true }
   ];
   var ALARM_DEFAULT_SOUND = 'acoustic';
-  var alarmPreview = { id: null, audio: null, state: 'idle' };
+  var alarmPreview = { id: null, audio: null, state: 'idle', token: null };
   /* v20261227-63: 비공개 방문자 통계 (지선님 전용 — 일반 화면에는 버튼·숫자를 노출하지 않음)
      abacus.jasoncameron.dev 무료 카운터. 설정 맨 아래 '방문자 통계' → 4자리 비밀번호 → 통계 시트. */
   var CNT_API = 'https://abacus.jasoncameron.dev';
@@ -1843,11 +1848,70 @@
   }
   function stopAlarmPreview() {
     var a = alarmPreview.audio;
-    alarmPreview.audio = null; alarmPreview.id = null; alarmPreview.state = 'idle';
+    alarmPreview.audio = null; alarmPreview.id = null; alarmPreview.state = 'idle'; alarmPreview.token = null;
     if (a) {
       try { a.pause(); a.currentTime = 0; } catch (e) {}
     }
     refreshAlarmPreviewUI();
+  }
+  /* v20261229-81: 룩말영어 today.json(audioUrl|audio) — 상대경로면 룩말영어 Pages 기준 절대 URL로 풀어 준다. */
+  function lookmalEnAudioUrl(json) {
+    if (!json) return '';
+    var raw = String(json.audioUrl || json.audio || '').trim();
+    if (!raw) return '';
+    try { return new URL(raw, LOOKMAL_EN_BASE).href; } catch (e) { return raw; }
+  }
+  function loadLookmalEnLatest() {
+    return fetch(LOOKMAL_EN_META, { cache: 'no-store' }).then(function (r) {
+      if (!r.ok) throw new Error('today.json ' + r.status);
+      return r.json();
+    }).then(function (j) {
+      var url = lookmalEnAudioUrl(j);
+      if (!url) throw new Error('no audio url');
+      return { url: url, day: j.day || null, title: j.title || '' };
+    });
+  }
+  /* 룩말영어는 곡 파일이 매일 바뀌므로 미리듣기를 누를 때 today.json을 새로 읽어 최신 MP3를 재생합니다. */
+  function startLookmalEnPreview(snd) {
+    var token = {};
+    alarmPreview.id = snd.id; alarmPreview.audio = null; alarmPreview.state = 'loading'; alarmPreview.token = token;
+    refreshAlarmPreviewUI();
+    loadLookmalEnLatest().then(function (info) {
+      if (alarmPreview.token !== token) return;
+      var a = new Audio(info.url);
+      a.preload = 'auto';
+      function done() {
+        if (alarmPreview.audio !== a) return;
+        alarmPreview.audio = null; alarmPreview.id = null; alarmPreview.state = 'idle'; alarmPreview.token = null;
+        refreshAlarmPreviewUI();
+      }
+      a.addEventListener('ended', done);
+      a.addEventListener('error', function () { done(); toast('룩말영어 음원을 재생하지 못했어요. 연결을 확인해 주세요.'); });
+      alarmPreview.audio = a; alarmPreview.state = 'loading';
+      refreshAlarmPreviewUI();
+      var pr = null;
+      try { pr = a.play(); } catch (e1) { pr = null; }
+      if (pr && typeof pr.then === 'function') {
+        pr.then(function () {
+          if (alarmPreview.audio !== a) return;
+          alarmPreview.state = 'playing';
+          refreshAlarmPreviewUI();
+        }).catch(function () {
+          if (alarmPreview.audio !== a) return;
+          alarmPreview.audio = null; alarmPreview.id = null; alarmPreview.state = 'idle'; alarmPreview.token = null;
+          refreshAlarmPreviewUI();
+          toast('룩말영어 음원을 재생하지 못했어요. 연결을 확인해 주세요.');
+        });
+      } else {
+        alarmPreview.state = 'playing';
+        refreshAlarmPreviewUI();
+      }
+    }).catch(function () {
+      if (alarmPreview.token !== token) return;
+      alarmPreview.audio = null; alarmPreview.id = null; alarmPreview.state = 'idle'; alarmPreview.token = null;
+      refreshAlarmPreviewUI();
+      toast('룩말영어 음원을 불러오지 못했어요. 연결을 확인해 주세요.');
+    });
   }
   /* 한 번에 한 곡만 재생 — 다른 곡을 누르거나 설정을 닫으면 이전 곡은 정지합니다. */
   function toggleAlarmPreview(id) {
@@ -1855,6 +1919,7 @@
     if (alarmPreview.id === snd.id && alarmPreview.state !== 'idle') { stopAlarmPreview(); return; }
     stopAlarmPreview();
     if (typeof Audio === 'undefined') { toast('이 브라우저에서는 미리듣기를 할 수 없어요.'); return; }
+    if (snd.id === 'lookmal_english') { startLookmalEnPreview(snd); return; }
     var a = new Audio('./' + snd.file);
     a.preload = 'auto';
     function done() {
@@ -3065,8 +3130,9 @@
       '<label class="set-row row-toggle" for="setWakeWeekend"><span class="rk">주말에도 비슷하게 일어나기</span>' +
       '<span class="rv"><span class="switch"><input type="checkbox" id="setWakeWeekend"' + (h.wakeWeekend !== false ? ' checked' : '') + ' aria-label="주말에도 비슷하게 일어나기"><span class="track"></span><span class="knob"></span></span></span></label>';
   }
-  /* v20261228-66 → 72: 기상송 — 닉네임과 함께 온보딩 3/4 '이름과 기상송을 정해요' 안에서만 보여 줍니다.
-     (설정 화면에서는 v20261228-72에 닉네임 변경 · 기상송 섹션을 모두 뺐고, 저장소·미리듣기·알람 설정은 그대로예요.) */
+  /* v20261228-66 → 72 → 81: 기상송 — 닉네임과 함께 온보딩 3/4 '이름과 기상송을 정해요' 안에서만 보여 줍니다.
+     (설정 화면에서는 v20261228-72에 닉네임 변경 · 기상송 섹션을 모두 뺐고, 저장소·미리듣기·알람 설정은 그대로예요.)
+     v20261229-81: 7번째 '📖 오늘의 룩말영어' — 곡 파일 대신 누를 때마다 today.json에서 최신 MP3를 찾습니다. */
   function alarmSettingsSectionHtml() {
     var cfg = alarmConfig();
     var rows = ALARM_SOUNDS.map(function (s) {
@@ -3085,7 +3151,7 @@
       /* v20261228-66: 알람 스위치 바로 아래 — 사진 인증 전까지 알람이 꺼지지 않는다는 안내 */
       '<p class="alarm-notice" role="note"><span class="alarm-notice-ic" aria-hidden="true">💡</span><span>사진을 찍어 인증하기 전까지 알람이 꺼지지 않아요.</span></p>' +
       '<div class="alarm-list" role="radiogroup" aria-label="기상송 선택">' + rows + '</div>' +
-      '<div class="set-note">고른 기상송은 안드로이드 앱 알람(v1.7.0)에 적용돼요. 여기서는 미리듣기만 해요.</div>' +
+      '<div class="set-note">고른 기상송은 안드로이드 앱 알람(v1.8.0)에 적용돼요. 여기서는 미리듣기만 해요.</div>' +
       '</div></div>';
   }
   function settingsHtml() {
