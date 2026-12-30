@@ -26,6 +26,12 @@
   var GROUP_URL = 'https://ppiidimdbncxfkdbivzc.supabase.co/rest/v1/habit_group_cheers';
   var GROUP_COMMENTS_URL = 'https://ppiidimdbncxfkdbivzc.supabase.co/rest/v1/habit_group_comments';
   var GROUP_KEY = 'sb_publishable_nsPJV5jKD7VDn88GHfkSwA_gKpJ3aBg';
+  /* v20261230-85: 서버 공유(아침 테이블) — 인증 사진 Storage 버킷 morning-photos · 전광판 한마디 morning_board_says · 좋아요 RPC */
+  var BOARD_URL = 'https://ppiidimdbncxfkdbivzc.supabase.co/rest/v1/morning_board_says';
+  var LIKE_RPC_URL = 'https://ppiidimdbncxfkdbivzc.supabase.co/rest/v1/rpc/bump_morning_like';
+  var PHOTO_OBJECT_URL = 'https://ppiidimdbncxfkdbivzc.supabase.co/storage/v1/object';
+  var PHOTO_BUCKET = 'morning-photos';
+  var DEVICE_LOCAL = 'tinyme.device.v1';
   var GROUP_LOCAL = 'tinyme.groups.v1';
   var GROUP_COMMENTS_LOCAL = 'tinyme.comments.v1';
   /* v20261226-51: 시간대별 기상 모임 — 6:50 팀 ~ 6:00 팀 */
@@ -43,7 +49,7 @@
      v20261229-83: 8번째 기상송 '📰 오늘의 아침뉴스'(morning_news) — 날씨·경제·미국증시·금리 1~2분 브리핑 MP3를
      아침뉴스 today.json(audioUrl|audio)에서 cache:'no-store'로 찾아 미리듣기·알람으로 재생합니다(file 없음) ·
      같은 행 아래 '아침뉴스 보기 ↗' 링크 버튼(MORNING_NEWS_BASE) · Android 알람 앱 v1.9.0 연동.
-     v20261229-84: 아침카페 시간대 통합 — 6:50/7:20 테이블로 쪼개지 않고 하나의 '아침 테이블'로 모읍니다.
+     v20261230-85: 아침카페 시간대 통합 — 6:50/7:20 테이블로 쪼개지 않고 하나의 '아침 테이블'로 모읍니다.
      서버 조회·오늘 목록에서 group_key 필터를 빼고, 인증 저장/전송의 group_key 기록은 나중에 다시 나눌 수 있게 그대로 둡니다.
      localStorage tinyme.alarm.v1 = { enabled: true, soundId: 'acoustic' } (기본 acoustic 추천 · 알람 사용 ON) */
   var ALARM_LOCAL = 'tinyme.alarm.v1';
@@ -107,6 +113,16 @@
     try { localStorage.setItem('tinyme.nick.v1', n); } catch (e) {}
     return n;
   }
+  /* v20261230-85: 이 기기를 가리키는 익명 device_id — 로그인 없이 내 사진·전광판 글·좋아요를 구분합니다. */
+  function myDeviceId() {
+    try {
+      var v = localStorage.getItem(DEVICE_LOCAL);
+      if (v && /^[a-z0-9_-]{6,40}$/i.test(v)) return v;
+    } catch (e) {}
+    var n = 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+    try { localStorage.setItem(DEVICE_LOCAL, n); } catch (e2) {}
+    return n;
+  }
   function localCheersAll() {
     try { var a = JSON.parse(localStorage.getItem(GROUP_LOCAL) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; }
   }
@@ -131,6 +147,7 @@
     coachPreferAI: false,
     group: { filter: null, loadedKey: null, loading: false, items: [], offline: false, draft: '', showHabit: true, open: {}, commentDrafts: {} },
     team: { filter: null, loadedKey: null, loading: false, loaded: false, offline: false, server: [], says: {}, openId: null, justLiked: null },
+    board: { loading: false, loaded: false, offline: false, server: [] },
     wakeMission: null,
     boardDraft: '',
     cal: null,
@@ -1177,12 +1194,13 @@
   /* 오늘 인증 목록 = 서버 오늘 행 + 이 기기 로컬 인증(서버에 없거나 오프라인인 것)
      v20261227-57: 로컬 인증에는 타임스탬프 보상 사진(photo)·보상(reward)·촬영 시각(taken_at)이 붙습니다.
      서버 row와 같은 id라도 로컬 record가 있으면 그 사진 정보를 합쳐서 보여 줍니다.
-     v20261229-84: 아침 테이블 통합 — group_key(기상 시간대)와 상관없이 오늘 인증을 모두 한 테이블에 모읍니다.
+     v20261230-85: 아침 테이블 통합 — group_key(기상 시간대)와 상관없이 오늘 인증을 모두 한 테이블에 모읍니다.
      저장·전송할 때 group_key 는 그대로 남겨 두어, 나중에 사람이 많아지면 시간대별로 다시 나눌 수 있습니다. */
   function teamTodayItems() {
     var today = todayKey();
     var local = wakeTeamsLocal();
     var localById = {};
+    var myDid = myDeviceId();
     local.checkins.forEach(function (x) { if (x && x.id != null) localById[String(x.id)] = x; });
     var out = [], seen = {};
     function push(r, localRec) {
@@ -1190,17 +1208,21 @@
       if (seen[id]) return;
       seen[id] = true;
       var L = localRec || localById[id] || null;
+      /* v20261230-85: 서버 공유 컬럼 — 사진(photo_url)·표시 이름(display_name)·좋아요(likes_count)·시간 외(is_offtime)·기기(device_id) */
+      var likeCnt = (r.likes_count != null) ? (parseInt(r.likes_count, 10) || 0) : (parseInt(r.cheers, 10) || 0);
       /* v20261227-62: 내 인증은 이 기기의 최신 닉네임을 우선 표시(닉네임 변경 직후 내 폴라로이드에도 바로 반영) */
       out.push({
-        id: id, nickname: (L && L.nickname) ? L.nickname : (r.nickname || '익명'), cheers: parseInt(r.cheers, 10) || 0,
+        id: id, nickname: (L && L.nickname) ? L.nickname : (r.display_name || r.nickname || '익명'), cheers: likeCnt,
         created_at: (L && L.created_at) || r.created_at || '',
         streak: parseInt((L && L.streak != null) ? L.streak : r.streak, 10) || 0,
-        days: parseInt((L && L.days != null) ? L.days : r.days, 10) || 0, mine: !!L,
+        days: parseInt((L && L.days != null) ? L.days : r.days, 10) || 0,
+        mine: !!L || (!!r.device_id && r.device_id === myDid),
         message: String((L && L.message) || r.message || ''),
-        photo: (L && L.photo) || '', stamped: !!(L && L.stamped), reward: (L && L.reward) || '',
-        offtime: !!(L && L.offtime),
-        taken_at: (L && L.taken_at) || '', target: (L && L.target) || '',
-        comments: teamCommentsOf(id, r)
+        photo: (L && L.photo) || r.photo_url || '',
+        stamped: !!(L && L.stamped) || (!L && !!r.photo_url), reward: (L && L.reward) || '',
+        offtime: L ? !!L.offtime : !!r.is_offtime,
+        taken_at: (L && L.taken_at) || r.created_at || '', target: (L && L.target) || '',
+        time_label: r.time_label || '', comments: teamCommentsOf(id, r)
       });
     }
     (ui.team.server || []).forEach(function (r) {
@@ -1216,7 +1238,7 @@
     out.sort(function (a, b) { return String(b.created_at).localeCompare(String(a.created_at)); });
     return out;
   }
-  /* v20261229-84: 아침 테이블 통합 — 모든 시간대의 최근 인증 60건을 한 번에 불러옵니다.
+  /* v20261230-85: 아침 테이블 통합 — 모든 시간대의 최근 인증 60건을 한 번에 불러옵니다.
      group_key 조건 없이, 단일 키 'all' 로 한 번만 요청합니다. */
   var TEAM_ALL_KEY = 'all';
   function ensureTeamLoad() {
@@ -1224,7 +1246,7 @@
     if (ui.team.loadedKey === key && (ui.team.loading || ui.team.loaded)) return;
     ui.team.loadedKey = key; ui.team.loading = true; ui.team.loaded = false;
     ui.team.offline = false; ui.team.server = [];
-    var url = GROUP_URL + '?select=id,group_key,nickname,message,cheers,days,streak,created_at,habit_group_comments(id,nickname,message,created_at)&order=created_at.desc&limit=60';
+    var url = GROUP_URL + '?select=id,group_key,nickname,display_name,message,cheers,likes_count,days,streak,created_at,date,time_label,is_offtime,photo_url,device_id,habit_group_comments(id,nickname,message,created_at)&order=created_at.desc&limit=60';
     fetch(url, { headers: { apikey: GROUP_KEY, Authorization: 'Bearer ' + GROUP_KEY } }).then(function (r) {
       if (!r.ok) throw new Error('http ' + r.status);
       return r.json();
@@ -1248,6 +1270,44 @@
        · 시간 외 자리 위에 시간 안 사진이 오면 → 같은 자리를 최신 성공 사진으로 갱신(offtime 해제 · 좋아요 유지)
        · 시간 외 자리 위에 시간 외 사진이 다시 오면 → 사진·시각만 교체
        · 성공 자리 위에 시간 외 사진은 올리지 않음(null) */
+  /* v20261230-85: 기상 인증 사진을 Supabase Storage 버킷 morning-photos 에 올리고 공개 URL 을 돌려줍니다.
+     data URL → Blob → POST storage/v1/object/morning-photos/YYYY-MM-DD/<device_id>/<ts>.jpg.
+     실패하면 빈 문자열을 돌려주고, 이 기기 localStorage 사진은 그대로 보입니다. */
+  function wakePhotoBlob(dataUrl) {
+    try {
+      var m = /^data:([^;,]+)?(;base64)?,([\s\S]*)$/.exec(String(dataUrl || ''));
+      if (!m) return null;
+      var mime = m[1] || 'image/jpeg';
+      var bin = m[2] ? atob(m[3]) : decodeURIComponent(m[3]);
+      var arr = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+      return new Blob([arr], { type: mime });
+    } catch (e) { return null; }
+  }
+  function uploadMorningPhoto(dataUrl, dateK) {
+    var blob = wakePhotoBlob(dataUrl);
+    if (!blob) return Promise.resolve('');
+    var path = String(dateK || todayKey()) + '/' + myDeviceId() + '/' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6) + '.jpg';
+    return fetch(PHOTO_OBJECT_URL + '/' + PHOTO_BUCKET + '/' + path, {
+      method: 'POST',
+      headers: { apikey: GROUP_KEY, Authorization: 'Bearer ' + GROUP_KEY, 'Content-Type': 'image/jpeg', 'cache-control': '3600' },
+      body: blob
+    }).then(function (r) {
+      if (!r.ok) throw new Error('http ' + r.status);
+      return PHOTO_OBJECT_URL + '/public/' + PHOTO_BUCKET + '/' + path;
+    }).catch(function () { return ''; });
+  }
+  /* v20261230-85: 좋아요(♥) 원자적 증감 — Supabase RPC bump_morning_like(p_id, p_delta) → 최신 좋아요 수(숫자), 실패 시 null */
+  function bumpMorningLike(id, delta) {
+    return fetch(LIKE_RPC_URL, {
+      method: 'POST',
+      headers: { apikey: GROUP_KEY, Authorization: 'Bearer ' + GROUP_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ p_id: parseInt(id, 10), p_delta: delta })
+    }).then(function (r) {
+      if (!r.ok) throw new Error('http ' + r.status);
+      return r.json();
+    }).catch(function () { return null; });
+  }
   function addWakeTeamCheckin(h, method, extra) {
     if (!h || h.type !== 'wake') return null;
     extra = extra || {};
@@ -1255,34 +1315,57 @@
     var key = wakeTeamOfTime(time);
     var store = wakeTeamsLocal();
     var today = todayKey();
-    /* v20261229-84: 한 테이블에 하루 한 자리 — 시간대가 바뀌어도 같은 날 자리는 하나만 갱신합니다. */
+    /* v20261230-85: 한 테이블에 하루 한 자리 — 시간대가 바뀌어도 같은 날 자리는 하나만 갱신합니다. */
     var exists = store.checkins.filter(function (x) { return x && x.date === today; })[0] || null;
     var isOff = !!extra.offtime;
     var takenAt = extra.takenAt || new Date().toISOString();
     var photo = extra.photo || '';
     var reward = extra.reward || '';
     var hhmm = extra.hhmm || teamClock(takenAt);
+    var did = myDeviceId();
     var msg = method === 'photo'
       ? ('기상 인증 · ' + hhmm + (reward ? ' · ' + reward : ''))
       : '물 한 잔 마시고 기상 인증';
     var m = S.metrics(h);
     if (exists) {
       if (!exists.offtime) return null;
+      var prevPhoto = exists.photo || '';
       exists.nickname = anonNick();
       exists.message = msg;
       exists.days = m.successDays || 0; exists.streak = S.comboOf(h);
       exists.created_at = takenAt; exists.taken_at = takenAt;
       exists.reward = reward; exists.target = time; exists.level = h.currentLevel;
-      exists.method = method || 'tap';
+      exists.method = method || 'tap'; exists.time_label = hhmm; exists.device_id = did;
       if (photo) { exists.photo = photo; if (extra.stamped) exists.stamped = 1; }
       if (isOff) exists.offtime = 1; else { try { delete exists.offtime; } catch (eDel) {} }
+      exists.is_offtime = !!isOff;
       wakeTeamsSave(store);
       if (/^\d+$/.test(String(exists.id))) {
-        fetch(GROUP_URL + '?id=eq.' + encodeURIComponent(exists.id), {
-          method: 'PATCH',
-          headers: { apikey: GROUP_KEY, Authorization: 'Bearer ' + GROUP_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
-          body: JSON.stringify({ message: exists.message, days: exists.days, streak: exists.streak })
-        }).catch(function () {});
+        var patchBody = {
+          nickname: exists.nickname, display_name: exists.nickname, message: exists.message,
+          days: exists.days, streak: exists.streak, created_at: takenAt, date: today,
+          time_label: hhmm, is_offtime: !!isOff, device_id: did
+        };
+        var doPatch = function (photoUrl) {
+          if (photoUrl) patchBody.photo_url = photoUrl;
+          fetch(GROUP_URL + '?id=eq.' + encodeURIComponent(exists.id), {
+            method: 'PATCH',
+            headers: { apikey: GROUP_KEY, Authorization: 'Bearer ' + GROUP_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+            body: JSON.stringify(patchBody)
+          }).catch(function () {});
+        };
+        if (photo && photo !== prevPhoto) {
+          uploadMorningPhoto(photo, today).then(function (u) {
+            if (u) {
+              var st1 = wakeTeamsLocal();
+              st1.checkins.forEach(function (x) { if (x && String(x.id) === String(exists.id)) x.photo_url = u; });
+              wakeTeamsSave(st1);
+            }
+            doPatch(u || exists.photo_url || '');
+          });
+        } else {
+          doPatch(exists.photo_url || '');
+        }
       }
       return exists;
     }
@@ -1291,7 +1374,8 @@
       group_key: key, nickname: anonNick(), message: msg,
       cheers: 0, days: m.successDays || 0, streak: S.comboOf(h),
       created_at: takenAt, date: today, mine: true, method: method || 'tap',
-      reward: reward, taken_at: takenAt, target: time, level: h.currentLevel
+      reward: reward, taken_at: takenAt, target: time, level: h.currentLevel,
+      time_label: hhmm, is_offtime: !!isOff, device_id: did, photo_url: ''
     };
     if (photo) rec.photo = photo;
     /* v20261228-65: 새로 합성한 사진에는 오른쪽 위 '아침나무' 로고가 이미 들어 있음(canvas) — CSS 워터마크는 옅게만 겹칩니다 */
@@ -1299,29 +1383,50 @@
     if (isOff) rec.offtime = 1;
     store.checkins.push(rec);
     wakeTeamsSave(store);
-    var payload = {
-      group_key: rec.group_key, nickname: rec.nickname, message: rec.message,
-      cheers: 0, days: rec.days, streak: rec.streak, habit_title: '', success_days: rec.days
+    var pushRow = function (photoUrl) {
+      if (photoUrl) rec.photo_url = photoUrl;
+      var payload = {
+        group_key: rec.group_key, nickname: rec.nickname, display_name: rec.nickname, message: rec.message,
+        cheers: 0, likes_count: 0, days: rec.days, streak: rec.streak, habit_title: '', success_days: rec.days,
+        date: rec.date, time_label: rec.time_label, is_offtime: !!isOff, device_id: did,
+        created_at: rec.created_at, photo_url: photoUrl || ''
+      };
+      fetch(GROUP_URL, {
+        method: 'POST',
+        headers: { apikey: GROUP_KEY, Authorization: 'Bearer ' + GROUP_KEY, 'Content-Type': 'application/json', Prefer: 'return=representation' },
+        body: JSON.stringify(payload)
+      }).then(function (r) {
+        if (!r.ok) throw new Error('http ' + r.status);
+        return r.json();
+      }).then(function (rows) {
+        var srec = (Array.isArray(rows) && rows[0]) ? rows[0] : null;
+        if (!srec || srec.id == null) return;
+        var st = wakeTeamsLocal();
+        st.checkins.forEach(function (x) {
+          if (x && String(x.id) === String(rec.id)) {
+            x.id = String(srec.id); x.remote = true;
+            if (!x.created_at) x.created_at = srec.created_at || '';
+            if (photoUrl) x.photo_url = photoUrl;
+          }
+        });
+        wakeTeamsSave(st);
+        migrateTeamKey(rec.id, srec.id);
+        ui.team.loadedKey = null; ui.team.loaded = false; ui.team.loading = false;
+        if (ui.view === 'group') render();
+      }).catch(function () { /* 오프라인이어도 이 기기 로컬 인증은 남습니다 */ });
     };
-    fetch(GROUP_URL, {
-      method: 'POST',
-      headers: { apikey: GROUP_KEY, Authorization: 'Bearer ' + GROUP_KEY, 'Content-Type': 'application/json', Prefer: 'return=representation' },
-      body: JSON.stringify(payload)
-    }).then(function (r) {
-      if (!r.ok) throw new Error('http ' + r.status);
-      return r.json();
-    }).then(function (rows) {
-      var srec = (Array.isArray(rows) && rows[0]) ? rows[0] : null;
-      if (!srec || srec.id == null) return;
-      var st = wakeTeamsLocal();
-      st.checkins.forEach(function (x) {
-        if (x && String(x.id) === String(rec.id)) { x.id = String(srec.id); x.remote = true; if (!x.created_at) x.created_at = srec.created_at || ''; }
+    if (photo) {
+      uploadMorningPhoto(photo, today).then(function (u) {
+        if (u) {
+          var st0 = wakeTeamsLocal();
+          st0.checkins.forEach(function (x) { if (x && String(x.id) === String(rec.id)) x.photo_url = u; });
+          wakeTeamsSave(st0);
+        }
+        pushRow(u);
       });
-      wakeTeamsSave(st);
-      migrateTeamKey(rec.id, srec.id);
-      ui.team.loadedKey = null; ui.team.loaded = false; ui.team.loading = false;
-      if (ui.view === 'group') render();
-    }).catch(function () { /* 오프라인이어도 이 기기 로컬 인증은 남습니다 */ });
+    } else {
+      pushRow('');
+    }
     return rec;
   }
   /* v20261228-67: v66에서 이미 시간 외(offtime)로 찍어 둔 오늘 사진을 모임 테이블 자리에 올립니다.
@@ -1381,7 +1486,7 @@
     });
     return out;
   }
-  function boardSays() {
+  function boardLocalSays() {
     try {
       var o = JSON.parse(localStorage.getItem(BOARD_LOCAL) || '{}') || {};
       var raw = Array.isArray(o.says) ? o.says : [];
@@ -1394,14 +1499,92 @@
       return cleaned.filter(function (x) { return String(x.message || '').trim() && String(x.date || '') >= cut; }).slice(0, BOARD_MAX);
     } catch (e) { return []; }
   }
+  /* v20261230-85: 아침 전광판 서버 공유(morning_board_says) — 다른 사람 글이 함께 흘러요.
+     서버 응답이 없으면(오프라인) 이 기기 localStorage 글만 그대로 보입니다. */
+  function boardServerRow(r) {
+    if (!r) return null;
+    var dt = r.created_at ? new Date(r.created_at) : null;
+    var dateK = String(r.date || '');
+    if (!dateK && dt && !isNaN(dt.getTime())) dateK = S.dkey(dt);
+    return {
+      id: 'sb' + r.id, server_id: r.id,
+      nickname: String(r.display_name || r.nickname || '익명'),
+      message: String(r.message || ''),
+      created_at: r.created_at || '', date: dateK,
+      mine: !!(r.device_id && r.device_id === myDeviceId())
+    };
+  }
+  function ensureBoardLoad() {
+    if (ui.board.loading || ui.board.loaded) return;
+    ui.board.loading = true;
+    var url = BOARD_URL + '?select=id,device_id,display_name,message,date,created_at&order=created_at.desc&limit=60';
+    fetch(url, { headers: { apikey: GROUP_KEY, Authorization: 'Bearer ' + GROUP_KEY } }).then(function (r) {
+      if (!r.ok) throw new Error('http ' + r.status);
+      return r.json();
+    }).then(function (rows) {
+      ui.board.server = Array.isArray(rows) ? rows : [];
+      ui.board.loading = false; ui.board.loaded = true; ui.board.offline = false;
+      if (ui.view === 'group') render();
+    }).catch(function () {
+      ui.board.server = [];
+      ui.board.loading = false; ui.board.loaded = true; ui.board.offline = true;
+      if (ui.view === 'group') render();
+    });
+  }
+  function boardSays() {
+    var curKey = boardNickKey(anonNick());
+    var local = boardLocalSays();
+    var out = [];
+    (ui.board.server || []).forEach(function (r) { var x = boardServerRow(r); if (x) out.push(x); });
+    var mineServer = null;
+    out.forEach(function (x) { if (x.mine && (!mineServer || boardTime(x) > boardTime(mineServer))) mineServer = x; });
+    local.forEach(function (l) {
+      if (boardIsMine(l, curKey)) {
+        /* 내 글은 서버(다른 기기에서 남긴 것 포함)와 합쳐 최신 한 줄만 */
+        if (mineServer && boardTime(mineServer) >= boardTime(l)) return;
+        out = out.filter(function (x) { return !x.mine; });
+        out.push(l);
+        mineServer = l;
+        return;
+      }
+      var dup = out.some(function (x) {
+        return String(x.id) === String(l.id) || (boardNickKey(x.nickname) === boardNickKey(l.nickname) && boardMsgKey(x.message) === boardMsgKey(l.message));
+      });
+      if (!dup) out.push(l);
+    });
+    var cleaned = boardCleanSays(out);
+    var cut = S.dkey(S.addDays(S.today(), -6));
+    return cleaned.filter(function (x) { return boardMsgKey(x.message) && String(x.date || '') >= cut; }).slice(0, BOARD_MAX);
+  }
+  function boardPushServer(rec) {
+    var payload = { device_id: myDeviceId(), display_name: rec.nickname, message: rec.message, date: rec.date, created_at: rec.created_at };
+    /* 기기당 1줄 — device_id 가 같으면 새 줄을 만들지 않고 덮어씁니다 */
+    fetch(BOARD_URL + '?on_conflict=device_id', {
+      method: 'POST',
+      headers: { apikey: GROUP_KEY, Authorization: 'Bearer ' + GROUP_KEY, 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=representation' },
+      body: JSON.stringify(payload)
+    }).then(function (r) {
+      if (!r.ok) throw new Error('http ' + r.status);
+      return r.json();
+    }).then(function (rows) {
+      var srec = (Array.isArray(rows) && rows[0]) ? rows[0] : null;
+      if (!srec) return;
+      var list = (ui.board.server || []).filter(function (x) { return x && x.device_id !== payload.device_id; });
+      list.unshift(srec);
+      ui.board.server = list; ui.board.loaded = true; ui.board.offline = false;
+      if (ui.view === 'group') render();
+    }).catch(function () { /* 오프라인이어도 이 기기 전광판에는 올라갑니다 */ });
+  }
   function boardSave(message) {
     var cur = anonNick();
     var curKey = boardNickKey(cur);
     /* 본인 글(어떤 닉네임으로 올렸든 mine:true, 지금 닉네임과 같은 글)은 모두 빼고 새 한 줄로 덮어쓰기 */
-    var keep = boardSays().filter(function (x) { return !boardIsMine(x, curKey); });
-    keep.unshift({ id: 'b' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), nickname: cur, message: message, created_at: new Date().toISOString(), date: todayKey(), mine: true });
+    var keep = boardLocalSays().filter(function (x) { return !boardIsMine(x, curKey); });
+    var rec = { id: 'b' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), nickname: cur, message: message, created_at: new Date().toISOString(), date: todayKey(), mine: true };
+    keep.unshift(rec);
     var cleaned = boardCleanSays(keep);
     try { localStorage.setItem(BOARD_LOCAL, JSON.stringify({ says: cleaned.slice(0, BOARD_MAX) })); } catch (e) {}
+    boardPushServer(rec);
   }
   function boardItemHtml(it) {
     /* v20261228-80: 닉네임 뒤 콜론(':')을 빼고, 굵은 갈색 닉네임과 문구 사이에
@@ -1634,9 +1817,9 @@
         '</div>' +
       '</div>';
   }
-  /* v20261228-69 → v20261228-72 → v20261229-84: 모임 상단바 — 오늘 탭과 같은 왼쪽 위 '아침나무' 로고 옆에 '아침 테이블' 제목,
+  /* v20261228-69 → v20261228-72 → v20261230-85: 모임 상단바 — 오늘 탭과 같은 왼쪽 위 '아침나무' 로고 옆에 '아침 테이블' 제목,
      그 바로 오른쪽 같은 줄에 작고 은은한 'N명 함께 / 빈 테이블'(해 아이콘 아래에서 이 줄로 옮겼습니다).
-     v20261229-84: 기상 시간별 6:50/7:20 테이블 구분을 없애고 시간과 상관없이 '아침 테이블' 하나로 모읍니다.
+     v20261230-85: 기상 시간별 6:50/7:20 테이블 구분을 없애고 시간과 상관없이 '아침 테이블' 하나로 모읍니다.
      부제('서로 다른 공간, 같은 아침.')는 없고, 우드 테이블 안에는 인원을 넣지 않아 전광판 아래 바로 폴라로이드가 시작합니다. */
   function teamHeadHtml() {
     var n = teamTodayItems().length;
@@ -1650,10 +1833,10 @@
        v20261227-60: 위에서 내려다보는 우드 카페 테이블.
        v20261227-61: 끝없이 이어지는 롱테이블 — 인증자 전부 + 우하단 빈 커피잔 1개, 펼침 버튼 없음.
        v20261228-69: 2열 큰 폴라로이드 + 아침 전광판은 우드 테이블 안 맨 위로 복원.
-       v20261229-84: 기상 시간대와 무관하게 오늘 인증한 모두가 한 테이블에 앉습니다. */
+       v20261230-85: 기상 시간대와 무관하게 오늘 인증한 모두가 한 테이블에 앉습니다. */
     var items = teamTodayItems();
     var mineItem = items.filter(function (x) { return x.mine; })[0] || null;
-    /* v20261229-84: 통합 테이블에서는 오늘 인증을 하나도 빠뜨리지 않습니다(옛 시간대 키로 남은 내 기록 포함). 내 카드만 맨 앞에 둡니다. */
+    /* v20261230-85: 통합 테이블에서는 오늘 인증을 하나도 빠뜨리지 않습니다(옛 시간대 키로 남은 내 기록 포함). 내 카드만 맨 앞에 둡니다. */
     var ordered = mineItem ? [mineItem].concat(items.filter(function (x) { return x !== mineItem; })) : items.slice();
     var plan = tblSeatPlan(ordered.length);
     var seatsHtml = '';
@@ -3875,7 +4058,7 @@
       if (on) store.likes[id] = true; else delete store.likes[id];
       var nextCheers = Math.max(0, (parseInt(item.cheers, 10) || 0) + (on ? 1 : -1));
       store.checkins.forEach(function (x) { if (x && String(x.id) === String(id)) x.cheers = nextCheers; });
-      (ui.team.server || []).forEach(function (x) { if (x && String(x.id) === String(id)) x.cheers = nextCheers; });
+      (ui.team.server || []).forEach(function (x) { if (x && String(x.id) === String(id)) { x.cheers = nextCheers; x.likes_count = nextCheers; } });
       wakeTeamsSave(store);
       ui.team.justLiked = on ? String(id) : null;
       render();
@@ -3883,11 +4066,16 @@
         setTimeout(function () { if (ui.team.justLiked === String(id)) ui.team.justLiked = null; }, 900);
       }
       if (/^\d+$/.test(String(id))) {
-        fetch(GROUP_URL + '?id=eq.' + encodeURIComponent(id), {
-          method: 'PATCH',
-          headers: { apikey: GROUP_KEY, Authorization: 'Bearer ' + GROUP_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
-          body: JSON.stringify({ cheers: nextCheers })
-        }).catch(function () {});
+        /* v20261230-85: 서버 좋아요 수를 원자적으로 증감(RPC) — 다른 기기에서도 같은 ♥ N 이 보입니다 */
+        var likeId = String(id);
+        bumpMorningLike(likeId, on ? 1 : -1).then(function (n) {
+          if (n == null || typeof n !== 'number') return;
+          var st2 = wakeTeamsLocal();
+          st2.checkins.forEach(function (x) { if (x && String(x.id) === likeId) x.cheers = n; });
+          (ui.team.server || []).forEach(function (x) { if (x && String(x.id) === likeId) { x.cheers = n; x.likes_count = n; } });
+          wakeTeamsSave(st2);
+          if (ui.view === 'group') render();
+        });
       }
     },
     /* v20261228-66: 아침 전광판 · 한 줄 입력 시트 → 올리기 */
@@ -3928,11 +4116,7 @@
       wakeTeamsSave(store);
       render();
       if (kind === 'wow' && /^\d+$/.test(String(id))) {
-        fetch(GROUP_URL + '?id=eq.' + encodeURIComponent(id), {
-          method: 'PATCH',
-          headers: { apikey: GROUP_KEY, Authorization: 'Bearer ' + GROUP_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
-          body: JSON.stringify({ cheers: nextCheers })
-        }).catch(function () {});
+        bumpMorningLike(String(id), on ? 1 : -1);
       }
     },
     /* v20261227-59: 카드마다 짧은 한마디 — 기존 habit_group_comments(post_id)를 그대로 씁니다.
@@ -4886,6 +5070,7 @@
       /* v20261228-67: v66에서 시간 외로만 저장해 둔 오늘 사진도 모임 테이블에 바로 보이게 */
       syncOfftimeTeamCheckins();
       ensureTeamLoad();
+      ensureBoardLoad();
       groupSec.innerHTML = viewTeamHtml();
       if (teamHeadEl) teamHeadEl.innerHTML = teamHeadHtml();
       refreshTeamCardModal();
