@@ -1,0 +1,137 @@
+{
+  "version": "20270101-86",
+  "passed": 26,
+  "total": 26,
+  "results": [
+    {
+      "name": "V1 버전 20270101-86 — index.html 이 새 버전 스크립트(js/app.js?v=20270101-86·data.js·store.js·styles.css·sw)를 가리키고 이전 20261230-85 없음",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "V2 sw.js 캐시 habitgarden-20270101-86 + data.js APP.version 20270101-86 · HOLIDAYS 내장",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "V3 privacy.html 그대로 배포(200) — 개인정보처리방침 회귀 없음",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "H1 법정공휴일 2026~2028 내장 — 2026년 22일 · 2027년 24일 · 2028년 18일 · 대체공휴일(설날·부처님오신날·한글날·개천절) · 2027-01-01(금) 신정 · 평일/토요일은 공휴일 아님",
+      "ok": true,
+      "detail": "{'years': {'2026': 22, '2027': 24, '2028': 18}, 'badKey': [], 'total': 64, 'h0101': '신정', 'd0101': 5, 'seol': '설날', 'seolSub': '대체공휴일(설날)', 'buddhaSub': '대체공휴일(부처님오신날)', 'hangeulSub': '대체공휴일(한글날)', 'chuseok': '추석', 'chuseok28': '추석·개천절', 'sub28': '대체공휴일(개천절)', 'xmas': '성탄절', 'children': '어린이날', 'weekday': '', 'sat': '', 'v85day': ''}"
+    },
+    {
+      "name": "T1a 2027-01-01 신정 360×780 — 기상 인증하기 아래 작은 필 버튼 '오늘 공휴일 쉬기'(data-holiday=신정 · aria-label 신정 · is-holiday) · 가로 넘침 0 · 세로 스크롤 0",
+      "ok": true,
+      "detail": "{'btnText': '오늘 공휴일 쉬기', 'btnPressed': 'false', 'btnCls': 'rest-toggle is-holiday', 'holiday': '신정', 'btnAria': '오늘 신정 공휴일 — 오늘 하루 쉬기', 'hasMain': True, 'mainText': '기상 인증하기', 'panelCls': None, 'panelText': '', 'panelLine': '', 'panelSubCount': 0, 'panelLines': 0, 'restOn': False, 'restKeys': [], 'logToday': None, 'alarm': {'enabled': True, 'soundId': 'acoustic', 'targetTime': '6:50', 'wakeWindowMin': 10, 'restDays': []}, 'syncedRest': False, 'syncedCount': 5, 'alarmCount': 6, 'toast': '습관을 시작했어요. 오늘 6:50 기상부터 해볼까요?', 'sw': 360, 'innerW': 360, 'docH': 780, 'innerH': 780, 'btnBox': {'x': 124, 'y': 658, 'w': 112, 'h': 30}, 'mainBox': {'x': 37, 'y': 591, 'w': 286, 'h': 58}, 'cardBox': {'x': 20, 'y': 74, 'w': 320, 'h': 627}}"
+    },
+    {
+      "name": "T1b '오늘 공휴일 쉬기' 탭 — 버튼 '오늘 쉬는 중 · 취소'(aria-pressed true) · '오늘 쉬어요' 한 줄 안내 · 기상 인증 버튼 대신 · restDays['2027-01-01']=true · log.status='rest' · 360×780 스크롤 0",
+      "ok": true,
+      "detail": "{'btnText': '오늘 쉬는 중 · 취소', 'btnPressed': 'true', 'btnCls': 'rest-toggle is-on', 'holiday': None, 'btnAria': '', 'hasMain': False, 'mainText': '', 'panelCls': 'record-panel is-rest', 'panelText': '–오늘 쉬어요', 'panelLine': '오늘 쉬어요', 'panelSubCount': 0, 'panelLines': 1, 'restOn': True, 'restKeys': ['2027-01-01'], 'logToday': {'status': 'rest', 'restDay': True, 'at': 1798753702989, 'level': 1}, 'alarm': {'enabled': True, 'soundId': 'acoustic', 'targetTime': '6:50', 'wakeWindowMin': 10, 'restDays': ['2027-01-01']}, 'syncedRest': True, 'syncedCount': 6, 'alarmCount': 7, 'toast': '오늘은 쉬는 날로 했어요.', 'sw': 360, 'innerW': 360, 'docH': 780, 'innerH': 780, 'btnBox': {'x': 119, 'y': 658, 'w': 122, 'h': 30}, 'mainBox': None, 'cardBox': {'x': 20, 'y': 74, 'w': 320, 'h': 627}}"
+    },
+    {
+      "name": "T1c 알람 브리지 — syncAlarmConfig payload 에 restDays ['2027-01-01'] (enabled true · targetTime 6:50 · wakeWindowMin 10) · syncState.restToday=true",
+      "ok": true,
+      "detail": "{'alarm': {'enabled': True, 'soundId': 'acoustic', 'targetTime': '6:50', 'wakeWindowMin': 10, 'restDays': ['2027-01-01']}, 'syncedRest': True}"
+    },
+    {
+      "name": "T1d 새로고침 후 유지 — '오늘 쉬는 중 · 취소' · '오늘 쉬어요' · restDays·휴식 기록 그대로",
+      "ok": true,
+      "detail": "{'btnText': '오늘 쉬는 중 · 취소', 'btnPressed': 'true', 'btnCls': 'rest-toggle is-on', 'holiday': None, 'btnAria': '', 'hasMain': False, 'mainText': '', 'panelCls': 'record-panel is-rest', 'panelText': '–오늘 쉬어요', 'panelLine': '오늘 쉬어요', 'panelSubCount': 0, 'panelLines': 1, 'restOn': True, 'restKeys': ['2027-01-01'], 'logToday': {'status': 'rest', 'restDay': True, 'at': 1798753702989, 'level': 1}, 'alarm': {'enabled': True, 'soundId': 'acoustic', 'targetTime': '6:50', 'wakeWindowMin': 10, 'restDays': ['2027-01-01']}, 'syncedRest': True, 'syncedCount': 1, 'alarmCount': 2, 'toast': '', 'sw': 360, 'innerW': 360, 'docH': 780, 'innerH': 780, 'btnBox': {'x': 119, 'y': 658, 'w': 122, 'h': 30}, 'mainBox': None, 'cardBox': {'x': 20, 'y': 74, 'w': 320, 'h': 627}}"
+    },
+    {
+      "name": "T1e '오늘 쉬는 중 · 취소' 탭 — '오늘 공휴일 쉬기'로 복귀 · 기상 인증하기 버튼 돌아옴 · restDays·휴식 기록 삭제",
+      "ok": true,
+      "detail": "{'btnText': '오늘 공휴일 쉬기', 'btnPressed': 'false', 'btnCls': 'rest-toggle is-holiday', 'holiday': '신정', 'btnAria': '오늘 신정 공휴일 — 오늘 하루 쉬기', 'hasMain': True, 'mainText': '기상 인증하기', 'panelCls': None, 'panelText': '', 'panelLine': '', 'panelSubCount': 0, 'panelLines': 0, 'restOn': False, 'restKeys': [], 'logToday': None, 'alarm': {'enabled': True, 'soundId': 'acoustic', 'targetTime': '6:50', 'wakeWindowMin': 10, 'restDays': []}, 'syncedRest': False, 'syncedCount': 2, 'alarmCount': 3, 'toast': '오늘 쉬기를 취소했어요.', 'sw': 360, 'innerW': 360, 'docH': 780, 'innerH': 780, 'btnBox': {'x': 124, 'y': 658, 'w': 112, 'h': 30}, 'mainBox': {'x': 37, 'y': 591, 'w': 286, 'h': 58}, 'cardBox': {'x': 20, 'y': 74, 'w': 320, 'h': 627}}"
+    },
+    {
+      "name": "T1f 취소 후 새로고침 유지 — '오늘 공휴일 쉬기' · restDays 비움 · syncAlarmConfig restDays []",
+      "ok": true,
+      "detail": "{'btnText': '오늘 공휴일 쉬기', 'btnPressed': 'false', 'btnCls': 'rest-toggle is-holiday', 'holiday': '신정', 'btnAria': '오늘 신정 공휴일 — 오늘 하루 쉬기', 'hasMain': True, 'mainText': '기상 인증하기', 'panelCls': None, 'panelText': '', 'panelLine': '', 'panelSubCount': 0, 'panelLines': 0, 'restOn': False, 'restKeys': [], 'logToday': None, 'alarm': {'enabled': True, 'soundId': 'acoustic', 'targetTime': '6:50', 'wakeWindowMin': 10, 'restDays': []}, 'syncedRest': False, 'syncedCount': 1, 'alarmCount': 2, 'toast': '', 'sw': 360, 'innerW': 360, 'docH': 780, 'innerH': 780, 'btnBox': {'x': 124, 'y': 658, 'w': 112, 'h': 30}, 'mainBox': {'x': 37, 'y': 591, 'w': 286, 'h': 58}, 'cardBox': {'x': 20, 'y': 74, 'w': 320, 'h': 627}}"
+    },
+    {
+      "name": "T2a 평일 2027-01-04(월) — 버튼 '공휴일 쉬기'(공휴일 표시 없음 · is-holiday 없음) · 기상 인증하기 그대로",
+      "ok": true,
+      "detail": "{'btnText': '공휴일 쉬기', 'btnPressed': 'false', 'btnCls': 'rest-toggle', 'holiday': None, 'btnAria': '', 'hasMain': True, 'mainText': '기상 인증하기', 'panelCls': None, 'panelText': '', 'panelLine': '', 'panelSubCount': 0, 'panelLines': 0, 'restOn': False, 'restKeys': [], 'logToday': None, 'alarm': {'enabled': True, 'soundId': 'acoustic', 'targetTime': '6:50', 'wakeWindowMin': 10, 'restDays': []}, 'syncedRest': False, 'syncedCount': 5, 'alarmCount': 6, 'toast': '습관을 시작했어요. 오늘 6:50 기상부터 해볼까요?', 'sw': 360, 'innerW': 360, 'docH': 780, 'innerH': 780, 'btnBox': {'x': 136, 'y': 658, 'w': 87, 'h': 30}, 'mainBox': {'x': 37, 'y': 591, 'w': 286, 'h': 58}, 'cardBox': {'x': 20, 'y': 74, 'w': 320, 'h': 627}}"
+    },
+    {
+      "name": "T2b 평일에도 눌러서 오늘 하루 쉬기 — '오늘 쉬는 중 · 취소' · restDays['2027-01-04'] · '오늘 쉬어요' · restDays 브리지 ['2027-01-04']",
+      "ok": true,
+      "detail": "{'btnText': '오늘 쉬는 중 · 취소', 'btnPressed': 'true', 'btnCls': 'rest-toggle is-on', 'holiday': None, 'btnAria': '', 'hasMain': False, 'mainText': '', 'panelCls': 'record-panel is-rest', 'panelText': '–오늘 쉬어요', 'panelLine': '오늘 쉬어요', 'panelSubCount': 0, 'panelLines': 1, 'restOn': True, 'restKeys': ['2027-01-04'], 'logToday': {'status': 'rest', 'restDay': True, 'at': 1799012902644, 'level': 1}, 'alarm': {'enabled': True, 'soundId': 'acoustic', 'targetTime': '6:50', 'wakeWindowMin': 10, 'restDays': ['2027-01-04']}, 'syncedRest': True, 'syncedCount': 6, 'alarmCount': 7, 'toast': '오늘은 쉬는 날로 했어요.', 'sw': 360, 'innerW': 360, 'docH': 780, 'innerH': 780, 'btnBox': {'x': 119, 'y': 658, 'w': 122, 'h': 30}, 'mainBox': None, 'cardBox': {'x': 20, 'y': 74, 'w': 320, 'h': 627}}"
+    },
+    {
+      "name": "T2c 평일 쉬기 새로고침 유지 — '오늘 쉬는 중 · 취소' · '오늘 쉬어요'",
+      "ok": true,
+      "detail": "{'btnText': '오늘 쉬는 중 · 취소', 'btnPressed': 'true', 'btnCls': 'rest-toggle is-on', 'holiday': None, 'btnAria': '', 'hasMain': False, 'mainText': '', 'panelCls': 'record-panel is-rest', 'panelText': '–오늘 쉬어요', 'panelLine': '오늘 쉬어요', 'panelSubCount': 0, 'panelLines': 1, 'restOn': True, 'restKeys': ['2027-01-04'], 'logToday': {'status': 'rest', 'restDay': True, 'at': 1799012902644, 'level': 1}, 'alarm': {'enabled': True, 'soundId': 'acoustic', 'targetTime': '6:50', 'wakeWindowMin': 10, 'restDays': ['2027-01-04']}, 'syncedRest': True, 'syncedCount': 1, 'alarmCount': 2, 'toast': '', 'sw': 360, 'innerW': 360, 'docH': 780, 'innerH': 780, 'btnBox': {'x': 119, 'y': 658, 'w': 122, 'h': 30}, 'mainBox': None, 'cardBox': {'x': 20, 'y': 74, 'w': 320, 'h': 627}}"
+    },
+    {
+      "name": "U1 쉬는 날 건너뛰기(성공 12/26~29 · 쉼 12/30 · 성공 12/31 · 오늘 1/1 쉼) — comboOf 5 · wakeStreakAtLevel 5 → '5일 연속 성공!' 배너 · 66칸 도장 5칸(쉬는 날은 칸을 차지/깨뜨리지 않음) · 다음 칸 1 · 실행률 100%(분모에서 휴식일 제외) · restDays 2",
+      "ok": true,
+      "detail": "{'combo': 5, 'levelStreak': 5, 'successDays': 5, 'restDays': 2, 'weekRate': 100, 'monthRate': 45, 'suggestion': {'kind': 'up', 'days': 5, 'title': '⏰ 5일 연속 성공!', 'text': '6:50 알람에 5일 연속 성공했어요. 6:40 알람으로 10분 당겨 볼까요?'}, 'courseDay': '5', 'doneCells': 5, 'nextCells': 1, 'bannerText': '⏰ 5일 연속 성공!6:50 알람에 5일 연속 성공했어요.6:40 알람으로 10분 당겨 볼까요?다음 시간대로 당기기조금 더 유지성장하는 속도는 내가 결정해요.', 'growth': {'stage': 3, 'stageName': '큰 나무', 'successDays': 5, 'flowerCount': 0, 'fruitCount': 0}}"
+    },
+    {
+      "name": "U2 12/30 '미실천'이면 쉬는 날이 아니라 끊김 — comboOf 1 · wakeStreakAtLevel 1 · 5일 연속 제안 없음 · 성공 5칸 유지 · 실행률 5/6=83%",
+      "ok": true,
+      "detail": "{'combo': 1, 'levelStreak': 1, 'successDays': 5, 'restDays': 1, 'weekRate': 83, 'monthRate': 42, 'suggestion': None, 'courseDay': '5', 'doneCells': 5, 'nextCells': 1, 'bannerText': None, 'growth': {'stage': 3, 'stageName': '큰 나무', 'successDays': 5, 'flowerCount': 0, 'fruitCount': 0}}"
+    },
+    {
+      "name": "U3 예전 방식 휴식 기록(status='rest' · restDays 날짜 없음)도 연속 성공에서 건너뜀 — comboOf 5 · wakeStreakAtLevel 5 · 제안 'up' 5일",
+      "ok": true,
+      "detail": "{'combo': 5, 'levelStreak': 5, 'successDays': 5, 'restDays': 2, 'weekRate': 100, 'monthRate': 45, 'suggestion': {'kind': 'up', 'days': 5, 'title': '⏰ 5일 연속 성공!', 'text': '6:50 알람에 5일 연속 성공했어요. 6:40 알람으로 10분 당겨 볼까요?'}, 'courseDay': '5', 'doneCells': 5, 'nextCells': 1, 'bannerText': '⏰ 5일 연속 성공!6:50 알람에 5일 연속 성공했어요.6:40 알람으로 10분 당겨 볼까요?다음 시간대로 당기기조금 더 유지성장하는 속도는 내가 결정해요.', 'growth': {'stage': 3, 'stageName': '큰 나무', 'successDays': 5, 'flowerCount': 0, 'fruitCount': 0}}"
+    },
+    {
+      "name": "U4 쉬는 날에 기상 인증(성공 기록)을 남기면 쉬기가 풀리고 성공 날이 됨 — restDays 에서 오늘 제거 · 성공 6칸 · 연속 6",
+      "ok": true,
+      "detail": "{'state': {'combo': 6, 'levelStreak': 6, 'successDays': 6, 'restDays': 1, 'weekRate': 100, 'monthRate': 50, 'suggestion': {'kind': 'up', 'days': 6, 'title': '⏰ 5일 연속 성공!', 'text': '6:50 알람에 6일 연속 성공했어요. 6:40 알람으로 10분 당겨 볼까요?'}, 'courseDay': '6', 'doneCells': 6, 'nextCells': 1, 'bannerText': '⏰ 5일 연속 성공!6:50 알람에 6일 연속 성공했어요.6:40 알람으로 10분 당겨 볼까요?다음 시간대로 당기기조금 더 유지성장하는 속도는 내가 결정해요.', 'growth': {'stage': 3, 'stageName': '큰 나무', 'successDays': 6, 'flowerCount': 0, 'fruitCount': 0}}, 'rest': {'btnText': '', 'btnPressed': None, 'btnCls': None, 'holiday': None, 'btnAria': '', 'hasMain': False, 'mainText': '', 'panelCls': 'record-panel is-cleared', 'panelText': '✓오늘도 성공했어요!', 'panelLine': '오늘도 성공했어요!', 'panelSubCount': 0, 'panelLines': 1, 'restOn': False, 'restKeys': [], 'logToday': {'status': 'done', 'met': True, 'minutes': 60, 'level': 1, 'at': 1798753706784, 'reason': '', 'reasonKey': '', 'difficulty': ''}, 'alarm': {'enabled': True, 'soundId': 'acoustic', 'targetTime': '6:50', 'wakeWindowMin': 10, 'restDays': []}, 'syncedRest': False, 'syncedCount': 1, 'alarmCount': 2, 'toast': '', 'sw': 360, 'innerW': 360, 'docH': 945, 'innerH': 780, 'btnBox': None, 'mainBox': None, 'cardBox': {'x': 20, 'y': 192, 'w': 320, 'h': 509}}}"
+    },
+    {
+      "name": "R1a 온보딩 4단계 완료 → 오늘 카드 · 기상 습관(6단계 · 1단계) · 탭바 표시 · 12/28 평일은 '공휴일 쉬기' · v85 흐름 그대로",
+      "ok": true,
+      "detail": "{'habit': {'n': 1, 'type': 'wake', 'levels': 6, 'lv': 1, 'barHidden': False}, 'rest': {'btnText': '공휴일 쉬기', 'btnPressed': 'false', 'btnCls': 'rest-toggle', 'holiday': None, 'btnAria': '', 'hasMain': True, 'mainText': '기상 인증하기', 'panelCls': None, 'panelText': '', 'panelLine': '', 'panelSubCount': 0, 'panelLines': 0, 'restOn': False, 'restKeys': [], 'logToday': None, 'alarm': {'enabled': True, 'soundId': 'acoustic', 'targetTime': '6:50', 'wakeWindowMin': 10, 'restDays': []}, 'syncedRest': False, 'syncedCount': 5, 'alarmCount': 6, 'toast': '습관을 시작했어요. 오늘 6:50 기상부터 해볼까요?', 'sw': 360, 'innerW': 360, 'docH': 780, 'innerH': 780, 'btnBox': {'x': 136, 'y': 658, 'w': 87, 'h': 30}, 'mainBox': {'x': 37, 'y': 591, 'w': 286, 'h': 58}, 'cardBox': {'x': 20, 'y': 74, 'w': 320, 'h': 627}}}"
+    },
+    {
+      "name": "R1b 설정 화면 — 데이터(JSON 백업)·방문자 통계·버전 20270101-86 표시",
+      "ok": true,
+      "detail": "{'txt': '설정✕아침나무 · 작은 행동이 만드는 새로운 나.데이터JSON으로 백업하기 ↓JSON 백업 복원하기 ↑모든 기록 지우기 ›이 브라우저에만 저장돼요. 백업 파일을 따로 보관해 주세요.지원 현황미지원서버 동기화 · 로그인JSON 백업으로만 옮길 수 있어요.연결Gemini AI 목표 설계 · 코칭목표를 설계할 때 Gemini로 연결해요.미지원백그라운드 푸시 알림알림은 앱이 열려 있을 때만 울려요.정보버전20270101-86설계 원리아주 작은 습관 · 정체성 기반방문자 통계›아침나무 · 작은 행동이 만드는 새로운 나.'}"
+    },
+    {
+      "name": "R1c 기상 인증 06:48 — JPEG 업로드(photo_url) → habit_group_cheers INSERT(display_name·date·time_label·is_offtime false·device_id) → 아침카페 자동 이동(1명 함께 · 내 사진)",
+      "ok": true,
+      "detail": "{'uploads': [{'url': 'https://ppiidimdbncxfkdbivzc.supabase.co/storage/v1/object/morning-photos/2026-12-28/dmy6dr3sb03f4nsjh/my6dr3scg0ja.jpg', 'ctype': 'image/jpeg', 'len': 13988}], 'post': {'group_key': 'wake-650', 'nickname': '룩말♡', 'display_name': '룩말♡', 'message': '기상 인증 · 06:48 · 따뜻한 물 한 잔', 'cheers': 0, 'likes_count': 0, 'days': 1, 'streak': 1, 'habit_title': '', 'success_days': 1, 'date': '2026-12-28', 'time_label': '06:48', 'is_offtime': False, 'device_id': 'dmy6dr3sb03f4nsjh', 'created_at': '2026-12-27T21:48:24.699Z', 'photo_url': 'https://ppiidimdbncxfkdbivzc.supabase.co/storage/v1/object/public/morning-photos/2026-12-28/dmy6dr3sb03f4nsjh/my6dr3scg0ja.jpg'}, 'head': '아침 테이블1명 함께', 'seats': [{'id': '901', 'cls': 'tbl-seat is-seated is-mine', 'nick': '룩말♡', 'me': True, 'like': '', 'imgSrc': 'data:image/jpeg;base64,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"
+    },
+    {
+      "name": "R2a 다른 기기 아침카페 — 서버 행 사진(photo_url)·이름·좋아요 표시 · 전광판 서버 글 1줄",
+      "ok": true,
+      "detail": "{'seats': [{'id': '601', 'cls': 'tbl-seat is-seated', 'nick': '아침햇살', 'me': False, 'like': '♥ 3', 'imgSrc': 'https://ppiidimdbncxfkdbivzc.supabase.co/storage/v1/object/public/morning-photos/2026-12-28/other1/a.jpg', 'illus': False, 'offt': False}, {'id': '901', 'cls': 'tbl-seat is-seated', 'nick': '룩말♡', 'me': False, 'like': '', 'imgSrc': 'https://ppiidimdbncxfkdbivzc.supabase.co/storage/v1/object/public/morning-photos/2026-12-28/dmy6dr3sb03f4nsjh/my6dr3scg0ja.jpg', 'illus': False, 'offt': False}], 'board': '아침 전광판 · 아침햇살 오늘도 화이팅 · 눌러서 한마디 남기기'}"
+    },
+    {
+      "name": "R2b 좋아요(♥) 토글 — RPC bump_morning_like +1 → ♥ 4, -1 → ♥ 3",
+      "ok": true,
+      "detail": "{'rpcs': [{'p_id': 601, 'p_delta': 1}, {'p_id': 601, 'p_delta': -1}], 'l1': '♥ 4', 'l2': '♥ 3'}"
+    },
+    {
+      "name": "R2c 전광판 한마디 저장 — morning_board_says upsert(on_conflict=device_id) · 내 글이 맨 앞 · 서버 2줄",
+      "ok": true,
+      "detail": "{'posts': [{'url': 'https://ppiidimdbncxfkdbivzc.supabase.co/rest/v1/morning_board_says?on_conflict=device_id', 'body': {'device_id': 'devqabbbb2', 'display_name': '다른기기', 'message': '같이 힘내요!', 'date': '2026-12-28', 'created_at': '2026-12-27T21:48:25.507Z'}}], 'board': '다른기기같이 힘내요!'}"
+    },
+    {
+      "name": "R3 오프라인 폴백 — 서버가 모두 실패해도 이 기기 사진·전광판 한마디가 보이고 '이 기기에만' 안내",
+      "ok": true,
+      "detail": "{'off': True, 'seats': [{'id': 'lwmy6dr39hkxw', 'cls': 'tbl-seat is-seated is-mine', 'nick': '룩말♡', 'me': True, 'like': '', 'imgSrc': 'data:image/jpeg;base64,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"
+    },
+    {
+      "name": "H2 콘솔/JS 오류 0",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "H3 방문자 통계(abacus) 요청은 전부 모의 응답으로 처리 — 실제 카운터로 나간 요청 0",
+      "ok": true,
+      "detail": "{'mocked': 21, 'seen': 21}"
+    }
+  ]
+}

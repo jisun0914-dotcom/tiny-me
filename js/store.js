@@ -48,8 +48,67 @@ window.TM = (function () {
       coachMemo: { text: '', date: '' },
       lang: 'ko',
       dismissed: {},
+      /* v20270101-86: 쉬는 날(공휴일 쉬기) — 'YYYY-MM-DD': true. 연속일·66일 도장판·5일 연속 계산에서 건너뜁니다. */
+      restDays: {},
       createdAt: dkey(today())
     };
+  }
+  /* ---------------- 공휴일 · 쉬는 날 (v20270101-86) ----------------
+     대한민국 법정공휴일(2026~2028 · 대체공휴일 포함)은 data.js 의 D.HOLIDAYS 에 있습니다.
+     사용자가 '공휴일 쉬기'를 누르면 오늘 날짜가 state.restDays 에 true 로 저장되고,
+     그 날은 실패·누락이 아니라 휴식으로 건너뜁니다(연속일 · 5일 연속 · 66칸 도장판 보호). */
+  function normalizeRestDays(raw) {
+    var out = {};
+    if (Array.isArray(raw)) {
+      raw.forEach(function (k) { k = String(k || '').slice(0, 10); if (/^\d{4}-\d{2}-\d{2}$/.test(k)) out[k] = true; });
+    } else if (raw && typeof raw === 'object') {
+      Object.keys(raw).forEach(function (k) { if (raw[k] && /^\d{4}-\d{2}-\d{2}$/.test(k)) out[k] = true; });
+    }
+    return out;
+  }
+  function holidayOf(dateKey) {
+    return (D.HOLIDAYS && D.HOLIDAYS[String(dateKey || '').slice(0, 10)]) || '';
+  }
+  function isRestDay(dateKey) {
+    dateKey = String(dateKey || '').slice(0, 10);
+    return !!(state.restDays && state.restDays[dateKey]);
+  }
+  function isRestLog(l) { return !!(l && l.status === 'rest'); }
+  /* 이 습관에서 그 날이 쉬는 날인가 — 날짜별 restDays 또는 그날의 휴식 기록(log.status='rest'). */
+  function isRestAt(h, dateKey) {
+    dateKey = String(dateKey || '').slice(0, 10);
+    if (isRestDay(dateKey)) return true;
+    return !!(h && h.logs && isRestLog(h.logs[dateKey]));
+  }
+  function restDaysList() {
+    return Object.keys(state.restDays || {}).filter(function (k) { return state.restDays[k]; }).sort();
+  }
+  /* 쉬는 날 켜기/끄기 — 켜면 그날의 휴식 기록(log.status='rest')을 함께 남기고,
+     끄면 오늘의 휴식 기록을 지워 원래 상태(기상 인증하기)로 되돌립니다. */
+  function setRestDay(dateKey, on) {
+    dateKey = String(dateKey || '').slice(0, 10);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(dateKey)) return false;
+    if (!state.restDays || typeof state.restDays !== 'object') state.restDays = {};
+    if (on) {
+      state.restDays[dateKey] = true;
+      state.habits.forEach(function (h) {
+        var logs = h.logs || (h.logs = {});
+        var cur = logs[dateKey];
+        if (isSuccess(cur)) return;
+        var next = Object.assign({}, cur || {}, { status: 'rest', restDay: true, at: Date.now() });
+        if (!next.level) next.level = h.currentLevel;
+        delete next.reason; delete next.reasonKey;
+        logs[dateKey] = next;
+      });
+    } else {
+      delete state.restDays[dateKey];
+      state.habits.forEach(function (h) {
+        var cur = h.logs && h.logs[dateKey];
+        if (isRestLog(cur)) delete h.logs[dateKey];
+      });
+    }
+    save();
+    return !!on;
   }
   /* ---------------- themes ---------------- */
   function themeOf(key) {
@@ -261,6 +320,7 @@ window.TM = (function () {
       s.donations = (s.donations && Array.isArray(s.donations.items)) ? s.donations : { items: [] };
       s.coachMemo = (s.coachMemo && typeof s.coachMemo === 'object') ? { text: String(s.coachMemo.text || '').slice(0, 300), date: String(s.coachMemo.date || '') } : { text: '', date: '' };
       s.lang = s.lang === 'en' ? 'en' : 'ko';
+      s.restDays = normalizeRestDays(s.restDays);
       s.activeId = s.activeId || (s.habits[0] ? s.habits[0].id : null);
       if (s.activeId && !s.habits.some(function (h) { return h.id === s.activeId; })) s.activeId = s.habits[0] ? s.habits[0].id : null;
       return s;
@@ -985,6 +1045,8 @@ window.TM = (function () {
     }
     h.logs[dateKey] = next;
     if (!h.logs[dateKey].level) h.logs[dateKey].level = h.currentLevel;
+    /* v20270101-86: 쉬는 날로 표시해 둔 날에 기상 인증 등 성공 기록을 남기면 쉬기를 풀고 성공으로 바꿉니다. */
+    if (isSuccess(h.logs[dateKey]) && state.restDays && state.restDays[dateKey]) delete state.restDays[dateKey];
     save();
     return h.logs[dateKey];
   }
@@ -1017,9 +1079,15 @@ window.TM = (function () {
     ref = ref || today();
     var logs = h.logs || {};
     var d = new Date(ref.getFullYear(), ref.getMonth(), ref.getDate());
-    if (!isSuccess(logs[dkey(d)])) d = addDays(d, -1);
+    /* v20270101-86: 쉬는 날(restDays · 휴식 기록)은 건너뜁니다 — 오늘 성공도 쉬는 날도 아니면 어제부터 셉니다. */
+    if (!isSuccess(logs[dkey(d)]) && !isRestAt(h, dkey(d))) d = addDays(d, -1);
     var n = 0, guard = 0;
-    while (isSuccess(logs[dkey(d)]) && guard++ < 400) { n++; d = addDays(d, -1); }
+    while (guard++ < 400) {
+      var k = dkey(d);
+      if (isSuccess(logs[k])) n++;
+      else if (!isRestAt(h, k)) break;
+      d = addDays(d, -1);
+    }
     return n;
   }
   /* 모든 습관의 오늘 현황 */
@@ -1075,18 +1143,27 @@ window.TM = (function () {
         m.missedDays++;
         if (l.reason) m.reasons[l.reason] = (m.reasons[l.reason] || 0) + 1;
       } else if (l.status === 'rest') {
-        m.restDays++;
+        /* v20270101-86: 휴식일 수는 아래에서 restDays 와 합쳐 셉니다. */
       }
       if (l.difficulty && m.difficulties[l.difficulty] != null) m.difficulties[l.difficulty]++;
       prevMissed = l.status === 'missed';
     });
-    var denom = Math.min(7, m.elapsed);
+    /* v20270101-86: 쉬는 날(휴식 기록 + 날짜별 restDays)은 실패가 아니라 건너뛴 날 — 실행률 분모에서도 뺍니다. */
+    var createdKey = String(h.createdAt || '').slice(0, 10);
+    var todayKeyR = dkey(ref);
+    var restSet = {};
+    keys.forEach(function (k) { if (logs[k] && logs[k].status === 'rest' && (!createdKey || k >= createdKey)) restSet[k] = true; });
+    Object.keys(state.restDays || {}).forEach(function (k) { if (state.restDays[k] && (!createdKey || k >= createdKey) && k <= todayKeyR) restSet[k] = true; });
+    m.restDays = Object.keys(restSet).length;
+    var restInLast7 = m.last7.filter(function (k) { return restSet[k]; }).length;
+    var denom = Math.max(0, Math.min(7, m.elapsed) - restInLast7);
     m.weekSuccess = m.last7.filter(function (k) { return isSuccess(logs[k]); }).length;
-    m.weekRate = Math.round((m.weekSuccess / denom) * 100);
+    m.weekRate = denom > 0 ? Math.round((m.weekSuccess / denom) * 100) : 0;
     var last30 = windowKeys(h, 30, ref);
-    var denom30 = Math.min(30, m.elapsed);
+    var restInLast30 = last30.filter(function (k) { return restSet[k]; }).length;
+    var denom30 = Math.max(0, Math.min(30, m.elapsed) - restInLast30);
     m.monthSuccess = last30.filter(function (k) { return isSuccess(logs[k]); }).length;
-    m.monthRate = Math.round((m.monthSuccess / denom30) * 100);
+    m.monthRate = denom30 > 0 ? Math.round((m.monthSuccess / denom30) * 100) : 0;
     m.topReason = Object.keys(m.reasons).sort(function (a, b) { return m.reasons[b] - m.reasons[a]; })[0] || null;
     return m;
   }
@@ -1184,13 +1261,15 @@ window.TM = (function () {
     var changed = !!(h.levelHistory && h.levelHistory.length);
     var sinceKey = changed ? String(h.levelHistory[h.levelHistory.length - 1].date || '').slice(0, 10) : String(h.createdAt || dkey(today())).slice(0, 10);
     var d = new Date(today().getFullYear(), today().getMonth(), today().getDate());
-    if (!isSuccess(logs[dkey(d)])) d = addDays(d, -1);
+    /* v20270101-86: 쉬는 날은 연속 성공 일수에서 건너뜁니다 — 쉬는 날 다음에도 5일 연속 성공을 이어서 셉니다. */
+    if (!isSuccess(logs[dkey(d)]) && !isRestAt(h, dkey(d))) d = addDays(d, -1);
     var n = 0, guard = 0;
     while (guard++ < 400) {
       var k = dkey(d);
       if (changed ? k <= sinceKey : k < sinceKey) break;
-      if (!isSuccess(logs[k])) break;
-      n++; d = addDays(d, -1);
+      if (isSuccess(logs[k])) n++;
+      else if (!isRestAt(h, k)) break;
+      d = addDays(d, -1);
     }
     return n;
   }
@@ -1245,9 +1324,13 @@ window.TM = (function () {
        · 3일 눈 이상에서 성공이 40% 이하(3·4일 눈 1일 이하, 5일 눈 2일 이하)면
          한 단계 낮춰 리듬을 되찾도록 제안합니다. */
     var win = Math.min(5, m.elapsed);
-    var succ = windowKeys(h, win, today()).filter(function (k) { return isSuccess(logs[k]); }).length;
-    var steady = succ >= Math.max(3, win - 1);
-    var shaky = win >= 3 && succ <= Math.floor(win * 0.4);
+    var winKeys = windowKeys(h, win, today());
+    /* v20270101-86: 쉬는 날은 최근 성공률 창에서 건너뜁니다(실패로 세지 않음). */
+    var restInWin = winKeys.filter(function (k) { return isRestAt(h, k); }).length;
+    var effWin = Math.max(1, win - restInWin);
+    var succ = winKeys.filter(function (k) { return isSuccess(logs[k]); }).length;
+    var steady = succ >= Math.max(3, effWin - 1);
+    var shaky = effWin >= 3 && succ <= Math.floor(effWin * 0.4);
     var s = null;
     var lastLevel = h.levels.length || 5;
     if (h.currentLevel === lastLevel && !h.maintain && steady) {
@@ -1330,6 +1413,9 @@ window.TM = (function () {
         /* v20261228-66: 시간 외 기상 기록(offtime)은 실패가 아니라 기록 없음으로 표시 */
         else if (l.status === 'offtime') status = 'none';
         else status = 'missed';
+      } else if (isRestDay(key)) {
+        /* v20270101-86: 날짜별 쉬는 날(restDays)은 기록이 없어도 휴식으로 표시 */
+        status = 'rest';
       }
       cells.push({ out: false, key: key, day: d, status: status, log: l || null });
     }
@@ -1551,6 +1637,7 @@ window.TM = (function () {
     parsed.donations = (parsed.donations && Array.isArray(parsed.donations.items)) ? parsed.donations : { items: [] };
     parsed.coachMemo = (parsed.coachMemo && typeof parsed.coachMemo === 'object') ? { text: String(parsed.coachMemo.text || '').slice(0, 300), date: String(parsed.coachMemo.date || '') } : { text: '', date: '' };
     parsed.lang = parsed.lang === 'en' ? 'en' : 'ko';
+    parsed.restDays = normalizeRestDays(parsed.restDays);
     parsed.activeId = parsed.activeId || (parsed.habits[0] ? parsed.habits[0].id : null);
     state = parsed;
     save();
@@ -1611,6 +1698,12 @@ window.TM = (function () {
     xpLevel: xpLevel,
     comboOf: comboOf,
     todayQuests: todayQuests,
+    holidayOf: holidayOf,
+    isRestDay: isRestDay,
+    isRestLog: isRestLog,
+    isRestAt: isRestAt,
+    restDaysList: restDaysList,
+    setRestDay: setRestDay,
     stage: stage,
     stageIndex: stageIndex,
     flowerCount: flowerCount,

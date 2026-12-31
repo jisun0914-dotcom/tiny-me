@@ -327,7 +327,21 @@
     var mainBtn = isWake
       ? '<button type="button" class="btn btn-primary btn-game" data-action="openWakeMission">' + CHECK + '기상 인증하기</button>'
       : '<button type="button" class="btn btn-primary btn-game" data-action="recordDone">' + CHECK + esc(S.t('questClear')) + '</button>';
-    return '<div class="actions">' + mainBtn + '</div>';
+    return '<div class="actions">' + mainBtn + restToggleHtml(h) + '</div>';
+  }
+  /* v20270101-86: 공휴일 쉬기 토글 — 오늘 화면 기상 인증하기 버튼 아래의 작은 필 버튼.
+     오늘이 법정공휴일(2026~2028)이면 '오늘 공휴일 쉬기', 평일에도 직접 누르면 '공휴일 쉬기'로 오늘 하루를 쉴 수 있습니다.
+     누르면 오늘 날짜가 restDays 에 저장되고 버튼이 '오늘 쉬는 중 · 취소'로 바뀝니다(다시 누르면 해제). */
+  function restToggleHtml(h) {
+    var k = todayKey();
+    var on = !!(h && S.isRestAt(h, k)) || S.isRestDay(k);
+    if (on) {
+      return '<button type="button" class="rest-toggle is-on" data-action="toggleRestDay" aria-pressed="true">오늘 쉬는 중 · 취소</button>';
+    }
+    var hol = S.holidayOf(k);
+    return '<button type="button" class="rest-toggle' + (hol ? ' is-holiday' : '') + '" data-action="toggleRestDay" aria-pressed="false"' +
+      (hol ? ' data-holiday="' + esc(hol) + '" aria-label="오늘 ' + esc(hol) + ' 공휴일 — 오늘 하루 쉬기"' : '') + '>' +
+      (hol ? '오늘 공휴일 쉬기' : '공휴일 쉬기') + '</button>';
   }
   /* v20261226-51: 기상 특화 3요소를 오늘 화면에 한 줄씩만 — 일어나서 하고 싶은 일 · 목표 취침 · 주말 유지 */
   function wakeNotesHtml(h) {
@@ -589,9 +603,11 @@
       sub = h.type === 'wake' ? '최소 기준엔 못 미쳤어요' : (fmtMinutes(log.minutes) + ' 실행 · 최소 기준엔 못 미쳤어요');
       missed = true; mark = '·';
     } else if (log.status === 'rest') {
-      line = '오늘은 쉬어가요';
-      sub = '계획된 휴식이에요. 나무는 그대로예요.';
-      missed = true; mark = '–';
+      /* v20270101-86: 공휴일 쉬기 — '오늘 쉬어요' 한 줄 안내와 '오늘 쉬는 중 · 취소' 토글만 조용히 보여 줍니다. */
+      return '<div class="record-panel is-rest">' +
+          '<div class="rp-head"><span class="mark" aria-hidden="true">–</span><span class="rp-line">오늘 쉬어요</span></div>' +
+        '</div>' +
+        '<div class="actions">' + restToggleHtml(h) + '</div>';
     } else {
       line = '오늘은 못 했어요';
       sub = log.reason ? '이유 · ' + esc(log.reason) : '이유를 남겨 주세요.';
@@ -822,6 +838,8 @@
     var k2 = S.dkey(S.addDays(S.today(), -2));
     var k1 = S.dkey(S.addDays(S.today(), -1));
     if (k2 < created) return false;
+    /* v20270101-86: 쉬는 날은 '두 번 거름'에 넣지 않습니다. */
+    if (S.isRestAt(h, k1) || S.isRestAt(h, k2)) return false;
     return !S.isSuccess(S.logOf(h.id, k2)) && !S.isSuccess(S.logOf(h.id, k1));
   }
   function yesterdayMissed(h) {
@@ -833,6 +851,8 @@
     var st = S.stage(h);
     var lv = h.levels[h.currentLevel - 1] || {};
     var log = S.logOf(h.id, todayKey());
+    /* v20270101-86: 오늘이 쉬는 날(restDays)인데 기록이 없어도 오늘 카드는 '오늘 쉬어요' 상태로 보입니다. */
+    if (!log && S.isRestDay(todayKey())) log = { status: 'rest' };
     var cleared = !!(log && S.isSuccess(log));
     var wakeT = h.type === 'wake' ? (S.wakeTimeText(lv.action) || S.wakeTimeText(lv.when)) : '';
     var g = S.growthOf(m.successDays);
@@ -4590,6 +4610,18 @@
       closeSheet();
       render();
       toast('휴식으로 기록했어요. 내일 최소 기준만 채우면 돼요.');
+    },
+    /* v20270101-86: 공휴일 쉬기 토글 — 오늘 하루를 쉬는 날로 저장하거나 취소합니다. */
+    toggleRestDay: function () {
+      var h = S.active();
+      if (!h) return;
+      var k = todayKey();
+      var cur = S.logOf(h.id, k);
+      var wasRest = S.isRestDay(k) || !!(cur && cur.status === 'rest');
+      S.setRestDay(k, !wasRest);
+      closeSheet();
+      render();
+      toast(wasRest ? '오늘 쉬기를 취소했어요.' : '오늘은 쉬는 날로 했어요.');
     },
     fixLevel: function () {
       var h = S.active();

@@ -1,8 +1,11 @@
-/* 아침나무 — 안드로이드 앱(아침나무 위젯 v1.6.0 · 알람 앱 v1.9.0) 브리지 (v20261230-85)
+/* 아침나무 — 안드로이드 앱(아침나무 위젯 v1.6.0 · 알람 앱 v1.9.0) 브리지 (v20270101-86)
    WebView 가 window.HabitTreeNative 를 주입했을 때만 동작합니다.
    일반 브라우저 방문자에게는 아무 일도 하지 않습니다.
    v20261228-66: 기상송 설정을 syncAlarmConfig(JSON)로 알리고, 사진 촬영이 끝나면
-   앱(app.js)이 window.HabitTreeNative.stopAlarm()을 직접 호출합니다. */
+   앱(app.js)이 window.HabitTreeNative.stopAlarm()을 직접 호출합니다.
+   v20270101-86: '공휴일 쉬기'로 저장한 날(restDays)을 syncAlarmConfig 의 restDays(다가오는 날짜 배열)와
+   syncState 의 restToday 로 넘깁니다. 현재 알람 앱 v1.10.0 은 이 필드를 아직 읽지 않으므로(모르는 키는 무시),
+   그날 알람을 실제로 건너뛰려면 네이티브 재빌드에서 AlarmState/AlarmReceiver 가 restDays 를 읽어야 합니다. */
 (function () {
   'use strict';
 
@@ -97,7 +100,8 @@
       completedToday: false, todayStatus: 'none', missedToday: false, missReason: '',
       accentHex: '#3E6B45', date: todayKey,
       habitType: 'growth', maintain: false,
-      wakeTimeMin: -1, targetTime: ''
+      wakeTimeMin: -1, targetTime: '',
+      restToday: !!S.isRestDay(todayKey)
     };
     var h = S.active();
     if (h) {
@@ -125,6 +129,8 @@
       payload.accentHex = (th && th.vars && th.vars['--sage']) || '#3E6B45';
       payload.habitType = h.type || 'growth';
       payload.maintain = !!h.maintain;
+      /* v20270101-86: 오늘이 공휴일 쉬기(restDays)로 저장된 날인지 — 위젯 v1.10.0 은 아직 안 읽음(향후 빌드용) */
+      payload.restToday = !!S.isRestDay(todayKey);
       /* v20261227-60: 현재 단계 기상 목표 시각(예 '6:50' → 410분) — 위젯 기상 인증 창(±10분) 계산용 */
       if (h.type === 'wake') {
         var wt = '';
@@ -146,7 +152,8 @@
 
   /* v20261228-66 → 81 → 83: 기상송 설정을 Android 알람 앱(v1.9.0)에 넘깁니다.
      payload(JSON): { enabled: boolean, soundId: 'acoustic'|'energetic'|'instrumental'|'comic'|'hiphop'|'classic'|'lookmal_english'|'morning_news',
-                      targetTime: '6:50'(현재 단계 목표 시각, 없으면 ''), wakeWindowMin: 10 }
+                      targetTime: '6:50'(현재 단계 목표 시각, 없으면 ''), wakeWindowMin: 10,
+                      restDays: ['YYYY-MM-DD', ...] (v20270101-86: 오늘 이후 쉬는 날 — 현재 네이티브는 무시) }
      웹의 설정 → 기상송에서 바꿀 때마다(app.js saveAlarmConfig → TM_NATIVE.syncAlarmConfig),
      앱 로드·화면 전환(render)·백그라운드 이동 때마다 호출됩니다.
      window.HabitTreeNative.syncAlarmConfig 이 없으면(구버전 앱) 조용히 지나갑니다. */
@@ -164,7 +171,18 @@
         if (/^\d{1,2}:\d{2}$/.test(wt)) targetTime = wt;
       } catch (e2) { targetTime = ''; }
     }
-    return { enabled: enabled, soundId: soundId, targetTime: targetTime, wakeWindowMin: WAKE_WINDOW_MIN };
+    /* v20270101-86: 쉬는 날(restDays) 중 오늘 이후 날짜만 오름차순으로 — 알람 앱이 그날 울림을 건너뛰는 데 씁니다. */
+    var restDays = [];
+    try {
+      if (S) {
+        var todayKey = S.dkey(S.today());
+        var st = S.get();
+        var rm = (st && st.restDays) || {};
+        Object.keys(rm).forEach(function (k) { if (rm[k] && /^\d{4}-\d{2}-\d{2}$/.test(k) && k >= todayKey) restDays.push(k); });
+        restDays.sort();
+      }
+    } catch (e3) { restDays = []; }
+    return { enabled: enabled, soundId: soundId, targetTime: targetTime, wakeWindowMin: WAKE_WINDOW_MIN, restDays: restDays };
   }
   function syncAlarmConfig() {
     var cfg = readAlarmConfig();
