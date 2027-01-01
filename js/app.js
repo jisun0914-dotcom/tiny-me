@@ -327,21 +327,9 @@
     var mainBtn = isWake
       ? '<button type="button" class="btn btn-primary btn-game" data-action="openWakeMission">' + CHECK + '기상 인증하기</button>'
       : '<button type="button" class="btn btn-primary btn-game" data-action="recordDone">' + CHECK + esc(S.t('questClear')) + '</button>';
-    return '<div class="actions">' + mainBtn + restToggleHtml(h) + '</div>';
-  }
-  /* v20270101-86: 공휴일 쉬기 토글 — 오늘 화면 기상 인증하기 버튼 아래의 작은 필 버튼.
-     오늘이 법정공휴일(2026~2028)이면 '오늘 공휴일 쉬기', 평일에도 직접 누르면 '공휴일 쉬기'로 오늘 하루를 쉴 수 있습니다.
-     누르면 오늘 날짜가 restDays 에 저장되고 버튼이 '오늘 쉬는 중 · 취소'로 바뀝니다(다시 누르면 해제). */
-  function restToggleHtml(h) {
-    var k = todayKey();
-    var on = !!(h && S.isRestAt(h, k)) || S.isRestDay(k);
-    if (on) {
-      return '<button type="button" class="rest-toggle is-on" data-action="toggleRestDay" aria-pressed="true">오늘 쉬는 중 · 취소</button>';
-    }
-    var hol = S.holidayOf(k);
-    return '<button type="button" class="rest-toggle' + (hol ? ' is-holiday' : '') + '" data-action="toggleRestDay" aria-pressed="false"' +
-      (hol ? ' data-holiday="' + esc(hol) + '" aria-label="오늘 ' + esc(hol) + ' 공휴일 — 오늘 하루 쉬기"' : '') + '>' +
-      (hol ? '오늘 공휴일 쉬기' : '공휴일 쉬기') + '</button>';
+    /* v20270101-87: '공휴일 쉬기'는 3/4 '이름과 기상송을 정해요'의 알람 사용 바로 아래 스위치로 옮겼습니다.
+       오늘 화면에는 그 버튼을 두지 않고 기상 인증하기 버튼 하나만 남깁니다. */
+    return '<div class="actions">' + mainBtn + '</div>';
   }
   /* v20261226-51: 기상 특화 3요소를 오늘 화면에 한 줄씩만 — 일어나서 하고 싶은 일 · 목표 취침 · 주말 유지 */
   function wakeNotesHtml(h) {
@@ -603,11 +591,11 @@
       sub = h.type === 'wake' ? '최소 기준엔 못 미쳤어요' : (fmtMinutes(log.minutes) + ' 실행 · 최소 기준엔 못 미쳤어요');
       missed = true; mark = '·';
     } else if (log.status === 'rest') {
-      /* v20270101-86: 공휴일 쉬기 — '오늘 쉬어요' 한 줄 안내와 '오늘 쉬는 중 · 취소' 토글만 조용히 보여 줍니다. */
+      /* v20270101-86 → 87: 공휴일 쉬기 — 오늘 화면에는 '오늘 쉬어요' 한 줄 안내만 조용히 보여 주고,
+         기상 인증하기 버튼은 그대로 둡니다(쉬는 날에도 직접 인증하고 싶으면 할 수 있게). */
       return '<div class="record-panel is-rest">' +
           '<div class="rp-head"><span class="mark" aria-hidden="true">–</span><span class="rp-line">오늘 쉬어요</span></div>' +
-        '</div>' +
-        '<div class="actions">' + restToggleHtml(h) + '</div>';
+        '</div>' + questActionsHtml(h);
     } else {
       line = '오늘은 못 했어요';
       sub = log.reason ? '이유 · ' + esc(log.reason) : '이유를 남겨 주세요.';
@@ -905,7 +893,7 @@
       others.map(function (x) {
         var l = S.logOf(x.id, k);
         var done = S.isSuccess(l);
-        var rest = !!(l && l.status === 'rest');
+        var rest = !done && (!!(l && l.status === 'rest') || (!l && S.isRestDay(k)));
         var lv = x.levels[x.currentLevel - 1] || { action: '' };
         return '<button type="button" class="oq-row" data-action="pickHabit" data-id="' + x.id + '">' +
           '<span class="oq-dot" style="background:' + S.themeOf(x.theme).vars['--sage'] + '"></span>' +
@@ -2040,14 +2028,49 @@
     try { raw = JSON.parse(lsGet(ALARM_LOCAL) || 'null'); } catch (e) { raw = null; }
     var enabled = !(raw && raw.enabled === false);
     var soundId = (raw && alarmSoundOf(raw.soundId)) ? raw.soundId : ALARM_DEFAULT_SOUND;
-    return { enabled: enabled, soundId: soundId };
+    /* v20270101-87: 요일(days) · 공휴일에는 끄기(skipHolidays)는 state 가 원본 — tinyme.alarm.v1 에도 함께 저장해 둡니다. */
+    return { enabled: enabled, soundId: soundId, days: S.alarmDays(), skipHolidays: S.skipHolidays() };
   }
   function syncAlarmNative() {
     try { if (window.TM_NATIVE && typeof window.TM_NATIVE.syncAlarmConfig === 'function') window.TM_NATIVE.syncAlarmConfig(); } catch (e) {}
   }
   function saveAlarmConfig(cfg) {
-    lsSet(ALARM_LOCAL, JSON.stringify({ enabled: !!cfg.enabled, soundId: alarmSoundOf(cfg.soundId) ? cfg.soundId : ALARM_DEFAULT_SOUND }));
+    lsSet(ALARM_LOCAL, JSON.stringify({
+      enabled: !!cfg.enabled, soundId: alarmSoundOf(cfg.soundId) ? cfg.soundId : ALARM_DEFAULT_SOUND,
+      days: S.alarmDays(), skipHolidays: S.skipHolidays()
+    }));
     syncAlarmNative();
+  }
+  /* v20270101-87: 갤럭시 알람 스타일 요일 선택 — 0=일 … 6=토. 요약 문구와 원형 버튼 7개. */
+  var ALARM_DAY_NAMES = ['일', '월', '화', '수', '목', '금', '토'];
+  function alarmDaysSummaryText(days) {
+    var d = (Array.isArray(days) ? days : []).slice().sort(function (a, b) { return a - b; });
+    if (!d.length) return '선택된 요일 없음';
+    if (d.length === 7) return '매일';
+    return '매주 ' + d.map(function (n) { return ALARM_DAY_NAMES[n]; }).join(', ');
+  }
+  function alarmDaysPickerHtml() {
+    var days = S.alarmDays();
+    var chips = ALARM_DAY_NAMES.map(function (nm, i) {
+      var on = days.indexOf(i) >= 0;
+      return '<button type="button" class="alarm-day' + (on ? ' is-on' : '') + (i === 0 ? ' is-sun' : '') + '" data-action="toggleAlarmDay" data-day="' + i + '" aria-pressed="' + (on ? 'true' : 'false') + '" aria-label="' + nm + '요일">' + nm + '</button>';
+    }).join('');
+    return '<div class="alarm-days" role="group" aria-label="알람 요일">' +
+      '<p class="alarm-days-sum" id="setAlarmDaysSum">' + esc(alarmDaysSummaryText(days)) + '</p>' +
+      '<div class="alarm-days-row">' + chips + '</div>' +
+      '</div>';
+  }
+  function refreshAlarmDaysUI() {
+    var days = S.alarmDays();
+    var sum = document.getElementById('setAlarmDaysSum');
+    if (sum) sum.textContent = alarmDaysSummaryText(days);
+    var btns = document.querySelectorAll('.alarm-day[data-action="toggleAlarmDay"]');
+    for (var i = 0; i < btns.length; i++) {
+      var n = parseInt(btns[i].getAttribute('data-day'), 10);
+      var on = days.indexOf(n) >= 0;
+      btns[i].classList.toggle('is-on', on);
+      btns[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
   }
   function refreshAlarmPreviewUI() {
     var btns = document.querySelectorAll('[data-action="toggleAlarmPreview"]');
@@ -3432,6 +3455,10 @@
     return '<div class="set-section"><div class="set-title">기상송</div><div class="set-card alarm-card">' +
       '<label class="set-row row-toggle" for="setAlarmEnabled"><span class="rk">알람 사용<small>기상 시각에 고른 기상송을 울려요</small></span>' +
       '<span class="rv"><span class="switch"><input type="checkbox" id="setAlarmEnabled"' + (cfg.enabled ? ' checked' : '') + ' aria-label="알람 사용"><span class="track"></span><span class="knob"></span></span></span></label>' +
+      /* v20270101-87: 알람 사용 바로 아래 — 갤럭시 알람 스타일 요일 선택(일~토 원형 7개) + '공휴일에는 끄기' 스위치 */
+      alarmDaysPickerHtml() +
+      '<label class="set-row row-toggle" for="setSkipHolidays"><span class="rk">공휴일에는 끄기<small>법정공휴일·대체공휴일엔 알람을 쉬어요</small></span>' +
+      '<span class="rv"><span class="switch"><input type="checkbox" id="setSkipHolidays"' + (S.skipHolidays() ? ' checked' : '') + ' aria-label="공휴일에는 끄기"><span class="track"></span><span class="knob"></span></span></span></label>' +
       /* v20261228-66: 알람 스위치 바로 아래 — 사진 인증 전까지 알람이 꺼지지 않는다는 안내 */
       '<p class="alarm-notice" role="note"><span class="alarm-notice-ic" aria-hidden="true">💡</span><span>사진을 찍어 인증하기 전까지 알람이 꺼지지 않아요.</span></p>' +
       '<div class="alarm-list" role="radiogroup" aria-label="기상송 선택">' + rows + '</div>' +
@@ -4217,6 +4244,17 @@
       openSheet(wakeMissionHtml());
     },
     /* v20261228-66: 설정 → 기상송 선택 · 미리듣기 · 알람 사용 토글 */
+    /* v20270101-87: 3/4 → 요일 원형 버튼 — 선택/해제하면 state.alarmDays 저장 + 요약 문구 갱신 + Android 알람 앱 동기화 */
+    toggleAlarmDay: function (el) {
+      var n = parseInt(el && el.getAttribute ? el.getAttribute('data-day') : '', 10);
+      if (!(n >= 0 && n <= 6)) return;
+      var days = S.alarmDays();
+      var i = days.indexOf(n);
+      if (i >= 0) days.splice(i, 1); else days.push(n);
+      S.setAlarmDays(days);
+      saveAlarmConfig(alarmConfig());
+      refreshAlarmDaysUI();
+    },
     pickAlarmSound: function (el) {
       var id = el && el.getAttribute ? el.getAttribute('data-sound') : '';
       var snd = alarmSoundOf(id);
@@ -5300,6 +5338,13 @@
         acfg.enabled = !!t.checked;
         saveAlarmConfig(acfg);
         toast(acfg.enabled ? '알람을 켰어요.' : '알람을 껐어요.');
+        return;
+      }
+      if (t.id === 'setSkipHolidays') {
+        /* v20270101-87: 3/4 → '공휴일에는 끄기' 스위치 — state.skipHolidays 저장 + Android 알람 앱에 쉬는 날 목록(restDays) 동기화 */
+        S.setSkipHolidays(!!t.checked);
+        saveAlarmConfig(alarmConfig());
+        toast(t.checked ? '공휴일엔 알람을 쉬어요.' : '공휴일에도 알람이 울려요.');
         return;
       }
       if (t.id === 'setWakeBed') {

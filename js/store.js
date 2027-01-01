@@ -50,6 +50,10 @@ window.TM = (function () {
       dismissed: {},
       /* v20270101-86: 쉬는 날(공휴일 쉬기) — 'YYYY-MM-DD': true. 연속일·66일 도장판·5일 연속 계산에서 건너뜁니다. */
       restDays: {},
+      /* v20270101-87: 공휴일 쉬기 스위치 — 기본 켜짐. 켜면 내장 법정공휴일(2026~2028) 모두를 쉬는 날로 자동 처리합니다. */
+      skipHolidays: true,
+      /* v20270101-87: 알람 요일(0=일 … 6=토) — 기본 월~금. 선택하지 않은 요일은 쉬는 날(알람 없음)로 처리합니다. */
+      alarmDays: [1, 2, 3, 4, 5],
       createdAt: dkey(today())
     };
   }
@@ -66,12 +70,48 @@ window.TM = (function () {
     }
     return out;
   }
+  /* v20270101-87: 알람 요일 정리 — 0(일)~6(토) 정수만 중복 없이 오름차순. 잘못된 값이면 기본 월~금. */
+  var ALARM_DAYS_DEFAULT = [1, 2, 3, 4, 5];
+  function normalizeAlarmDays(raw) {
+    if (!Array.isArray(raw)) return ALARM_DAYS_DEFAULT.slice();
+    var seen = {}, out = [];
+    raw.forEach(function (n) {
+      n = parseInt(n, 10);
+      if (n >= 0 && n <= 6 && !seen[n]) { seen[n] = true; out.push(n); }
+    });
+    out.sort(function (a, b) { return a - b; });
+    return out;
+  }
+  function alarmDays() { return normalizeAlarmDays(state.alarmDays); }
+  function setAlarmDays(days) { state.alarmDays = normalizeAlarmDays(days); save(); return state.alarmDays; }
+  function weekdayOf(dateKey) {
+    var p = String(dateKey || '').split('-');
+    if (p.length !== 3) return -1;
+    return new Date(+p[0], +p[1] - 1, +p[2]).getDay();
+  }
   function holidayOf(dateKey) {
     return (D.HOLIDAYS && D.HOLIDAYS[String(dateKey || '').slice(0, 10)]) || '';
   }
+  function skipHolidays() { return state.skipHolidays !== false; }
+  /* v20270101-87: 쉬는 날인가 — ① 직접 저장한 restDays ② 공휴일에는 끄기 스위치의 법정공휴일
+     ③ 알람 요일(alarmDays)에 없는 요일 — 세 가지 중 하나면 그날은 알람이 없고, 연속일·5일 연속·
+     66칸 도장판·실행률 분모에서 건너뜁니다(실패가 아님). */
   function isRestDay(dateKey) {
     dateKey = String(dateKey || '').slice(0, 10);
-    return !!(state.restDays && state.restDays[dateKey]);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(dateKey)) return false;
+    if (state.restDays && state.restDays[dateKey]) return true;
+    if (skipHolidays() && holidayOf(dateKey)) return true;
+    if (Array.isArray(state.alarmDays)) {
+      var dow = weekdayOf(dateKey);
+      if (dow >= 0 && state.alarmDays.indexOf(dow) < 0) return true;
+    }
+    return false;
+  }
+  /* v20270101-87: '공휴일에는 끄기' 스위치 켜기/끄기 — 3/4 '이름과 기상송을 정해요'의 알람 사용 바로 아래 토글. */
+  function setSkipHolidays(on) {
+    state.skipHolidays = !!on;
+    save();
+    return state.skipHolidays;
   }
   function isRestLog(l) { return !!(l && l.status === 'rest'); }
   /* 이 습관에서 그 날이 쉬는 날인가 — 날짜별 restDays 또는 그날의 휴식 기록(log.status='rest'). */
@@ -321,6 +361,8 @@ window.TM = (function () {
       s.coachMemo = (s.coachMemo && typeof s.coachMemo === 'object') ? { text: String(s.coachMemo.text || '').slice(0, 300), date: String(s.coachMemo.date || '') } : { text: '', date: '' };
       s.lang = s.lang === 'en' ? 'en' : 'ko';
       s.restDays = normalizeRestDays(s.restDays);
+      s.skipHolidays = s.skipHolidays === undefined ? true : !!s.skipHolidays;
+      s.alarmDays = normalizeAlarmDays(s.alarmDays);
       s.activeId = s.activeId || (s.habits[0] ? s.habits[0].id : null);
       if (s.activeId && !s.habits.some(function (h) { return h.id === s.activeId; })) s.activeId = s.habits[0] ? s.habits[0].id : null;
       return s;
@@ -1152,8 +1194,26 @@ window.TM = (function () {
     var createdKey = String(h.createdAt || '').slice(0, 10);
     var todayKeyR = dkey(ref);
     var restSet = {};
-    keys.forEach(function (k) { if (logs[k] && logs[k].status === 'rest' && (!createdKey || k >= createdKey)) restSet[k] = true; });
-    Object.keys(state.restDays || {}).forEach(function (k) { if (state.restDays[k] && (!createdKey || k >= createdKey) && k <= todayKeyR) restSet[k] = true; });
+    /* v20270101-87: 성공 기록이 있는 날은 휴식으로 세지 않습니다(공휴일에 기상 인증한 날 등). */
+    function markRest(k) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(k)) return;
+      if (createdKey && k < createdKey) return;
+      if (k > todayKeyR) return;
+      if (isSuccess(logs[k])) return;
+      restSet[k] = true;
+    }
+    keys.forEach(function (k) { if (logs[k] && isRestLog(logs[k])) markRest(k); });
+    Object.keys(state.restDays || {}).forEach(function (k) { if (state.restDays[k]) markRest(k); });
+    if (state.skipHolidays !== false && D.HOLIDAYS) Object.keys(D.HOLIDAYS).forEach(function (k) { markRest(k); });
+    /* v20270101-87: 알람 요일(alarmDays)에 없는 요일도 쉬는 날 — 실행률 분모·휴식일 수에서 건너뜁니다. */
+    if (Array.isArray(state.alarmDays) && state.alarmDays.length < 7) {
+      var restStart = parseKey(createdKey || todayKeyR);
+      var restEnd = parseKey(todayKeyR);
+      var restGuard = 0;
+      for (var rd = restStart; rd.getTime() <= restEnd.getTime() && restGuard++ < 800; rd.setDate(rd.getDate() + 1)) {
+        if (state.alarmDays.indexOf(rd.getDay()) < 0) markRest(dkey(rd));
+      }
+    }
     m.restDays = Object.keys(restSet).length;
     var restInLast7 = m.last7.filter(function (k) { return restSet[k]; }).length;
     var denom = Math.max(0, Math.min(7, m.elapsed) - restInLast7);
@@ -1638,6 +1698,8 @@ window.TM = (function () {
     parsed.coachMemo = (parsed.coachMemo && typeof parsed.coachMemo === 'object') ? { text: String(parsed.coachMemo.text || '').slice(0, 300), date: String(parsed.coachMemo.date || '') } : { text: '', date: '' };
     parsed.lang = parsed.lang === 'en' ? 'en' : 'ko';
     parsed.restDays = normalizeRestDays(parsed.restDays);
+    parsed.skipHolidays = parsed.skipHolidays === undefined ? true : !!parsed.skipHolidays;
+    parsed.alarmDays = normalizeAlarmDays(parsed.alarmDays);
     parsed.activeId = parsed.activeId || (parsed.habits[0] ? parsed.habits[0].id : null);
     state = parsed;
     save();
@@ -1699,6 +1761,10 @@ window.TM = (function () {
     comboOf: comboOf,
     todayQuests: todayQuests,
     holidayOf: holidayOf,
+    skipHolidays: skipHolidays,
+    setSkipHolidays: setSkipHolidays,
+    alarmDays: alarmDays,
+    setAlarmDays: setAlarmDays,
     isRestDay: isRestDay,
     isRestLog: isRestLog,
     isRestAt: isRestAt,
