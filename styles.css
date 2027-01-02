@@ -1574,9 +1574,6 @@ label.sheet-link{position:relative;display:block;cursor:pointer}
 .stat-list li:last-child{border-bottom:0}
 .stat-list b{font-size:17px;font-weight:700;color:var(--charcoal);font-variant-numeric:tabular-nums}
 .stat-note{margin:10px 2px 0;font-size:12px;line-height:1.5;color:var(--faint)}
-.stat-exclude{display:flex;align-items:center;gap:10px;margin-top:12px;padding:4px 6px 4px 16px;border-radius:16px;background:var(--paper);border:1px solid var(--line);font-size:14.5px;color:var(--charcoal)}
-.stat-exclude>span:first-child{margin-right:auto}
-.stat-exclude-state{font-size:12.5px;font-weight:600;color:var(--sage-deep)}
 .stat-actions{display:flex;gap:8px;margin-top:14px}
 .stat-btn{flex:1;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--paper);font:inherit;font-size:14px;font-weight:600;color:var(--muted)}
 .stat-btn.primary{background:var(--sage);border-color:var(--sage);color:#fff}

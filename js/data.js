@@ -419,7 +419,7 @@ window.TM_DATA = (function () {
   };
 
   return {
-    APP: { name: '아침나무', slogan: '작은 행동이 만드는 새로운 나.', motto: '66일간 아침나무 키우기', version: '20270101-87' },
+    APP: { name: '아침나무', slogan: '작은 행동이 만드는 새로운 나.', motto: '66일간 아침나무 키우기', version: '20270102-88' },
     HOLIDAYS: HOLIDAYS,
     TYPES: TYPES,
     THEMES: THEMES,

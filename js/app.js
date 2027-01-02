@@ -2009,7 +2009,8 @@
      · visitors-total        누적 방문 — 기기당 1회 (tinyme.counted.total)
      · visitors-YYYYMMDD     오늘 방문 — KST 기준 하루 1회 (tinyme.counted.day)
      · app-installs-total    Android WebView(앱) 실행 — 기기당 1회 (tinyme.counted.install)
-     tinyme.exclude_visit === '1' 이면 모든 hit를 건너뛰고, 통계 시트에서 토글합니다.
+     tinyme.exclude_visit === '1' 이면 모든 hit를 건너뜁니다. v20270102-88: 통계 시트에서 토글을 없애고,
+     비밀번호를 통과해 통계 시트를 여는 순간 이 기기의 제외 플래그를 자동으로 저장합니다.
      일반 화면에는 통계 버튼·숫자를 노출하지 않고, 설정 맨 아래 '방문자 통계' → 비밀번호(4자리) → 시트로만 엽니다. */
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
@@ -2263,7 +2264,6 @@
     return d.getUTCFullYear() + (mo < 10 ? '0' : '') + mo + (da < 10 ? '0' : '') + da;
   }
   function visitExcluded() { return lsGet(VISIT_EXCLUDE_KEY) === '1'; }
-  function setVisitExclude(on) { if (on) lsSet(VISIT_EXCLUDE_KEY, '1'); else lsDel(VISIT_EXCLUDE_KEY); }
   function cntHit(key) {
     if (visitExcluded()) return Promise.resolve(null);
     try {
@@ -2325,13 +2325,6 @@
       if (c2) c2.textContent = statNumText(vals[2]);
     });
   }
-  function updateStatsExcludeUI() {
-    var on = visitExcluded();
-    var st = document.getElementById('stExcludeState');
-    var cb = document.getElementById('stExclude');
-    if (st) st.hidden = !on;
-    if (cb) cb.checked = on;
-  }
   function statsPassSheetHtml() {
     return '<div class="sheet-grip"></div><button type="button" class="icon-btn sheet-close" data-action="closeSheet" aria-label="닫기">✕</button>' +
       '<p class="sheet-kicker">방문자 통계</p><h3>비밀번호</h3>' +
@@ -2341,7 +2334,7 @@
       '<div class="sheet-foot"><button type="button" class="btn btn-primary" data-action="submitStatsPass">확인</button></div>';
   }
   function statsSheetHtml() {
-    var ex = visitExcluded();
+    /* v20270102-88: 방문 제외 토글 행을 없앴습니다. 이 기기는 통계 시트를 열면 자동으로 제외됩니다. */
     return '<div class="sheet-grip"></div><button type="button" class="icon-btn sheet-close" data-action="closeSheet" aria-label="닫기">✕</button>' +
       '<p class="sheet-kicker">나만 보는 통계</p><h3>방문자 통계</h3>' +
       '<ul class="stat-list">' +
@@ -2350,12 +2343,16 @@
         '<li><span>앱 실행(위젯)</span><b id="stInstall" class="num">…</b></li>' +
       '</ul>' +
       '<p class="stat-note">Play 스토어 실제 다운로드 수는 Play Console에서만 정확히 보여요.</p>' +
-      '<div class="stat-exclude"><span>이 기기 방문 제외</span><span id="stExcludeState" class="stat-exclude-state"' + (ex ? '' : ' hidden') + '>제외 중</span>' +
-        '<label class="switch"><input type="checkbox" id="stExclude"' + (ex ? ' checked' : '') + ' aria-label="이 기기 방문 제외"><span class="track"></span><span class="knob"></span></label></div>' +
       '<div class="stat-actions"><button type="button" class="stat-btn" data-action="refreshVisitorStats">새로고침</button>' +
       '<button type="button" class="stat-btn primary" data-action="closeSheet">닫기</button></div>';
   }
-  function openStatsSheet() { openSheet(statsSheetHtml()); loadVisitorStats(); }
+  function openStatsSheet() {
+    /* v20270102-88: 통계 시트는 비밀번호(3712)를 통과한 뒤에만 열립니다. 시트를 여는 순간 이 기기를 자동으로
+       방문 집계에서 제외해, 버튼 없이도 다음 방문부터 visitors hit 를 모두 건너뜁니다. */
+    lsSet(VISIT_EXCLUDE_KEY, '1');
+    openSheet(statsSheetHtml());
+    loadVisitorStats();
+  }
   function openStatsPassSheet() {
     if (ssGet(STATS_AUTH_KEY) === '1') { openStatsSheet(); return; }
     openSheet(statsPassSheetHtml());
@@ -5360,12 +5357,6 @@
       if (t.id === 'setWakeWeekend') {
         var swH = S.active();
         if (swH) S.updateHabit(swH.id, { wakeWeekend: !!t.checked });
-        return;
-      }
-      if (t.id === 'stExclude') {
-        /* v20261227-63: '이 기기 방문 제외' 토글 — 켜면 이 기기에서 visitors hit를 모두 건너뜁니다. */
-        setVisitExclude(!!t.checked);
-        updateStatsExcludeUI();
         return;
       }
       if (t.id === 'groupHabitToggle') { ui.group.showHabit = !!t.checked; return; }
