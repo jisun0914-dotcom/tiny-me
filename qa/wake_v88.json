@@ -1,0 +1,142 @@
+{
+  "version": "20270102-88",
+  "passed": 27,
+  "total": 27,
+  "results": [
+    {
+      "name": "V1 버전 20270102-88 — index.html 이 새 버전 스크립트(app.js·data.js·store.js·styles.css·native-bridge)를 가리키고 이전 20270101-87 없음",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "V2 sw.js 캐시 habitgarden-20270102-88 · data.js APP.version 20270102-88 · manifest.json 새 버전",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "V3 privacy.html 그대로 배포(200) — 개인정보처리방침 회귀 없음",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "V4 소스에서 토글 제거 확인 — app.js 에 '이 기기 방문 제외'·stExclude·setVisitExclude·updateStatsExcludeUI·stat-exclude 없음 / styles.css 에 .stat-exclude 없음 / VISIT_EXCLUDE_KEY 자동 저장 코드 유지",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "A1 v87 회귀 — 3/4 이름과 기상송을 정해요: 요일 칩 7개(일~토, 기본 월~금) · '공휴일에는 끄기' 기본 ON · 요약 '매주 월, 화, 수, 목, 금'",
+      "ok": true,
+      "detail": "{'step3': True, 'sum': '매주 월, 화, 수, 목, 금', 'chips': [{'t': '일', 'on': False}, {'t': '월', 'on': True}, {'t': '화', 'on': True}, {'t': '수', 'on': True}, {'t': '목', 'on': True}, {'t': '금', 'on': True}, {'t': '토', 'on': False}], 'skipChecked': True, 'enabledChecked': True}"
+    },
+    {
+      "name": "A2 v87 회귀 — 오늘 화면: 기상 인증하기 버튼 하나(공휴일 쉬기 버튼 없음) · 가로 넘침 0",
+      "ok": true,
+      "detail": "{'hasCard': True, 'mainText': '기상 인증하기', 'restToggle': 0, 'hasHolidayWord': False, 'sw': 390, 'innerW': 390}"
+    },
+    {
+      "name": "A3 새 기기 첫 로드 — abacus hit 는 visitors-total · visitors-20270102(KST) · app-installs-total 각 1회(모의 응답, 외부로 나간 요청 0)",
+      "ok": true,
+      "detail": "{'hits': ['visitors-total', 'visitors-20270102', 'app-installs-total'], 'seen': 3}"
+    },
+    {
+      "name": "A4 설정 화면 — 정보 버전 20270102-88 · 방문자 통계 행 유지 · 데이터/지원 현황 그대로",
+      "ok": true,
+      "detail": "{'txt': '설정✕아침나무 · 작은 행동이 만드는 새로운 나.데이터JSON으로 백업하기 ↓JSON 백업 복원하기 ↑모든 기록 지우기 ›이 브라우저에만 저장돼요. 백업 파일을 따로 보관해 주세요.지원 현황미지원서버 동기화 · 로그인JSON 백업으로만 옮길 수 있어요.연결Gemini AI 목표 설계 · 코칭목표를 설계할 때 Gemini로 연결해요.미지원백그라운드 푸시 알림알림은 앱이 열려 있을 때만 울려요.정보버전20270102-88설계 원리아주 작은 습관 · 정체성 기반방문자 통계›아침나무 · 작은 행동이 만드는 새로운 나.', 'version': '버전20270102-88', 'statsBtn': True, 'sw': 390}"
+    },
+    {
+      "name": "A5 '방문자 통계' 행 탭 → 4자리 비밀번호 시트(type=password · maxlength=4 · 확인) — 아직 통계·제외 플래그 없음",
+      "ok": true,
+      "detail": "{'sheet': True, 'txt': '✕방문자 통계비밀번호4자리 비밀번호를 입력해 주세요.비밀번호가 맞지 않아요확인', 'bodyHasExclude': False, 'h3': '비밀번호', 'kicker': '방문자 통계', 'rows': [], 'today': None, 'total': None, 'install': None, 'note': None, 'noteBox': None, 'listBox': None, 'actionsBox': None, 'refreshBtn': None, 'refreshBox': None, 'closePrimaryTxt': None, 'closePrimaryBox': None, 'closeXCount': 1, 'excludeEls': 0, 'checkboxes': 0, 'passInput': {'type': 'password', 'maxlength': 4}, 'passErr': {'hidden': True, 'txt': '비밀번호가 맞지 않아요'}, 'sheetBox': {'top': 562, 'bottom': 844, 'left': 0, 'right': 390, 'h': 282, 'w': 390}, 'sheetScrollW': 390, 'sheetClientW': 390, 'sw': 390, 'innerW': 390, 'docH': 844, 'innerH': 844, 'excl': None, 'countedTotal': '1', 'countedDay': '20270102', 'countedInstall': '1'}"
+    },
+    {
+      "name": "A6 틀린 비밀번호(0000) → '비밀번호가 맞지 않아요' · 비밀번호 시트 유지 · exclude_visit 저장 안 함",
+      "ok": true,
+      "detail": "{'sheet': True, 'txt': '✕방문자 통계비밀번호4자리 비밀번호를 입력해 주세요.비밀번호가 맞지 않아요확인', 'bodyHasExclude': False, 'h3': '비밀번호', 'kicker': '방문자 통계', 'rows': [], 'today': None, 'total': None, 'install': None, 'note': None, 'noteBox': None, 'listBox': None, 'actionsBox': None, 'refreshBtn': None, 'refreshBox': None, 'closePrimaryTxt': None, 'closePrimaryBox': None, 'closeXCount': 1, 'excludeEls': 0, 'checkboxes': 0, 'passInput': {'type': 'password', 'maxlength': 4}, 'passErr': {'hidden': False, 'txt': '비밀번호가 맞지 않아요'}, 'sheetBox': {'top': 533, 'bottom': 844, 'left': 0, 'right': 390, 'h': 311, 'w': 390}, 'sheetScrollW': 390, 'sheetClientW': 390, 'sw': 390, 'innerW': 390, 'docH': 844, 'innerH': 844, 'excl': None, 'countedTotal': '1', 'countedDay': '20270102', 'countedInstall': '1'}"
+    },
+    {
+      "name": "A7 3712 통과 → 통계 시트: 오늘 방문 56명 · 누적 방문 1,234명 · 앱 실행(위젯) 7명 · 안내 문구 · 새로고침 · 닫기 정상 표시",
+      "ok": true,
+      "detail": "{'sheet': True, 'txt': '✕나만 보는 통계방문자 통계오늘 방문56명누적 방문1,234명앱 실행(위젯)7명Play 스토어 실제 다운로드 수는 Play Console에서만 정확히 보여요.새로고침닫기', 'bodyHasExclude': False, 'h3': '방문자 통계', 'kicker': '나만 보는 통계', 'rows': [{'k': '오늘 방문', 'v': '56명'}, {'k': '누적 방문', 'v': '1,234명'}, {'k': '앱 실행(위젯)', 'v': '7명'}], 'today': '56명', 'total': '1,234명', 'install': '7명', 'note': 'Play 스토어 실제 다운로드 수는 Play Console에서만 정확히 보여요.', 'noteBox': {'top': 746, 'bottom': 764, 'left': 22, 'right': 368, 'h': 18, 'w': 346}, 'listBox': {'top': 572, 'bottom': 736, 'left': 20, 'right': 370, 'h': 164, 'w': 350}, 'actionsBox': {'top': 778, 'bottom': 822, 'left': 20, 'right': 370, 'h': 44, 'w': 350}, 'refreshBtn': '새로고침', 'refreshBox': {'top': 778, 'bottom': 822, 'left': 20, 'right': 191, 'h': 44, 'w': 171}, 'closePrimaryTxt': '닫기', 'closePrimaryBox': {'top': 778, 'bottom': 822, 'left': 199, 'right': 370, 'h': 44, 'w': 171}, 'closeXCount': 1, 'excludeEls': 0, 'checkboxes': 0, 'passInput': None, 'passErr': None, 'sheetBox': {'top': 470, 'bottom': 844, 'left': 0, 'right': 390, 'h': 374, 'w': 390}, 'sheetScrollW': 390, 'sheetClientW': 390, 'sw': 390, 'innerW': 390, 'docH': 844, 'innerH': 844, 'excl': '1', 'countedTotal': '1', 'countedDay': '20270102', 'countedInstall': '1'}"
+    },
+    {
+      "name": "A8 통계 시트에 '이 기기 방문 제외' 토글 완전히 없음 — 라벨·'제외 중' 문구 0 · 스위치/체크박스 0 · #stExclude 없음",
+      "ok": true,
+      "detail": "{'excludeEls': 0, 'checkboxes': 0, 'txt': '✕나만 보는 통계방문자 통계오늘 방문56명누적 방문1,234명앱 실행(위젯)7명Play 스토어 실제 다운로드 수는 Play Console에서만 정확히 보여요.새로고침닫기'}"
+    },
+    {
+      "name": "A9 3712 통과 시 자동 제외 — localStorage('tinyme.exclude_visit') === '1' 저장",
+      "ok": true,
+      "detail": "1"
+    },
+    {
+      "name": "A10 통계 조회는 GET 만 — 시트를 열어도 새 hit 없음 · GET 키 오늘/누적/앱 실행 3개",
+      "ok": true,
+      "detail": "{'hits': ['visitors-total', 'visitors-20270102', 'app-installs-total'], 'gets': ['visitors-20270102', 'visitors-total', 'app-installs-total']}"
+    },
+    {
+      "name": "A11 레이아웃 — 목록 → 안내 문구 → 새로고침·닫기 순서 자연스럽고 시트가 390×844 화면 안에 들어옴(가로 넘침 0, 버튼 44px 이상)",
+      "ok": true,
+      "detail": "{'sheet': {'top': 470, 'bottom': 844, 'left': 0, 'right': 390, 'h': 374, 'w': 390}, 'list': {'top': 572, 'bottom': 736, 'left': 20, 'right': 370, 'h': 164, 'w': 350}, 'note': {'top': 746, 'bottom': 764, 'left': 22, 'right': 368, 'h': 18, 'w': 346}, 'actions': {'top': 778, 'bottom': 822, 'left': 20, 'right': 370, 'h': 44, 'w': 350}, 'refresh': {'top': 778, 'bottom': 822, 'left': 20, 'right': 191, 'h': 44, 'w': 171}, 'close': {'top': 778, 'bottom': 822, 'left': 199, 'right': 370, 'h': 44, 'w': 171}}"
+    },
+    {
+      "name": "A12 새로고침 탭 → GET 3개 다시 조회 · 숫자 그대로(56명·1,234명·7명) · 새 hit 0 · 토글 여전히 없음",
+      "ok": true,
+      "detail": "{'gets': ['visitors-20270102', 'visitors-total', 'app-installs-total', 'visitors-20270102', 'visitors-total', 'app-installs-total'], 'rows': [{'k': '오늘 방문', 'v': '56명'}, {'k': '누적 방문', 'v': '1,234명'}, {'k': '앱 실행(위젯)', 'v': '7명'}]}"
+    },
+    {
+      "name": "A13 닫기 버튼 → 시트 닫힘",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "name": "A14 자동 제외 후 새로고침 — abacus 요청 0건(카운트 플래그를 지워도 다시 세지 않음) · counted 플래그도 안 생김 · exclude_visit '1' 유지",
+      "ok": true,
+      "detail": "{'new_reqs': [], 'after': {'t': None, 'd': None, 'i': None, 'e': '1'}}"
+    },
+    {
+      "name": "A15 한 번 더 새로고침 — 여전히 abacus 요청 0건",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "A16 같은 세션에서 다시 열기 — 비밀번호 없이 통계 시트 바로 · 토글 없음 · exclude '1' 유지 · 숫자 정상",
+      "ok": true,
+      "detail": "{'sheet': True, 'txt': '✕나만 보는 통계방문자 통계오늘 방문56명누적 방문1,234명앱 실행(위젯)7명Play 스토어 실제 다운로드 수는 Play Console에서만 정확히 보여요.새로고침닫기', 'bodyHasExclude': False, 'h3': '방문자 통계', 'kicker': '나만 보는 통계', 'rows': [{'k': '오늘 방문', 'v': '56명'}, {'k': '누적 방문', 'v': '1,234명'}, {'k': '앱 실행(위젯)', 'v': '7명'}], 'today': '56명', 'total': '1,234명', 'install': '7명', 'note': 'Play 스토어 실제 다운로드 수는 Play Console에서만 정확히 보여요.', 'noteBox': {'top': 746, 'bottom': 764, 'left': 22, 'right': 368, 'h': 18, 'w': 346}, 'listBox': {'top': 572, 'bottom': 736, 'left': 20, 'right': 370, 'h': 164, 'w': 350}, 'actionsBox': {'top': 778, 'bottom': 822, 'left': 20, 'right': 370, 'h': 44, 'w': 350}, 'refreshBtn': '새로고침', 'refreshBox': {'top': 778, 'bottom': 822, 'left': 20, 'right': 191, 'h': 44, 'w': 171}, 'closePrimaryTxt': '닫기', 'closePrimaryBox': {'top': 778, 'bottom': 822, 'left': 199, 'right': 370, 'h': 44, 'w': 171}, 'closeXCount': 1, 'excludeEls': 0, 'checkboxes': 0, 'passInput': None, 'passErr': None, 'sheetBox': {'top': 470, 'bottom': 844, 'left': 0, 'right': 390, 'h': 374, 'w': 390}, 'sheetScrollW': 390, 'sheetClientW': 390, 'sw': 390, 'innerW': 390, 'docH': 844, 'innerH': 844, 'excl': '1', 'countedTotal': None, 'countedDay': None, 'countedInstall': None}"
+    },
+    {
+      "name": "B1 route.abort() 문맥 — 3712 통과로 통계 시트 열림 · 토글 없음 · 자동 제외 저장 · 숫자는 조회 실패로 '—' · 레이아웃 유지(360×780)",
+      "ok": true,
+      "detail": "{'sheet': True, 'txt': '✕나만 보는 통계방문자 통계오늘 방문—누적 방문—앱 실행(위젯)—Play 스토어 실제 다운로드 수는 Play Console에서만 정확히 보여요.새로고침닫기', 'bodyHasExclude': False, 'h3': '방문자 통계', 'kicker': '나만 보는 통계', 'rows': [{'k': '오늘 방문', 'v': '—'}, {'k': '누적 방문', 'v': '—'}, {'k': '앱 실행(위젯)', 'v': '—'}], 'today': '—', 'total': '—', 'install': '—', 'note': 'Play 스토어 실제 다운로드 수는 Play Console에서만 정확히 보여요.', 'noteBox': {'top': 682, 'bottom': 700, 'left': 22, 'right': 338, 'h': 18, 'w': 316}, 'listBox': {'top': 508, 'bottom': 672, 'left': 20, 'right': 340, 'h': 164, 'w': 320}, 'actionsBox': {'top': 714, 'bottom': 758, 'left': 20, 'right': 340, 'h': 44, 'w': 320}, 'refreshBtn': '새로고침', 'refreshBox': {'top': 714, 'bottom': 758, 'left': 20, 'right': 176, 'h': 44, 'w': 156}, 'closePrimaryTxt': '닫기', 'closePrimaryBox': {'top': 714, 'bottom': 758, 'left': 184, 'right': 340, 'h': 44, 'w': 156}, 'closeXCount': 1, 'excludeEls': 0, 'checkboxes': 0, 'passInput': None, 'passErr': None, 'sheetBox': {'top': 406, 'bottom': 780, 'left': 0, 'right': 360, 'h': 374, 'w': 360}, 'sheetScrollW': 360, 'sheetClientW': 360, 'sw': 360, 'innerW': 360, 'docH': 780, 'innerH': 780, 'excl': '1', 'countedTotal': None, 'countedDay': None, 'countedInstall': None}"
+    },
+    {
+      "name": "B2 자동 제외 후 새로고침 — route.abort() 로 잡힌 abacus 요청 0건 · exclude_visit '1' 유지 · counted 플래그 없음",
+      "ok": true,
+      "detail": "{'new': [], 'pre': 2}"
+    },
+    {
+      "name": "C1 기존 tinyme.exclude_visit='1' 기기 — 첫 로드부터 abacus 요청 0건(모든 hit 건너뜀 유지) · counted 플래그 안 생김",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "C2 #stats 딥링크 → 비밀번호 시트 자동 열림(해시 정리)",
+      "ok": true,
+      "detail": "{'h3': '비밀번호', 'hash': ''}"
+    },
+    {
+      "name": "C3 딥링크 경유 3712 통과 → 통계 시트(토글 없음 · exclude '1' 유지 · 숫자 '—') · hit 요청 0건(조회 GET 만 route.abort() 로 차단)",
+      "ok": true,
+      "detail": "{'rows': [{'k': '오늘 방문', 'v': '—'}, {'k': '누적 방문', 'v': '—'}, {'k': '앱 실행(위젯)', 'v': '—'}], 'aborted': ['https://abacus.jasoncameron.dev/get/habittree-github-io/visitors-20270102', 'https://abacus.jasoncameron.dev/get/habittree-github-io/visitors-total', 'https://abacus.jasoncameron.dev/get/habittree-github-io/app-installs-total']}"
+    },
+    {
+      "name": "H1 콘솔/JS 오류 0",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "H2 abacus 실제 카운터 요청 0 — A 문맥의 모든 abacus 요청은 로컬 모의 응답(route.fulfill)으로만 처리(외부로 나간 요청 0), B·C 문맥은 route.abort() 로 차단",
+      "ok": true,
+      "detail": "{'handled': 12, 'seen': 12, 'other': []}"
+    }
+  ]
+}
